@@ -313,3 +313,46 @@ and full R0 cell in H4.1 (PROTOCOL §5). Effects are in ATR units of the event's
   lookback equals the horizon, the sign of consecutive daily returns had flipped on 52.6 % to
   53.0 % of occasions. Their H4.0 effects are +0.020, +0.008 and +0.001 ATR, with p from 0.56 to
   0.92: no reversal once returns are weighted by size and matched to their baseline.
+
+---
+
+## What each test could detect
+
+A rejection says that no effect was found, not how large an effect could have gone unnoticed. The
+minimum detectable effect answers that: the true effect that a cell detects with 80 % probability.
+It is 2.49 standard errors for a one-sided test at 5 % (H1, H2) and 2.80 for a two-sided one (H3,
+H4), with each cell's standard error taken from its bootstrap interval, whose width is 3.92 of
+them. The table gives the median over the cells of each timeframe, converted to basis points at
+the timeframe's median ATR: 133 bps at 1h, 282 at 4h and 777 at 1d. It is computed from the logged
+intervals and adds no trial.
+
+| Test | Effect | 1h | 4h | 1d |
+|---|---|---|---|---|
+| H1, TD Sequential | Return, bps | 22 | 62 | 223 |
+| H2a, retracement depth | Share of retracements, percentage points | 0.3 | 0.5 | |
+| H2b, Fibonacci touches | Return difference, bps | 2.2 | 8.3 | |
+| H3.0, RSI of the event's timeframe | Slope, bps per 10 RSI points | 14 | 46 | 225 |
+| H3.1, RSI of the next timeframe up | Slope, bps per 10 RSI points | 11 | 35 | |
+| H4.0, momentum against volatility | Return, bps | 7.5 | 15 | 39 |
+| H4.1, momentum against the R0 cell | Return, bps | 7.4 | 14 | 37 |
+
+These are single-test figures. Within a family, the first discovery must also clear the
+Benjamini-Hochberg threshold q/m, which raises them by about 40 % for 27 cells and 60 % for 54.
+
+- **At 1h the rejections are informative.** H2b, H3 and H4 resolve effects of 2 to 14 bps, close
+  to the 12.5 bps that a random market round trip costs (ENGINE.md §8): an effect small enough to
+  go unnoticed would hardly pay for a trade per event. H1, with fewer events, resolves 22 bps.
+- **At 1d they are not.** The tests resolve 37 to 39 bps for momentum and over 200 bps for TD
+  Sequential and RSI. The daily TD buy setups are of that size: setup 9 and perfected setup 9
+  return +0.29 and +0.33 ATR over five bars, with p = 0.0025, in four or five of the five years
+  and about two thirds of the assets, and fall short of the threshold of 0.0009 for the first of
+  54 cells. Their rejection means that the effect is not established, not that it is absent, and
+  the same holds for momentum at 1d. A family of 54 independent cells without any effect would
+  also produce a p-value this low about once in eight runs.
+- **Strategies face the same limit.** A strategy's t-statistic is about its annualised Sharpe
+  ratio times the square root of the number of years. Over the 5.7 years here, a single
+  pre-registered strategy needs a true Sharpe ratio of about 1.0 to pass a one-sided test at 5 %
+  with 80 % probability, and about 1.65 to be the first discovery among 27 two-sided cells.
+  Diversified trend-following, over more than a century of data, has a Sharpe ratio below 1 after
+  costs (Hurst, Ooi & Pedersen, 2017). A grid of cells cannot establish a slow signal on this
+  sample; a single pre-registered test of the strategy itself keeps the most power.
