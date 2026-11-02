@@ -13,7 +13,10 @@ cost model. **Amended 2026-10-25, before any hypothesis was tested:** §6 prices
 minute of each fill instead of at the hour's median, because fills cluster after fast moves, when
 the book is thinner. **Amended 2026-10-29, before any trend hypothesis was tested:** §5 matches
 the baseline of hypotheses about trend itself without the trend component of R0, which is a rival
-trend signal there, and tests the full R0 match as a separate family.
+trend signal there, and tests the full R0 match as a separate family. **Amended 2026-11-02, before
+any portfolio strategy was tested:** §7 replaces the rule on assets for portfolio strategies, whose
+per-asset results mostly reflect market direction, with a leave-one-asset-out check and a check on
+each liquidity half of the universe.
 
 ---
 
@@ -120,6 +123,16 @@ No result is read in isolation. Every signal is compared with:
   (Benjamini-Hochberg, q = 0.05).
 - **Stability:** the sign of the effect must hold in at least 2/3 of the complete years and in at
   least 2/3 of the assets.
+
+  **Portfolio strategies,** which hold one long-short book across assets, are the exception for
+  assets. Each leg carries market direction that cancels only across the book, so the contribution
+  of one asset mostly reflects the side it held and where the market went, not the signal. They
+  keep the rule on years and replace the rule on assets with two checks. The mean net daily return
+  must stay positive when the strategy is re-run without each asset in turn, removed from the
+  universe with no replacement, so that no single asset carries the result. It must also be
+  positive when the strategy runs separately on the more liquid and on the less liquid half of the
+  point-in-time universe, each half forming its own positions, so that the result does not rest
+  on the assets whose costs are least certain.
 - **Validation:** walk-forward for anything with fitted parameters; purged, embargoed
   cross-validation for ML (phase 4).
 
