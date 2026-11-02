@@ -9,7 +9,7 @@ new variant, which counts as one more trial. Possible statuses: `pre-registered`
 Family A (classical TA) goes first. These tools can be defined precisely, are widely used and are
 rarely tested against proper nulls, and testing them exercises the whole pipeline (FOUNDATIONS
 D-10). The other families in the research agenda are pre-registered when their turn comes.
-Family B (trend and momentum) starts at H4.
+Family B (trend and momentum) starts at H4, and family D (derivatives positioning) at H6.
 
 ---
 
@@ -381,3 +381,114 @@ information.
 **Measured before the test:** on the research period, the flip rates of the three kernels are
 within 0.03 of the white-noise prediction at every timeframe, lookback and horizon. H4 discloses
 what that measurement revealed about the outcome.
+
+---
+
+## H6: Cross-sectional funding carry
+
+**Status:** pre-registered (2 November 2026).
+
+**Family D** (FOUNDATIONS §4) asks whether derivatives positioning (funding rates, basis and open
+interest) predicts returns. The event studies of families A and B could detect only effects larger
+than most strategies earn ([RESULTS.md](RESULTS.md), "What each test could detect"). Family D
+therefore starts from a single primary hypothesis, tested directly as a strategy net of costs, with
+its power computed before this entry.
+
+**Rationale:** a perpetual's funding rate is what leveraged longs pay shorts to keep its price close
+to spot. It rises when leveraged demand for upside outruns the capital willing to take the other
+side. Schmeling, Schrimpf & Todorov (2023) trace the large and volatile carry of Bitcoin and Ether
+futures to trend-chasing smaller investors seeking leveraged exposure in booms and to scarce
+arbitrage capital, and find that a high carry predicts price crashes. Across coins, a high funding
+rate marks the most crowded long positioning. A book short the highest funding rates and long the
+lowest collects the difference, and also gains on price if the crowding unwinds. If crowded coins
+keep rising instead, the price legs can cost more than the carry earns. The test asks whether the
+sum is positive net of costs.
+
+**Universe and period:** the point-in-time top 30 by 30-day quote volume, ranked as the top 10 is
+(crypto perpetuals only), from the first rebalance of July 2020, the first month with 30 members,
+to the start of the hold-out.
+
+**Signal:** at each rebalance time t, every 7 days at 00:00 UTC counted from the Unix epoch (a
+Thursday), the sum of the Binance funding rates the symbol settled from t − 7 days up to, but not
+including, the settlement at t. It is a sum rather than a mean so that symbols settling every 8, 4
+or 1 hours compare: it is the funding a long paid over the week.
+
+**The book:**
+
+- **Eligible:** universe members in the month of t with ATR(14) defined on the daily bars closed by
+  t and at least one settlement in the window.
+- **Sides:** eligible symbols are sorted by the signal, with ties broken by symbol. The ⌊n/2⌋
+  highest are short and the ⌊n/2⌋ lowest long; with an odd count, the middle one is not held.
+- **Size:** weights proportional to 1/(ATR(14)/close) on the daily bar closing at t, scaled to a
+  gross notional of 1: equal risk per position (PROTOCOL §8). The book is balanced in risk, not in
+  notional, and its net notional is reported.
+- **Rebalance:** every 7 days, every position is reset to its target weight and only the
+  difference with its marked notional is traded. A symbol that left the universe or is no longer
+  eligible is closed.
+- **Fills:** at the open of the Binance daily bar that starts at t. A zero-volume daily bar is
+  untradable (PROTOCOL §6): that symbol's position is kept unchanged until the next rebalance, and
+  a new one is not opened. A symbol that stops trading between rebalances is closed at its last
+  daily close.
+- **Costs** (PROTOCOL §6): taker fees on every traded notional; slippage of half the Hyperliquid
+  impact spread at the 00:00 minute, with §6's fallbacks; and funding on every position,
+  Hyperliquid's hourly rates while the symbol is listed there for the whole week, Binance's
+  otherwise. Symbols are mapped to Hyperliquid coins by daily closes, with the 2 % tolerance of the
+  hourly mapping.
+- **Returns:** positions are marked to market at every daily close. Daily returns are on a fixed
+  capital of 1, gross and net; funding is booked on the day it settles and trading costs on the
+  rebalance day.
+
+**Criterion:** a single strategy, so no FDR. H6 is confirmed if all of the following hold.
+
+1. The Deflated Sharpe Ratio of the net daily returns exceeds 0.95 (PROTOCOL §8), counting every
+   strategy run in the project at the time of reading. H6 is the first, so this is the
+   probabilistic Sharpe ratio against zero, one-sided. Validation and stability re-runs are not
+   counted as trials.
+2. The calendar-month block bootstrap of the mean net daily return gives a one-sided p-value below
+   0.05. Unlike the DSR, it allows for autocorrelation within a month.
+3. Hard constraints: at least 100 position changes (a position opened, closed or reversed), and a
+   maximum drawdown no larger than twice the annualised volatility of the net daily returns.
+4. Stability (PROTOCOL §7, portfolio strategies): a positive net mean in at least 2/3 of the
+   complete years (2021-2025); with each symbol removed from the universe in turn; and in each
+   liquidity half, ranks 1-15 and 16-30 of the monthly ranking, each half sorting its own sides.
+
+**Validation before the test:** 200 random books with the same calendar, universe, eligibility,
+sizes, fills and costs. Their sides come from a random score per symbol that follows an AR(1)
+process from one rebalance to the next, with its coefficient chosen so that the random books
+change side as often as the strategy does, which depends on the signal alone. A symbol entering
+the universe draws a fresh score. The gross mean daily return, averaged over the books, must lie
+within two standard errors of zero, so that net returns are about −costs (PROTOCOL §6). Each of the
+two tests in criteria 1 and 2, applied to the gross returns of every book, may give p < 0.05 in at
+most 8 % of them. Otherwise H6 does not run: the cause is reported, and any fix is pre-registered
+as a variant.
+
+**Reported as well,** deciding nothing:
+
+- the net return split into funding collected, the price return of each leg, fees and slippage;
+- results from 2023-05-20, where costs and funding are measured on Hyperliquid for every listed
+  symbol, and by year;
+- turnover, net notional, the correlation of daily returns with Bitcoin's, Sortino and Calmar;
+- the largest contributions by symbol, with Bitcoin and Ether named. They replace the usual
+  breakdown by asset, since one asset's contribution mostly reflects the side it held and the
+  market's direction (PROTOCOL §7).
+
+**Measured before the test,** with no funding after a decision and no return conditioned on the
+signal:
+
+- **The signal.** About 29.8 members a day. Annualised 7-day funding has a median of 7.7 %, with
+  5th and 95th percentiles of −42 % and 72 %.
+- **The carry gap.** The mean annualised funding of the higher half minus that of the lower half
+  has a median of 21.5 % and a mean of 38.3 % a year, lowest in 2024 (median 13.5 %).
+- **Book volatility.** Random equal-risk long-short books with a gross notional of 1 have an
+  annualised volatility of 21.2 % in the top 10, 16.8 % in the top 20 and 14.6 % in the top 30.
+- **Power.** A book that earned half the gap a year and nothing else, before costs, would have a
+  Sharpe ratio of 0.74 to 1.31 (from the median and the mean gap), and would pass criterion 1 with
+  a probability of 55 % to 93 %. In the top 10 those figures were 0.35 to 0.75 and 21 % to 56 %,
+  which is why the universe is the top 30. Funding was downloaded for the symbols added.
+
+**Hold-out:** if H6 is confirmed, the strategy runs once on the hold-out, where its net mean must
+be positive. Six months make this a check of sign, not of significance.
+
+**Causality:** the signal uses settlements before t, sizes use daily bars closed by t, fills are at
+the open of the bar starting at t, and the universe is point in time. The future-invariance test is
+applied to the signal and to the book.
