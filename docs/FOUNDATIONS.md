@@ -60,15 +60,15 @@ book as a standalone alpha source requires latency this project does not have.
 
 ## 4. Research agenda
 
-When its turn comes, each family turns into pre-registered hypotheses in HYPOTHESES.md. Families A
-and B are pre-registered today.
+When its turn comes, each family turns into pre-registered hypotheses in HYPOTHESES.md. Families A,
+B and D are pre-registered today.
 
 | Family | Question | Status |
 |---|---|---|
 | **A. Classical TA** | Do TD Sequential, Fibonacci retracements and RSI confirmation carry information beyond a matched null? | H1-H3 rejected before the hold-out ([RESULTS.md](RESULTS.md)) |
 | **B. Trend and momentum** | Does time-series momentum hold at intraday and swing horizons, net of costs? Can trend filters be designed by their frequency response rather than tuned by trial and error? Moving averages are FIR/IIR filters with a known lag-versus-noise trade-off; Kalman filters estimate the trend directly. | H4 rejected before the hold-out; H5 not run ([RESULTS.md](RESULTS.md)) |
 | **C. Multi-timeframe confluence** | Does a higher-timeframe regime filter improve lower-timeframe setups? Does agreement across timeframes add information beyond what each timeframe carries alone? | Planned: the core of the project |
-| **D. Derivatives positioning** | Do funding rates, basis and open-interest dynamics (crowding) predict returns or reversals? | Planned |
+| **D. Derivatives positioning** | Do funding rates, basis and open-interest dynamics (crowding) predict returns or reversals? | H6 (cross-sectional funding carry) pre-registered |
 | **E. Volatility** | Volatility clustering is among the most robust stylised facts. Does regime-aware volatility targeting improve the risk-adjusted returns of other signals? | Planned |
 | **F. Cross-section** | Does relative strength across the universe persist at these horizons (cross-sectional momentum)? | Planned |
 | **G. Microstructure for execution** | Do book imbalance, order-flow imbalance and the microprice improve entry timing and maker fill quality? | Phase 5 |
