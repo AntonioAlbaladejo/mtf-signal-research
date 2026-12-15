@@ -5,6 +5,9 @@ of its stop, its target or its time limit. Zero-volume bars are untradable, so a
 during an outage fills at the next traded open. If the stop and the target fall in the same
 minute, the stop wins. Costs: taker fees on both sides, Hyperliquid slippage and funding.
 
+`book` simulates instead a portfolio traded to target weights at daily opens and marked at daily
+closes (H6).
+
     uv run python -m src.backtest random     # random entries must lose about their costs
 """
 
@@ -94,6 +97,44 @@ def daily(results: pl.DataFrame, risk: float = 0.005) -> np.ndarray:
     )
     days = pl.date_range(pnl["day"].min(), pnl["day"].max(), "1d", eager=True).alias("day")
     return pl.DataFrame(days).join(pnl, on="day", how="left")["r"].fill_null(0.0).to_numpy()
+
+
+def book(panel: pl.DataFrame, targets: pl.DataFrame) -> pl.DataFrame:
+    """Per symbol and day, a book traded to target weights on a fixed capital of 1 (H6).
+
+    `panel`: symbol, open_time, open, close, tradable, funding (the rate a long pays over the day),
+    slip_open (on rebalance days) and slip_exit (only on the last traded bar of a symbol that stops
+    trading). `targets`: symbol, open_time, weight. On every rebalance day, each position on a
+    tradable bar is traded at the open to its target, 0 if it has none; one on an untradable bar is
+    kept. A symbol that stops trading is closed at its last close. Funding is charged on the day's
+    opening notional, which ignores its drift within the day.
+    """
+    trade = pl.col("open_time").is_in(targets["open_time"].unique().implode()) & pl.col("tradable")
+    units = pl.when(trade).then(pl.col("weight").fill_null(0.0) / pl.col("open"))
+    p = (
+        panel.join(targets, on=["symbol", "open_time"], how="left")
+        .sort("symbol", "open_time")
+        .with_columns(units=units.forward_fill().over("symbol").fill_null(0.0))
+        .with_columns(
+            prev=pl.col("units").shift(1, fill_value=0.0).over("symbol"),
+            gap=(pl.col("open") - pl.col("close").shift(1)).over("symbol").fill_null(0.0),
+            day=pl.col("close") - pl.col("open"),
+        )
+    )
+    at_open = (pl.col("units") - pl.col("prev")).abs() * pl.col("open")
+    at_exit = pl.col("units").abs() * pl.col("close") * pl.col("slip_exit").is_not_null()
+    out = p.with_columns(
+        gross=pl.col("prev") * pl.col("gap") + pl.col("units") * pl.col("day"),
+        long=pl.col("prev").clip(0) * pl.col("gap") + pl.col("units").clip(0) * pl.col("day"),
+        traded=at_open + at_exit,
+        fees=costs.TAKER * (at_open + at_exit),
+        slippage=at_open * pl.col("slip_open").fill_null(0.0)
+        + at_exit * pl.col("slip_exit").fill_null(0.0),
+        funding=pl.col("units") * pl.col("open") * pl.col("funding"),
+    )
+    return out.with_columns(
+        net=pl.col("gross") - pl.col("fees") - pl.col("slippage") - pl.col("funding")
+    )
 
 
 def random_entries(n: int, seed: int) -> pl.DataFrame:

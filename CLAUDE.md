@@ -19,9 +19,10 @@ uv sync                                               # install (creates .venv)
 uv run pytest                                         # tests
 uv run ruff check . && uv run ruff format --check .   # lint
 uv run python -m src.binance klines/1d                # daily bars, every USDT perpetual
-uv run python -m src.universe                         # point-in-time universe
+uv run python -m src.universe                         # point-in-time universes, top 10 and 30
 uv run python -m src.binance klines/1m --universe     # 1m bars for every universe member
 uv run python -m src.binance fundingRate --universe
+uv run python -m src.binance fundingRate --universe30 # every top-30 member, for H6
 uv run python -m src.quality                          # gaps, stalls, bad bars, funding steps
 uv run python -m src.binance backfill                 # fill reported gaps from daily archives
 uv run python -m src.hyperliquid gap                  # venue price gap (needs the AWS CLI)
@@ -36,6 +37,8 @@ uv run python -m src.signals H2                       # H2a and H2b tests, logge
 uv run python -m src.signals H3                       # H3.0 and H3.1 tests, logged
 uv run python -m src.signals H4-shifted               # H4 bootstrap validation, logged, first
 uv run python -m src.signals H4                       # H4.0 and H4.1 tests, logged
+uv run python -m src.carry random                     # H6 validation on random books, logged, first
+uv run python -m src.carry H6                         # H6 test, logged
 ```
 
 Heavy jobs run in the background, capped so that a job that grows too large dies alone instead of
@@ -56,16 +59,17 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 |------|------|
 | `src/data.py` | Paths, `HOLDOUT_START`, and `scan()`, the guarded loader all research code must use |
 | `src/binance.py` | data.binance.vision archives to checksum-verified Parquet |
-| `src/universe.py` | Point-in-time top-10 universe |
+| `src/universe.py` | Point-in-time top-10 universe, and the top 30 for H6 |
 | `src/quality.py` | Structural data checks |
 | `src/hyperliquid.py` | Hyperliquid archive: L2 snapshots, asset contexts per hour and minute |
 | `src/bars.py` | Multi-timeframe bars from 1m, and `asof()`, the only way to join timeframes |
 | `src/indicators.py` | Causal EMA, Wilder average, ATR, RSI with warm-up |
 | `src/regime.py` | R0, the pre-registered regime |
 | `src/costs.py` | Hyperliquid fees, fill-minute slippage and funding, with documented fallbacks |
-| `src/backtest.py` | 1-minute trade simulator and equal-risk daily returns |
+| `src/backtest.py` | 1-minute trade simulator, equal-risk daily returns, H6's daily-marked book |
 | `src/events.py` | Event studies: forward returns, matched baseline, block bootstrap |
 | `src/signals.py` | Pre-registered signals as per-bar events, and the runs that test them |
+| `src/carry.py` | H6: the funding signal, its weekly book, and the runs that test it |
 | `src/stats.py` | Calendar-block bootstrap, FDR, Sharpe/Sortino/Calmar, PSR and DSR |
 | `src/registry.py` | Append-only `research/trials.jsonl`; hold-out access, once per family |
 | `tests/` | pytest; `tests/causality.py` holds the future-invariance check every feature needs |

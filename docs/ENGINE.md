@@ -53,15 +53,17 @@ Like `scan()`, `costs.hourly()` and `costs.at_minute()` serve nothing from the h
 - **Funding:** the settlements over the holding period. They are Hyperliquid's hourly rates when
   the coin was listed there for the whole trade, and Binance's otherwise.
 - **Symbol mapping** (`uv run python -m src.costs`): a Binance symbol takes a Hyperliquid coin
-  only if their hourly prices agree within 2 % (median ratio, at least 24 hours of overlap). The
+  only if their daily closes agree within 2 % (median ratio, at least 24 common closes). The
   plain ticker and the `k` and `1000` forms are tried with their price factors, and a same-ticker
-  token with another price fails the check. 68 of the 105 universe symbols map, all within 0.1 %
-  of Binance's price. From June 2023 to the hold-out they cover 325 of 340 universe
-  symbol-months, 312 of them listed for the whole month; the other 15 belong to 12 coins never
-  listed on Hyperliquid.
+  token with another price fails the check. Every member of the top 30 (H6) is tried, a superset
+  of the top 10: 146 of 322 symbols map, all within 0.1 % of Binance's price. The 68 of the 105
+  top-10 symbols that mapped on hourly prices, before H6, map to the same coins. From June 2023
+  to the hold-out they cover 325 of 340 top-10 symbol-months, 312 of them listed for the whole
+  month; the other 15 belong to 12 coins never listed on Hyperliquid.
 - **Fallbacks:** an hour without Hyperliquid data uses the symbol's median slippage, and a symbol
-  never listed uses the upper quartile of those medians, 3.6 bps. Before 2023-05-20 every fill
-  uses them, with Binance's funding.
+  never listed uses the upper quartile of those medians, 5.5 bps over the 146 mapped symbols (3.6
+  bps over the 68, when the validations of §8 ran). Before 2023-05-20 every fill uses them, with
+  Binance's funding.
 
 Measured slippage, median per fill in basis points (2026: January to March):
 
@@ -103,6 +105,12 @@ would undercharge a trade that ends at its stop by about 3-4 bps.
 - **Daily returns** use equal risk per trade, so that a stop-out costs the same fraction of
   equity. Returns are booked on the exit day; marking open trades to market becomes worth it once
   strategies hold for days.
+
+`book` simulates a portfolio instead (H6), on daily bars and a fixed capital of 1. On each
+rebalance day, every position on a traded bar is traded at the open to its target weight, paying
+fees and slippage on the difference; a position on an untraded bar is kept. Positions are marked
+at every daily close and pay funding on each day's opening notional. A symbol whose trading ends,
+padded or not, is closed at its last traded close.
 
 ## 5. Event studies
 

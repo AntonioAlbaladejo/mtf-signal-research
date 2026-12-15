@@ -36,15 +36,17 @@ def candidates(symbol: str) -> list[tuple[str, float]]:
     return [(base, 1.0), ("k" + base, 1e-3)]
 
 
-def match(binance_1h: pl.DataFrame, hl: pl.DataFrame) -> pl.DataFrame:
-    """Accept a candidate coin only if its prices agree with Binance's within 2% (median).
+def match(binance: pl.DataFrame, hl: pl.DataFrame) -> pl.DataFrame:
+    """Accept a candidate coin only if its prices agree with Binance's within 2% (median), over at
+    least 24 common closes.
 
-    `binance_1h` has symbol, time (bar close), close; `hl` has coin, time (hour start), mid.
+    `binance` has symbol, time (a bar's close, on the hour), close; `hl` has coin, time (hour
+    start), mid.
     """
     hl_end = hl.select("coin", time=pl.col("time").dt.offset_by("1h"), mid="mid")
     rows = []
-    for symbol in binance_1h["symbol"].unique().sort():
-        bn = binance_1h.filter(pl.col("symbol") == symbol)
+    for symbol in binance["symbol"].unique().sort():
+        bn = binance.filter(pl.col("symbol") == symbol)
         for coin, factor in candidates(symbol):
             both = bn.join(hl_end.filter(pl.col("coin") == coin), on="time")
             if both.height < 24:
@@ -54,7 +56,7 @@ def match(binance_1h: pl.DataFrame, hl: pl.DataFrame) -> pl.DataFrame:
                 rows.append((symbol, coin, factor, both.height, ratio))
                 break
     return pl.DataFrame(
-        rows, schema=["symbol", "coin", "factor", "hours", "ratio"], orient="row"
+        rows, schema=["symbol", "coin", "factor", "closes", "ratio"], orient="row"
     ).join(
         hl.group_by("coin").agg(
             first_hl=pl.col("time").min(),
@@ -124,14 +126,18 @@ def cum_at(cum: pl.DataFrame, trades: pl.DataFrame, at: str) -> pl.Series:
 
 
 def funding(
-    trades: pl.DataFrame, hl: pl.DataFrame, mapping: pl.DataFrame, binance: pl.DataFrame
+    trades: pl.DataFrame,
+    hl: pl.DataFrame,
+    mapping: pl.DataFrame,
+    binance: pl.DataFrame,
+    span: tuple[str, str] = ("entry_time", "exit_time"),
 ) -> pl.Series:
     """Funding paid per trade (symbol, direction, entry_time, exit_time).
 
     Sums the settlements in (entry, exit]: Hyperliquid's hourly rates when the coin was listed
-    there for the whole trade, Binance's otherwise. Hours missing from the Hyperliquid archive
-    (1.2 % before the hold-out) add nothing. A long pays a positive rate, so the cost is
-    direction × the sum.
+    there for the whole `span` (the trade itself by default; H6 uses its week), Binance's
+    otherwise. Hours missing from the Hyperliquid archive (1.2 % before the hold-out) add nothing.
+    A long pays a positive rate, so the cost is direction × the sum.
     """
     hl_settled = hl.join(mapping.select("symbol", "coin"), on="coin").select(
         "symbol", time=pl.col("time").dt.offset_by("1h"), rate="funding"
@@ -146,18 +152,19 @@ def funding(
     }
     listed = trades.join(mapping.select("symbol", "first_hl", "last_hl"), on="symbol", how="left")
     on_hl = (
-        (listed["entry_time"] >= listed["first_hl"])
-        & (listed["exit_time"] <= listed["last_hl"] + timedelta(hours=1))  # its last settlement
+        (listed[span[0]] >= listed["first_hl"])
+        & (listed[span[1]] <= listed["last_hl"] + timedelta(hours=1))  # its last settlement
     ).fill_null(False)
     rate = pl.select(pl.when(on_hl).then(paid["hl"]).otherwise(paid["bn"])).to_series()
     return (trades["direction"] * rate).alias("funding")
 
 
 def main() -> None:
-    from src.universe import UNIVERSE
+    from src.universe import UNIVERSE30
 
-    symbols = pl.read_parquet(UNIVERSE)["symbol"].unique().to_list()
-    bn = scan("bars/1h", symbols).select("symbol", "time", "close").collect()
+    # every top-30 member (a superset of the top 10), matched on daily closes
+    symbols = pl.read_parquet(UNIVERSE30)["symbol"].unique().to_list()
+    bn = scan("klines/1d", symbols).select("symbol", "time", "close").collect()
     mapping = match(bn, hourly())
     write(MAPPING, mapping)
     with pl.Config(tbl_rows=-1):

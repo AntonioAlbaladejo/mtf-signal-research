@@ -1,0 +1,313 @@
+"""H6, cross-sectional funding carry (HYPOTHESES.md): the signal, the book and the runs testing it.
+
+uv run python -m src.carry random    # validation on random books, logged; before H6
+uv run python -m src.carry H6        # tests and logs H6 (run on a clean, committed tree)
+"""
+
+import argparse
+import math
+from datetime import UTC, datetime, timedelta
+
+import numpy as np
+import polars as pl
+
+from src import costs, registry
+from src.backtest import book
+from src.data import HOLDOUT_START, scan
+from src.indicators import atr
+from src.stats import bootstrap_test, calmar, max_drawdown, psr, sharpe, sortino
+from src.universe import UNIVERSE30
+
+START = datetime(2020, 7, 1, tzinfo=UTC)  # the first month with 30 universe members
+EPOCH = datetime(1970, 1, 1, tzinfo=UTC)  # a Thursday
+WEEK, DAY, MS = timedelta(days=7), timedelta(days=1), timedelta(milliseconds=1)
+BOOKS, MAX_REJECTED = 200, 0.08  # validation: random books, share at p < 0.05
+HL_COSTS = datetime(2023, 5, 20, tzinfo=UTC)  # Hyperliquid costs measured from here on
+COMPONENTS = ["gross", "long", "funding", "fees", "slippage", "net", "traded"]
+
+
+def rebalances(start: datetime, end: datetime) -> pl.Series:
+    """Every 7 days at 00:00 UTC counted from the Unix epoch, in [start, end)."""
+    first = EPOCH + WEEK * math.ceil((start - EPOCH) / WEEK)
+    return pl.datetime_range(first, end, WEEK, closed="left", time_unit="ms", eager=True)
+
+
+def carry(funding: pl.DataFrame, times: pl.Series) -> pl.DataFrame:
+    """Per symbol and rebalance time t, the sum of the Binance rates settled from t − 7 days up to,
+    but not including, the settlement at t, and how many there were. Settlements are stamped up
+    to 47 ms after their hour, so looking up to 1 ms before t and before t − 7 days counts
+    exactly those."""
+    grid = funding.select(pl.col("symbol").unique()).join(
+        pl.DataFrame({"open_time": times}), how="cross"
+    )
+    grid = grid.with_columns(now=pl.col("open_time") - MS, then=pl.col("open_time") - WEEK - MS)
+    rates = costs.cumulative(funding.select("symbol", "time", rate="funding_rate"))
+    count = costs.cumulative(funding.select("symbol", "time", rate=pl.lit(1.0)))
+    return grid.select("symbol", "open_time").with_columns(
+        signal=costs.cum_at(rates, grid, "now") - costs.cum_at(rates, grid, "then"),
+        settlements=costs.cum_at(count, grid, "now") - costs.cum_at(count, grid, "then"),
+    )
+
+
+def candidates(
+    daily: pl.DataFrame, funding: pl.DataFrame, universe: pl.DataFrame, times: pl.Series
+) -> pl.DataFrame:
+    """Eligible members per rebalance: in the month's universe, with ATR(14) on the daily bar
+    closing at t and at least one settlement in the signal's window."""
+    vol = daily.sort("symbol", "time").select(
+        "symbol", open_time="time", atr_pct=atr(14).over("symbol") / pl.col("close")
+    )
+    return (
+        carry(funding, times)
+        .with_columns(month=pl.col("open_time").dt.truncate("1mo"))
+        .join(universe.select("month", "symbol", "rank"), on=["month", "symbol"])
+        .join(vol, on=["symbol", "open_time"])
+        .filter(pl.col("atr_pct").is_not_null(), pl.col("settlements") > 0)
+        .drop("month")
+    )
+
+
+def sides(cands: pl.DataFrame, score: str = "signal") -> pl.DataFrame:
+    """Target weights: per rebalance, short the ⌊n/2⌋ highest `score` and long the ⌊n/2⌋ lowest,
+    ties broken by symbol, with weights ∝ 1/(ATR/close) and a gross notional of 1."""
+    i, n = pl.int_range(pl.len()).over("open_time"), pl.len().over("open_time")
+    side = pl.when(i < n // 2).then(1.0).when(i >= n - n // 2).then(-1.0).otherwise(0.0)
+    inv = 1 / pl.col("atr_pct")
+    return (
+        cands.sort("open_time", score, "symbol")
+        .with_columns(side=side)
+        .filter(pl.col("side") != 0)
+        .select("symbol", "open_time", weight=pl.col("side") * inv / inv.sum().over("open_time"))
+    )
+
+
+def ar_scores(cands: pl.DataFrame, rho: float, rng: np.random.Generator) -> pl.DataFrame:
+    """`cands` with a random `score`: per symbol, an AR(1) N(0, 1) process across the consecutive
+    rebalances at which it is eligible, drawn afresh whenever it enters."""
+    k = cands["open_time"].rank("dense").cast(pl.Int64).to_numpy() - 1
+    j = cands["symbol"].rank("dense").cast(pl.Int64).to_numpy() - 1
+    eligible = np.zeros((k.max() + 1, j.max() + 1), dtype=bool)
+    eligible[k, j] = True
+    s = rng.standard_normal(eligible.shape)
+    for t in range(1, len(s)):
+        s[t] = np.where(eligible[t - 1], rho * s[t - 1] + math.sqrt(1 - rho**2) * s[t], s[t])
+    return cands.with_columns(score=s[k, j])
+
+
+def flips(targets: pl.DataFrame) -> float:
+    """Share of the positions held at two consecutive rebalances whose side changed."""
+    t = targets.sort("symbol", "open_time").with_columns(
+        prev=pl.col("weight").shift(1).over("symbol"),
+        gap=pl.col("open_time").diff().over("symbol"),
+    )
+    held = t.filter(pl.col("gap") == WEEK)
+    return float((held["weight"].sign() != held["prev"].sign()).mean())
+
+
+def calibrate(cands: pl.DataFrame, target: float, seed: int = 0) -> float:
+    """The AR(1) coefficient at which random books change side as often as `target`, by bisection
+    with the same draws at every step."""
+    lo, hi = 0.0, 1.0
+    for _ in range(30):
+        rho = (lo + hi) / 2
+        f = flips(sides(ar_scores(cands, rho, np.random.default_rng(seed)), "score"))
+        lo, hi = (rho, hi) if f > target else (lo, rho)
+    return (lo + hi) / 2
+
+
+def days(daily: pl.DataFrame, cands: pl.DataFrame, times: pl.Series) -> pl.DataFrame:
+    """The book's daily bars: every symbol ever eligible, from the first rebalance, with its week
+    and whether it is its `last` before it stops trading. A delisted contract stays in the archive
+    as flat zero-volume bars, so a symbol's bars end at its last traded one."""
+    traded = pl.col("open_time").filter(pl.col("volume") > 0).max().over("symbol")
+    return (
+        daily.filter(pl.col("symbol").is_in(cands["symbol"].unique().implode()))
+        .filter(pl.col("open_time") >= times[0], pl.col("open_time") <= traded)
+        .sort("open_time")
+        .join_asof(pl.DataFrame({"week": times}), left_on="open_time", right_on="week")
+        .sort("symbol", "open_time")
+        .select(
+            "symbol", "open_time", "open", "close", "week",
+            tradable=pl.col("volume") > 0,
+            last=(pl.col("open_time") == pl.col("open_time").max().over("symbol"))
+            & (pl.col("open_time") < pl.col("open_time").max()),
+        )
+    )  # fmt: skip
+
+
+def panel(daily: pl.DataFrame, cands: pl.DataFrame, times: pl.Series) -> pl.DataFrame:
+    """The book's daily bars with their costs (PROTOCOL §6): the rate a long pays each day, from
+    Hyperliquid while the coin is listed there for the whole week, and slippage at each
+    rebalance's open and at the last close of a symbol that stops trading."""
+    d = days(daily, cands, times)
+    hl, mapping = costs.hourly(), pl.read_parquet(costs.MAPPING)
+    binance = scan("fundingRate").select("symbol", "time", "funding_rate").collect()
+    held = d.select(
+        "symbol",
+        direction=pl.lit(1),
+        entry_time="open_time",
+        exit_time=pl.col("open_time") + DAY,
+        week_start="week",
+        week_end=pl.col("week") + WEEK,
+    )
+    rate = costs.funding(held, hl, mapping, binance, span=("week_start", "week_end"))
+    opens = d.filter(pl.col("open_time").is_in(times.implode())).select("symbol", time="open_time")
+    exits = d.filter("last").select("symbol", time=pl.col("open_time") + DAY)
+    minute = costs.at_minute(pl.concat([opens, exits]), mapping)
+    slip_open = opens.select(
+        "symbol", open_time="time", slip_open=costs.slippage(opens, hl, mapping, minute)
+    )
+    slip_exit = exits.select(
+        "symbol",
+        open_time=pl.col("time") - DAY,
+        slip_exit=costs.slippage(exits, hl, mapping, minute),
+    )
+    return (
+        d.with_columns(funding=rate)
+        .join(slip_open, on=["symbol", "open_time"], how="left")
+        .join(slip_exit, on=["symbol", "open_time"], how="left")
+        .drop("week", "last")
+    )
+
+
+def load() -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
+    """Candidates, the book's panel, and the daily bars, before the hold-out."""
+    universe = pl.read_parquet(UNIVERSE30)
+    symbols = universe["symbol"].unique().to_list()
+    columns = ["symbol", "open_time", "time", "open", "high", "low", "close", "volume"]
+    daily = scan("klines/1d", symbols).select(columns).collect()
+    funding = scan("fundingRate", symbols).select("symbol", "time", "funding_rate").collect()
+    times = rebalances(START, HOLDOUT_START)
+    cands = candidates(daily, funding, universe, times)
+    return cands, panel(daily, cands, times), daily
+
+
+def returns(rows: pl.DataFrame) -> pl.DataFrame:
+    """The book's daily components, summed over symbols."""
+    return rows.group_by("open_time").agg(pl.col(COMPONENTS).sum()).sort("open_time")
+
+
+def criteria(daily: np.ndarray, months: pl.Series, seed: int = 0) -> dict:
+    """Criteria 1 and 2: the PSR against zero, which is the DSR of the first strategy trial, and
+    the one-sided calendar-month block bootstrap of the mean."""
+    p = bootstrap_test(daily, months, "greater", seed=seed)["p"]
+    return {"psr": psr(daily), "bootstrap_p": p}
+
+
+def mean_net(cands: pl.DataFrame, p: pl.DataFrame) -> float:
+    return float(returns(book(p, sides(cands)))["net"].mean())
+
+
+def random_books() -> None:
+    """Validation: random books whose sides change as often as H6's must earn nothing gross, and
+    each test may reject at 5 % in at most MAX_REJECTED of them."""
+    cands, p, _ = load()
+    target = flips(sides(cands))
+    rho, rng = calibrate(cands, target), np.random.default_rng(1)
+    rows = []
+    for i in range(BOOKS):
+        r = returns(book(p, sides(ar_scores(cands, rho, rng), "score")))
+        gross = r["gross"].to_numpy()
+        t = criteria(gross, r["open_time"].dt.strftime("%Y-%m"), seed=i)
+        cost = (r["fees"] + r["slippage"] + r["funding"]).mean()
+        rows.append({"gross": gross.mean(), "costs": cost, "p_psr": 1 - t["psr"],
+                     "p_bootstrap": t["bootstrap_p"]})  # fmt: skip
+    b = pl.DataFrame(rows)
+    se = b["gross"].std() / math.sqrt(BOOKS)
+    rejected = {k: float((b[k] < 0.05).mean()) for k in ("p_psr", "p_bootstrap")}
+    results = {
+        "rho": rho, "flips": target, "gross_mean": b["gross"].mean(), "gross_se": se,
+        "costs_mean": b["costs"].mean(), "rejected": rejected,
+        "passed": abs(b["gross"].mean()) <= 2 * se and max(rejected.values()) <= MAX_REJECTED,
+    }  # fmt: skip
+    config = {"books": BOOKS, "max_rejected": MAX_REJECTED, "start": START, "reps": 2000,
+              "seeds": "calibration 0, scores 1, bootstrap = book index"}  # fmt: skip
+    registry.log("validation", "H6.random_books", config, results)
+    print(results)
+
+
+def h6() -> None:
+    """H6 on the research period: the tests, the hard constraints and the stability checks."""
+    cands, p, daily = load()
+    targets = sides(cands)
+    rows = book(p, targets)
+    r = returns(rows)
+    net, months = r["net"].to_numpy(), r["open_time"].dt.strftime("%Y-%m")
+    vol, mdd = float(net.std(ddof=1) * math.sqrt(365)), max_drawdown(net)
+    changes = rows.filter(
+        (pl.col("units").sign() != pl.col("prev").sign())
+        | (pl.col("slip_exit").is_not_null() & (pl.col("units") != 0))
+    ).height
+    by_year = (
+        r.group_by(year=pl.col("open_time").dt.year())
+        .agg(net=pl.col("net").mean(), months=pl.col("open_time").dt.month().n_unique())
+        .sort("year")
+    )
+    positive = by_year.filter(pl.col("months") == 12)["net"] > 0  # complete years only
+    without = {s: mean_net(cands.filter(pl.col("symbol") != s), p)
+               for s in cands["symbol"].unique().sort()}  # fmt: skip
+    halves = {"1-15": mean_net(cands.filter(pl.col("rank") <= 15), p),
+              "16-30": mean_net(cands.filter(pl.col("rank") > 15), p)}  # fmt: skip
+    t = criteria(net, months)
+    worst = min(without, key=without.get)
+    stability = {
+        "years": by_year.to_dicts(), "years_positive": float(positive.mean()),
+        "without_one_min": without[worst], "without_one_worst": worst,
+        "without_one_negative": sorted(s for s, m in without.items() if m <= 0), "halves": halves,
+    }  # fmt: skip
+    confirmed = (
+        t["psr"] > 0.95
+        and t["bootstrap_p"] < 0.05
+        and changes >= 100
+        and mdd <= 2 * vol
+        and stability["years_positive"] >= 2 / 3
+        and min(without.values()) > 0
+        and min(halves.values()) > 0
+    )
+    results = {
+        "days": len(net), "tests": t, "position_changes": changes, "max_drawdown": mdd,
+        "volatility": vol, "stability": stability, "confirmed": confirmed,
+    } | describe(rows, r, targets, daily)  # fmt: skip
+    config = {"start": START, "universe": "top 30", "rebalance": "7 days from the epoch",
+              "reps": 2000, "seed": 0}  # fmt: skip
+    registry.log("trial", "H6", config, results)
+    with pl.Config(tbl_rows=-1, tbl_cols=-1):
+        print(by_year)
+    print({k: v for k, v in results.items() if k != "stability"}, stability["halves"])
+
+
+def describe(
+    rows: pl.DataFrame, r: pl.DataFrame, targets: pl.DataFrame, daily: pl.DataFrame
+) -> dict:
+    """What H6 reports without deciding anything: components, the Hyperliquid period, turnover,
+    net notional, correlation with Bitcoin, other ratios and the largest contributions."""
+
+    def annual(frame: pl.DataFrame) -> dict:
+        means = frame.select(pl.col(COMPONENTS).mean() * 365).row(0, named=True)
+        return means | {"short": means["gross"] - means["long"],
+                        "sharpe": sharpe(frame["net"].to_numpy())}  # fmt: skip
+
+    btc = daily.filter(pl.col("symbol") == "BTCUSDT").sort("open_time")
+    btc = btc.select("open_time", btc=pl.col("close").pct_change())
+    net = r["net"].to_numpy()
+    by_symbol = rows.group_by("symbol").agg(pl.col("net").sum()).sort("net")
+    return {
+        "annual": annual(r),
+        "annual_from_2023_05_20": annual(r.filter(pl.col("open_time") >= HL_COSTS)),
+        "net_notional": targets.group_by("open_time").agg(pl.col("weight").sum())["weight"].mean(),
+        "btc_correlation": r.join(btc, on="open_time").select(pl.corr("net", "btc")).item(),
+        "sortino": sortino(net),
+        "calmar": calmar(net),
+        "largest": by_symbol.head(5).to_dicts() + by_symbol.tail(5).to_dicts(),
+        "btc_eth": by_symbol.filter(pl.col("symbol").is_in(["BTCUSDT", "ETHUSDT"])).to_dicts(),
+    }
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    ap.add_argument("run", choices=["random", "H6"])
+    {"random": random_books, "H6": h6}[ap.parse_args().run]()
+
+
+if __name__ == "__main__":
+    main()

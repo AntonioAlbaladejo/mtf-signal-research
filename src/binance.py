@@ -3,6 +3,7 @@
     uv run python -m src.binance klines/1d                 # every USDT perpetual ever listed
     uv run python -m src.binance klines/1m --universe      # symbols that ever enter the universe
     uv run python -m src.binance fundingRate --universe
+    uv run python -m src.binance fundingRate --universe30  # every member of the top 30 (H6)
     uv run python -m src.binance backfill                  # 1m gaps found by src.quality
 
 Output: data/binance/um/<dataset>/<SYMBOL>/<YYYY-MM>.parquet. Months already on disk are skipped.
@@ -187,6 +188,7 @@ def main() -> None:
     ap.add_argument("dataset", help="klines/1d, klines/1m, fundingRate, or backfill")
     ap.add_argument("--symbols", nargs="+")
     ap.add_argument("--universe", action="store_true", help="symbols that ever enter the universe")
+    ap.add_argument("--universe30", action="store_true", help="symbols that ever enter the top 30")
     ap.add_argument("--workers", type=int, default=4, help="parallel downloads (default 4)")
     a = ap.parse_args()
 
@@ -194,10 +196,11 @@ def main() -> None:
         if a.dataset == "backfill":
             job, tasks = backfill, gap_days()
         else:
-            if a.universe:
-                from src.universe import UNIVERSE
+            if a.universe or a.universe30:
+                from src.universe import UNIVERSE, UNIVERSE30
 
-                syms = sorted(pl.read_parquet(UNIVERSE)["symbol"].unique())
+                path = UNIVERSE30 if a.universe30 else UNIVERSE
+                syms = sorted(pl.read_parquet(path)["symbol"].unique())
             else:
                 syms = a.symbols or symbols()
             listed = ex.map(partial(months, a.dataset), syms)

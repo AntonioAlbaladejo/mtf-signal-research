@@ -50,6 +50,9 @@ YFII, LUNA (May 2022), MATIC (renamed POL, September 2024), EOS and SXP. Keeping
 exactly what the point-in-time rule is for: a universe built from today's listings would leave
 them out and bias every result towards survivors.
 
+H6 uses the top 30 under the same rules (`data/universe30.parquet`): 2,388 member-months and **322
+distinct symbols**, whose funding is downloaded with `fundingRate --universe30`.
+
 ## 3. Data quality (1-minute klines)
 
 Produced by `uv run python -m src.quality` over all 105 universe symbols, for every month each one
@@ -94,6 +97,10 @@ universe months, the stalls that are not market-wide add up to 1,149 minutes:
 - BTCUSDT alone, 2023-11-10 15:07: 99 minutes, which the data does not explain;
 - the rest of the 2020-09-27 event;
 - runs of 5-11 minutes in thin early-2020 markets (XLM, TRX, XTZ).
+
+**Delisted contracts are padded too.** Before the hold-out, 39 of the top-30 members end with flat
+zero-volume daily bars after their last trade, FTT since November 2022. A symbol's history
+therefore ends at its last traded bar.
 
 **Consequence for research.** A zero-volume bar is not a price observation that a strategy can
 trade on. PROTOCOL §6 makes such bars untradable.

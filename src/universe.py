@@ -1,6 +1,7 @@
-"""Point-in-time universe: each month, the top 10 crypto perpetuals by trailing 30-day quote volume.
+"""Point-in-time universe: each month, the top 10 crypto perpetuals by trailing 30-day quote volume,
+and the top 30 for H6.
 
-uv run python -m src.universe      # needs klines/1d; writes data/universe.parquet
+uv run python -m src.universe      # needs klines/1d; writes data/universe.parquet and universe30
 """
 
 import json
@@ -12,6 +13,7 @@ from src.binance import get
 from src.data import DATA, files
 
 UNIVERSE = DATA / "universe.parquet"
+UNIVERSE30 = DATA / "universe30.parquet"
 EXCHANGE_INFO = DATA / "binance" / "um" / "exchangeInfo.json"
 
 
@@ -67,11 +69,15 @@ def monthly_top(daily: pl.DataFrame, n: int = 10) -> pl.DataFrame:
 def main() -> None:
     # Reads volumes in the hold-out too: universe membership is structural (PROTOCOL §3).
     daily = pl.read_parquet(files("klines/1d"), columns=["symbol", "open_time", "quote_volume"])
-    top = monthly_top(crypto_only(daily, exchange_info()))
+    crypto = crypto_only(daily, exchange_info())
+    top = monthly_top(crypto)
     top.write_parquet(UNIVERSE)
     print(f"{top['month'].n_unique()} months, {top['symbol'].n_unique()} distinct symbols")
     with pl.Config(tbl_rows=-1):
         print(top.group_by("symbol").len().sort("len", "symbol", descending=[True, False]))
+    top30 = monthly_top(crypto, n=30)
+    top30.write_parquet(UNIVERSE30)
+    print(f"top 30: {top30['symbol'].n_unique()} distinct symbols")
 
 
 if __name__ == "__main__":
