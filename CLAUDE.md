@@ -131,7 +131,9 @@ agenda.
 
 ## Commits
 
-Only commit when asked. Never `push` unless explicitly told to.
+Commit in small logical steps and push to `main` once the tests, ruff and the content check pass (the
+`pre-push` hook runs them where it is installed). Never bypass that hook, force-push or rewrite pushed
+history. Code that sends real orders is the exception: it goes through a branch and the owner's review.
 
 **Authorship, no exceptions:** no `Co-Authored-By: Claude`, no `Generated with Claude Code`, no 🤖
 footer, and no mention of AI or tooling anywhere in the subject or body. The commit is authored by
