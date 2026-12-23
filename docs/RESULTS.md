@@ -484,6 +484,102 @@ rejected 6.0 % and 5.7 % of the time. Any fix is a new variant, pre-registered b
 
 ---
 
+## H8: Composite relative value
+
+**Run:** 23 December 2026, commit `5907858`, clean tree, strategy trial number 3. Its validation ran
+first, on `e1d5ed6`. The hold-out was not opened.
+
+**Verdict: rejected.** The book earned 31.3 % a year net on its fixed capital, with a Sharpe ratio of
+1.48, and it passes both significance tests. It fails two of the other registered conditions, both
+narrowly: the maximum drawdown exceeds its limit by half a
+point, and three of five years are positive where four are needed. All conditions are required.
+
+**Validation, passed.** On the gross returns of 2,000 random books:
+
+| Check | Result | Required | |
+|---|---|---|---|
+| Gross mean daily return | +0.003 bps, 0.07 standard errors from zero | within 2 | pass |
+| p < 0.05, corrected Sharpe ratio | 4.8 % (96 books) | at most 6 % | pass |
+| p < 0.05, month block bootstrap | 5.0 % (100 books) | at most 6 % | pass |
+
+**The test,** 2,098 days from 2 July 2020 to 30 March 2026:
+
+| Criterion | Result | Required | |
+|---|---|---|---|
+| 1. Deflated Sharpe ratio (N = 3) | 0.957 (z = 2.57) | above 0.95 | pass |
+| 2. Month block bootstrap, one-sided p | 0.005 | below 0.05 | pass |
+| 3. Position changes | 3,011 | at least 100 | pass |
+| 3. Maximum drawdown | **42.7 %** | at most 42.2 % (twice the 21.1 % volatility) | **fail** |
+| 4. Complete years with a positive mean | **3 of 5** | at least 2/3 | **fail** |
+| 4. Without each symbol in turn | positive in all; lowest 27.4 % a year, without XRP | all positive | pass |
+| 4. Liquidity halves, ranks 1-15 and 16-30 | +28.3 % and +31.8 % a year | both positive | pass |
+
+**The drawdown is recent.** It runs from 23 August 2025 to 12 February 2026, near the end of the
+period. September 2025 and January 2026 are the two worst months, at −19.4 and −13.3 points.
+
+**Where the return comes from,** as a share of capital per year:
+
+| | Whole period | From 2023-05-20 |
+|---|---|---|
+| Price, long leg | +36.1 % | +8.9 % |
+| Price, short leg | −3.3 % | +6.8 % |
+| Funding | +0.7 % | −1.9 % |
+| Fees | −1.4 % | −1.3 % |
+| Slippage | −0.8 % | −0.8 % |
+| **Net** | **+31.3 %** | **+11.6 %** |
+| Sharpe ratio | 1.48 | 0.58 |
+
+**Descriptions that decide nothing:**
+
+| Period | Net per year | Sharpe ratio |
+|---|---|---|
+| 2020 (from July) | +92.3 % | 4.37 |
+| 2021 | +90.3 % | 3.08 |
+| 2022 | −4.6 % | −0.29 |
+| 2023 | +19.8 % | 1.41 |
+| 2024 | +44.3 % | 2.43 |
+| 2025 | −2.4 % | −0.10 |
+| 2026 (to March) | −57.4 % | −3.38 |
+| First third, from 2020-07-02 | +68.2 % | 2.74 |
+| Second third, from 2022-06-02 | +13.9 % | 0.87 |
+| Last third, from 2024-05-01 | +11.7 % | 0.55 |
+| Before 2023-05-20 | +50.9 % | 2.31 |
+
+- **Three best months:** February 2021, November 2024 and October 2021 add 78.5 points of the total
+  of 179.9. The other months leave 101.4.
+- **The early period:** the 18 months to the end of 2021 make 76 % of the total. The first three
+  months of 2026 lose 14.0 points.
+- **Tradable coins only,** from 25 May 2023, with 25.3 members on average: +22.2 % a year and a
+  Sharpe ratio of 1.34. Three months make 48.8 of its 63.3 points. It covers under three years, was
+  not a criterion, and does not rescue the result.
+- **By signal:** the net return of the positions on the side that each signal alone would take, and of
+  the rest, which includes the cost of closing positions. The groups overlap, so this does not say
+  what each signal would earn alone.
+
+| Signal | Share of position-days on its side | Net from them, per year | Net from the rest |
+|---|---|---|---|
+| Funding | 73 % | +26.7 % | +4.6 % |
+| Relative momentum | 70 % | +23.2 % | +8.1 % |
+| Low volatility | 72 % | +19.7 % | +11.6 % |
+
+- **Not market neutral:** the net notional averages +21 % and the correlation with Bitcoin's daily
+  returns is 0.42, so part of the result is exposure to a market that rose over the period. How
+  much was not measured.
+- **Correlation with H6.b:** 0.56. The two share the funding signal, so H8 is not independent
+  evidence.
+- **Book:** it trades 30.4 times its capital a year. Sortino 2.24, Calmar 0.73. The variance of its
+  28-day returns is 1.84 times what independent days would give, against 1.22 for random books.
+- **Largest contributions,** in points of the total: XRP +27.7, BNB +24.9, SHIB +16.3, BTC +11.6 and
+  FIL +10.1; MYX −19.3, DOGE −9.6, LUNA −7.7, XLM −6.9 and OP −4.0. ETH adds +9.2.
+
+**What the rejection means.** The mean return is unlikely to be luck under the registered tests, but
+it was not steady: most of it came before 2022, and the strategy was in its deepest loss in early
+2026. The registered conditions exist to stop such a profile from reaching the hold-out, and they do
+not change because the misses are narrow. The conditions on drawdown and years can also reject a real
+advantage, so this is not evidence that there is none.
+
+---
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The

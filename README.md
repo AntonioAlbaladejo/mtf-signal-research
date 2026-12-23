@@ -8,7 +8,8 @@ backtest.
 technical analysis (H1-H3) and time-series momentum (H4) have been tested and rejected before the
 hold-out ([RESULTS.md](docs/RESULTS.md)). So has cross-sectional funding carry (H6.b): almost all
 of its return came from 2021. Portfolio momentum (H7) has not run: its significance tests failed
-their validation on random books. A composite (H8) is pre-registered.
+their validation on random books. A composite of funding, relative momentum and low volatility (H8)
+passed its significance tests but was rejected for its drawdown and its losing years.
 There is **no claim of profitability**. Profitability is a hypothesis under test. If nothing beats
 a cost-adjusted random baseline, that is the result, and it will be documented as such.
 

@@ -710,7 +710,7 @@ signal, to the scale and to the book.
 
 ## H8: Composite relative value
 
-**Status:** pre-registered (23 December 2026). Not run.
+**Status:** rejected before the hold-out (23 December 2026; [RESULTS.md](RESULTS.md)).
 
 **Families D, E and F** (FOUNDATIONS §4). **Strategy trial number 3,** whether or not H6.b and H7
 run.

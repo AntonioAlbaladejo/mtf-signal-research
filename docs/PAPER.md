@@ -16,7 +16,7 @@ to change after observations exist, the change is dated and applies only to late
   signal. It has no edge by construction, so it tests the machinery and never a hypothesis. It is
   not a strategy trial.
 - **Strategies.** A strategy enters only after it is confirmed under PROTOCOL, hold-out included,
-  through its own dated entry here. H6.b was rejected, so no strategy is eligible today.
+  through its own dated entry here. H6.b and H8 were rejected, so no strategy is eligible today.
 
 ## 2. What is recorded
 
