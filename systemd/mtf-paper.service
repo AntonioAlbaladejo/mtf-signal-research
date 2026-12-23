@@ -1,0 +1,9 @@
+[Unit]
+Description=Paper trading: record today's observation (docs/PAPER.md)
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/proyectos/mtf-signal-research
+ExecStart=%h/.local/bin/uv run python -m src.paper update
+TimeoutStartSec=15min
+Nice=10

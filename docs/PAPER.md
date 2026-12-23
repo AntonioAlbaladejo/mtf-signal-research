@@ -111,3 +111,22 @@ That is evidence of consistency, not of profitability. Over half a year, a strat
 annual Sharpe ratio of 1 has a t-statistic of about 0.7, and still loses money about one time in
 four. The evidence that an edge exists stays with the pre-registered test and its hold-out. In the
 same way, the limits of step 2 catch a breakdown, not a slow fade.
+
+## 6. Implementation
+
+`src/paper.py`. The log, `data/paper/control.jsonl`, is the only state: the account is recomputed from
+it with `backtest.book`, treating the time between two observations as one bar. Repeating a run within
+a UTC day changes nothing, and a run that fails records nothing. The next one starts over with the
+prices of its own time. The log cannot be regenerated, so it needs a backup.
+
+Differences from the backtest that are known in advance:
+
+- **Fewer coins.** The backtest trades every member of the top 30 and prices those without a
+  Hyperliquid market with fallbacks. Here they cannot be traded. In the first observation, 8 of 30
+  were not listed. A strategy's reference must therefore exclude them as well.
+- **Slippage** is that of an order of the impact notional (20,000 USDC on BTC and ETH, 6,000 USDC
+  elsewhere), as in the backtest. No order is sent, so fills, latency and market impact are not tested.
+- **Funding** is charged on the notional at the previous observation, as the backtest does with the
+  day's open. Over a long gap that is less exact.
+- **Ranking a month late** misses contracts that Binance removed from its listing in the meantime.
+- **The comparison of §3 has no code yet.** It needs clean weeks and the archives that cover them.

@@ -39,6 +39,9 @@ uv run python -m src.signals H4-shifted               # H4 bootstrap validation,
 uv run python -m src.signals H4                       # H4.0 and H4.1 tests, logged
 uv run python -m src.carry random                     # H6 validation on random books, logged, first
 uv run python -m src.carry H6                         # H6 test, logged
+uv run python -m src.paper update                     # paper trading: today's observation
+uv run python -m src.paper status                     # the paper account, gaps and drawdown
+uv run python -m src.paper reference                  # its drawdown limits, logged
 ```
 
 Heavy jobs run in the background, capped so that a job that grows too large dies alone instead of
@@ -70,11 +73,13 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/events.py` | Event studies: forward returns, matched baseline, block bootstrap |
 | `src/signals.py` | Pre-registered signals as per-bar events, and the runs that test them |
 | `src/carry.py` | H6: the funding signal, its weekly book, and the runs that test it |
+| `src/paper.py` | Paper trading of the random control book on live public prices |
 | `src/stats.py` | Calendar-block bootstrap, FDR, Sharpe/Sortino/Calmar, PSR and DSR |
 | `src/registry.py` | Append-only `research/trials.jsonl`; hold-out access, once per family |
 | `tests/` | pytest; `tests/causality.py` holds the future-invariance check every feature needs |
 
-`data/` is generated and never committed.
+`data/` is generated and never committed. `data/paper/` is the exception to the first half: it is the
+record of what each run saw and cannot be regenerated, so never delete or edit it.
 
 ## Non-negotiable research rules
 

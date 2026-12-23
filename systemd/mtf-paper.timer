@@ -1,0 +1,9 @@
+[Unit]
+Description=Paper trading: every half hour, since only the first run of each UTC day does anything
+
+[Timer]
+OnCalendar=*-*-* *:02,32:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

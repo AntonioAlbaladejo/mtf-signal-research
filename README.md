@@ -37,6 +37,8 @@ a cost-adjusted random baseline, that is the result, and it will be documented a
 - [docs/ENGINE.md](docs/ENGINE.md): bars, regime, costs, trade simulation, event studies,
   statistics, and their validation
 - [docs/RESULTS.md](docs/RESULTS.md): the outcome of each pre-registered test
+- [docs/PAPER.md](docs/PAPER.md): paper trading of a random control book, and the rule that tells a
+  real change from a losing streak
 
 ## Getting the data
 
@@ -66,6 +68,15 @@ Both commands log their results in `research/trials.jsonl`.
 ```bash
 uv run python -m src.backtest random      # random entries: ~0 gross, ~minus costs net
 uv run python -m src.events random 1h     # random events: no effect (also 4h and 1d)
+```
+
+## Paper trading
+
+Public prices only, with no keys and no orders. Repeating the command within a UTC day does nothing.
+
+```bash
+uv run python -m src.paper update     # `systemd/` holds a user timer for it
+uv run python -m src.paper status
 ```
 
 ## License
