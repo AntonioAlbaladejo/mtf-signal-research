@@ -117,7 +117,7 @@ padded or not, is closed at its last traded close.
 
 `src/carry.py` holds what every weekly book shares: its costs, the validation on random books, and
 the registered tests, constraints and stability checks. `src/trend.py` (H7) adds only its weights
-and its random signals.
+and its random signals, and `src/composite.py` (H8) its signals and score.
 
 ## 5. Event studies
 

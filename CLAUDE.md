@@ -41,6 +41,8 @@ uv run python -m src.carry random                     # H6.b validation on rando
 uv run python -m src.carry H6.b                       # H6.b test, logged
 uv run python -m src.trend random                     # H7 validation on random books, logged, first
 uv run python -m src.trend H7                         # H7 test, logged
+uv run python -m src.composite random                 # H8 validation on random books, logged, first
+uv run python -m src.composite H8                     # H8 test, logged
 uv run python -m src.paper update                     # paper trading: today's observation
 uv run python -m src.paper status                     # the paper account, gaps and drawdown
 uv run python -m src.paper reference                  # its drawdown limits, logged
@@ -74,8 +76,9 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/backtest.py` | 1-minute trade simulator, equal-risk daily returns, H6's daily-marked book |
 | `src/events.py` | Event studies: forward returns, matched baseline, block bootstrap |
 | `src/signals.py` | Pre-registered signals as per-bar events, and the runs that test them |
-| `src/carry.py` | H6.b: the funding signal, its weekly book, and the validation and tests H7 shares |
+| `src/carry.py` | H6.b: the funding signal, its weekly book, and the validation and tests H7 and H8 share |
 | `src/trend.py` | H7: portfolio momentum, its volatility-scaled weights, and the runs that test it |
+| `src/composite.py` | H8: funding, relative momentum and low volatility in one score, and its runs |
 | `src/paper.py` | Paper trading of the random control book on live public prices |
 | `src/stats.py` | Calendar-block bootstrap, FDR, Sharpe/Sortino/Calmar, PSR and DSR |
 | `src/registry.py` | Append-only `research/trials.jsonl`; hold-out access, once per family |
