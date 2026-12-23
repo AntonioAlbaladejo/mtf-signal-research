@@ -73,6 +73,21 @@ have those days, so `src.binance backfill` merges them in, checksum-verified. Ea
 rewritten by a single task, because two concurrent rewrites of the same file corrupted it in a
 first attempt.
 
+**The daily klines were truncated too,** which was found on 2026-12-23, before H6 ran. Across all
+899 symbols, 48 monthly 1d files lacked 2022-02-26 to 02-28 and 49 lacked 2022-04-01 to 04-02.
+BNX, TLM and ICP had six more gaps between them. `src.binance backfill` now fills 1d files as well.
+What is left is ICP in September 2022, when it was halted: the archive has no file for 09-22 to
+09-26.
+
+The first gap had a consequence: a symbol without a bar on the last day of February could not enter
+the **March 2022 universe**, so LUNA, SOL and XRP, among others, were left out. The rebuilt universe
+changes members in that month only (5 of 10, and 12 of 30), and the order of some in May 2022. H1 to
+H4 ran on the earlier universe, with that one month wrong, and are not re-run.
+
+**Funding files that do not exist.** The archive has no funding for some months in which a top-30
+member traded: 38 symbol-months, all but two of them ICP, TLM and BNX. H6 cannot rank a symbol
+without funding, so it is not eligible there.
+
 **Outages are padded, not missing.** The archive fills exchange outages with flat zero-volume bars
 instead of leaving gaps, so they look like real prices. `src.quality` reports every run of at
 least 5 zero-volume bars as a *stall*. A stall is classed as market-wide when, at its first minute,

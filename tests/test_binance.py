@@ -1,6 +1,7 @@
 import hashlib
 import io
 import zipfile
+from datetime import UTC, date, datetime
 
 import polars as pl
 import pytest
@@ -77,5 +78,15 @@ def test_backfill_merges_a_daily_file_without_duplicates(tmp_path, monkeypatch):
     monkeypatch.setattr(binance, "get", fake_get)
     month = tmp_path / "klines/1m/BTCUSDT/2020-01.parquet"
     binance.write(month, parse(ROW))
-    binance.backfill("BTCUSDT", ("2020-01-01",))
+    binance.backfill("klines/1m", "BTCUSDT", ("2020-01-01",))
     assert pl.read_parquet(month)["open_time"].dt.minute().to_list() == [0, 1]
+
+
+def test_missing_days_are_only_those_inside_a_symbols_own_history():
+    days = {"A": [1, 2, 5], "B": [3, 4]}
+    daily = pl.DataFrame(
+        [(s, datetime(2022, 3, d, tzinfo=UTC)) for s, ds in days.items() for d in ds],
+        schema=["symbol", "open_time"],
+        orient="row",
+    )
+    assert sorted(binance.missing_days(daily)) == [("A", date(2022, 3, 3)), ("A", date(2022, 3, 4))]

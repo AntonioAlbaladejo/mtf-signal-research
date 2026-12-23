@@ -4,7 +4,7 @@
     uv run python -m src.binance klines/1m --universe      # symbols that ever enter the universe
     uv run python -m src.binance fundingRate --universe
     uv run python -m src.binance fundingRate --universe30  # every member of the top 30 (H6)
-    uv run python -m src.binance backfill                  # 1m gaps found by src.quality
+    uv run python -m src.binance backfill                  # 1d and 1m gaps, from daily archives
 
 Output: data/binance/um/<dataset>/<SYMBOL>/<YYYY-MM>.parquet. Months already on disk are skipped.
 """
@@ -20,13 +20,13 @@ import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
-from datetime import timedelta
+from datetime import date, timedelta
 from functools import partial
 from pathlib import Path
 
 import polars as pl
 
-from src.data import DATA
+from src.data import DATA, files
 
 BUCKET = "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision"
 FILES = "https://data.binance.vision/"
@@ -154,33 +154,46 @@ def fetch(dataset: str, symbol: str, month: str) -> None:
         write(out, parse(dataset, symbol, verified(f"{directory}{symbol}-{tag}-{month}.zip")))
 
 
-def backfill(symbol: str, days: tuple[str, ...]) -> None:
-    """Merge days of 1m bars from the daily archives into their monthly file.
+def backfill(dataset: str, symbol: str, days: tuple[str, ...]) -> None:
+    """Merge days of bars from the daily archives into their monthly file.
 
     Some monthly files stop days short (2022-02 and 2022-04, for about half the symbols then
     listed); the daily archives have those days. All `days` belong to one month, so each monthly
     file is rewritten by exactly one task: two concurrent rewrites would lose one of them.
     """
-    path = "data/futures/um/daily/klines/{0}/1m/{0}-1m-{1}.zip"
-    bars = [parse("klines/1m", symbol, verified(path.format(symbol, d))) for d in days]
-    out = OUT / "klines/1m" / symbol / f"{days[0][:7]}.parquet"
+    path = "data/futures/um/daily/klines/{0}/{1}/{0}-{1}-{2}.zip"
+    interval = dataset.split("/")[1]
+    bars = [parse(dataset, symbol, verified(path.format(symbol, interval, d))) for d in days]
+    out = OUT / dataset / symbol / f"{days[0][:7]}.parquet"
     if out.exists():
         bars.insert(0, pl.read_parquet(out))
     write(out, pl.concat(bars).unique("open_time", keep="first").sort("open_time"))
 
 
-def gap_days() -> list[tuple[str, tuple[str, ...]]]:
-    """(symbol, days) per monthly file touched by a gap in the latest quality report."""
+def missing_days(daily: pl.DataFrame) -> list[tuple[str, date]]:
+    """(symbol, day) for every day without a bar between a symbol's first and last 1d bar."""
+    day = pl.col("open_time").dt.date()
+    span = daily.group_by("symbol").agg(day=pl.date_ranges(day.min(), day.max()).first())
+    have = daily.select("symbol", day=day)
+    return span.explode("day").join(have, on=["symbol", "day"], how="anti").rows()
+
+
+def gap_days() -> list[tuple[str, str, tuple[str, ...]]]:
+    """(dataset, symbol, days) per monthly file with missing bars: 1d read from the bars
+    themselves, 1m from the latest quality report."""
     from src.quality import OUT as QUALITY
 
-    days: dict[tuple[str, str], set[str]] = {}
+    daily = pl.read_parquet(files("klines/1d"), columns=["symbol", "open_time"])
+    gaps = [("klines/1d", s, d) for s, d in missing_days(daily)]
     for r in pl.read_csv(QUALITY / "gaps.csv", try_parse_dates=True).iter_rows(named=True):
         first = r["start"].date()
         last = (r["start"] + timedelta(minutes=r["minutes"] - 1)).date()
         for i in range((last - first).days + 1):
-            day = f"{first + timedelta(days=i)}"
-            days.setdefault((r["symbol"], day[:7]), set()).add(day)
-    return [(s, tuple(sorted(d))) for (s, _), d in sorted(days.items())]
+            gaps.append(("klines/1m", r["symbol"], first + timedelta(days=i)))
+    days: dict[tuple[str, str, str], set[str]] = {}
+    for dataset, symbol, day in gaps:
+        days.setdefault((dataset, symbol, f"{day:%Y-%m}"), set()).add(f"{day}")
+    return [(k, s, tuple(sorted(d))) for (k, s, _), d in sorted(days.items())]
 
 
 def main() -> None:
