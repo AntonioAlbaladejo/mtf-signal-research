@@ -130,3 +130,33 @@ Differences from the backtest that are known in advance:
   day's open. Over a long gap that is less exact.
 - **Ranking a month late** misses contracts that Binance removed from its listing in the meantime.
 - **The comparison of §3 has no code yet.** It needs clean weeks and the archives that cover them.
+
+## 7. Drawdown limits of the control
+
+Computed on 23 December 2026 with commit `a3d8752` and logged as `PAPER.control_reference`, by the
+rule of §4: one random 360-day stretch from each of 2,000 random books, on the 1,041 days between
+2023-05-25 and the hold-out, with an average of 25.6 coins. Drawdowns are fractions of the capital,
+at a gross notional of 1. `status` prints the limit of the latest review.
+
+| Days since the start | Median drawdown | Limit |
+|---|---|---|
+| 30 | 3.3 % | 12.1 % |
+| 60 | 5.4 % | 16.9 % |
+| 90 | 6.9 % | 20.5 % |
+| 120 | 8.4 % | 23.2 % |
+| 150 | 9.6 % | 26.6 % |
+| 180 | 10.7 % | 29.2 % |
+| 210 | 11.6 % | 30.5 % |
+| 240 | 12.4 % | 33.0 % |
+| 270 | 13.1 % | 36.0 % |
+| 300 | 13.8 % | 36.6 % |
+| 330 | 14.7 % | 37.5 % |
+| 360 | 15.3 % | 39.3 % |
+
+Each limit leaves 1.35 % of the paths beyond it, which makes 5 % over the twelve reviews. The
+random books return −0.66 bps a day net and −0.02 gross, so they lose their costs.
+
+The limits are wide. A book without any edge falls 15 % in a median year, so a loss of that size says
+nothing by itself. The stretches overlap in calendar time, since the period holds fewer than three
+separate years: the books differ in their sides, not in the market they lived through. A market unlike
+that of 2023-2026 could cross a limit without a defect, which is why step 3 is read beside it.
