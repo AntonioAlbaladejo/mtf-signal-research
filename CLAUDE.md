@@ -46,6 +46,7 @@ uv run python -m src.composite H8                     # H8 test, logged
 uv run python -m src.paper update                     # paper trading: today's observation
 uv run python -m src.paper status                     # the paper account, gaps and drawdown
 uv run python -m src.paper reference                  # its drawdown limits, logged
+uv run python -m src.compare                          # paper against backtest, once, at 8 clean weeks
 ```
 
 Heavy jobs run in the background, capped so that a job that grows too large dies alone instead of
@@ -80,6 +81,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/trend.py` | H7: portfolio momentum, its volatility-scaled weights, and the runs that test it |
 | `src/composite.py` | H8: funding, relative momentum and low volatility in one score, and its runs |
 | `src/paper.py` | Paper trading of the random control book on live public prices |
+| `src/compare.py` | PAPER §3: the control's log against the backtest, evaluated once |
 | `src/stats.py` | Calendar-block bootstrap, FDR, Sharpe/Sortino/Calmar, PSR and DSR |
 | `src/registry.py` | Append-only `research/trials.jsonl`; hold-out access, once per family |
 | `tests/` | pytest; `tests/causality.py` holds the future-invariance check every feature needs |

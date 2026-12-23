@@ -79,6 +79,7 @@ Public prices only, with no keys and no orders. Repeating the command within a U
 ```bash
 uv run python -m src.paper update     # `systemd/` holds a user timer for it
 uv run python -m src.paper status
+uv run python -m src.compare          # against the backtest, once there are 8 clean weeks
 ```
 
 ## License

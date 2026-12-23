@@ -129,7 +129,25 @@ Differences from the backtest that are known in advance:
 - **Funding** is charged on the notional at the previous observation, as the backtest does with the
   day's open. Over a long gap that is less exact.
 - **Ranking a month late** misses contracts that Binance removed from its listing in the meantime.
-- **The comparison of §3 has no code yet.** It needs clean weeks and the archives that cover them.
+
+**The comparison of §3** is `src/compare.py`, written on 23 December 2026, before any week had ended.
+It only counts until there are 8 clean weeks, and it is logged as `PAPER.control_comparison`, once.
+Where §3 leaves room, it reads it as follows:
+
+- A week runs from one rebalance to the next, so it needs 8 marks on time: the last one closes its
+  seventh day. It must trade the rebalance due at its start.
+- Weeks count from the rebalance of 24 December 2026, the first since the timer started. A fix moves
+  that date in the code.
+- The first 8 clean weeks are used, whenever the command is run, and the share of clean weeks is taken
+  up to the end of the eighth.
+- The funding check compares the totals of both books. The backtest's total absolute funding adds the
+  absolute value of the whole book's funding each day, which is stricter than adding it by position.
+- The replay starts at the first observation, so that each clean week inherits the positions recorded
+  before it. A late rebalance trades there at the open of its day, outside the clean weeks.
+
+It refuses to run while an archive is missing, and lists the files. They come from
+`src.binance klines/1d --symbols ...`, `src.binance fundingRate --symbols ...` and
+`src.hyperliquid ctx --first 2026-12-23 --last ...`, which needs the AWS CLI.
 
 ## 7. Drawdown limits of the control
 
