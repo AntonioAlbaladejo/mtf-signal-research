@@ -1,5 +1,5 @@
 import subprocess
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import polars as pl
 import pytest
@@ -27,8 +27,9 @@ def test_registry_appends_and_stamps_the_config(tmp_path, monkeypatch):
     monkeypatch.setattr(registry, "TRIALS", tmp_path / "trials.jsonl")
     a = registry.log("trial", "H1.a", {"tf": "1h", "k": 2}, {"p": 0.2})
     b = registry.log("trial", "H1.a", {"k": 2, "tf": "1h"}, {"p": 0.3})
+    registry.log("validation", "H1.a", {"start": datetime(2020, 7, 1)}, {"p": 0.4})  # dates too
     assert a["config_hash"] == b["config_hash"]  # key order does not matter
-    assert [r["results"]["p"] for r in registry.records()] == [0.2, 0.3]
+    assert [r["results"]["p"] for r in registry.records()] == [0.2, 0.3, 0.4]
 
 
 def test_only_code_changes_make_a_run_dirty(tmp_path, monkeypatch):

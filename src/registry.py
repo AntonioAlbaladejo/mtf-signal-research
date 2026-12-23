@@ -24,7 +24,9 @@ def log(kind: str, hypothesis: str, config: dict, results: dict | None = None) -
         "at": datetime.now(UTC).isoformat(timespec="seconds"),
         "kind": kind,
         "hypothesis": hypothesis,
-        "config_hash": hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest()[:12],
+        "config_hash": hashlib.sha256(
+            json.dumps(config, sort_keys=True, default=str).encode()
+        ).hexdigest()[:12],
         "config": config,
         "code": _git("rev-parse", "--short", "HEAD"),
         # the registry itself changes with every run, so it does not make the next one dirty
