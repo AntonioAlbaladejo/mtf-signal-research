@@ -492,3 +492,95 @@ be positive. Six months make this a check of sign, not of significance.
 **Causality:** the signal uses settlements before t, sizes use daily bars closed by t, fills are at
 the open of the bar starting at t, and the universe is point in time. The future-invariance test is
 applied to the signal and to the book.
+
+---
+
+## H6.b: Cross-sectional funding carry, with a corrected test
+
+**Status:** pre-registered (23 December 2026). Not run.
+
+**Family D,** a variant of H6. **Strategy trial number 1.** H6 did not run, because its validation
+failed: the probabilistic Sharpe ratio rejected 9.0 % of 200 random books at p < 0.05, against a
+limit of 8 % ([RESULTS.md](RESULTS.md)). H6.b tests the same strategy with that test corrected.
+The returns of the strategy have never been computed, so H6 does not count as a strategy trial.
+
+**What was seen before this entry:** the returns of random books only, those of the failed
+validation, of its 2,000-book diagnosis, of the paper-trading control and of one rehearsal of the
+code. The corrections below come from that diagnosis. The H6 signal has never been combined with a return.
+
+**Null hypothesis:** the mean net daily return of the book is zero or negative.
+
+**Metric:** the annualised Sharpe ratio of net daily returns (PROTOCOL §8).
+
+**Rule:** the universe, period, signal, book, sizes, rebalance, fills and costs of H6, unchanged,
+except for change 2. In short: every 7 days, short the half of the point-in-time top 30 with the
+highest 7-day funding and long the other half, at equal risk and a gross notional of 1.
+
+**Changes from H6:**
+
+1. **The Sharpe ratio test allows for autocorrelation.** With T daily returns, SR their per-day
+   Sharpe ratio, g3 their skewness and g4 their kurtosis, the statistic is
+
+   z = SR · √(T − 1) / √(1 − g3·SR + (g4 − 1)/4 · SR²) / √max(1, RV28)
+
+   where RV28 is the variance of the sums over consecutive, non-overlapping 28-day blocks, counted
+   from the first day and dropping the incomplete last one, divided by 28 times the variance of the
+   daily returns. Both are sample variances (n − 1). The correction can only make the test
+   stricter.
+2. **The settlement at t belongs to the position held before t.** Binance settlement times are
+   rounded to the nearest hour. A position opened at a rebalance t neither pays nor receives the
+   settlement at t; the one held until t does. Hyperliquid's funding already works that way.
+3. **A stricter validation,** with 2,000 books, a limit of 6 % and new seeds (below).
+
+**The deflation, for this entry and those that refer to it.** For the strategy trial number N, the
+Deflated Sharpe Ratio is Φ(z − E(N)), where E(N) is the expected maximum of N independent standard
+normal draws in the approximation of Bailey & López de Prado that `src/stats.py` uses: E(1) = 0,
+E(2) = 0.52 and E(3) = 0.85. This sets the variance of the Sharpe ratio across trials to its
+sampling variance without skill, because two or three trials are too few to estimate it. The
+number of each trial is fixed in its entry, and stays the same if an earlier one fails its
+validation and does not run.
+
+**Criterion:** a single strategy, so no FDR. H6.b is confirmed if all of the following hold.
+
+1. The Deflated Sharpe Ratio of the net daily returns, as defined above with N = 1, exceeds 0.95:
+   z above 1.645.
+2. The calendar-month block bootstrap of the mean net daily return gives a one-sided p-value below
+   0.05 (2,000 resamples, seed 0).
+3. At least 100 position changes, and a maximum drawdown no larger than twice the annualised
+   volatility of the net daily returns.
+4. Stability (PROTOCOL §7, portfolio strategies): a positive net mean in at least 2/3 of the
+   complete years (2021-2025); with each symbol removed from the universe in turn; and in each
+   liquidity half, ranks 1-15 and 16-30, each half sorting its own sides.
+
+**Validation before the test:** the random books of H6, whose sides follow an AR(1) score per
+symbol calibrated to change side as often as the strategy, but 2,000 of them. Seeds: 20 for the
+calibration, 21 for the scores and 2,100,000 plus the book's index for the bootstrap. All of the
+following must hold:
+
+- the gross mean daily return, averaged over the books, lies within two standard errors of zero;
+- p = 1 − Φ(z), on the gross returns of each book, is below 0.05 in at most 6 % of them;
+- the p-value of criterion 2, on the same returns, is below 0.05 in at most 6 % of them.
+
+The limit is two standard errors above 5 %. The uncorrected test, which rejected 7.4 % of the
+diagnosis books, would have passed the former limit of 8 % with this many books. If the validation
+fails, H6.b does not run and the failure is reported.
+
+**Power:** a book that earned half the median or the mean funding gap and nothing else, before
+costs, would have a Sharpe ratio of 0.74 or 1.31 (H6). With RV28 at the 1.22 of the diagnosis, it
+would pass criterion 1 with a probability of 48 % or 88 %, against 55 % and 93 % in H6. A strategy
+needs a true Sharpe ratio of about 1.13 to pass it with a probability of 80 %. A rejection would
+therefore exclude a large advantage, not a small one.
+
+**Reported as well,** deciding nothing: everything H6 lists, and the standard descriptions.
+
+- **Three best months:** the total net return, the sum of its three best calendar months and the
+  total without them.
+- **Stability over time:** net return and Sharpe ratio by year, in three equal parts of the period,
+  and before and after 2023-05-20.
+- **Tradable coins only:** the result from 2023-05-20 with the universe restricted at each
+  rebalance to the symbols then listed on Hyperliquid, which form their own sides.
+
+**Hold-out:** if H6.b is confirmed, the strategy runs once on the hold-out, where its net mean must
+be positive. This is the single access of H6 and its variants.
+
+**Causality:** as in H6. The future-invariance test is applied to the signal and to the book.
