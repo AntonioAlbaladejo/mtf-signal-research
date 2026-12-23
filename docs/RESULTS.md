@@ -444,6 +444,46 @@ one year. The test needs a true Sharpe ratio of about 1.13 to pass criterion 1 w
 
 ---
 
+## H7: Portfolio time-series momentum
+
+**Validation run:** 23 December 2026, commit `017c52e`, clean tree. The hold-out was not opened.
+
+**Verdict: not run, because its validation failed.** The entry requires each of its two significance
+tests, applied to the gross returns of 2,000 random books, to give p < 0.05 in at most 6 % of them.
+Both exceed it. H7 therefore has no result, neither for nor against. The returns of its strategy
+were never examined: from the real signals only weights, turnover and trading costs were read, and
+they match the figures in the entry. It keeps its number, so H8 is still strategy trial 3.
+
+| Check on 2,000 random books | Result | Required | |
+|---|---|---|---|
+| Gross mean daily return | +0.09 bps, 1.44 standard errors from zero | within 2 | pass |
+| Costs, funding included | 0.45 bps a day | reported | |
+| p < 0.05, corrected Sharpe ratio | **7.5 %** (149 books) | at most 6 % | **fail** |
+| p < 0.05, month block bootstrap | **8.2 %** (163 books) | at most 6 % | **fail** |
+
+**The diagnosis.** A second set of 2,000 random books, with new seeds and logged as
+`H7.random_books_diagnosis`, separates a defect from an unlucky draw:
+
+- **The tests are too lenient for this kind of book.** The new books are rejected 6.2 % and 6.6 % of
+  the time, and in the opposite tail, by the same tests on returns with their sign changed, 7.9 % and
+  8.8 %. Opposite signals give exactly opposite books, so both tails estimate the same rate: about
+  7 %, not 5 %. The new set would have failed too.
+- **The book itself is not biased.** That symmetry, checked on the code, makes the expected gross
+  return of the random books zero. Their mean is 1.44 standard errors above it in the first set and
+  2.17 below it in the second, which would have failed the check on the mean by chance.
+- **The standard errors are too small.** Across books, the variance of the mean return is 1.35 times
+  what independent days would give. The 28-day variance ratio sees 1.11 of it, and the month
+  bootstrap underestimates the spread of the mean by about 12 %.
+- **The likely cause is persistence beyond a month.** Signals over 84 and 168 days hold similar
+  positions for months, while both tests treat periods of about a month as independent. The variance
+  ratio grows with the block: 1.02, 1.11, 1.16 and 1.29 over 7, 28, 84 and 168 days. With the
+  average 168-day ratio, the Sharpe ratio test rejects 4.6 %.
+
+The random books of H6.b, which change side more often, did not show this clearly: they were
+rejected 6.0 % and 5.7 % of the time. Any fix is a new variant, pre-registered before it runs.
+
+---
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The

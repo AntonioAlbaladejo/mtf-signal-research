@@ -7,7 +7,8 @@ backtest.
 **Status:** phases 1 (data) and 2 (engine) complete; phase 3 (hypotheses) in progress. Classical
 technical analysis (H1-H3) and time-series momentum (H4) have been tested and rejected before the
 hold-out ([RESULTS.md](docs/RESULTS.md)). So has cross-sectional funding carry (H6.b): almost all
-of its return came from 2021. Portfolio momentum (H7) and a composite (H8) are pre-registered.
+of its return came from 2021. Portfolio momentum (H7) has not run: its significance tests failed
+their validation on random books. A composite (H8) is pre-registered.
 There is **no claim of profitability**. Profitability is a hypothesis under test. If nothing beats
 a cost-adjusted random baseline, that is the result, and it will be documented as such.
 

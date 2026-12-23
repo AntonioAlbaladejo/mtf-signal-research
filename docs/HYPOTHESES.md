@@ -589,7 +589,7 @@ be positive. This is the single access of H6 and its variants.
 
 ## H7: Portfolio time-series momentum
 
-**Status:** pre-registered (23 December 2026). Not run.
+**Status:** not run, since its validation failed (23 December 2026; [RESULTS.md](RESULTS.md)).
 
 **Family B. Strategy trial number 2,** whether or not H6.b runs.
 
