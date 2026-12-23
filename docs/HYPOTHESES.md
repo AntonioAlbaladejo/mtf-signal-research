@@ -497,7 +497,7 @@ applied to the signal and to the book.
 
 ## H6.b: Cross-sectional funding carry, with a corrected test
 
-**Status:** pre-registered (23 December 2026). Not run.
+**Status:** rejected before the hold-out (23 December 2026; [RESULTS.md](RESULTS.md)).
 
 **Family D,** a variant of H6. **Strategy trial number 1.** H6 did not run, because its validation
 failed: the probabilistic Sharpe ratio rejected 9.0 % of 200 random books at p < 0.05, against a

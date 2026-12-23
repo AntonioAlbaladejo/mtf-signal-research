@@ -354,7 +354,93 @@ rebalance a few milliseconds after the hour, and the simulator credits those to 
 that same instant. The signal and Hyperliquid's funding both leave the settlement at t out of a
 position opened at t.
 
-Any fix is a new variant, pre-registered before it runs (HYPOTHESES.md, H6).
+Any fix is a new variant, pre-registered before it runs (HYPOTHESES.md, H6). H6.b, below, is that
+variant.
+
+---
+
+## H6.b: Cross-sectional funding carry, with a corrected test
+
+**Run:** 23 December 2026, commit `66b5574`, clean tree, strategy trial number 1. Its validation ran
+first, on `9d7e3d0`. The hold-out was not opened.
+
+**Verdict: rejected.** The book earned 18.6 % a year net on its fixed capital, with a Sharpe ratio
+of 1.02, but it fails three of the registered conditions. Almost all of that return comes from 2021.
+
+**Validation, passed at the limit.** On the gross returns of 2,000 random books:
+
+| Check | Result | Required | |
+|---|---|---|---|
+| Gross mean daily return | +0.07 bps, 1.47 standard errors from zero | within 2 | pass |
+| p < 0.05, corrected Sharpe ratio | 6.0 % (120 books) | at most 6 % | pass |
+| p < 0.05, month block bootstrap | 5.7 % (113 books) | at most 6 % | pass |
+
+One more rejection would have failed it. The true rate of the corrected test may be slightly above
+5 %, which would favour the strategy, so it does not weaken the rejection below.
+
+**The test,** 2,098 days from 2 July 2020 to 30 March 2026:
+
+| Criterion | Result | Required | |
+|---|---|---|---|
+| 1. Deflated Sharpe ratio (N = 1) | **0.937** (z = 1.53) | above 0.95 | **fail** |
+| 2. Month block bootstrap, one-sided p | 0.041 | below 0.05 | pass |
+| 3. Position changes | 3,409 | at least 100 | pass |
+| 3. Maximum drawdown | **42.3 %** | at most 36.4 % (twice the 18.2 % volatility) | **fail** |
+| 4. Complete years with a positive mean | **3 of 5** | at least 2/3 | **fail** |
+| 4. Without each symbol in turn | positive in all; lowest 15.5 % a year, without BNB | all positive | pass |
+| 4. Liquidity halves, ranks 1-15 and 16-30 | +21.4 % and +28.3 % a year | both positive | pass |
+
+**The correction of the Sharpe ratio test decided criterion 1, not the verdict.** The variance of the
+strategy's 28-day returns is 2.51 times what independent days would give, against 1.22 for random
+books: its gains and losses come in long runs. Without the correction z would be 2.42 and criterion
+1 would pass. The drawdown and the years would still reject the strategy.
+
+**Where the return comes from,** as a share of capital per year:
+
+| | Whole period | From 2023-05-20 |
+|---|---|---|
+| Price, long leg | +26.2 % | +0.4 % |
+| Price, short leg | −11.1 % | +0.6 % |
+| Funding collected | +6.1 % | +4.4 % |
+| Fees | −1.6 % | −1.7 % |
+| Slippage | −0.9 % | −0.9 % |
+| **Net** | **+18.6 %** | **+2.8 %** |
+| Sharpe ratio | 1.02 | 0.17 |
+
+The carry itself is small: 6.1 % a year, against the 11 % to 19 % that the power calculation
+took from the funding gap. Most of the result is price, and since costs are measured rather than
+approximated the net return is close to zero.
+
+**Descriptions that decide nothing:**
+
+| Period | Net per year | Sharpe ratio |
+|---|---|---|
+| 2020 (from July) | −3.7 % | −0.24 |
+| 2021 | +104.1 % | 3.85 |
+| 2022 | −10.8 % | −0.83 |
+| 2023 | +3.7 % | 0.28 |
+| 2024 | +41.0 % | 2.64 |
+| 2025 | −24.2 % | −1.26 |
+| 2026 (to March) | −20.8 % | −1.19 |
+| First third, from 2020-07-02 | +49.4 % | 2.22 |
+| Second third, from 2022-06-02 | +3.9 % | 0.28 |
+| Last third, from 2024-05-01 | +2.6 % | 0.15 |
+| Before 2023-05-20 | +34.4 % | 1.77 |
+
+- **Three best months:** October, February and April 2021 add 68.6 points of the total of 107.1. The
+  other months leave 38.5.
+- **One year:** 2021 makes 97 % of the total. The rest of the period adds up to about 3 points.
+- **Tradable coins only,** from 25 May 2023, with 25.6 members on average: +13.4 % a year and a
+  Sharpe ratio of 0.92, more than the +2.8 % of the full universe. Three months make 34.6 of its
+  38.2 points. It covers under three years, was not a criterion, and does not rescue the result.
+- **Book:** it trades 36.6 times its capital a year, its net notional averages +3.6 %, and its
+  correlation with Bitcoin is 0.06. Sortino 1.51, Calmar 0.44.
+- **Largest contributions,** in points of the total: SOL +27.7, BNB +23.6, FIL +19.5, SHIB +14.5 and
+  BTC +12.7; MYX −21.5, LUNA −12.5, ETH −9.6, XRP −9.3 and DOGE −8.0.
+
+**What the rejection means.** The advantage is not established, and what there was is concentrated in
+one year. The test needs a true Sharpe ratio of about 1.13 to pass criterion 1 with a probability of
+80 %, so a smaller and steadier carry is not excluded.
 
 ---
 
