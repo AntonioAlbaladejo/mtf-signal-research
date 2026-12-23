@@ -47,9 +47,17 @@ def records() -> list[dict]:
     return [json.loads(line) for line in TRIALS.read_text().splitlines()] if TRIALS.exists() else []
 
 
-def unseal(hypothesis: str, reason: str) -> None:
-    """Record a hold-out access; a family (H1, H2...) gets exactly one, accidental ones included."""
+def unseal(hypothesis: str, reason: str, sample: str = "crypto") -> None:
+    """Record a hold-out access; a family (H1, H2...) gets exactly one, accidental ones included.
+
+    Each sample has its own hold-out, counted apart (INDICES §4).
+    """
     family = hypothesis.split(".")[0]
-    if any(r["kind"] == "holdout" and r["hypothesis"].split(".")[0] == family for r in records()):
-        raise PermissionError(f"the hold-out was already opened for family {family}")
-    log("holdout", hypothesis, {"reason": reason})
+    for r in records():
+        if (
+            r["kind"] == "holdout"
+            and r["hypothesis"].split(".")[0] == family
+            and r["config"].get("sample", "crypto") == sample
+        ):
+            raise PermissionError(f"the {sample} hold-out was already opened for family {family}")
+    log("holdout", hypothesis, {"reason": reason, "sample": sample})
