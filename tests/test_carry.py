@@ -6,7 +6,7 @@ import polars as pl
 import pytest
 
 from src.backtest import book
-from src.carry import ar_scores, candidates, carry, days, flips, rebalances, sides
+from src.carry import ar_scores, best_months, candidates, carry, days, flips, rebalances, sides
 from src.costs import TAKER
 from tests.test_bars import walk
 
@@ -168,3 +168,11 @@ def test_h6_targets_are_causal():
         )
         got = targets(d, f).filter(pl.col("open_time") <= cut)
         assert got.equals(expected.filter(pl.col("open_time") <= cut)), cut
+
+
+def test_best_months_split_the_total():
+    days = [datetime(2024, m, d, tzinfo=UTC) for m in (1, 2, 3, 4) for d in (1, 2)]
+    r = pl.DataFrame({"open_time": days, "net": [1.0, 1.0, -3.0, 0.0, 2.0, 2.0, 0.5, 0.5]})
+    b = best_months(r)
+    assert [m["month"] for m in b["months"]] == ["2024-03", "2024-01", "2024-04"]
+    assert (b["sum"], b["total"], b["without"]) == (7.0, 4.0, -3.0)

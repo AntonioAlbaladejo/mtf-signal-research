@@ -276,11 +276,20 @@ def h6() -> None:
     print({k: v for k, v in results.items() if k != "stability"}, stability["halves"])
 
 
+def best_months(r: pl.DataFrame, n: int = 3) -> dict:
+    """The net return's `n` best calendar months: their sum, and the total with and without."""
+    m = r.group_by(month=pl.col("open_time").dt.strftime("%Y-%m")).agg(pl.col("net").sum())
+    best, total = m.top_k(n, by="net").sort("net", descending=True), float(m["net"].sum())
+    top = float(best["net"].sum())
+    return {"months": best.to_dicts(), "sum": top, "total": total, "without": total - top}
+
+
 def describe(
     rows: pl.DataFrame, r: pl.DataFrame, targets: pl.DataFrame, daily: pl.DataFrame
 ) -> dict:
     """What H6 reports without deciding anything: components, the Hyperliquid period, turnover,
-    net notional, correlation with Bitcoin, other ratios and the largest contributions."""
+    net notional, correlation with Bitcoin, other ratios, the largest contributions and how much
+    of the return the three best months make."""
 
     def annual(frame: pl.DataFrame) -> dict:
         means = frame.select(pl.col(COMPONENTS).mean() * 365).row(0, named=True)
@@ -298,6 +307,7 @@ def describe(
         "btc_correlation": r.join(btc, on="open_time").select(pl.corr("net", "btc")).item(),
         "sortino": sortino(net),
         "calmar": calmar(net),
+        "best_months": best_months(r),
         "largest": by_symbol.head(5).to_dicts() + by_symbol.tail(5).to_dicts(),
         "btc_eth": by_symbol.filter(pl.col("symbol").is_in(["BTCUSDT", "ETHUSDT"])).to_dicts(),
     }
