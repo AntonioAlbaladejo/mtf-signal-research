@@ -186,3 +186,67 @@ The research dataset was frozen on **2026-10-18**: Binance monthly archives up t
 The hold-out runs from **2026-04-01 to 2026-09-30** and is sealed. `src.data.scan()` serves it
 only with `unseal_for=<hypothesis>`, which logs the access in the trial registry and refuses a
 second one for the same family (PROTOCOL §3). Data published after the freeze is forward data.
+
+## 7. Equity indices
+
+The series, their licences and what may be published are fixed in [INDICES.md](INDICES.md) §2.
+`src.indices` stores each download as a dated copy in `data/indices/<date>/`: the six files as
+published plus a manifest with source, time, rows and SHA-256. An existing date is refused, and a file
+that changed after its download is not read.
+
+**Frozen copy: 2026-12-23.** The code pins it by the SHA-256 of its manifest. The library publishes no
+checksums and rebuilds its history every month, so a download made on another day is not the same
+dataset. Reproducing the results from one means pinning it in `src/indices.py` and saying so.
+
+Measured on 23 December 2026 with `uv run python -m src.indices quality`, which prints dates, counts and
+agreement between sources, never a mean or cumulative return:
+
+| Check | United States | Europe | Japan | Asia Pacific ex Japan |
+|---|---|---|---|---|
+| Coverage | 1926-07-01 to 2026-10-30 | 1990-07-02 to 2026-10-30 | same | same |
+| Sessions | 26,360 | 9,480 | 9,480 | 9,480 |
+| Duplicates, dates out of order, missing codes | 0 | 0 | 0 | 0 |
+| Sessions per complete year | 226 to 302 | 260 to 262 | 260 to 262 | 260 to 262 |
+| Closures of more than three days | 9 | 0 | 0 | 0 |
+| Days with a return of exactly zero | 162 | 54 | 47 | 54 |
+| Isolated jumps, over 10 times the typical move around them | 22 | 8 | 5 | 7 |
+| of them, undone the next day | 0 | 0 | 2 | 0 |
+
+- **US calendar.** Saturdays are sessions until 24 May 1952 (1,158 of them). The nine closures include
+  the bank holiday of March 1933, September 2001 and the storm of October 2012. The year with 226
+  sessions is 1968, when the exchange closed on Wednesdays for months.
+- **The regions have no calendar of their own.** Their files hold every weekday, holidays included, which
+  is why no year has fewer than 260 rows. On a local holiday the return should be only the currency's
+  move. A lookback counted in sessions therefore spans less time than in the
+  US, by about 4 %. A rule for both should count months or say which it uses.
+- **Jumps.** None in the US is undone the next day, which is how a misprinted level would look. The two in
+  Japan, 15 March 2011 and 7 April 2025, are days of known market falls and rebounds.
+- **The bill is coarse.** RF is published with two decimals of a percent per day, so its annual rate
+  can be off by up to 1.3 points either way. The regional files round some months differently: 346
+  days, in 17 months, differ from the US file by one step. The excess return, Mkt-RF, is published
+  separately and is the only series that gains and costs are measured on (INDICES §3), so this does not
+  affect it. Do not build absolute total returns from the RF column without saying this.
+
+**Against a second source,** inside the research period only:
+
+| Check | Result |
+|---|---|
+| US market against FRED `SP500`, 2016-12-27 to 2026-03-31: sessions in only one of them | 0 |
+| Correlation of daily returns | 0.996 |
+| Standard deviation of the difference, annualised | 1.8 % |
+| Days more than 1 % apart | 0 |
+| Dividends: mean excess of the total return over the price index | 1.7 % a year, standard error 0.6 |
+| RF against FRED `DTB3`, monthly, 1954-01 to 2026-03: correlation | 0.965 |
+| Median gap, RF minus `DTB3` | −0.19 points a year |
+| 95 % of months are closer than | 1.7 points a year |
+
+- **Dividends are in.** The excess has the size of a dividend yield. It also contains the return of the
+  firms outside the S&P 500, so it is a check of presence, not a measurement of the yield.
+- **The bill's gap** is mostly rounding, plus the difference between one and three months of maturity. It
+  is widest in the 1980s, when rates were high and moved fast.
+- **Not checked:** the US market before December 2016 and the regions have no second source here. FRED
+  serves only the last ten years of the index, so later copies will not reach further back.
+
+**Sealed parts.** `research()` serves the United States up to 2026-03-31 and nothing else. `holdout()`
+serves the three regions together, once per hypothesis family, and logs it; it is counted apart from
+the crypto hold-out. US data from April 2026 has no loader.

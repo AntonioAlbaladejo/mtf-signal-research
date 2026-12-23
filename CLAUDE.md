@@ -29,6 +29,8 @@ uv run python -m src.hyperliquid gap                  # venue price gap (needs t
 uv run python -m src.hyperliquid ctx                  # Hyperliquid costs by hour and minute
 uv run python -m src.bars                             # 15m/1h/4h/1d bars, checked vs native 1d
 uv run python -m src.costs                            # Binance -> Hyperliquid symbol mapping
+uv run python -m src.indices download                 # equity indices, a dated copy never overwritten
+uv run python -m src.indices quality                  # index checks; prints no mean return
 uv run python -m src.events candidates 1h             # event-study candidates per timeframe
 uv run python -m src.events random 1h                 # validation: random events show no effect
 uv run python -m src.backtest random                  # validation: random entries lose ~costs
@@ -70,6 +72,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/universe.py` | Point-in-time top-10 universe, and the top 30 for H6 |
 | `src/quality.py` | Structural data checks |
 | `src/hyperliquid.py` | Hyperliquid archive: L2 snapshots, asset contexts per hour and minute |
+| `src/indices.py` | Equity index snapshots, their quality checks, and the only loaders for them |
 | `src/bars.py` | Multi-timeframe bars from 1m, and `asof()`, the only way to join timeframes |
 | `src/indicators.py` | Causal EMA, Wilder average, ATR, RSI with warm-up |
 | `src/regime.py` | R0, the pre-registered regime |
@@ -86,8 +89,9 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/registry.py` | Append-only `research/trials.jsonl`; hold-out access, once per family |
 | `tests/` | pytest; `tests/causality.py` holds the future-invariance check every feature needs |
 
-`data/` is generated and never committed. `data/paper/` is the exception to the first half: it is the
-record of what each run saw and cannot be regenerated, so never delete or edit it.
+`data/` is generated and never committed. `data/paper/` and `data/indices/` are the exception to the
+first half: they record what each run or download saw and cannot be regenerated, so never delete or
+edit them.
 
 ## Non-negotiable research rules
 
