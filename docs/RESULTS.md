@@ -316,6 +316,48 @@ and full R0 cell in H4.1 (PROTOCOL §5). Effects are in ATR units of the event's
 
 ---
 
+## H6: Cross-sectional funding carry
+
+**Validation run:** 23 December 2026, commit `0895643`, clean tree. The hold-out was not opened.
+
+**Verdict: not run, because its validation failed.** The entry requires each of its two significance
+tests, applied to the gross returns of 200 random books, to give p < 0.05 in at most 8 % of them.
+The probabilistic Sharpe ratio (criterion 1) did so in 9 %. H6 therefore has no result, neither
+for nor against. Its strategy was never computed.
+
+| Check on 200 random books | Result | Required | |
+|---|---|---|---|
+| Gross mean daily return | +0.07 bps, 0.46 standard errors from zero | within 2 | pass |
+| Costs, funding included | 0.71 bps a day | reported | |
+| p < 0.05, month block bootstrap | 5.0 % | at most 8 % | pass |
+| p < 0.05, probabilistic Sharpe ratio | **9.0 %** | at most 8 % | **fail** |
+
+**The cause.** A second set of 2,000 random books, with new seeds and logged as
+`H6.random_books_diagnosis`, separates a defect from an unlucky draw:
+
+- The probabilistic Sharpe ratio rejects 7.4 % of them (standard error 0.6), and the bootstrap
+  4.7 %. The first is miscalibrated; the second is not.
+- The probabilistic Sharpe ratio takes daily returns as independent. A book keeps most of its
+  positions for weeks, and the variance of its 28-day returns is 1.22 times what independent days
+  would give. Its standard error is therefore about 10 % too small (√1.22 = 1.105), which matches
+  the spread of the t-statistics across books, 1.11 instead of 1.
+- With each book's standard error scaled by its own 28-day variance ratio, the rejections fall to
+  5.2 %.
+- Chance decided only on which side of the limit the run fell: of the ten batches of 200 among the
+  2,000 books, four exceed 8 %.
+
+The book and its costs behave as they should. What fails is one of the two tests, in the direction
+that makes discoveries too easy.
+
+**Also found,** and to be settled by any variant: Binance stamps about half of its settlements at a
+rebalance a few milliseconds after the hour, and the simulator credits those to positions opened at
+that same instant. The signal and Hyperliquid's funding both leave the settlement at t out of a
+position opened at t.
+
+Any fix is a new variant, pre-registered before it runs (HYPOTHESES.md, H6).
+
+---
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The

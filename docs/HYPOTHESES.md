@@ -386,7 +386,7 @@ what that measurement revealed about the outcome.
 
 ## H6: Cross-sectional funding carry
 
-**Status:** pre-registered (2 November 2026).
+**Status:** not run, since its validation failed (23 December 2026; [RESULTS.md](RESULTS.md)).
 
 **Family D** (FOUNDATIONS §4) asks whether derivatives positioning (funding rates, basis and open
 interest) predicts returns. The event studies of families A and B could detect only effects larger
