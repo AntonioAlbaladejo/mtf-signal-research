@@ -705,3 +705,124 @@ positive. Six months make this a check of sign, not of significance.
 **Causality:** signals, sizes and the scale use daily bars closed by t, fills are at the open of the
 bar starting at t, and the universe is point in time. The future-invariance test is applied to the
 signal, to the scale and to the book.
+
+---
+
+## H8: Composite relative value
+
+**Status:** pre-registered (23 December 2026). Not run.
+
+**Families D, E and F** (FOUNDATIONS §4). **Strategy trial number 3,** whether or not H6.b and H7
+run.
+
+**Its composition is fixed before any of its parts is tested.** One of its three signals is the
+funding of H6.b, and this entry is published before H6.b runs. The signals, their signs and their
+equal weights do not change with what H6.b or H7 show.
+
+**Rationale:** three separate reasons why one coin may earn more than another, in a single test.
+
+1. **Funding.** A high funding rate marks crowded leveraged longs (Schmeling, Schrimpf & Todorov,
+   2023; see H6).
+2. **Relative momentum.** Liu, Tsyvinski & Wu (2022) find that three factors, the crypto market,
+   size and momentum, capture the cross-section of cryptocurrency returns.
+3. **Low volatility.** Investors who cannot use leverage may overpay for risky assets instead
+   (Frazzini & Pedersen, 2014, whose measure of risk is beta; here it is total volatility).
+
+**Evidence against:** Han, Kang & Ryu report weak cross-sectional momentum in cryptocurrencies under
+realistic assumptions, and Burggraf & Rudolf (2021) find no significant low-volatility premium
+across 1,000 of them. For this entry only the abstracts of the studies in points 2 and 3 and in
+this paragraph were checked, so it quotes no return from them.
+
+**What earlier tests saw:** H4 measured time-series momentum over 1 and 4 weeks in the top 10, not
+the ranking of coins against each other over 21 days. No run has measured returns after any of the
+three signals ranked across coins.
+
+**Null hypothesis:** the mean net daily return of the book is zero or negative.
+
+**Metric:** the annualised Sharpe ratio of net daily returns (PROTOCOL §8).
+
+**Universe, period and rebalance:** those of H6: the point-in-time top 30, every 7 days at 00:00
+UTC counted from the Unix epoch, from July 2020 to the start of the hold-out.
+
+**Signal:** at each rebalance t, three quantities per symbol, from data up to t:
+
+- **F,** the 7-day funding of H6: the Binance rates settled from t − 7 days up to, but not
+  including, t;
+- **M,** the 21-day return, ln C[t] − ln C[t−21], on daily closes;
+- **V,** the sample standard deviation of the last 28 daily log returns.
+
+Each is ranked in ascending order among the eligible symbols, with tied values sharing their mean
+rank. The score is rank(F) − rank(M) + rank(V). It has the order of the sum of the three ranks
+scaled from 0 to 1, with M's reversed. A high score marks a coin with high funding, a poor recent
+return and high volatility.
+
+**The book:**
+
+- **Eligible:** the eligible symbols of H6 with M and V defined. All three signals are required.
+- **Sides:** eligible symbols are sorted by the score, with ties broken by symbol. The ⌊n/2⌋ highest
+  are short and the ⌊n/2⌋ lowest long; with an odd count, the middle one is not held.
+- **Size, rebalance, fills, costs and returns:** those of H6: weights proportional to
+  1/(ATR(14)/close), scaled to a gross notional of 1, with the funding rule of H6.b (its change 2).
+
+**Criterion:** a single strategy, so no FDR. H8 is confirmed if all of the following hold.
+
+1. The Deflated Sharpe Ratio of the net daily returns, as defined in H6.b with N = 3, exceeds 0.95:
+   z above 1.645 + 0.85.
+2. The calendar-month block bootstrap of the mean net daily return gives a one-sided p-value below
+   0.05 (2,000 resamples, seed 0).
+3. At least 100 position changes (a position opened, closed or reversed), and a maximum drawdown no
+   larger than twice the annualised volatility of the net daily returns.
+4. Stability (PROTOCOL §7, portfolio strategies): a positive net mean in at least 2/3 of the
+   complete years (2021-2025); with each symbol removed from the universe in turn; and in each
+   liquidity half, ranks 1-15 and 16-30. Each of these books computes its own ranks and sides.
+
+A confirmation supports the composite, not each of its signals.
+
+**Validation before the test:** 2,000 random books built as in H6, on the eligible symbols of H8,
+with the AR(1) coefficient calibrated so that they change side as often as the composite does.
+Seeds: 40 for the calibration, 41 for the scores and 4,100,000 plus the book's index for the
+bootstrap. All of the following must hold:
+
+- the gross mean daily return, averaged over the books, lies within two standard errors of zero;
+- p = 1 − Φ(z), on the gross returns of each book and before any deflation, is below 0.05 in at
+  most 6 % of them;
+- the p-value of criterion 2, on the same returns, is below 0.05 in at most 6 % of them.
+
+If the validation fails, H8 does not run and the failure is reported.
+
+**Measured before the test,** with no return conditioned on the signals:
+
+- **The signals barely overlap.** Their mean rank correlations are −0.04 (F and M), 0.06 (F and V)
+  and 0.02 (M and V). The composite takes the side that each signal alone would take in 70 % to
+  73 % of its positions.
+- **The book.** 29.0 positions; a position changes side on 21.5 % of rebalances; the net notional is
+  +0.21 on average, because calm coins get larger notionals and are mostly long.
+- **Trading costs.** A turnover of 30.2 times the capital a year, which costs 1.36 % in fees and
+  0.82 % in slippage. The funding it would pay or collect was not computed.
+- **Volatility.** Random books with the same rate of side changes have an annualised volatility of
+  16.4 % and an RV28 of 1.18.
+- **Power.** With RV28 = 1.2, criterion 1 is passed with a probability of 6 %, 37 % and 81 % for
+  true Sharpe ratios of 0.5, 1.0 and 1.5, and of 80 % for 1.52. If each signal had a Sharpe ratio
+  of 0.5 and their returns were independent, which is an assumption and not a measurement, the
+  composite would have about 0.87 and pass with a probability of 26 %. The other criteria take
+  away up to 2 points, without counting the removal of each symbol, which was not simulated. A
+  rejection would exclude a large advantage, not a small one.
+
+**Reported as well,** deciding nothing:
+
+- the three standard descriptions of H6.b: three best months, stability over time, and tradable
+  coins only;
+- a breakdown by signal: for each one, the net return of the positions on the side that it alone
+  would take, and that of the rest. No book is run on relative momentum or on low volatility
+  alone, which would be another strategy trial;
+- the correlation of daily returns with H6.b's, if it ran, since the two share a signal;
+- the net return split into the price return of each leg, funding, fees and slippage; turnover, net
+  notional, the correlation with Bitcoin's daily returns, Sortino, Calmar and the largest
+  contributions by symbol, with Bitcoin and Ether named.
+
+**Hold-out:** if H8 is confirmed, the strategy runs once on the hold-out, where its net mean must be
+positive. Six months make this a check of sign, not of significance.
+
+**Causality:** funding settles before t, returns, volatility and sizes use daily bars closed by t,
+fills are at the open of the bar starting at t, and the universe is point in time. The
+future-invariance test is applied to the three signals, to the score and to the book.
