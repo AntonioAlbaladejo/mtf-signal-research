@@ -12,18 +12,18 @@ from datetime import timedelta
 import polars as pl
 
 from src.binance import write
-from src.data import HOLDOUT_START, scan
+from src.data import scan, unsealed
 from src.hyperliquid import HL
 
 TAKER, MAKER = 0.00045, 0.00015  # base tier
 MAPPING = HL / "mapping.parquet"
 
 
-def hourly() -> pl.DataFrame:
-    """Hyperliquid per coin and hour before the hold-out, like scan(); `time` is the hour's
+def hourly(forward: bool = False) -> pl.DataFrame:
+    """Hyperliquid per coin and hour outside the hold-out, like scan(); `time` is the hour's
     start, funding settles at its end."""
     lf = pl.scan_parquet(HL / "ctx_hourly" / "*.parquet")
-    return lf.filter(pl.col("time") < HOLDOUT_START).collect()
+    return lf.filter(unsealed(forward)).collect()
 
 
 def candidates(symbol: str) -> list[tuple[str, float]]:
@@ -67,13 +67,13 @@ def match(binance: pl.DataFrame, hl: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def at_minute(fills: pl.DataFrame, mapping: pl.DataFrame) -> pl.DataFrame:
-    """Hyperliquid impact (coin, time, impact_bps) at the fills' minutes, before the hold-out.
+def at_minute(fills: pl.DataFrame, mapping: pl.DataFrame, forward: bool = False) -> pl.DataFrame:
+    """Hyperliquid impact (coin, time, impact_bps) at the fills' minutes, outside the hold-out.
 
     Reads only the days that have fills, never the whole minute archive.
     """
     keys = fills.join(mapping.select("symbol", "coin"), on="symbol").select("coin", "time")
-    keys = keys.filter(pl.col("time") < HOLDOUT_START).unique()
+    keys = keys.filter(unsealed(forward)).unique()
     days = keys["time"].dt.date().unique()
     paths = [p for d in days if (p := HL / "ctx_minute" / f"{d:%Y%m%d}.parquet").exists()]
     if not paths:

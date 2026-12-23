@@ -102,10 +102,10 @@ def test_signals_score_and_book_are_causal(daily, monkeypatch, tmp_path):
     mapping.write_parquet(tmp_path / "mapping.parquet")
     monkeypatch.setattr(costs, "MAPPING", tmp_path / "mapping.parquet")
     monkeypatch.setattr(costs, "HL", tmp_path)
-    monkeypatch.setattr(costs, "hourly", lambda: hl)
+    monkeypatch.setattr(costs, "hourly", lambda *a, **k: hl)
 
     def run(d: pl.DataFrame, f: pl.DataFrame) -> list[pl.DataFrame]:
-        monkeypatch.setattr(carry, "scan", lambda kind: f.lazy())
+        monkeypatch.setattr(carry, "scan", lambda kind, **k: f.lazy())
         every = carry.candidates(d, f, universe, times)
         cands = signals(every, closes(d)).sort("open_time", "symbol")
         targets = weights(cands).sort("open_time", "symbol")

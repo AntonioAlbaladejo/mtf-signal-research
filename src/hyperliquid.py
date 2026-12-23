@@ -9,6 +9,7 @@ for once. Needs the AWS CLI with credentials.
 
     uv run python -m src.hyperliquid gap      # writes data/hyperliquid/venue_gap.csv
     uv run python -m src.hyperliquid ctx      # writes data/hyperliquid/ctx_{hourly,minute}/
+    uv run python -m src.hyperliquid ctx --first 2026-12-23 --last 2027-02-28    # forward data
 """
 
 import argparse
@@ -162,9 +163,11 @@ def main() -> None:
     ap.add_argument("command", choices=["gap", "ctx"])
     ap.add_argument("--coins", nargs="+", default=["BTC", "ETH", "SOL"])
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--first", type=date.fromisoformat, default=CTX_FIRST, help="ctx: first day")
+    ap.add_argument("--last", type=date.fromisoformat, default=CTX_LAST, help="ctx: last day")
     a = ap.parse_args()
     if a.command == "ctx":
-        days = [CTX_FIRST + timedelta(d) for d in range((CTX_LAST - CTX_FIRST).days + 1)]
+        days = [a.first + timedelta(d) for d in range((a.last - a.first).days + 1)]
         with ThreadPoolExecutor(a.workers) as ex:
             for i, _ in enumerate(ex.map(ctx_day, days), 1):
                 if i % 100 == 0 or i == len(days):

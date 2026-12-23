@@ -183,8 +183,8 @@ def test_targets_and_book_are_causal(monkeypatch, tmp_path):
     monkeypatch.setattr(costs, "HL", tmp_path)
 
     def booked(d: pl.DataFrame, f: pl.DataFrame, h: pl.DataFrame) -> pl.DataFrame:
-        monkeypatch.setattr(costs, "hourly", lambda: h)
-        monkeypatch.setattr(module, "scan", lambda kind: f.lazy())
+        monkeypatch.setattr(costs, "hourly", lambda *a, **k: h)
+        monkeypatch.setattr(module, "scan", lambda kind, **k: f.lazy())
         rows = book(panel(d, candidates(d, f, universe, times), times), targets(d, f))
         return rows.sort("open_time", "symbol")
 

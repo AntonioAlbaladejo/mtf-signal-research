@@ -159,13 +159,23 @@ def days(daily: pl.DataFrame, cands: pl.DataFrame, times: pl.Series) -> pl.DataF
     )  # fmt: skip
 
 
-def panel(daily: pl.DataFrame, cands: pl.DataFrame, times: pl.Series) -> pl.DataFrame:
+def panel(
+    daily: pl.DataFrame,
+    cands: pl.DataFrame,
+    times: pl.Series,
+    mapping: pl.DataFrame | None = None,
+    forward: bool = False,
+) -> pl.DataFrame:
     """The book's daily bars with their costs (PROTOCOL §6): the rate a long pays each day, from
     Hyperliquid while the coin is listed there for the whole week, and slippage at each
-    rebalance's open and at the last close of a symbol that stops trading."""
+    rebalance's open and at the last close of a symbol that stops trading. The research period and
+    its mapping by default; `forward` reads the costs after the hold-out."""
     d = days(daily, cands, times)
-    hl, mapping = costs.hourly(), pl.read_parquet(costs.MAPPING)
-    binance = scan("fundingRate").select("symbol", "time", "funding_rate").collect()
+    hl = costs.hourly(forward)
+    mapping = pl.read_parquet(costs.MAPPING) if mapping is None else mapping
+    binance = (
+        scan("fundingRate", forward=forward).select("symbol", "time", "funding_rate").collect()
+    )
     held = d.select(
         "symbol",
         direction=pl.lit(1),
@@ -177,7 +187,7 @@ def panel(daily: pl.DataFrame, cands: pl.DataFrame, times: pl.Series) -> pl.Data
     rate = costs.funding(held, hl, mapping, binance, span=("week_start", "week_end"))
     opens = d.filter(pl.col("open_time").is_in(times.implode())).select("symbol", time="open_time")
     exits = d.filter("last").select("symbol", time=pl.col("open_time") + DAY)
-    minute = costs.at_minute(pl.concat([opens, exits]), mapping)
+    minute = costs.at_minute(pl.concat([opens, exits]), mapping, forward)
     slip_open = opens.select(
         "symbol", open_time="time", slip_open=costs.slippage(opens, hl, mapping, minute)
     )

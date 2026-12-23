@@ -118,8 +118,8 @@ def test_signal_scale_and_book_are_causal(daily, monkeypatch, tmp_path):
     mapping.write_parquet(tmp_path / "mapping.parquet")
     monkeypatch.setattr(costs, "MAPPING", tmp_path / "mapping.parquet")
     monkeypatch.setattr(costs, "HL", tmp_path)
-    monkeypatch.setattr(costs, "hourly", lambda: hl)
-    monkeypatch.setattr(carry, "scan", lambda kind: funding.lazy())
+    monkeypatch.setattr(costs, "hourly", lambda *a, **k: hl)
+    monkeypatch.setattr(carry, "scan", lambda kind, **k: funding.lazy())
 
     def run(d: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
         cands = carry.candidates(d, funding, universe, times)

@@ -42,14 +42,13 @@ from src.carry import (
     returns,
     sides,
 )  # fmt: skip
-from src.data import DATA
+from src.data import DATA, FORWARD
 from src.stats import max_drawdown
 from src.universe import crypto_only, monthly_top
 
 LOG = DATA / "paper" / "control.jsonl"
 HYPERLIQUID = "https://api.hyperliquid.xyz/info"
 BINANCE = "https://fapi.binance.com/fapi/v1/"
-FORWARD = datetime(2026, 10, 1, tzinfo=UTC)  # the first day after the hold-out
 ORIGIN = datetime(2026, 12, 17, tzinfo=UTC)  # the rebalance at which the scores start
 SEED, RHO = 0, 0.672  # RHO: calibrated by carry.calibrate, logged with H6.random_books
 HOUR = timedelta(hours=1)
