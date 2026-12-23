@@ -16,7 +16,10 @@ the baseline of hypotheses about trend itself without the trend component of R0,
 trend signal there, and tests the full R0 match as a separate family. **Amended 2026-11-02, before
 any portfolio strategy was tested:** §7 replaces the rule on assets for portfolio strategies, whose
 per-asset results mostly reflect market direction, with a leave-one-asset-out check and a check on
-each liquidity half of the universe.
+each liquidity half of the universe. **Amended 2026-12-23, before any index hypothesis was
+registered:** for equity indices only, [INDICES.md](INDICES.md) replaces the hold-out of §3, the
+execution delay of §4, the costs of §6, the stability rules of §7 and the annualisation of §8.
+Nothing changes for crypto.
 
 ---
 

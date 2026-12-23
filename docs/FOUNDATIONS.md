@@ -36,6 +36,7 @@ equity curve nobody can audit.
 | D-10 | **Broad research agenda, with classical TA first** | The agenda (§4) spans trend, derivatives positioning, volatility, cross-section, microstructure and ML. Classical TA goes first because it can be defined precisely, is widely used, is rarely tested against proper nulls, and exercises the whole pipeline (causality, nulls, multiple testing). |
 | D-11 | **Stack:** Python 3.12, uv, Polars, Parquet, pytest, ruff | Columnar and fast enough for several years of 1-minute data. Other libraries are added only when code needs them. |
 | D-12 | **Language:** English for everything in the repository | |
+| D-13 | **Equity indices follow crypto, under their own rules** | Decided on 23 December 2026: 5.7 years of crypto detect only large advantages, and an index has a century of history. Data, hold-out, costs and criteria are fixed in [INDICES.md](INDICES.md) before any test. The strategy count continues from crypto. |
 
 ## 3. Architecture: three layers, three questions
 

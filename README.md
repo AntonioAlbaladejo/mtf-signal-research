@@ -9,7 +9,8 @@ technical analysis (H1-H3) and time-series momentum (H4) have been tested and re
 hold-out ([RESULTS.md](docs/RESULTS.md)). So has cross-sectional funding carry (H6.b): almost all
 of its return came from 2021. Portfolio momentum (H7) has not run: its significance tests failed
 their validation on random books. A composite of funding, relative momentum and low volatility (H8)
-passed its significance tests but was rejected for its drawdown and its losing years.
+passed its significance tests but was rejected for its drawdown and its losing years. Equity indices
+come next, under rules fixed beforehand; nothing has been tested on them.
 There is **no claim of profitability**. Profitability is a hypothesis under test. If nothing beats
 a cost-adjusted random baseline, that is the result, and it will be documented as such.
 
@@ -39,6 +40,7 @@ a cost-adjusted random baseline, that is the result, and it will be documented a
 - [docs/ENGINE.md](docs/ENGINE.md): bars, regime, costs, trade simulation, event studies,
   statistics, and their validation
 - [docs/RESULTS.md](docs/RESULTS.md): the outcome of each pre-registered test
+- [docs/INDICES.md](docs/INDICES.md): rules of the equity index phase, fixed before its data and tests
 - [docs/PAPER.md](docs/PAPER.md): paper trading of a random control book, and the rule that tells a
   real change from a losing streak
 
