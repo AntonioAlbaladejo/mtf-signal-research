@@ -584,3 +584,124 @@ therefore exclude a large advantage, not a small one.
 be positive. This is the single access of H6 and its variants.
 
 **Causality:** as in H6. The future-invariance test is applied to the signal and to the book.
+
+---
+
+## H7: Portfolio time-series momentum
+
+**Status:** pre-registered (23 December 2026). Not run.
+
+**Family B. Strategy trial number 2,** whether or not H6.b runs.
+
+**Rationale:** Moskowitz, Ooi & Pedersen (2012) document that the past return of a futures contract
+predicts its own future return over horizons of up to a year, and that a portfolio diversified
+across contracts exploits it. Liu & Tsyvinski (2021) report time-series momentum in
+cryptocurrencies. Zarattini, Pagani & Barbon (2025) combine trend rules with several lookbacks and
+volatility-based sizes on Bitcoin and liquid altcoins. Han, Kang & Ryu, who study crypto momentum
+under realistic assumptions, report strong time-series momentum but warn that a t-test on mean
+returns is not enough to judge whether it is profitable. Two risks are specific to this book: it is
+exposed to the market's direction, and it may pay funding when it is long. For this entry only the
+abstracts or summaries of these studies were checked, so it quotes no figure from them.
+
+**What H4 already saw.** H7 is not a fresh look at the data.
+
+- H4 tested the sign of the past return over 1 day, 1 week and 4 weeks, on the top 10 and over
+  this same period, and was rejected in every cell. The 28-day lookback of H7 is H4's 4-week
+  lookback.
+- On daily bars, H4.0 measured with it effects of +0.010, +0.028 and +0.049 ATR over 1, 3 and 5
+  days, with p-values of 0.20, 0.21 and 0.17. Over 5 days the effect was +0.15 ATR in Bitcoin,
+  +0.14 in Ether and +0.02 in the other assets.
+- One of the three lookbacks has therefore been seen in part of the universe, with a weak positive
+  effect concentrated in two assets. No run has measured returns after 84-day or 168-day signals,
+  or after any trend signal in ranks 11-30.
+- H7 asks another question: whether a diversified book with longer lookbacks earns anything net of
+  costs. Its lookbacks were chosen knowing H4's result, so expectations should be modest.
+
+**Null hypothesis:** the mean net daily return of the book is zero or negative.
+
+**Metric:** the annualised Sharpe ratio of net daily returns (PROTOCOL §8).
+
+**Universe, period and rebalance:** those of H6: the point-in-time top 30, every 7 days at 00:00
+UTC counted from the Unix epoch, from July 2020 to the start of the hold-out.
+
+**Signal:** at each rebalance t, for L = 28, 84 and 168 daily bars, the sign of
+ln C[t] − ln C[t−L], where C[t] is the close of the daily bar closing at t. The signal s is the
+mean of the available signs, so it lies between −1 and 1. A lookback longer than the symbol's
+history is left out of the mean.
+
+**The book:**
+
+- **Eligible:** the eligible symbols of H6 whose 28-day return is defined.
+- **Raw weights:** s / (ATR(14)/close), with the ATR and the close of the daily bar closing at t. A
+  positive s is a long position, a negative one a short, and a symbol with s = 0 is not held. The
+  book is directional: nothing balances its longs and shorts.
+- **Scale:** all weights are multiplied by the same factor, the smaller of two: the one that brings
+  the predicted volatility to 20 % a year, and the one that brings the gross notional to 2. The
+  predicted volatility is the standard deviation (dividing by n), times √365, of the 90 daily
+  returns up to t of a book holding the raw weights fixed, computed with each symbol's daily log
+  returns. Days before a symbol's first return count as zero.
+- **Rebalance, fills, costs and returns:** those of H6, with the funding rule of H6.b (its change
+  2). Every position is reset to its target weight at each rebalance.
+
+**Criterion:** a single strategy, so no FDR. H7 is confirmed if all of the following hold.
+
+1. The Deflated Sharpe Ratio of the net daily returns, as defined in H6.b with N = 2, exceeds 0.95:
+   z above 1.645 + 0.52.
+2. The calendar-month block bootstrap of the mean net daily return gives a one-sided p-value below
+   0.05 (2,000 resamples, seed 0).
+3. At least 100 position changes (a position opened, closed or reversed), and a maximum drawdown no
+   larger than twice the annualised volatility of the net daily returns.
+4. Stability (PROTOCOL §7, portfolio strategies): a positive net mean in at least 2/3 of the
+   complete years (2021-2025); with each symbol removed from the universe in turn; and in each
+   liquidity half, ranks 1-15 and 16-30. Each of these books is scaled to its own 20 %.
+
+**Validation before the test:** 2,000 random books with the same calendar, universe, eligibility,
+sizes, scale, fills and costs, whose signals come from synthetic prices. In each book, every
+symbol's daily log returns are √0.53 times a factor common to all symbols plus √0.47 times a term
+of its own, all independent standard normal draws. The three signs are computed on those returns,
+and a lookback is available only where it is in the real data. The random signals thus persist,
+agree across lookbacks and move together across symbols roughly as the real ones do, without any
+link to real returns. The 0.53 is the mean pairwise correlation of the members' daily returns over
+the 90 days before each rebalance. Seeds: 31 for the synthetic returns and 3,100,000 plus the
+book's index for the bootstrap. All of the following must hold:
+
+- the gross mean daily return, averaged over the books, lies within two standard errors of zero;
+- p = 1 − Φ(z), on the gross returns of each book and before any deflation, is below 0.05 in at
+  most 6 % of them;
+- the p-value of criterion 2, on the same returns, is below 0.05 in at most 6 % of them.
+
+If the validation fails, H7 does not run and the failure is reported.
+
+**Measured before the test,** with no return conditioned on the signal:
+
+- **The book.** 29.4 eligible symbols per rebalance; a mean gross notional of 0.48 and a maximum of
+  1.46, so the cap of 2 never acts; net long at 51 % of rebalances.
+- **Trading costs.** A turnover of 18.8 times the capital a year, which costs 0.85 % in fees and
+  0.50 % in slippage. The funding it would pay or collect was not computed.
+- **Volatility.** Books with random signs realise 21 % a year, close to the 20 % targeted, with an
+  RV28 of 1.11 to 1.14.
+- **Synthetic signals.** From one rebalance to the next, the real signs flip on 21.6 %, 11.1 % and
+  7.7 % of occasions for L = 28, 84 and 168. In three synthetic draws they flipped on 23 % to 24 %,
+  12 % to 14 % and 9 % to 12 %.
+- **Power.** With RV28 = 1.2, criterion 1 is passed with a probability of 12 %, 52 % and 89 % for
+  true Sharpe ratios of 0.5, 1.0 and 1.5, and of 80 % for 1.37. The other criteria take away up to
+  4 points, without counting the removal of each symbol, which was not simulated. A rejection would
+  exclude a large advantage, not a small one.
+
+**Reported as well,** deciding nothing:
+
+- the three standard descriptions of H6.b: three best months, stability over time, and tradable
+  coins only;
+- the net return split into the price return of longs and of shorts, funding, fees and slippage;
+- the correlation of daily returns with Bitcoin's, and the results in the years in which Bitcoin
+  fell, since the book is not market neutral;
+- buy-and-hold Bitcoin at the same realised volatility (PROTOCOL §5);
+- turnover, gross and net notional, Sortino, Calmar and the largest contributions by symbol, with
+  Bitcoin and Ether named.
+
+**Hold-out:** if H7 is confirmed, the strategy runs once on the hold-out, where its net mean must be
+positive. Six months make this a check of sign, not of significance.
+
+**Causality:** signals, sizes and the scale use daily bars closed by t, fills are at the open of the
+bar starting at t, and the universe is point in time. The future-invariance test is applied to the
+signal, to the scale and to the book.
