@@ -6,6 +6,7 @@ from src.stats import (
     bootstrap_slope,
     bootstrap_test,
     dsr,
+    expected_max,
     fdr,
     max_drawdown,
     psr,
@@ -129,3 +130,7 @@ def test_psr_z_matches_its_formula():
     g3, g4 = np.mean(u**3), np.mean(u**4)
     z = sr * 499**0.5 / (1 - g3 * sr + (g4 - 1) / 4 * sr**2) ** 0.5
     assert psr_z(x) == pytest.approx(z)
+
+
+def test_expected_max_matches_the_registered_deflations():
+    assert [round(expected_max(n), 2) for n in (1, 2, 3)] == [0.0, 0.52, 0.85]

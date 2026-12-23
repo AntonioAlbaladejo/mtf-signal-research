@@ -150,13 +150,17 @@ def variance_ratio(daily: np.ndarray, days: int = 28) -> float:
     return float(sums.var(ddof=1) / (days * daily.var(ddof=1)))
 
 
+def expected_max(trials: int) -> float:
+    """Expected maximum of `trials` standard normal draws (Bailey & López de Prado); 0 for one."""
+    if trials == 1:
+        return 0.0
+    g = 0.5772156649  # Euler-Mascheroni
+    return (1 - g) * N.inv_cdf(1 - 1 / trials) + g * N.inv_cdf(1 - 1 / (trials * math.e))
+
+
 def dsr(daily: np.ndarray, trials: int, trial_sr_var: float) -> float:
     """Deflated Sharpe ratio: PSR against the best SR expected from `trials` unskilled attempts.
 
     `trial_sr_var` is the variance of the per-period Sharpe ratios across all trials tried.
     """
-    g = 0.5772156649  # Euler-Mascheroni
-    sr0 = math.sqrt(trial_sr_var) * (
-        (1 - g) * N.inv_cdf(1 - 1 / trials) + g * N.inv_cdf(1 - 1 / (trials * math.e))
-    )
-    return psr(daily, sr0)
+    return psr(daily, math.sqrt(trial_sr_var) * expected_max(trials))

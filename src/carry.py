@@ -1,4 +1,5 @@
 """H6.b, cross-sectional funding carry (HYPOTHESES.md): the signal, the book and its test runs.
+The validation, the tests and the descriptions are shared with the other weekly books (H7).
 
 uv run python -m src.carry random    # validation on random books, logged; before H6.b
 uv run python -m src.carry H6.b      # tests and logs H6.b (run on a clean, committed tree)
@@ -6,6 +7,7 @@ uv run python -m src.carry H6.b      # tests and logs H6.b (run on a clean, comm
 
 import argparse
 import math
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 import numpy as np
@@ -19,6 +21,7 @@ from src.stats import (
     N,
     bootstrap_test,
     calmar,
+    expected_max,
     max_drawdown,
     psr_z,
     sharpe,
@@ -208,54 +211,70 @@ def returns(rows: pl.DataFrame) -> pl.DataFrame:
     return rows.group_by("open_time").agg(pl.col(COMPONENTS).sum()).sort("open_time")
 
 
-def criteria(daily: np.ndarray, months: pl.Series, seed: int = 0) -> dict:
-    """Criteria 1 and 2: the PSR against zero, which is the DSR of the first strategy trial, with
-    its standard error widened by the 28-day variance ratio, and the one-sided calendar-month
-    block bootstrap of the mean."""
+def criteria(daily: np.ndarray, months: pl.Series, seed: int = 0, trial: int = 1) -> dict:
+    """Criteria 1 and 2: the PSR against zero with its standard error widened by the 28-day
+    variance ratio, its deflation for strategy trial number `trial` (the same for the first), and
+    the one-sided calendar-month block bootstrap of the mean."""
     ratio = variance_ratio(daily)
     z = psr_z(daily) / math.sqrt(max(1.0, ratio))
     p = bootstrap_test(daily, months, "greater", seed=seed)["p"]
-    return {"z": z, "variance_ratio_28d": ratio, "psr": N.cdf(z), "bootstrap_p": p}
+    return {"z": z, "variance_ratio_28d": ratio, "psr": N.cdf(z),
+            "dsr": N.cdf(z - expected_max(trial)), "bootstrap_p": p}  # fmt: skip
 
 
-def mean_net(cands: pl.DataFrame, p: pl.DataFrame) -> float:
-    return float(returns(book(p, sides(cands)))["net"].mean())
-
-
-def random_books() -> None:
-    """Validation: random books whose sides change as often as H6.b's must earn nothing gross, and
-    each test may reject at 5 % in at most MAX_REJECTED of them."""
-    cands, p, _ = load()
-    target = flips(sides(cands))
-    rho, rng = calibrate(cands, target, seed=20), np.random.default_rng(21)
+def validate(
+    draw: Callable[[], pl.DataFrame], p: pl.DataFrame, seed: int, books: int = BOOKS
+) -> dict:
+    """Validation: the random books whose targets `draw` returns must earn nothing gross, and each
+    test may reject at 5 % in at most MAX_REJECTED of them. Book i's bootstrap uses seed + i."""
     rows = []
-    for i in range(BOOKS):
-        r = returns(book(p, sides(ar_scores(cands, rho, rng), "score")))
+    for i in range(books):
+        r = returns(book(p, draw()))
         gross = r["gross"].to_numpy()
-        t = criteria(gross, r["open_time"].dt.strftime("%Y-%m"), seed=2_100_000 + i)
+        t = criteria(gross, r["open_time"].dt.strftime("%Y-%m"), seed=seed + i)
         cost = (r["fees"] + r["slippage"] + r["funding"]).mean()
         rows.append({"gross": gross.mean(), "costs": cost, "p_psr": 1 - t["psr"],
                      "p_bootstrap": t["bootstrap_p"],
                      "ratio": t["variance_ratio_28d"]})  # fmt: skip
     b = pl.DataFrame(rows)
-    se = b["gross"].std() / math.sqrt(BOOKS)
+    se = b["gross"].std() / math.sqrt(books)
     rejected = {k: float((b[k] < 0.05).mean()) for k in ("p_psr", "p_bootstrap")}
-    results = {
-        "rho": rho, "flips": target, "gross_mean": b["gross"].mean(), "gross_se": se,
+    return {
+        "gross_mean": b["gross"].mean(), "gross_se": se,
         "costs_mean": b["costs"].mean(), "variance_ratio_28d": b["ratio"].mean(),
         "rejected": rejected,
         "passed": abs(b["gross"].mean()) <= 2 * se and max(rejected.values()) <= MAX_REJECTED,
     }  # fmt: skip
+
+
+def random_books() -> None:
+    """H6.b's validation: random books whose sides change as often as the strategy's."""
+    cands, p, _ = load()
+    target = flips(sides(cands))
+    rho, rng = calibrate(cands, target, seed=20), np.random.default_rng(21)
+    results = {"rho": rho, "flips": target} | validate(
+        lambda: sides(ar_scores(cands, rho, rng), "score"), p, seed=2_100_000
+    )
     config = {"books": BOOKS, "max_rejected": MAX_REJECTED, "start": START, "reps": 2000,
               "seeds": "calibration 20, scores 21, bootstrap = 2100000 + book index"}  # fmt: skip
     registry.log("validation", "H6.b.random_books", config, results)
     print(results)
 
 
-def h6b() -> None:
-    """H6.b on the research period: the tests, the hard constraints and the stability checks."""
-    cands, p, daily = load()
-    targets = sides(cands)
+def evaluate(
+    weigh: Callable[[pl.DataFrame], pl.DataFrame],
+    cands: pl.DataFrame,
+    p: pl.DataFrame,
+    daily: pl.DataFrame,
+    trial: int,
+) -> dict:
+    """A strategy on the research period: the tests, the hard constraints, the stability checks and
+    the descriptions. `weigh` turns candidates into target weights."""
+
+    def mean_net(subset: pl.DataFrame) -> float:
+        return float(returns(book(p, weigh(subset)))["net"].mean())
+
+    targets = weigh(cands)
     rows = book(p, targets)
     r = returns(rows)
     net, months = r["net"].to_numpy(), r["open_time"].dt.strftime("%Y-%m")
@@ -270,11 +289,11 @@ def h6b() -> None:
         .sort("year")
     )
     positive = by_year.filter(pl.col("months") == 12)["net"] > 0  # complete years only
-    without = {s: mean_net(cands.filter(pl.col("symbol") != s), p)
+    without = {s: mean_net(cands.filter(pl.col("symbol") != s))
                for s in cands["symbol"].unique().sort()}  # fmt: skip
-    halves = {"1-15": mean_net(cands.filter(pl.col("rank") <= 15), p),
-              "16-30": mean_net(cands.filter(pl.col("rank") > 15), p)}  # fmt: skip
-    t = criteria(net, months)
+    halves = {"1-15": mean_net(cands.filter(pl.col("rank") <= 15)),
+              "16-30": mean_net(cands.filter(pl.col("rank") > 15))}  # fmt: skip
+    t = criteria(net, months, trial=trial)
     worst = min(without, key=without.get)
     stability = {
         "years": by_year.to_dicts(), "years_positive": float(positive.mean()),
@@ -282,7 +301,7 @@ def h6b() -> None:
         "without_one_negative": sorted(s for s, m in without.items() if m <= 0), "halves": halves,
     }  # fmt: skip
     confirmed = (
-        t["psr"] > 0.95
+        t["dsr"] > 0.95
         and t["bootstrap_p"] < 0.05
         and changes >= 100
         and mdd <= 2 * vol
@@ -296,17 +315,26 @@ def h6b() -> None:
     } | describe(rows, r, targets, daily)  # fmt: skip
     tradable = listed(cands, pl.read_parquet(costs.MAPPING))
     first = tradable["open_time"].min()
-    t_rows = returns(book(p.filter(pl.col("open_time") >= first), sides(tradable)))
+    t_rows = returns(book(p.filter(pl.col("open_time") >= first), weigh(tradable)))
     results["tradable_only"] = annual(t_rows) | {
         "from": first, "members": tradable.height / tradable["open_time"].n_unique(),
         "best_months": best_months(t_rows),
     }  # fmt: skip
+    return results
+
+
+def report(results: dict) -> None:
+    with pl.Config(tbl_rows=-1, tbl_cols=-1):
+        print(pl.DataFrame(results["stability"]["years"]))
+    print({k: v for k, v in results.items() if k != "stability"}, results["stability"]["halves"])
+
+
+def h6b() -> None:
+    results = evaluate(sides, *load(), trial=1)
     config = {"start": START, "universe": "top 30", "rebalance": "7 days from the epoch",
               "reps": 2000, "seed": 0, "strategy_trial": 1}  # fmt: skip
     registry.log("trial", "H6.b", config, results)
-    with pl.Config(tbl_rows=-1, tbl_cols=-1):
-        print(by_year)
-    print({k: v for k, v in results.items() if k != "stability"}, stability["halves"])
+    report(results)
 
 
 def best_months(r: pl.DataFrame, n: int = 3) -> dict:
@@ -343,9 +371,9 @@ def periods(r: pl.DataFrame) -> list[dict]:
 def describe(
     rows: pl.DataFrame, r: pl.DataFrame, targets: pl.DataFrame, daily: pl.DataFrame
 ) -> dict:
-    """What H6.b reports without deciding anything: components, the Hyperliquid period, turnover,
-    net notional, correlation with Bitcoin, other ratios, the largest contributions, the parts of
-    the period and how much of the return the three best months make."""
+    """What a weekly book reports without deciding anything: components, the Hyperliquid period,
+    turnover, net notional, correlation with Bitcoin, other ratios, the largest contributions, the
+    parts of the period and how much of the return the three best months make."""
     btc = daily.filter(pl.col("symbol") == "BTCUSDT").sort("open_time")
     btc = btc.select("open_time", btc=pl.col("close").pct_change())
     net = r["net"].to_numpy()

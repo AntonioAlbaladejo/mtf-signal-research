@@ -115,6 +115,10 @@ fees and slippage on the difference; a position on an untraded bar is kept. Posi
 at every daily close and pay funding on each day's opening notional. A symbol whose trading ends,
 padded or not, is closed at its last traded close.
 
+`src/carry.py` holds what every weekly book shares: its costs, the validation on random books, and
+the registered tests, constraints and stability checks. `src/trend.py` (H7) adds only its weights
+and its random signals.
+
 ## 5. Event studies
 
 `src/events.py`:
