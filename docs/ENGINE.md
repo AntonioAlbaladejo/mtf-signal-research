@@ -51,7 +51,10 @@ Like `scan()`, `costs.hourly()` and `costs.at_minute()` serve nothing from the h
   after a delisting and when the book cannot fill the impact notional; those minutes are dropped.
   A minute stamped twice keeps its first snapshot. `at_minute` reads only the days that have fills.
 - **Funding:** the settlements over the holding period. They are Hyperliquid's hourly rates when
-  the coin was listed there for the whole trade, and Binance's otherwise.
+  the coin was listed there for the whole trade, and Binance's otherwise. Binance stamps its
+  settlements up to 47 ms after the hour, so they are rounded to it: a position opened at the
+  instant of a settlement does not take part in it, on either venue. The validations of §8 ran
+  before this rounding.
 - **Symbol mapping** (`uv run python -m src.costs`): a Binance symbol takes a Hyperliquid coin
   only if their daily closes agree within 2 % (median ratio, at least 24 common closes). The
   plain ticker and the `k` and `1000` forms are tried with their price factors, and a same-ticker

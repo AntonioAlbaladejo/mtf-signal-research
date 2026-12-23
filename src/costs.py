@@ -134,7 +134,8 @@ def funding(
 ) -> pl.Series:
     """Funding paid per trade (symbol, direction, entry_time, exit_time).
 
-    Sums the settlements in (entry, exit]: Hyperliquid's hourly rates when the coin was listed
+    Sums the settlements in (entry, exit], so the one at the entry's own instant belongs to
+    whoever held before: Hyperliquid's hourly rates when the coin was listed
     there for the whole `span` (the trade itself by default; H6 uses its week), Binance's
     otherwise. Hours missing from the Hyperliquid archive (1.2 % before the hold-out) add nothing.
     A long pays a positive rate, so the cost is direction × the sum.
@@ -144,7 +145,10 @@ def funding(
     )
     sources = {
         "hl": cumulative(hl_settled),
-        "bn": cumulative(binance.select("symbol", "time", rate="funding_rate")),
+        # stamped up to 47 ms after the hour they settle at
+        "bn": cumulative(
+            binance.select("symbol", pl.col("time").dt.round("1h"), rate="funding_rate")
+        ),
     }
     paid = {
         k: cum_at(c, trades, "exit_time") - cum_at(c, trades, "entry_time")

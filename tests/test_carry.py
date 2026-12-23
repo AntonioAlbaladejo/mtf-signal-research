@@ -5,8 +5,24 @@ import numpy as np
 import polars as pl
 import pytest
 
+from src import carry as module
+from src import costs
 from src.backtest import book
-from src.carry import ar_scores, best_months, candidates, carry, days, flips, rebalances, sides
+from src.carry import (
+    HL_COSTS,
+    ar_scores,
+    best_months,
+    candidates,
+    carry,
+    criteria,
+    days,
+    flips,
+    listed,
+    panel,
+    periods,
+    rebalances,
+    sides,
+)
 from src.costs import TAKER
 from tests.test_bars import walk
 
@@ -133,7 +149,7 @@ def test_flips_count_side_changes_between_consecutive_rebalances_only():
     assert flips(targets) == 0.5
 
 
-def test_h6_targets_are_causal():
+def test_targets_and_book_are_causal(monkeypatch, tmp_path):
     days = 120
     daily = pl.concat([walk(days, D, s, seed=i) for i, s in enumerate("ABCDE")])
     daily = daily.with_columns(time=pl.col("open_time") + D)
@@ -154,7 +170,28 @@ def test_h6_targets_are_causal():
     def targets(d: pl.DataFrame, f: pl.DataFrame) -> pl.DataFrame:
         return sides(candidates(d, f, universe, times)).sort("open_time", "symbol")
 
+    # A is on Hyperliquid throughout, the rest pay Binance's funding and the fallback slippage
+    hl = pl.DataFrame({
+        "coin": "A", "time": [t0 + i * H for i in range(24 * days)],
+        "impact_bps": [1.0 + i % 7 for i in range(24 * days)],
+        "funding": [1e-5 * (i % 5 - 1) for i in range(24 * days)],
+    })  # fmt: skip
+    mapping = pl.DataFrame({"symbol": ["A"], "coin": ["A"], "first_hl": [t0],
+                            "last_hl": [hl["time"].max()], "median_impact_bps": [2.0]})  # fmt: skip
+    mapping.write_parquet(tmp_path / "mapping.parquet")
+    monkeypatch.setattr(costs, "MAPPING", tmp_path / "mapping.parquet")
+    monkeypatch.setattr(costs, "HL", tmp_path)
+
+    def booked(d: pl.DataFrame, f: pl.DataFrame, h: pl.DataFrame) -> pl.DataFrame:
+        monkeypatch.setattr(costs, "hourly", lambda: h)
+        monkeypatch.setattr(module, "scan", lambda kind: f.lazy())
+        rows = book(panel(d, candidates(d, f, universe, times), times), targets(d, f))
+        return rows.sort("open_time", "symbol")
+
+    hl = ms(hl, "time")
     expected, rng = targets(daily, funding), random.Random(0)
+    base = booked(daily, funding, hl)
+    assert (base["funding"] != 0).any() and (base["slippage"] > 0).any()
     assert expected["open_time"].n_unique() == len(times)
     for cut in rng.sample(times.to_list(), 5):
         noise = pl.Series([rng.uniform(0.5, 1.5) for _ in range(daily.height)])
@@ -166,6 +203,17 @@ def test_h6_targets_are_causal():
         f = funding.with_columns(
             funding_rate=pl.when(later).then(-pl.col("funding_rate")).otherwise("funding_rate")
         )
+        # a Binance settlement at the cut, stamped just after it, belongs to the day before
+        fb = funding.with_columns(
+            funding_rate=pl.when(pl.col("time") > cut + STAMP)
+            .then(-pl.col("funding_rate")).otherwise("funding_rate")
+        )  # fmt: skip
+        h = hl.with_columns(
+            pl.when(pl.col("time") >= cut).then(pl.col(c) * -3).otherwise(pl.col(c))
+            for c in ["impact_bps", "funding"]
+        )
+        past = pl.col("open_time") < cut
+        assert booked(d, fb, h).filter(past).equals(base.filter(past)), cut
         got = targets(d, f).filter(pl.col("open_time") <= cut)
         assert got.equals(expected.filter(pl.col("open_time") <= cut)), cut
 
@@ -176,3 +224,35 @@ def test_best_months_split_the_total():
     b = best_months(r)
     assert [m["month"] for m in b["months"]] == ["2024-03", "2024-01", "2024-04"]
     assert (b["sum"], b["total"], b["without"]) == (7.0, 4.0, -3.0)
+
+
+def test_criteria_widen_the_standard_error_only_when_returns_persist():
+    e = np.random.default_rng(0).normal(0.05, 1, 28 * 60 + 1)
+    trending, reverting = e[1:] + e[:-1], e[1:] - e[:-1] + 0.05
+    months = pl.Series(np.arange(28 * 60) // 28)
+    up, down = criteria(trending, months), criteria(reverting, months)
+    assert up["variance_ratio_28d"] > 1 > down["variance_ratio_28d"]
+    assert up["z"] == pytest.approx(module.psr_z(trending) / up["variance_ratio_28d"] ** 0.5)
+    assert down["z"] == pytest.approx(module.psr_z(reverting))
+
+
+def test_listed_keeps_only_coins_on_hyperliquid_at_the_rebalance():
+    t = [HL_COSTS + i * 7 * D for i in range(-1, 3)]
+    cands = pl.DataFrame({"symbol": ["A"] * 4 + ["B"] * 4 + ["C"], "open_time": t * 2 + t[2:3]})
+    mapping = pl.DataFrame({"symbol": ["A", "B"], "first_hl": [t[0], t[2] - D],
+                            "last_hl": [t[3], t[2] + D]})  # fmt: skip
+    got = listed(cands, mapping).sort("symbol", "open_time")
+    assert got.rows() == [("A", t[1]), ("A", t[2]), ("A", t[3]), ("B", t[2])]
+
+
+def test_periods_cover_every_day_once_per_split():
+    n = 1200
+    days = [datetime(2021, 6, 1, tzinfo=UTC) + i * D for i in range(n)]
+    net = np.random.default_rng(0).normal(0, 1, n)
+    parts = periods(pl.DataFrame({"open_time": days, "net": net}))
+    for by, count in (("year", 4), ("third", 3), ("costs", 2)):
+        split = [x for x in parts if x["by"] == by]
+        assert len(split) == count and sum(x["days"] for x in split) == n
+        assert sum(x["net"] * x["days"] for x in split) == pytest.approx(net.sum() * 365)
+    assert [x["days"] for x in parts if x["by"] == "third"] == [400] * 3
+    assert parts[-1]["from"] == HL_COSTS

@@ -37,8 +37,8 @@ uv run python -m src.signals H2                       # H2a and H2b tests, logge
 uv run python -m src.signals H3                       # H3.0 and H3.1 tests, logged
 uv run python -m src.signals H4-shifted               # H4 bootstrap validation, logged, first
 uv run python -m src.signals H4                       # H4.0 and H4.1 tests, logged
-uv run python -m src.carry random                     # H6 validation on random books, logged, first
-uv run python -m src.carry H6                         # H6 test, logged
+uv run python -m src.carry random                     # H6.b validation on random books, logged, first
+uv run python -m src.carry H6.b                       # H6.b test, logged
 uv run python -m src.paper update                     # paper trading: today's observation
 uv run python -m src.paper status                     # the paper account, gaps and drawdown
 uv run python -m src.paper reference                  # its drawdown limits, logged
@@ -72,7 +72,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/backtest.py` | 1-minute trade simulator, equal-risk daily returns, H6's daily-marked book |
 | `src/events.py` | Event studies: forward returns, matched baseline, block bootstrap |
 | `src/signals.py` | Pre-registered signals as per-bar events, and the runs that test them |
-| `src/carry.py` | H6: the funding signal, its weekly book, and the runs that test it |
+| `src/carry.py` | H6.b: the funding signal, its weekly book, and the runs that test it |
 | `src/paper.py` | Paper trading of the random control book on live public prices |
 | `src/stats.py` | Calendar-block bootstrap, FDR, Sharpe/Sortino/Calmar, PSR and DSR |
 | `src/registry.py` | Append-only `research/trials.jsonl`; hold-out access, once per family |

@@ -1,7 +1,7 @@
-"""H6, cross-sectional funding carry (HYPOTHESES.md): the signal, the book and the runs testing it.
+"""H6.b, cross-sectional funding carry (HYPOTHESES.md): the signal, the book and its test runs.
 
-uv run python -m src.carry random    # validation on random books, logged; before H6
-uv run python -m src.carry H6        # tests and logs H6 (run on a clean, committed tree)
+uv run python -m src.carry random    # validation on random books, logged; before H6.b
+uv run python -m src.carry H6.b      # tests and logs H6.b (run on a clean, committed tree)
 """
 
 import argparse
@@ -15,13 +15,22 @@ from src import costs, registry
 from src.backtest import book
 from src.data import HOLDOUT_START, scan
 from src.indicators import atr
-from src.stats import bootstrap_test, calmar, max_drawdown, psr, sharpe, sortino
+from src.stats import (
+    N,
+    bootstrap_test,
+    calmar,
+    max_drawdown,
+    psr_z,
+    sharpe,
+    sortino,
+    variance_ratio,
+)
 from src.universe import UNIVERSE30
 
 START = datetime(2020, 7, 1, tzinfo=UTC)  # the first month with 30 universe members
 EPOCH = datetime(1970, 1, 1, tzinfo=UTC)  # a Thursday
 WEEK, DAY, MS = timedelta(days=7), timedelta(days=1), timedelta(milliseconds=1)
-BOOKS, MAX_REJECTED = 200, 0.08  # validation: random books, share at p < 0.05
+BOOKS, MAX_REJECTED = 2000, 0.06  # validation: random books, share at p < 0.05
 HL_COSTS = datetime(2023, 5, 20, tzinfo=UTC)  # Hyperliquid costs measured from here on
 COMPONENTS = ["gross", "long", "funding", "fees", "slippage", "net", "traded"]
 
@@ -64,6 +73,18 @@ def candidates(
         .join(vol, on=["symbol", "open_time"])
         .filter(pl.col("atr_pct").is_not_null(), pl.col("settlements") > 0)
         .drop("month")
+    )
+
+
+def listed(cands: pl.DataFrame, mapping: pl.DataFrame) -> pl.DataFrame:
+    """The candidates from HL_COSTS on whose symbol is listed on Hyperliquid at the rebalance."""
+    return (
+        cands.join(mapping.select("symbol", "first_hl", "last_hl"), on="symbol")
+        .filter(
+            pl.col("open_time") >= HL_COSTS,
+            pl.col("open_time").is_between(pl.col("first_hl"), pl.col("last_hl")),
+        )
+        .drop("first_hl", "last_hl")
     )
 
 
@@ -188,10 +209,13 @@ def returns(rows: pl.DataFrame) -> pl.DataFrame:
 
 
 def criteria(daily: np.ndarray, months: pl.Series, seed: int = 0) -> dict:
-    """Criteria 1 and 2: the PSR against zero, which is the DSR of the first strategy trial, and
-    the one-sided calendar-month block bootstrap of the mean."""
+    """Criteria 1 and 2: the PSR against zero, which is the DSR of the first strategy trial, with
+    its standard error widened by the 28-day variance ratio, and the one-sided calendar-month
+    block bootstrap of the mean."""
+    ratio = variance_ratio(daily)
+    z = psr_z(daily) / math.sqrt(max(1.0, ratio))
     p = bootstrap_test(daily, months, "greater", seed=seed)["p"]
-    return {"psr": psr(daily), "bootstrap_p": p}
+    return {"z": z, "variance_ratio_28d": ratio, "psr": N.cdf(z), "bootstrap_p": p}
 
 
 def mean_net(cands: pl.DataFrame, p: pl.DataFrame) -> float:
@@ -199,35 +223,37 @@ def mean_net(cands: pl.DataFrame, p: pl.DataFrame) -> float:
 
 
 def random_books() -> None:
-    """Validation: random books whose sides change as often as H6's must earn nothing gross, and
+    """Validation: random books whose sides change as often as H6.b's must earn nothing gross, and
     each test may reject at 5 % in at most MAX_REJECTED of them."""
     cands, p, _ = load()
     target = flips(sides(cands))
-    rho, rng = calibrate(cands, target), np.random.default_rng(1)
+    rho, rng = calibrate(cands, target, seed=20), np.random.default_rng(21)
     rows = []
     for i in range(BOOKS):
         r = returns(book(p, sides(ar_scores(cands, rho, rng), "score")))
         gross = r["gross"].to_numpy()
-        t = criteria(gross, r["open_time"].dt.strftime("%Y-%m"), seed=i)
+        t = criteria(gross, r["open_time"].dt.strftime("%Y-%m"), seed=2_100_000 + i)
         cost = (r["fees"] + r["slippage"] + r["funding"]).mean()
         rows.append({"gross": gross.mean(), "costs": cost, "p_psr": 1 - t["psr"],
-                     "p_bootstrap": t["bootstrap_p"]})  # fmt: skip
+                     "p_bootstrap": t["bootstrap_p"],
+                     "ratio": t["variance_ratio_28d"]})  # fmt: skip
     b = pl.DataFrame(rows)
     se = b["gross"].std() / math.sqrt(BOOKS)
     rejected = {k: float((b[k] < 0.05).mean()) for k in ("p_psr", "p_bootstrap")}
     results = {
         "rho": rho, "flips": target, "gross_mean": b["gross"].mean(), "gross_se": se,
-        "costs_mean": b["costs"].mean(), "rejected": rejected,
+        "costs_mean": b["costs"].mean(), "variance_ratio_28d": b["ratio"].mean(),
+        "rejected": rejected,
         "passed": abs(b["gross"].mean()) <= 2 * se and max(rejected.values()) <= MAX_REJECTED,
     }  # fmt: skip
     config = {"books": BOOKS, "max_rejected": MAX_REJECTED, "start": START, "reps": 2000,
-              "seeds": "calibration 0, scores 1, bootstrap = book index"}  # fmt: skip
-    registry.log("validation", "H6.random_books", config, results)
+              "seeds": "calibration 20, scores 21, bootstrap = 2100000 + book index"}  # fmt: skip
+    registry.log("validation", "H6.b.random_books", config, results)
     print(results)
 
 
-def h6() -> None:
-    """H6 on the research period: the tests, the hard constraints and the stability checks."""
+def h6b() -> None:
+    """H6.b on the research period: the tests, the hard constraints and the stability checks."""
     cands, p, daily = load()
     targets = sides(cands)
     rows = book(p, targets)
@@ -268,9 +294,16 @@ def h6() -> None:
         "days": len(net), "tests": t, "position_changes": changes, "max_drawdown": mdd,
         "volatility": vol, "stability": stability, "confirmed": confirmed,
     } | describe(rows, r, targets, daily)  # fmt: skip
+    tradable = listed(cands, pl.read_parquet(costs.MAPPING))
+    first = tradable["open_time"].min()
+    t_rows = returns(book(p.filter(pl.col("open_time") >= first), sides(tradable)))
+    results["tradable_only"] = annual(t_rows) | {
+        "from": first, "members": tradable.height / tradable["open_time"].n_unique(),
+        "best_months": best_months(t_rows),
+    }  # fmt: skip
     config = {"start": START, "universe": "top 30", "rebalance": "7 days from the epoch",
-              "reps": 2000, "seed": 0}  # fmt: skip
-    registry.log("trial", "H6", config, results)
+              "reps": 2000, "seed": 0, "strategy_trial": 1}  # fmt: skip
+    registry.log("trial", "H6.b", config, results)
     with pl.Config(tbl_rows=-1, tbl_cols=-1):
         print(by_year)
     print({k: v for k, v in results.items() if k != "stability"}, stability["halves"])
@@ -284,18 +317,35 @@ def best_months(r: pl.DataFrame, n: int = 3) -> dict:
     return {"months": best.to_dicts(), "sum": top, "total": total, "without": total - top}
 
 
+def annual(r: pl.DataFrame) -> dict:
+    """The book's components per year, the short leg's price return, and the net Sharpe ratio."""
+    means = r.select(pl.col(COMPONENTS).mean() * 365).row(0, named=True)
+    return means | {"short": means["gross"] - means["long"], "sharpe": sharpe(r["net"].to_numpy())}
+
+
+def periods(r: pl.DataFrame) -> list[dict]:
+    """Annual net return and Sharpe ratio by calendar year, in three equal parts of the period, and
+    before and after HL_COSTS."""
+    day, third = pl.col("open_time"), pl.int_range(pl.len()) * 3 // pl.len()
+    labels = {
+        "year": day.dt.year().cast(pl.String),
+        "third": third.cast(pl.String),
+        "costs": pl.when(day < HL_COSTS).then(pl.lit("proxy")).otherwise(pl.lit("measured")),
+    }
+    return [
+        {"by": by, "part": part, "from": g["open_time"][0], "days": g.height,
+         "net": float(g["net"].mean() * 365), "sharpe": sharpe(g["net"].to_numpy())}
+        for by, label in labels.items()
+        for (part,), g in r.sort("open_time").group_by(label.alias("part"), maintain_order=True)
+    ]  # fmt: skip
+
+
 def describe(
     rows: pl.DataFrame, r: pl.DataFrame, targets: pl.DataFrame, daily: pl.DataFrame
 ) -> dict:
-    """What H6 reports without deciding anything: components, the Hyperliquid period, turnover,
-    net notional, correlation with Bitcoin, other ratios, the largest contributions and how much
-    of the return the three best months make."""
-
-    def annual(frame: pl.DataFrame) -> dict:
-        means = frame.select(pl.col(COMPONENTS).mean() * 365).row(0, named=True)
-        return means | {"short": means["gross"] - means["long"],
-                        "sharpe": sharpe(frame["net"].to_numpy())}  # fmt: skip
-
+    """What H6.b reports without deciding anything: components, the Hyperliquid period, turnover,
+    net notional, correlation with Bitcoin, other ratios, the largest contributions, the parts of
+    the period and how much of the return the three best months make."""
     btc = daily.filter(pl.col("symbol") == "BTCUSDT").sort("open_time")
     btc = btc.select("open_time", btc=pl.col("close").pct_change())
     net = r["net"].to_numpy()
@@ -308,6 +358,7 @@ def describe(
         "sortino": sortino(net),
         "calmar": calmar(net),
         "best_months": best_months(r),
+        "periods": periods(r),
         "largest": by_symbol.head(5).to_dicts() + by_symbol.tail(5).to_dicts(),
         "btc_eth": by_symbol.filter(pl.col("symbol").is_in(["BTCUSDT", "ETHUSDT"])).to_dicts(),
     }
@@ -315,8 +366,8 @@ def describe(
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("run", choices=["random", "H6"])
-    {"random": random_books, "H6": h6}[ap.parse_args().run]()
+    ap.add_argument("run", choices=["random", "H6.b"])
+    {"random": random_books, "H6.b": h6b}[ap.parse_args().run]()
 
 
 if __name__ == "__main__":

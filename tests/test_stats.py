@@ -9,7 +9,9 @@ from src.stats import (
     fdr,
     max_drawdown,
     psr,
+    psr_z,
     sharpe,
+    variance_ratio,
 )
 
 
@@ -111,3 +113,19 @@ def test_metrics():
     assert 0.5 < psr(daily) <= 1
     deflated = [dsr(daily, n, trial_sr_var=0.02**2) for n in (2, 10, 100)]
     assert psr(daily) > deflated[0] > deflated[1] > deflated[2]
+
+
+def test_variance_ratio_drops_the_last_block_and_detects_persistence():
+    x = np.array([1.0, 1.0, -1.0, -1.0, 5.0])
+    assert variance_ratio(x, 2) == pytest.approx(8 / (2 * x.var(ddof=1)))
+    e = np.random.default_rng(0).normal(0, 1, 28 * 2000)
+    assert variance_ratio(e) == pytest.approx(1, abs=0.1)
+    assert variance_ratio(e[1:] + e[:-1]) == pytest.approx(2, abs=0.2)
+
+
+def test_psr_z_matches_its_formula():
+    x = np.random.default_rng(1).gamma(2, 1, 500) - 1.9
+    sr, u = x.mean() / x.std(ddof=1), (x - x.mean()) / x.std()
+    g3, g4 = np.mean(u**3), np.mean(u**4)
+    z = sr * 499**0.5 / (1 - g3 * sr + (g4 - 1) / 4 * sr**2) ** 0.5
+    assert psr_z(x) == pytest.approx(z)

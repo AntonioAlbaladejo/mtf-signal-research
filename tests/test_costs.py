@@ -86,6 +86,19 @@ def test_minute_impact_is_read_only_at_the_fills_and_before_the_holdout(tmp_path
     assert got.select("time", "impact_bps").rows() == [(before, 1.0)]
 
 
+def test_a_binance_settlement_belongs_to_the_position_held_before_its_hour():
+    stamped = [T0 + 8 * i * H + timedelta(milliseconds=5) for i in range(3)]
+    binance = pl.DataFrame(
+        {"symbol": ["A"] * 3, "time": stamped, "funding_rate": [0.001, 0.002, 0.004]}
+    )
+    trades = pl.DataFrame({
+        "symbol": ["A", "A"], "direction": [1, 1],
+        "entry_time": [T0, T0 + 8 * H], "exit_time": [T0 + 8 * H, T0 + 16 * H],
+    })  # fmt: skip
+    hl, mapping = hl_table("BTC", 1, 1.0, 0.5), mapping_for([("BTCUSDT", "BTC", 0.5)])
+    assert funding(trades, hl, mapping, binance).to_list() == pytest.approx([0.002, 0.004])
+
+
 def test_funding_sums_settlements_inside_the_holding_period_with_the_right_sign():
     hl = hl_table("BTC", 48, 50_000.0, 0.5, rate=0.0001)  # settles at each hour's end
     mapping = mapping_for([("BTCUSDT", "BTC", 0.5)])

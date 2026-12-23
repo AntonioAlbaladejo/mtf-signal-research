@@ -36,6 +36,7 @@ from src.carry import (
     WEEK,
     ar_scores,
     candidates,
+    listed,
     load,
     rebalances,
     returns,
@@ -351,11 +352,7 @@ def reference() -> None:
     """PAPER §4: drawdown limits from one random year of each random book, on the coins and the
     period that Hyperliquid covers."""
     cands, p, _ = load()
-    mapping = pl.read_parquet(costs.MAPPING).select("symbol", "first_hl", "last_hl")
-    cands = cands.join(mapping, on="symbol").filter(
-        pl.col("open_time") >= HL_COSTS,
-        pl.col("open_time").is_between(pl.col("first_hl"), pl.col("last_hl")),
-    )
+    cands = listed(cands, pl.read_parquet(costs.MAPPING))
     p = p.filter(pl.col("open_time") >= cands["open_time"].min())
     rng, drawdowns, daily = np.random.default_rng(1), [], []
     for _ in range(PATHS):

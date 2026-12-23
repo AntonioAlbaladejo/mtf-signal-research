@@ -130,12 +130,24 @@ def calmar(daily: np.ndarray) -> float:
 
 def psr(daily: np.ndarray, sr0: float = 0.0) -> float:
     """Probabilistic Sharpe ratio (Bailey & López de Prado): P(true SR > sr0), per-period SR."""
+    return N.cdf(psr_z(daily, sr0))
+
+
+def psr_z(daily: np.ndarray, sr0: float = 0.0) -> float:
+    """The normal statistic of the PSR, which takes the returns as independent."""
     sr = daily.mean() / daily.std(ddof=1)
     z = (daily - daily.mean()) / daily.std()
     skew, kurt = np.mean(z**3), np.mean(z**4)
-    return N.cdf(
-        (sr - sr0) * math.sqrt(len(daily) - 1) / math.sqrt(1 - skew * sr + (kurt - 1) / 4 * sr**2)
-    )
+    spread = math.sqrt(1 - skew * sr + (kurt - 1) / 4 * sr**2)
+    return float((sr - sr0) * math.sqrt(len(daily) - 1) / spread)
+
+
+def variance_ratio(daily: np.ndarray, days: int = 28) -> float:
+    """Variance of the sums over consecutive `days`-long blocks, from the first day and without the
+    incomplete last one, over `days` times the daily variance: 1 if days are independent."""
+    n = len(daily) // days * days
+    sums = daily[:n].reshape(-1, days).sum(axis=1)
+    return float(sums.var(ddof=1) / (days * daily.var(ddof=1)))
 
 
 def dsr(daily: np.ndarray, trials: int, trial_sr_var: float) -> float:
