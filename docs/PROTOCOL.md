@@ -19,7 +19,10 @@ per-asset results mostly reflect market direction, with a leave-one-asset-out ch
 each liquidity half of the universe. **Amended 2026-12-23, before any index hypothesis was
 registered:** for equity indices only, [INDICES.md](INDICES.md) replaces the hold-out of §3, the
 execution delay of §4, the costs of §6, the stability rules of §7 and the annualisation of §8.
-Nothing changes for crypto.
+Nothing changes for crypto. **Amended 2026-12-24, before any single-trade strategy was registered:**
+for strategies made of separate trades whose rules include their own trend filter, §5 matches the
+baseline on that filter instead of R0, with the same position management, and §7 counts only the
+assets with at least 20 signals.
 
 ---
 
@@ -86,6 +89,14 @@ No result is read in isolation. Every signal is compared with:
    trend signal, so matching on it would remove part of what is being tested. Their primary
    baseline matches on asset, timeframe, R0 volatility tercile, direction and holding period. The
    full R0 match is tested as a separate family, which asks what the signal adds to the regime.
+
+   **Single-trade strategies with their own trend filter** (H14 onwards) are the other exception.
+   Their baseline is a random entry with the same asset, direction, trend filter, stop distance in
+   ATRs and position management, at any time of the research period at which the asset is in the
+   universe. The comparison thus isolates the entry from the filter and from the exits. Path-dependent
+   exits have no closed form, so the mean is taken over 100 entries evenly spaced in the stratum.
+   The baseline is never restricted to dates near the signal: a random entry placed shortly before
+   a signal is conditioned on the price move that produced it.
 2. **Unconditional baseline:** the distribution of returns over all bars, plus buy-and-hold.
 3. **For hypotheses about levels** (Fibonacci, support/resistance): **arbitrary neighbouring
    levels**. A level working is not enough; it must work better than the levels next to it.
@@ -136,6 +147,10 @@ No result is read in isolation. Every signal is compared with:
   positive when the strategy runs separately on the more liquid and on the less liquid half of the
   point-in-time universe, each half forming its own positions, so that the result does not rest
   on the assets whose costs are least certain.
+
+  **Single-trade strategies** (H14 onwards) keep both rules, but only assets with at least 20
+  signals count for the one on assets. Most of the others have one to five trades, whose sign is
+  close to a coin toss.
 - **Validation:** walk-forward for anything with fitted parameters; purged, embargoed
   cross-validation for ML (phase 4).
 

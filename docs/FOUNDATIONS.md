@@ -37,6 +37,7 @@ equity curve nobody can audit.
 | D-11 | **Stack:** Python 3.12, uv, Polars, Parquet, pytest, ruff | Columnar and fast enough for several years of 1-minute data. Other libraries are added only when code needs them. |
 | D-12 | **Language:** English for everything in the repository | |
 | D-13 | **Equity indices follow crypto, under their own rules** | Decided on 23 December 2026: 5.7 years of crypto detect only large advantages, and an index has a century of history. Data, hold-out, costs and criteria are fixed in [INDICES.md](INDICES.md) before any test. The strategy count continues from crypto. |
+| D-14 | **The crypto sample is reopened for one batch only** | Decided on 24 December 2026, after D-13 had closed it to new strategies. The batch is three multi-timeframe price-action strategies (H14-H16), trials 4, 5 and 6, all registered before any of them runs. Each has one position management, chosen beforehand, and a failure gets no variant. Two earlier proposals on this sample, a corrected test of H7 (H7.b) and a book on the age of coins (H12), stay unregistered and do not run. Every trial raises the bar for the next: the statistic of the Sharpe ratio must exceed 1.64 for trial 1, 2.50 for trial 3 and 2.94 for trial 6. |
 
 ## 3. Architecture: three layers, three questions
 
@@ -62,13 +63,13 @@ book as a standalone alpha source requires latency this project does not have.
 ## 4. Research agenda
 
 When its turn comes, each family turns into pre-registered hypotheses in HYPOTHESES.md. Families A,
-B, D and F have entries today.
+B, C, D and F have entries today.
 
 | Family | Question | Status |
 |---|---|---|
 | **A. Classical TA** | Do TD Sequential, Fibonacci retracements and RSI confirmation carry information beyond a matched null? | H1-H3 rejected before the hold-out ([RESULTS.md](RESULTS.md)) |
 | **B. Trend and momentum** | Does time-series momentum hold at intraday and swing horizons, net of costs? Can trend filters be designed by their frequency response rather than tuned by trial and error? Moving averages are FIR/IIR filters with a known lag-versus-noise trade-off; Kalman filters estimate the trend directly. | H4 rejected before the hold-out; H5 not run; H7 (portfolio time-series momentum) not run, since its validation failed ([RESULTS.md](RESULTS.md)) |
-| **C. Multi-timeframe confluence** | Does a higher-timeframe regime filter improve lower-timeframe setups? Does agreement across timeframes add information beyond what each timeframe carries alone? | Planned: the core of the project |
+| **C. Multi-timeframe confluence** | Does a higher-timeframe regime filter improve lower-timeframe setups? Does agreement across timeframes add information beyond what each timeframe carries alone? | Three price-action strategies, H14-H16, registered on 24 December 2026 under D-14, not yet run |
 | **D. Derivatives positioning** | Do funding rates, basis and open-interest dynamics (crowding) predict returns or reversals? | H6.b (cross-sectional funding carry) and H8 (composite of funding, momentum and low volatility) rejected before the hold-out; H6 not run, since its validation failed ([RESULTS.md](RESULTS.md)) |
 | **E. Volatility** | Volatility clustering is among the most robust stylised facts. Does regime-aware volatility targeting improve the risk-adjusted returns of other signals? | Planned |
 | **F. Cross-section** | Does relative strength across the universe persist at these horizons (cross-sectional momentum)? | Tested only as part of H8, rejected before the hold-out ([RESULTS.md](RESULTS.md)) |
