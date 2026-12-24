@@ -116,7 +116,7 @@ same way, the limits of step 2 catch a breakdown, not a slow fade.
 
 ## 6. Implementation
 
-`src/paper.py`. The log, `data/paper/control.jsonl`, is the only state: the account is recomputed from
+`src/paper.py`. The control's log, `data/paper/control.jsonl`, is its only state: the account is recomputed from
 it with `backtest.book`, treating the time between two observations as one bar. Repeating a run within
 a UTC day changes nothing, and a run that fails records nothing. The next one starts over with the
 prices of its own time. The log cannot be regenerated, so it needs a backup.
@@ -222,3 +222,27 @@ tail probability, set so that 5 % of the paths cross any of them. They are compu
   drawing months separately breaks up declines that last several months. Both make them tighter
   than the truth, so a crossing is weaker evidence of a breakdown than it looks.
 - They cover 360 days. Going on after that needs another dated entry.
+
+**The limits,** computed on 24 December 2026 with commit `d7054d2`, before the first observation,
+on the 1,041 days between 2023-05-25 and the hold-out, with an average of 25.3 coins.
+Drawdowns are fractions of the capital, at a gross notional of 1.
+
+| Days since the start | Median drawdown | Limit |
+|---|---|---|
+| 30 | 3.4 % | 10.6 % |
+| 60 | 4.7 % | 12.6 % |
+| 90 | 5.6 % | 14.9 % |
+| 120 | 6.2 % | 17.2 % |
+| 150 | 7.1 % | 19.5 % |
+| 180 | 7.9 % | 21.3 % |
+| 210 | 8.4 % | 22.4 % |
+| 240 | 8.9 % | 24.1 % |
+| 270 | 9.5 % | 25.6 % |
+| 300 | 10.1 % | 26.6 % |
+| 330 | 10.4 % | 27.3 % |
+| 360 | 10.9 % | 27.3 % |
+
+Each limit leaves 1.5 % of the paths beyond it. The reference returns +6.08 bps a day
+net, the figure of RESULTS.md. Its own maximum drawdown over the whole period is 18.0 %, and none of
+its 682 overlapping 360-day stretches crosses a limit. The effect of breaking up long declines
+is therefore not visible in this sample, which holds fewer than three separate years.

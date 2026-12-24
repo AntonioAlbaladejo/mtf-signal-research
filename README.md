@@ -41,8 +41,8 @@ a cost-adjusted random baseline, that is the result, and it will be documented a
   statistics, and their validation
 - [docs/RESULTS.md](docs/RESULTS.md): the outcome of each pre-registered test
 - [docs/INDICES.md](docs/INDICES.md): rules of the equity index phase, fixed before its data and tests
-- [docs/PAPER.md](docs/PAPER.md): paper trading of a random control book, and the rule that tells a
-  real change from a losing streak
+- [docs/PAPER.md](docs/PAPER.md): paper trading of a random control book and, under observation only,
+  of the rejected H8, with the rule that tells a real change from a losing streak
 
 ## Getting the data
 
