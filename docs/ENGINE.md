@@ -105,9 +105,30 @@ would undercharge a trade that ends at its stop by about 3-4 bps.
   gap included. A target fills at its price, never better.
 - **Costs:** taker fees on both sides, slippage at entry and at exit, and funding over the
   holding period.
-- **Daily returns** use equal risk per trade, so that a stop-out costs the same fraction of
-  equity. Returns are booked on the exit day; marking open trades to market becomes worth it once
-  strategies hold for days.
+- **Moving stops** (added 2026-12-24, FOUNDATIONS §6). A stop only moves in the trade's favour, and
+  only on closed bars. A bar of the trailing timeframe counts from the minute after its close.
+  - *ATR trail (X2):* the best price since the entry minus k·ATR(14). The bar in progress at the
+    entry is left out of that best price, because its range may precede the entry.
+  - *Swing trail (X6):* the last swing low confirmed since the entry (swing high for a short), in
+    force from the close that confirmed it. Swings confirmed earlier do not move the stop: the
+    initial one sets the risk.
+  - *Breakeven (X7):* once a minute reaches the trigger, the stop is at the entry price from the
+    next minute on. Costs are not added to that price, so such an exit loses them.
+
+  A moved stop fills like a fixed one: at its price, or at the next traded open if price jumped it.
+- **Partial exits (X8)** are legs of one trade, each with its share and its target. The stop never
+  depends on what has been closed, so all legs share its path. A leg pays its share of the entry,
+  its own exit, and funding only while it is open. A stop in the same minute as a target closes
+  every open leg.
+- **Size** is fixed risk: notional = risk / stop distance on a fixed equity, so that a stop-out costs
+  the same fraction whatever the distance. A cap limits the total notional open at once. Trades
+  that enter in the same minute share what is left of it pro rata, down to zero.
+- **Daily returns** are booked at that size on the exit day; marking open trades to market becomes
+  worth it once strategies hold for days.
+- **Checks:** hand-computed paths for gaps, same-minute conflicts, shorts and the costs of partial
+  exits; the future-invariance test on the trailing bars and on the exits themselves; and
+  driftless synthetic prices, on which every policy must average zero (each mean is within three
+  standard errors, which are below 0.04 of the initial risk).
 
 `book` simulates a portfolio instead (H6), on daily bars and a fixed capital of 1. On each
 rebalance day, every position on a traded bar is traded at the open to its target weight, paying
@@ -196,6 +217,27 @@ interval contains zero, and the shares of years and assets that share the effect
 around one half, as noise should. The BTC and ETH breakdowns contain zero too, with intervals
 about three times wider than the pooled one, as their share of the events predicts.
 
+**Exit policies** (`backtest exits`, 2026-12-24, commit `09062ff`, clean tree): the same kind of random
+entries as above under each policy of FOUNDATIONS §6, with a 2-ATR(1h) initial stop (R) and a 72-hour
+limit. The requirement was fixed beforehand: no gross mean different from zero at a false discovery
+rate of 5 %, two-sided. Two seeds of 20,000 entries, about 19,960 completed in each. Means per trade
+in basis points, with 95 % intervals:
+
+| Policy | Gross, seed 0 | Gross, seed 1 | Costs | Net, seeds 0 and 1 |
+|---|---|---|---|---|
+| X5: target at 1 R | −1.9 (−6.9 to +3.0) | −0.8 (−6.7 to +5.0) | 13.0 | −14.9, −13.8 |
+| X2: trail at 3 ATR | −2.8 (−10.9 to +4.9) | +0.8 (−7.7 to +9.0) | 13.4 | −16.3, −12.5 |
+| X6: trail at 2-ATR swings | +0.7 (−9.4 to +10.7) | +5.7 (−8.4 to +23.1) | 13.7 | −13.2, −7.8 |
+| X7: breakeven at 1 R, target at 2 R | −3.5 (−10.1 to +3.0) | +0.4 (−7.5 to +8.0) | 13.1 | −16.6, −12.7 |
+| X8: half at 1 R, half at 2 R | −3.3 (−8.7 to +1.9) | −1.0 (−7.9 to +5.7) | 13.1 | −16.4, −14.0 |
+| X2 + X7 + X8: half at 1 R, then breakeven and trail | −2.2 (−7.5 to +3.1) | −0.2 (−6.2 to +5.6) | 13.2 | −15.4, −13.3 |
+
+No policy differs from zero before costs (p from 0.22 to 0.93), and every one loses about its costs
+after them. The rows of one seed share their entries, so their deviations are not independent. The
+intervals are 5 to 16 bps to each side: these runs would miss a bias of a few basis points, which is
+what the synthetic prices are for. They validate the engine and rank nothing: managing the exit of a
+random entry earns nothing, and what it does to a real signal is a separate, registered question.
+
 ## 9. Known limits
 
 - Daily returns are booked at exit rather than marked to market.
@@ -211,5 +253,7 @@ about three times wider than the pooled one, as their share of the events predic
   deeper books of 2024-2026 dominate: 0.09 bps on BTC, against 2.1 bps in 2023. Liquidity was
   thinner then, so net results for 2020-2023 are optimistic; the subperiod from 2023-05-20 is
   reported separately.
-- Exit policies X2 (ATR trailing) and X3 (moving-average cross) come with phase 3; maker
-  execution comes with phase 5.
+- A moved stop is in force from the first minute after the bar that moved it, with no latency.
+- The cap on open notional works on a fixed equity, like the daily returns, and does not see margin
+  requirements.
+- Exit policy X3 (moving-average cross) is not programmed; maker execution comes with phase 5.
