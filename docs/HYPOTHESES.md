@@ -9,7 +9,8 @@ new variant, which counts as one more trial. Possible statuses: `pre-registered`
 Family A (classical TA) goes first. These tools can be defined precisely, are widely used and are
 rarely tested against proper nulls, and testing them exercises the whole pipeline (FOUNDATIONS
 D-10). The other families in the research agenda are pre-registered when their turn comes.
-Family B (trend and momentum) starts at H4, and family D (derivatives positioning) at H6.
+Family B (trend and momentum) starts at H4, family D (derivatives positioning) at H6, and family C
+(multi-timeframe confluence) at H14.
 
 ---
 
@@ -826,3 +827,169 @@ positive. Six months make this a check of sign, not of significance.
 **Causality:** funding settles before t, returns, volatility and sizes use daily bars closed by t,
 fills are at the open of the bar starting at t, and the universe is point in time. The
 future-invariance test is applied to the three signals, to the score and to the book.
+
+---
+
+## H14: Pullback to the volume zone of an impulse
+
+**Status:** pre-registered.
+
+**Family C** (FOUNDATIONS §4). **Strategy trial number 4.** H14, H15 and H16 are one batch
+(FOUNDATIONS D-14): all three are registered before any of them runs, each keeps its trial number
+whether or not the others run, and none gets a variant if it fails. Numbers 9 to 13 belong to
+proposals that were never registered. H15 and H16 refer to this entry for everything they share.
+
+**Rationale:** in a trend, buyers who missed an impulse may wait for the price area where most of it
+was traded. The higher timeframes give the direction, the impulse gives the zone, and a break of
+structure on a low timeframe shows that the pullback has ended.
+
+**Evidence for,** by analogy only: Osler (2000) tests the support and resistance levels that six firms
+sent to their currency clients in 1996-98. Intraday trends were interrupted at them 60.8 % of the
+time, against 56.2 % at arbitrary levels. The paper does not test whether that pays for its costs.
+
+**Evidence against:** H2 found that touches of Fibonacci retracement levels do no better than
+touches of neighbouring levels, and H4 found no momentum per asset in 54 tests. This rule uses no
+Fibonacci level, but its trend filter resembles H4's signals. That is why the baseline has the same
+trend filter.
+
+**Null hypotheses:** (a) the mean net daily return is zero or negative; (b) the mean net result per
+trade is no better than that of random entries with the same background and the same management.
+
+**Metric:** the annualised Sharpe ratio of net daily returns (PROTOCOL §8).
+
+**Common setting:**
+
+- **Universe and period:** the point-in-time top 10, from February 2020 to the start of the hold-out.
+  A signal counts if its symbol is in the universe that month and its 15m bar is tradable.
+- **Code:** the detectors and the exits are those of `src/price_action.py` at commit `b0d4ad0`,
+  written before this entry. Its parameters do not change. If the text below and that code
+  disagree, the code is the rule. H14 is the setup `pullback`.
+- **Structure:** swings are the 2-ATR swings of each timeframe (`zigzag`, k = 2), used only once
+  confirmed. The structure is up when the last two confirmed highs and the last two confirmed lows
+  rise and the close is not below the last low; down in the mirrored case; without trend otherwise;
+  undefined until two swings of each kind exist.
+- **Volume node:** the middle of the fullest of the 24 equal price rows between the lowest low and
+  the highest high of a stretch of 15m bars, each bar's volume being spread evenly over its range.
+- **Entry:** a market order at the first traded 1m open at or after the close of the 15m signal bar.
+- **Stop and targets** are fractions of the signal bar's close, applied to the entry price. R is the
+  distance to the initial stop. Signals with a stop closer than 0.8 % are skipped.
+- **Shorts** are longs on mirrored prices. Longs are described.
+- **Size:** a fixed risk of 0.5 % of a constant capital per trade, with at most 3 times the capital
+  open at once (`backtest.size`).
+- **Costs:** taker fees on both sides, slippage and funding (PROTOCOL §6).
+- **Daily returns:** each trade is booked on its exit day. Days without exits count as zero, from 1
+  February 2020 to 31 March 2026. A trade whose time limit falls beyond the research period is dropped.
+
+**Rule:**
+
+- **Direction:** 4h structure up and 1d structure not down, both defined.
+- **Zone:** the impulse runs from the last confirmed 4h low to the highest high since, and measures
+  at least 3 ATR(14, 4h). Its zone starts at its volume node or its midpoint, whichever is lower.
+- **Signal:** the price has reached the zone without touching the impulse's low, and a 15m bar closes
+  above the last confirmed 15m swing high, which must have formed after the impulse's top. Only
+  the first such close of each pullback is considered. A new high restarts the impulse; touching
+  its low, or the confirmation of another 4h low, ends it.
+- **Initial stop:** the pullback's low minus 0.25 ATR(14, 1h).
+- **Targets:** half of the position at the impulse's high, which must be at least 1 R away. The other
+  half has no target.
+- **Moving stop (X6):** behind the last 1h swing low confirmed since the entry, for the whole position.
+- **Time limit:** 5 days.
+
+**The random baseline:** for each signal, 100 entries evenly spaced over all 15m closes with the same
+symbol, direction and background (the rule's line on direction), in any month in which the symbol is
+in the universe. They keep the signal's stop and objective in ATR(14, 1h) and its management, and
+closes at which that stop would be nearer than 0.8 % are left out. With r the net return of a
+trade divided by its stop distance, the excess of a signal is its r minus the mean r of its 100
+entries, which is taken as fixed.
+
+**Criterion:** a single strategy, so no FDR. H14 is confirmed if all of the following hold.
+
+1. The Deflated Sharpe Ratio of the net daily returns, as defined in H6.b with N = 4, exceeds 0.95:
+   z above 1.645 + 1.05.
+2. The calendar-month block bootstrap of the mean net daily return gives a one-sided p-value below
+   0.05 (2,000 resamples, seed 0).
+3. The same bootstrap of the mean excess per signal, by the month of the signal, gives a one-sided
+   p-value below 0.05.
+4. At least 100 trades, and a maximum drawdown no larger than twice the annualised volatility of the
+   net daily returns.
+5. Stability: a positive net mean daily return in at least 2/3 of the complete years (2021-2025), and a
+   positive mean excess in at least 2/3 of the symbols with 20 simulated signals or more. There are
+   12 such symbols, so at least 8.
+
+**Validation before the test:** 2,000 random books.
+
+- **Pool:** the dates of all the signals are moved by a common offset, wrapping around the period, for
+  50 offsets evenly spaced over it. At each new date the symbol is drawn among the members whose
+  background fits the signal's direction at that 15m close, or at the next one with any. The stop,
+  objective and management follow the signal as in the baseline. The least
+  stop is 0.8 % too, and no symbol and bar are used twice in one offset. This keeps the number of
+  signals, their directions and the way they cluster in time.
+- **Books:** each takes, for every month of the period, a month and an offset of the pool at random.
+- **No advantage by construction:** the mean net r of the pool is subtracted from every trade, and the
+  mean excess from every excess. A trade's excess is measured against the mean of the baseline
+  entries with its symbol and direction, or with its direction if that symbol has none.
+- **Seeds:** 141 for the symbols, 142 for the books and 14,100,000 plus the book's index for the
+  bootstraps.
+
+All of the following must hold:
+
+- before the subtraction, the gross mean r of the pool lies within two standard errors of zero, with
+  errors clustered by month;
+- p = 1 − Φ(z), before any deflation, is below 0.05 in at most 6 % of the books;
+- the same holds for each of the p-values of criteria 2 and 3.
+
+If the validation fails, H14 does not run and the failure is reported.
+
+**Measured before the test,** with no return of any signal computed:
+
+- **Signals:** 869, of which 4 are dropped at the end of the period; 49 % are longs, in 79 symbols; 134
+  to 161 a year in 2021-2025.
+- **Costs:** the median stop is 3.2 % away. Fees and slippage take 4.4 % of the risk on average.
+- **Rehearsal of the validation,** with other seeds: gross mean r +0.029 (standard error 0.032).
+  The three tests reject 6.0 %, 2.6 % and 2.8 % of 2,000 books. With 10,000 books the first rejects
+  5.8 %, so the validation can fail by chance.
+- **Power:** the probability of meeting all the criteria, for a constant advantage per trade after
+  costs. A rejection would exclude a large advantage, not a small one.
+
+| Net gain per trade, in R | 0 | 0.05 | 0.10 | 0.15 | 0.20 | 0.25 | 0.30 |
+|---|---|---|---|---|---|---|---|
+| Sharpe ratio | −0.1 | 0.2 | 0.6 | 0.9 | 1.2 | 1.5 | 1.8 |
+| Passes everything | 0 % | 2 % | 13 % | 36 % | 68 % | 90 % | 97 % |
+
+**What was seen before this entry:**
+
+- H1 and H2b saw intraday continuation in this same history (RESULTS.md), so the sample is not fresh for
+  ideas about price action.
+- A first baseline drew random entries in the same month as each signal. It was biased: in the
+  five days before a `trap` signal (H16) those entries lost 0.50 R gross, because the sweep that
+  makes the signal was still to come. The baseline above replaces it. Against the first one, the
+  change makes criterion 3 harder for H16 and easier for H14 and H15, by about 0.11, 0.03 and 0.07 R
+  per trade.
+- The diagnosis of that bias also shows random entries made between four hours and five days after a
+  signal, in its direction and with its management. Their gross means were −0.05 (H14), −0.04
+  (H15) and −0.09 R (H16), each with a standard error of 0.03 to 0.05. This is close to looking at what
+  follows a signal. No detector, exit or parameter changed after it.
+
+**Reported as well,** deciding nothing and opening no variant:
+
+- **The other exits of the menu,** on the same signals and on their random baselines, with R as
+  above and H14's time limit: X4, the initial stop and the time limit only; and the six policies of
+  `backtest.exit_policies` (X5 at 1 R; X2 at 3 ATR(1h); X6; X7 at 1 R with a target of 2 R; X8, half
+  at 1 R and half at 2 R; and X2 + X7 + X8). X1 is X5 here, and X3 is not programmed.
+- **Without the higher-timeframe filter:** the same detector without its conditions on the 4h and 1d
+  structure, also where that structure is undefined, against a baseline without them. Zones and
+  levels still come from 4h bars.
+- **The three standard descriptions of H6.b:** three best months; stability over time; and tradable
+  coins only, the signals from 2023-05-20 on symbols then listed on Hyperliquid.
+- The result by direction, the share of winners, the exits by reason, and the split into gross return,
+  fees, slippage and funding; Sortino, Calmar, average exposure and the correlation with Bitcoin's
+  daily returns; buy-and-hold Bitcoin at the same volatility (PROTOCOL §5).
+- The largest contributions by symbol, with Bitcoin and Ether named, the net mean without each symbol in
+  turn, and the correlation of daily returns with the other strategies of the batch that ran.
+
+**Hold-out:** if H14 is confirmed, the strategy runs once on the hold-out, where its net mean must be
+positive. Six months make this a check of sign, not of significance.
+
+**Causality:** every timeframe is joined as of its last closed bar, swings count from their confirmation,
+the stop moves on closed bars only, and the universe is point in time. The future-invariance test cuts
+the data at every signal of its test series.
