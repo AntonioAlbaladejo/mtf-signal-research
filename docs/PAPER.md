@@ -17,6 +17,8 @@ to change after observations exist, the change is dated and applies only to late
   not a strategy trial.
 - **Strategies.** A strategy enters only after it is confirmed under PROTOCOL, hold-out included,
   through its own dated entry here. H6.b and H8 were rejected, so no strategy is eligible today.
+- **Observed.** H8, rejected, runs from 24 December 2026 as a declared exception to this rule and to
+  §3. It is observation only (§8).
 
 ## 2. What is recorded
 
@@ -178,3 +180,45 @@ The limits are wide. A book without any edge falls 15 % in a median year, so a l
 nothing by itself. The stretches overlap in calendar time, since the period holds fewer than three
 separate years: the books differ in their sides, not in the market they lived through. A market unlike
 that of 2023-2026 could cross a limit without a defect, which is why step 3 is read beside it.
+
+## 8. H8 under observation (exception)
+
+**Date:** 24 December 2026, written before H8's first observation was recorded.
+
+**What it is an exception to.** §1 admits a strategy only once it is confirmed, and §3 only after the
+control passes. H8 meets neither condition: it was rejected before the hold-out
+([RESULTS.md](RESULTS.md)), and the control has no clean week yet. It enters anyway, as a second
+portfolio, to keep a record of its behaviour on live prices from a date fixed in advance.
+
+**What it cannot do.**
+
+- H8 stays rejected. Nothing seen here confirms it, changes its verdict, opens its hold-out or
+  supports a variant of it.
+- It does not count for §5, however many clean weeks it has, and never leads to capital.
+- §3 is not evaluated for it. If the control fails, H8's record carries the same defect and is read
+  with it.
+- The control does not change: neither its rules, nor its log, nor the date from which its weeks count.
+
+**Rules.** Those of HYPOTHESES.md, H8, as coded in `src/composite.py`: the three signals, their
+summed ranks, the sides and the sizes. As for the control, coins without a live Hyperliquid market
+are excluded, and the ranks are computed among those that remain, as in the tradable-only result of
+RESULTS.md. Everything in §2 applies: calendar, prices, costs, funding and gaps. Its first
+observation trades the rebalance of 24 December late. The first that can be on time is that of 31
+December 2026 at 00:00 UTC.
+
+**Log.** `data/paper/h8.jsonl`, with the format and guarantees of §6. `src.paper update` records the
+control first and H8 second, each under its own lock. A failure of H8 leaves the control's
+observation as it is, is printed, and makes the command exit with an error.
+
+**Drawdown limits,** by the rule of §4 for a strategy. The reference is H8's own net daily returns on
+the coins listed on Hyperliquid, from 2023-05-20 to the hold-out. Each of 2,000 paths joins calendar
+months drawn at random with replacement, up to 360 days, with seed 1. The twelve limits share one
+tail probability, set so that 5 % of the paths cross any of them. They are computed, logged as
+`PAPER.h8_reference` and added here before the first observation.
+
+- Crossing a limit stops the observation, and the outcome is published. Staying within them proves
+  nothing about profitability.
+- They assume that H8 keeps the mean return of its backtest, which is probably optimistic, and
+  drawing months separately breaks up declines that last several months. Both make them tighter
+  than the truth, so a crossing is weaker evidence of a breakdown than it looks.
+- They cover 360 days. Going on after that needs another dated entry.
