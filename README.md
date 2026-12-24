@@ -10,8 +10,9 @@ hold-out ([RESULTS.md](docs/RESULTS.md)). So has cross-sectional funding carry (
 of its return came from 2021. Portfolio momentum (H7) has not run: its significance tests failed
 their validation on random books. A composite of funding, relative momentum and low volatility (H8)
 passed its significance tests but was rejected for its drawdown and its losing years. Three
-multi-timeframe price-action strategies (H14-H16) are registered and have not run. Equity indices
-have their own rules, fixed beforehand; nothing has been tested on them.
+multi-timeframe price-action strategies (H14-H16) were rejected too: none earns its costs or beats
+random entries. Equity indices have their own rules, fixed beforehand; nothing has been tested on
+them.
 There is **no claim of profitability**. Profitability is a hypothesis under test. If nothing beats
 a cost-adjusted random baseline, that is the result, and it will be documented as such.
 

@@ -832,7 +832,7 @@ future-invariance test is applied to the three signals, to the score and to the 
 
 ## H14: Pullback to the volume zone of an impulse
 
-**Status:** pre-registered.
+**Status:** rejected before the hold-out (24 December 2026; [RESULTS.md](RESULTS.md)).
 
 **Family C** (FOUNDATIONS §4). **Strategy trial number 4.** H14, H15 and H16 are one batch
 (FOUNDATIONS D-14): all three are registered before any of them runs, each keeps its trial number
@@ -998,7 +998,7 @@ the data at every signal of its test series.
 
 ## H15: Breakout and retest of a level
 
-**Status:** pre-registered.
+**Status:** rejected before the hold-out (24 December 2026; [RESULTS.md](RESULTS.md)).
 
 **Family C. Strategy trial number 5,** of the batch of H14.
 
@@ -1060,7 +1060,7 @@ signals do not simply include the registered ones.
 
 ## H16: Failed sweep of a range
 
-**Status:** pre-registered.
+**Status:** rejected before the hold-out (24 December 2026; [RESULTS.md](RESULTS.md)).
 
 **Family C. Strategy trial number 6,** of the batch of H14.
 

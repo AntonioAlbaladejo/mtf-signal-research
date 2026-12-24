@@ -580,6 +580,137 @@ advantage, so this is not evidence that there is none.
 
 ---
 
+## H14, H15 and H16: price action across timeframes
+
+**Run:** 24 December 2026, clean tree, strategy trials number 4, 5 and 6, all registered before any of
+them ran. Code of `e24052d`; the records are stamped `e24052d`, `ba8f8d0` and `9e83526`, which differ
+only in the trial registry. The hold-out was not opened.
+
+**Verdict: all three rejected.** None earns its costs and none beats random entries with the same
+background and management. H14 and H16 lose even before costs.
+
+r is a trade's return divided by its stop distance; a trade risks 0.5 % of the capital.
+
+**Validations, all passed.** On 2,000 random books each:
+
+| Check | H14 | H15 | H16 | Required |
+|---|---|---|---|---|
+| Gross mean r of the pool (standard error) | +0.046 (0.032) | −0.009 (0.026) | +0.012 (0.016) | within 2 errors |
+| p < 0.05, corrected Sharpe ratio | 5.5 % | 4.2 % | 4.6 % | at most 6 % |
+| p < 0.05, bootstrap of the net mean | 2.9 % | 4.2 % | 3.7 % | at most 6 % |
+| p < 0.05, bootstrap of the excess | 2.8 % | 4.8 % | 3.6 % | at most 6 % |
+
+**The tests,** 2,251 days from 1 February 2020 to 31 March 2026:
+
+| Criterion | H14, pullback | H15, retest | H16, trap | Required |
+|---|---|---|---|---|
+| 1. z of the Sharpe ratio | **−1.91** | **−0.58** | **−3.70** | above 2.70, 2.84 and 2.94 |
+| 2. Net mean, one-sided p | **0.993** | **0.734** | **1.000** | below 0.05 |
+| 3. Excess over random entries, one-sided p | **0.949** | **0.360** | **0.997** | below 0.05 |
+| 4. Trades | 865 | 309 | 628 | at least 100 |
+| 4. Maximum drawdown (limit) | **76.3 %** (17.7 %) | **11.4 %** (8.4 %) | **91.2 %** (17.5 %) | twice the volatility |
+| 5. Complete years with a positive mean | **0 of 5** | **2 of 5** | **0 of 5** | at least 2/3 |
+| 5. Symbols with a positive excess | **6 of 12** | **2 of 5** | **3 of 11** | at least 2/3 |
+
+**Per trade,** in r, with 95 % intervals:
+
+| | H14 | H15 | H16 |
+|---|---|---|---|
+| Gross | −0.070 | +0.023 | −0.202 |
+| Net | −0.119 (−0.213 to −0.029) | −0.039 (−0.175 to +0.088) | −0.286 (−0.409 to −0.156) |
+| Its random entries, net | −0.041 | −0.061 | −0.112 |
+| Excess | −0.078 (−0.170 to +0.013) | +0.021 (−0.112 to +0.149) | −0.174 (−0.300 to −0.042) |
+| Winners | 32 % | 48 % | 22 % |
+| Longs, net · excess | −0.152 · −0.075 | −0.021 · +0.072 | −0.281 · −0.104 |
+| Shorts, net · excess | −0.086 · −0.081 | −0.068 · −0.057 | −0.292 · −0.254 |
+
+**Per year,** as a share of capital:
+
+| | H14 | H15 | H16 |
+|---|---|---|---|
+| Price, longs | −3.2 % | +0.6 % | −5.3 % |
+| Price, shorts | −1.7 % | −0.0 % | −5.0 % |
+| Funding | −0.4 % | −0.4 % | +0.0 % |
+| Fees | −2.3 % | −0.9 % | −3.0 % |
+| Slippage | −0.8 % | −0.3 % | −1.3 % |
+| **Net** | **−8.3 %** | **−1.0 %** | **−14.6 %** |
+| Sharpe ratio | −0.94 | −0.24 | −1.67 |
+| Sortino · Calmar | −1.74 · −0.11 | −0.36 · −0.09 | −2.60 · −0.16 |
+| Average exposure | 6.9 % | 1.3 % | 2.9 % |
+| Bitcoin at the same volatility, before costs | +7.3 % | +3.5 % | +7.3 % |
+
+**What each rejection says:**
+
+- **H14** loses in every complete year. The interval of the net mean lies below zero, so an advantage
+  of any size is unlikely on this sample.
+- **H15** is the only one with a positive gross mean and excess, both within noise. Its interval
+  excludes a net advantage above about 0.09 r, not a smaller one. It has the fewest signals.
+- **H16** loses 0.20 r before costs, and more than its random entries. After a sweep of a range that
+  closes back inside, the price tended to resume the direction of the sweep. This agrees with the
+  evidence against listed in its entry (Osler, 2002; H1 and H2b). Trading the opposite side would be
+  another hypothesis, suggested by this same sample; it was not computed, and D-14 allows no variant.
+  A plain minute-by-minute loop over 194 of its trades, in six symbols, gives the same exits and
+  returns as the engine.
+
+**Descriptions that decide nothing:**
+
+| Net per year · Sharpe ratio | H14 | H15 | H16 |
+|---|---|---|---|
+| 2020 (from February) | −7.9 % · −1.41 | −2.9 % · −0.86 | −8.9 % · −1.08 |
+| 2021 | −18.7 % · −2.46 | −1.3 % · −0.28 | −13.5 % · −1.37 |
+| 2022 | −12.8 % · −1.91 | −2.0 % · −0.51 | −20.1 % · −2.33 |
+| 2023 | −16.0 % · −2.57 | +1.3 % · 0.28 | −14.4 % · −1.74 |
+| 2024 | −7.6 % · −0.90 | +0.5 % · 0.13 | −14.4 % · −1.56 |
+| 2025 | −2.1 % · −0.17 | −0.7 % · −0.17 | −9.0 % · −1.09 |
+| 2026 (to March) | +52.9 % · 2.78 | −5.1 % · −1.59 | −41.8 % · −5.17 |
+| First third, from 2020-02-01 | −12.6 % · −1.81 | −1.4 % · −0.34 | −10.2 % · −1.09 |
+| Second third, from 2022-02-21 | −15.7 % · −2.53 | +1.0 % · 0.24 | −19.2 % · −2.41 |
+| Last third, from 2024-03-12 | +3.3 % · 0.27 | −2.6 % · −0.65 | −14.3 % · −1.62 |
+| Before 2023-05-20 | −13.7 % · −2.09 | −2.6 % · −0.66 | −14.7 % · −1.66 |
+| From 2023-05-20, measured costs | −2.1 % · −0.20 | +0.9 % · 0.20 | −14.4 % · −1.68 |
+| Tradable coins only, from 2023-05-20 | −1.1 % · −0.10 | +1.2 % · 0.27 | −11.6 % · −1.38 |
+
+- **Three best months,** in points of capital: H14 +21.7 of a total of −51.4; H15 +8.0 of −6.1; H16
+  +11.6 of −89.9. H14's gain in 2026 is 13 points in 90 days.
+- **The other exits,** and the detectors without their higher-timeframe filter, as net mean r and
+  excess over their own random entries..
+
+| Variation | H14, net · excess | H15, net · excess | H16, net · excess |
+|---|---|---|---|
+| X4: initial stop and time limit | −0.185 · −0.106 | +0.024 · +0.055 | −0.323 · −0.191 |
+| X5: target at 1 R | −0.120 · −0.060 | −0.080 · −0.014 | −0.235 · −0.139 |
+| X2: trail at 3 ATR | −0.078 · −0.033 | +0.079 · +0.128 | −0.286 · −0.162 |
+| X6: trail at swings | −0.113 · −0.074 | +0.053 · +0.087 | −0.282 · −0.159 |
+| X7: breakeven at 1 R, target at 2 R | −0.133 · −0.071 | −0.075 · −0.016 | −0.230 · −0.128 |
+| X8: half at 1 R, half at 2 R | −0.134 · −0.067 | −0.079 · −0.018 | −0.244 · −0.143 |
+| X2 + X7 + X8 | −0.093 · −0.044 | +0.003 · +0.061 | −0.242 · −0.136 |
+| Without the 4h and 1d filter | −0.052 · −0.044 | −0.029 · +0.024 | −0.203 · −0.109 |
+| Its signals | 3,240 | 987 | 2,735 |
+
+- **No variation rescues a rejection.** None of the 24 has a net mean or an excess whose interval lies
+  above zero. The best, H15 with an ATR trail, has a net mean of +0.079 (−0.134 to +0.306).
+- **The higher-timeframe filter** did not help in any of the three: without it the net mean per
+  trade is less negative. The two sets of signals overlap, and the difference was not tested.
+- **Largest contributions,** in points of the total: in H14, SOL −13.5, ETH −9.9 and LTC −4.9; DOGE
+  +4.7, SUI +3.2 and AAVE +3.0; BTC −1.6. In H15, ETH −4.4, LTC −4.1 and BTC −2.8; SOL +4.0, DOT +3.1
+  and LUNA +2.8. In H16, 1000PEPE −12.1, ETH −7.5 and BNB −6.7; PEOPLE +3.5, SOL +2.3 and VET +1.9;
+  BTC −2.6.
+- **Without each symbol in turn,** H14 loses in every case and so does H16. H15 does too: no single
+  symbol explains the results.
+- **Independence:** the daily returns correlate by 0.04 at most between the three, and by 0.01 in
+  absolute value with Bitcoin's.
+- **Exits, by leg:** H14, 1,157 moved stops, 375 initial stops, 174 targets and 24 time limits; H15, 85,
+  306, 203 and 24; H16, 487 initial stops, 110 targets and 31 time limits.
+
+**Differences from the entries:**
+
+- **H15 has 309 signals, not 310.** The count in its entry came from a file written before the registered
+  code, in which one candle that rejects two levels counted twice. The registered code keeps one.
+- **The random books ignore the cap on open notional,** as in the rehearsal of the entry. The cap
+  never bound in the three tests.
+
+---
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The
