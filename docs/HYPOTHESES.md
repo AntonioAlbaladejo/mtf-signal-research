@@ -993,3 +993,65 @@ positive. Six months make this a check of sign, not of significance.
 **Causality:** every timeframe is joined as of its last closed bar, swings count from their confirmation,
 the stop moves on closed bars only, and the universe is point in time. The future-invariance test cuts
 the data at every signal of its test series.
+
+---
+
+## H15: Breakout and retest of a level
+
+**Status:** pre-registered.
+
+**Family C. Strategy trial number 5,** of the batch of H14.
+
+**Rationale:** once a resistance is broken, those who sold there may close their positions when the
+price returns to it, and late buyers get a second chance. The broken ceiling would then act as a
+floor, and a rejection candle shows it.
+
+**Evidence for,** by analogy only: Osler (2000), as in H14. That paper studies levels that hold, not
+levels that have been broken.
+
+**Evidence against:** the trend filter resembles the momentum rejected in H4, and H2 found nothing
+special in touches of Fibonacci levels.
+
+**Null hypotheses, metric, common setting, baseline, seen before and causality:** those of H14.
+H15 is the setup `retest` of the same code and commit.
+
+**Rule,** for longs:
+
+- **Direction:** 1d structure up.
+- **Level:** the last confirmed 4h swing high. It is broken by the first 4h close above it while it is
+  still the last one.
+- **Signal:** the price first moves at least 1 ATR(14, 1h) beyond the level. Then, within 72 hours of
+  the breakout and before any 4h close at or below the level, a 15m bar rejects it. That bar's low is at
+  most 0.25 ATR(14, 1h) above the level, its close is above the level and in the upper third of
+  its range, its lower wick is at least half of its range, and its range is at least 1 ATR(14, 15m).
+  Each level gives at most one signal. If one bar rejects two levels, the closer stop is kept.
+- **Initial stop:** the lower of the level and the bar's low, minus 1 ATR(14, 1h).
+- **Targets:** half of the position at 1 R and half at 3 R.
+- **Moving stop (X7):** at the entry price once the trade has reached 1 R.
+- **Time limit:** 3 days.
+
+**Criterion:** that of H14, with N = 5: z above 1.645 + 1.19 in criterion 1. Only 5 symbols have 20
+signals or more, so at least 4 must have a positive mean excess. This is a weak check on assets.
+
+**Validation before the test:** that of H14, on the signals of H15. Seeds: 151 for the symbols, 152
+for the books and 15,100,000 plus the book's index for the bootstraps. If it fails, H15 does not
+run and the failure is reported.
+
+**Measured before the test,** with no return of any signal computed:
+
+- **Signals:** 310, 61 % of them longs, in 53 symbols; 40 to 68 a year in 2021-2025.
+- **Costs:** the median stop is 2.9 % away. Fees and slippage take 4.7 % of the risk on average.
+- **Rehearsal of the validation,** with other seeds: gross mean r −0.017 (standard error 0.026).
+  The three tests reject 5.4 %, 5.2 % and 4.8 % of 2,000 books, and the first 4.9 % of 10,000.
+- **Power,** as in H14. It is the lowest of the batch, because signals are few.
+
+| Net gain per trade, in R | 0 | 0.05 | 0.10 | 0.15 | 0.20 | 0.25 | 0.30 |
+|---|---|---|---|---|---|---|---|
+| Sharpe ratio | 0.0 | 0.3 | 0.6 | 0.8 | 1.1 | 1.4 | 1.6 |
+| Passes everything | 0 % | 2 % | 8 % | 22 % | 45 % | 70 % | 88 % |
+
+**Reported as well,** deciding nothing and opening no variant: everything H14 lists, with H15's time
+limit. Without the filter on the 1d structure, a level may give its only signal earlier, so those
+signals do not simply include the registered ones.
+
+**Hold-out:** as in H14, once, if H15 is confirmed.
