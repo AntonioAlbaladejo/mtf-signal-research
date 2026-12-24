@@ -1055,3 +1055,69 @@ limit. Without the filter on the 1d structure, a level may give its only signal 
 signals do not simply include the registered ones.
 
 **Hold-out:** as in H14, once, if H15 is confirmed.
+
+---
+
+## H16: Failed sweep of a range
+
+**Status:** pre-registered.
+
+**Family C. Strategy trial number 6,** of the batch of H14.
+
+**Rationale:** stop orders gather beyond the edges of a range. A move that triggers them and finds no
+one to continue it leaves the price outside for a short time. Its return inside would mark a failed
+breakout, with the most traded price of the range as the natural destination.
+
+**Evidence against:**
+
+- Osler (2002) finds that currency trends are unusually rapid when rates reach levels where stop-loss
+  orders are known to cluster, and that the response lasts for hours. Triggered stops would thus
+  tend to extend a move, not to reverse it.
+- H1 and H2b saw intraday continuation in this same history, which also points the other way.
+
+This is the setup with the most evidence against it, so it goes last and pays the highest bar.
+
+**Null hypotheses, metric, common setting, baseline, seen before and causality:** those of H14.
+H16 is the setup `trap` of the same code and commit.
+
+**Rule,** for longs:
+
+- **Direction:** 4h structure without trend, and 1d structure not down, both defined.
+- **Range:** between the last confirmed 4h swing low, which is its edge, and the last confirmed 4h
+  swing high.
+- **Sweep:** it starts at the first 15m low below the edge since that swing was confirmed.
+- **Signal:** the first 15m close back above the edge, at most 16 bars (4 hours) after the sweep starts,
+  if the lowest low of the sweep is no more than 1 ATR(14, 4h) below the edge. Each edge gives at
+  most one signal, and none once another 4h low is confirmed.
+- **Initial stop:** the lowest low of the sweep minus 0.25 ATR(14, 1h).
+- **Target:** the whole position at the volume node of the range, computed from its first swing to
+  the bar before the sweep. It must be at least 1.5 R away.
+- **Moving stop:** none.
+- **Time limit:** 2 days.
+
+**Criterion:** that of H14, with N = 6: z above 1.645 + 1.30 in criterion 1. There are 11 symbols
+with 20 signals or more, so at least 8 must have a positive mean excess.
+
+**Validation before the test:** that of H14, on the signals of H16. Seeds: 161 for the symbols, 162
+for the books and 16,100,000 plus the book's index for the bootstraps. If it fails, H16 does not
+run and the failure is reported.
+
+**Measured before the test,** with no return of any signal computed:
+
+- **Signals:** 628, 54 % of them longs, in 78 symbols; 85 to 119 a year in 2021-2025.
+- **Costs:** the median stop is 1.6 % away. Fees and slippage take 8.5 % of the risk on average, the
+  most of the batch.
+- **Rehearsal of the validation,** with other seeds: gross mean r −0.010 (standard error 0.016).
+  The three tests reject 6.2 %, 4.8 % and 5.3 % of 2,000 books. The first is above the limit; with
+  10,000 books it rejects 4.9 %, so the excess was chance.
+- **Power,** as in H14.
+
+| Net gain per trade, in R | 0 | 0.05 | 0.10 | 0.15 | 0.20 | 0.25 | 0.30 |
+|---|---|---|---|---|---|---|---|
+| Sharpe ratio | 0.0 | 0.3 | 0.5 | 0.8 | 1.1 | 1.3 | 1.6 |
+| Passes everything | 0 % | 1 % | 7 % | 20 % | 46 % | 72 % | 90 % |
+
+**Reported as well,** deciding nothing and opening no variant: everything H14 lists, with H16's time
+limit.
+
+**Hold-out:** as in H14, once, if H16 is confirmed.
