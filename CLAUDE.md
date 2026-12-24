@@ -34,6 +34,7 @@ uv run python -m src.indices quality                  # index checks; prints no 
 uv run python -m src.events candidates 1h             # event-study candidates per timeframe
 uv run python -m src.events random 1h                 # validation: random events show no effect
 uv run python -m src.backtest random                  # validation: random entries lose ~costs
+uv run python -m src.backtest exits                   # the same under every exit policy, logged
 uv run python -m src.signals H1                       # H1 test, logged (clean tree only)
 uv run python -m src.signals H2                       # H2a and H2b tests, logged
 uv run python -m src.signals H3                       # H3.0 and H3.1 tests, logged

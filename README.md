@@ -73,6 +73,7 @@ Both commands log their results in `research/trials.jsonl`.
 
 ```bash
 uv run python -m src.backtest random      # random entries: ~0 gross, ~minus costs net
+uv run python -m src.backtest exits       # the same under every exit policy
 uv run python -m src.events random 1h     # random events: no effect (also 4h and 1d)
 ```
 
