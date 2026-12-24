@@ -23,6 +23,7 @@ class Venue:
         monkeypatch.setattr(paper, "settled", self.settled)
         monkeypatch.setattr(paper, "members", lambda month: SYMBOLS)
         monkeypatch.setattr(paper, "eligible", self.eligible)
+        monkeypatch.setattr(paper, "eligible_h8", self.eligible_h8)
 
     def price(self, coin):
         return 100 + "ABCD".index(coin) + (self.now - T) / D * (1 + "ABCD".index(coin))
@@ -39,6 +40,11 @@ class Venue:
     def eligible(self, universe, due):
         cands = pl.DataFrame({"symbol": universe, "open_time": due, "atr_pct": 0.02})
         return cands, {s: s[0] for s in universe}
+
+    def eligible_h8(self, universe, due):
+        cands, coins = self.eligible(universe, due)
+        ranks = pl.Series([4.0, 3.0, 2.0, 1.0])  # A is the first to be short
+        return cands.with_columns(funding=ranks, reversal=ranks, volatility=ranks), coins
 
     def run(self, now):
         self.now = now
@@ -179,3 +185,82 @@ def test_funding_history_is_paged_without_repeating_a_settlement(monkeypatch):
     monkeypatch.setattr(paper.time, "sleep", lambda s: None)
     rate, count = paper.settled("A", T + timedelta(milliseconds=38), T + 1100 * H)
     assert count == 1099 and rate == pytest.approx(0.01099)
+
+
+def test_h8_has_its_own_log_and_leaves_the_controls_as_it_would_be_alone(venue, tmp_path):
+    for i in range(8):
+        venue.run(T + i * D)
+    alone = paper.LOG.read_bytes()
+    paper.LOG.unlink()
+    for i in range(8):
+        venue.now = T + i * D
+        assert paper.update_all() == []
+    assert paper.LOG.read_bytes() == alone
+    h8 = paper.read("h8")
+    assert [bool(o["rebalance"]) for o in h8] == [True] + [False] * 6 + [True]
+    assert h8[0].keys() == paper.read()[0].keys()
+    signs = {c: np.sign(w) for c, w in h8[0]["rebalance"]["weights"].items()}
+    assert signs == {"A": -1, "B": -1, "C": 1, "D": 1}
+    before = (tmp_path / "h8.jsonl").read_bytes()
+    assert paper.update_all() == []
+    assert ((tmp_path / "h8.jsonl").read_bytes(), paper.LOG.read_bytes()) == (before, alone)
+
+
+def test_a_failure_of_h8_is_shown_and_does_not_touch_the_control(venue, monkeypatch, capsys):
+    monkeypatch.setattr(paper, "eligible_h8", lambda *a: 1 / 0)
+    monkeypatch.setattr("sys.argv", ["paper", "update"])
+    with pytest.raises(SystemExit, match="h8"):
+        paper.main()
+    out = capsys.readouterr()
+    assert "control: recorded" in out.out and "h8: FAILED" in out.out
+    assert "ZeroDivisionError" in out.err
+    assert len(paper.read()) == 1 and not paper.path("h8").exists()
+    venue.now = T + H  # the next run retries H8 alone
+    monkeypatch.setattr(paper, "eligible_h8", venue.eligible_h8)
+    before = paper.LOG.read_bytes()
+    assert paper.update_all() == []
+    assert paper.LOG.read_bytes() == before and len(paper.read("h8")) == 1
+
+
+def test_a_failure_of_the_control_does_not_stop_h8(venue, monkeypatch):
+    monkeypatch.setattr(paper, "eligible", lambda *a: 1 / 0)
+    assert paper.update_all() == ["control"]
+    assert not paper.LOG.exists() and len(paper.read("h8")) == 1
+
+
+def test_h8_trades_the_composite_on_the_coins_that_can_be_traded(monkeypatch):
+    rng, n = np.random.default_rng(0), 60
+    symbols = [f"S{i}USDT" for i in range(8)]
+    days = pl.datetime_range(T - (n - 1) * D, T, D, time_unit="ms", eager=True)
+    daily = pl.concat(
+        pl.DataFrame({"symbol": s, "time": days,
+                      "close": 100 * np.exp(rng.normal(0, 0.03, n).cumsum())}) for s in symbols
+    )  # fmt: skip
+    cands = pl.DataFrame({"symbol": symbols, "signal": rng.normal(0, 1e-3, 8), "atr_pct": 0.02})
+    cands = cands.with_columns(open_time=pl.lit(T).cast(paper.UTC_MS))
+    coins = {s: s[:2] for s in symbols[:6]}  # two are not listed
+    monkeypatch.setattr(paper, "market", lambda universe, due: (cands, daily))
+    monkeypatch.setattr(paper, "quotes", dict)
+    monkeypatch.setattr(paper, "on_hyperliquid", lambda daily, live: coins)
+    weights = paper.target(*paper.eligible_h8(symbols, T), "h8")
+
+    # H8's score by hand, ranked among the six
+    logs = {s: np.log(daily.filter(pl.col("symbol") == s)["close"].to_numpy()) for s in coins}
+    funding = dict(cands.select("symbol", "signal").rows())
+    parts = [funding, {s: x[-22] - x[-1] for s, x in logs.items()},
+             {s: np.diff(x)[-28:].std(ddof=1) for s, x in logs.items()}]  # fmt: skip
+    score = {s: sum(sorted(p[c] for c in coins).index(p[s]) for p in parts) for s in coins}
+    order = sorted(coins, key=lambda s: (score[s], s))
+    expected = {coins[s]: (1 if i < 3 else -1) / 6 for i, s in enumerate(order)}
+    assert weights == pytest.approx(expected)
+
+
+def test_a_path_of_months_keeps_each_month_whole():
+    days = pl.datetime_range(T - 100 * D, T, D, time_unit="ms", eager=True)
+    r = pl.DataFrame({"open_time": days, "net": np.arange(101.0)})
+    paths = paper.month_paths(r, np.random.default_rng(0))
+    assert len(paths) == paper.PATHS and {len(x) for x in paths} == {360}
+    starts = set(r.group_by(days.dt.truncate("1mo")).agg(pl.col("net").min())["net"])
+    for x in paths[:50]:
+        breaks = np.flatnonzero(np.diff(x) != 1) + 1
+        assert {x[0], *x[breaks]} <= starts

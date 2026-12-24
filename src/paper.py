@@ -1,12 +1,14 @@
-"""Paper trading on live public prices (docs/PAPER.md): the random control book, without orders.
+"""Paper trading on live public prices (docs/PAPER.md), without orders: the random control book and
+H8, a rejected strategy under observation only (§8).
 
-    uv run python -m src.paper update       # one observation per UTC day; repeating it is a no-op
-    uv run python -m src.paper status       # the account so far, its gaps and its drawdown limit
-    uv run python -m src.paper reference    # drawdown limits from random books, logged
+    uv run python -m src.paper update          # one observation per UTC day; repeating is a no-op
+    uv run python -m src.paper status          # the accounts so far, their gaps and drawdown limits
+    uv run python -m src.paper reference       # the control's limits from random books, logged
+    uv run python -m src.paper reference-h8    # H8's limits from its own returns, logged
 
-The log is the only state. Each run appends one line with what it saw, and the account is always
-recomputed from all of them with `backtest.book`. Unlike the rest of data/, the log cannot be
-regenerated.
+Each portfolio's log is its only state. Each run appends one line with what it saw, and the account
+is always recomputed from all of them with `backtest.book`. Unlike the rest of data/, the logs
+cannot be regenerated.
 """
 
 import argparse
@@ -14,11 +16,14 @@ import fcntl
 import json
 import math
 import os
+import sys
 import time
+import traceback
 import urllib.request
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from urllib.parse import urlencode
 
 import numpy as np
@@ -46,7 +51,8 @@ from src.data import DATA, FORWARD
 from src.stats import max_drawdown
 from src.universe import crypto_only, monthly_top
 
-LOG = DATA / "paper" / "control.jsonl"
+LOG = DATA / "paper" / "control.jsonl"  # the other portfolios' logs are beside it
+PORTFOLIOS = ["control", "h8"]  # in the order in which they are updated
 HYPERLIQUID = "https://api.hyperliquid.xyz/info"
 BINANCE = "https://fapi.binance.com/fapi/v1/"
 ORIGIN = datetime(2026, 12, 17, tzinfo=UTC)  # the rebalance at which the scores start
@@ -147,9 +153,9 @@ def members(month: datetime) -> list[str]:
     return monthly_top(daily, 30).filter(pl.col("month") == month).sort("rank")["symbol"].to_list()
 
 
-def eligible(universe: list[str], due: datetime) -> tuple[pl.DataFrame, dict[str, str]]:
+def market(universe: list[str], due: datetime) -> tuple[pl.DataFrame, pl.DataFrame]:
     """H6's candidates at `due` (carry.candidates), from Binance bars and funding before it, and
-    the Hyperliquid coins of those that have one."""
+    those bars."""
     rates = [r for s in universe
              for r in binance("fundingRate", symbol=s, limit=1000,
                               startTime=stamp(due - WEEK), endTime=stamp(due) - 1)]  # fmt: skip
@@ -162,11 +168,24 @@ def eligible(universe: list[str], due: datetime) -> tuple[pl.DataFrame, dict[str
         month=pl.lit(due.replace(day=1)).cast(UTC_MS), rank=pl.int_range(1, pl.len() + 1)
     )
     daily = bars(universe, max(FORWARD, due - 98 * DAY), due)
-    cands = candidates(daily, funding, top, pl.Series([due], dtype=UTC_MS))
+    return candidates(daily, funding, top, pl.Series([due], dtype=UTC_MS)), daily
+
+
+def eligible(universe: list[str], due: datetime) -> tuple[pl.DataFrame, dict[str, str]]:
+    """The control's candidates at `due`, and the Hyperliquid coins of those that have one."""
+    cands, daily = market(universe, due)
     return cands, on_hyperliquid(daily, quotes())
 
 
-# --- the control book --------------------------------------------------------------------------
+def eligible_h8(universe: list[str], due: datetime) -> tuple[pl.DataFrame, dict[str, str]]:
+    """The same for H8, whose candidates need its three signals."""
+    from src import composite  # here, so that a fault in H8's code cannot stop the control
+
+    cands, daily = market(universe, due)
+    return composite.signals(cands, composite.closes(daily)), on_hyperliquid(daily, quotes())
+
+
+# --- the books ---------------------------------------------------------------------------------
 
 
 def score(symbol: str, due: datetime) -> float:
@@ -190,15 +209,27 @@ def on_hyperliquid(daily: pl.DataFrame, live: dict) -> dict[str, str]:
     return dict(costs.match(daily, closes).select("symbol", "coin").rows())
 
 
-def target(cands: pl.DataFrame, coins: dict[str, str]) -> dict[str, float]:
-    """Weights per coin: H6's sizes, with sides from the random score."""
-    tradable = cands.filter(pl.col("symbol").is_in(list(coins)))
-    scored = tradable.with_columns(
+def control_weights(cands: pl.DataFrame) -> pl.DataFrame:
+    """H6's sizes, with sides from the random score."""
+    scored = cands.with_columns(
         score=pl.struct("symbol", "open_time").map_elements(
             lambda r: score(r["symbol"], r["open_time"]), pl.Float64
         )
     )
-    weights = {coins[s]: w for s, w in sides(scored, "score").select("symbol", "weight").rows()}
+    return sides(scored, "score")
+
+
+def h8_weights(cands: pl.DataFrame) -> pl.DataFrame:
+    from src import composite  # see eligible_h8
+
+    return composite.weights(cands)
+
+
+def target(cands: pl.DataFrame, coins: dict[str, str], name: str = "control") -> dict[str, float]:
+    """The portfolio's weights per coin, from the candidates that can be traded."""
+    tradable = cands.filter(pl.col("symbol").is_in(list(coins)))
+    book_of = {"control": control_weights, "h8": h8_weights}[name]
+    weights = {coins[s]: w for s, w in book_of(tradable).select("symbol", "weight").rows()}
     if not weights:
         raise RuntimeError("no tradable candidates at this rebalance")
     return weights
@@ -207,8 +238,13 @@ def target(cands: pl.DataFrame, coins: dict[str, str]) -> dict[str, float]:
 # --- the log and the account -------------------------------------------------------------------
 
 
-def read() -> list[dict]:
-    return [json.loads(line) for line in LOG.read_text().splitlines()] if LOG.exists() else []
+def path(name: str) -> Path:
+    return LOG.with_name(f"{name}.jsonl")
+
+
+def read(name: str = "control") -> list[dict]:
+    log = path(name)
+    return [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
 
 
 def at(observation: dict) -> datetime:
@@ -247,7 +283,9 @@ def held(log: list[dict]) -> list[str]:
     return account(log).filter(last, pl.col("units") != 0)["symbol"].sort().to_list()
 
 
-def rebalance(log: list[dict], due: list[datetime]) -> tuple[dict, pl.DataFrame, dict[str, str]]:
+def rebalance(
+    log: list[dict], due: list[datetime], name: str
+) -> tuple[dict, pl.DataFrame, dict[str, str]]:
     """The latest due rebalance before its prices are known, its candidates and their coins."""
     t, month = due[-1], due[-1].replace(day=1)
     done = [o["rebalance"] for o in log if o["rebalance"]]
@@ -257,15 +295,15 @@ def rebalance(log: list[dict], due: list[datetime]) -> tuple[dict, pl.DataFrame,
         "due": t.isoformat(),
         "skipped": [d.isoformat() for d in due[:-1]],
         "universe": universe,
-    }, *eligible(universe, t)
+    }, *{"control": eligible, "h8": eligible_h8}[name](universe, t)
 
 
-def observe(log: list[dict], now: datetime) -> dict:
+def observe(log: list[dict], now: datetime, name: str) -> dict:
     """What this run sees and trades. Nothing in it is dated before the run, except funding."""
     done = [datetime.fromisoformat(o["rebalance"]["due"]) for o in log if o["rebalance"]]
     since = done[-1] if done else now - WEEK  # the first run trades the latest due rebalance
     due = rebalances(since + MS, now + MS).to_list()
-    plan, cands, names = rebalance(log, due) if due else (None, None, {})
+    plan, cands, names = rebalance(log, due, name) if due else (None, None, {})
     coins = held(log)
     live, now = quotes(), clock()  # prices are seen no later than their stamp
     if plan:
@@ -273,7 +311,7 @@ def observe(log: list[dict], now: datetime) -> dict:
                  if live[c]["slip"] is not None and not live[c]["delisted"]}  # fmt: skip
         plan["late_hours"] = round((now - due[-1]) / HOUR, 2)
         plan["excluded"] = sorted(set(plan["universe"]) - (set(names) & set(cands["symbol"])))
-        plan["weights"] = target(cands, names)
+        plan["weights"] = target(cands, names, name)
     seen = {coin: live[coin] for coin in sorted({*coins, *(plan["weights"] if plan else ())})}
     before = at(log[-1]) if log else now
     for coin, q in seen.items():
@@ -290,35 +328,51 @@ def observe(log: list[dict], now: datetime) -> dict:
     }  # fmt: skip
 
 
-def update() -> bool:
-    """Record today's observation unless it exists. The log is replaced whole, so a run that dies
-    leaves it as it was, and the next one starts over with the prices of its own time."""
-    LOG.parent.mkdir(parents=True, exist_ok=True)
-    with open(LOG.with_suffix(".lock"), "w") as lock:
+def update(name: str = "control") -> bool:
+    """Record the portfolio's observation of today unless it exists. The log is replaced whole, so
+    a run that dies leaves it as it was, and the next one starts over with the prices of its own
+    time."""
+    file = path(name)
+    file.parent.mkdir(parents=True, exist_ok=True)
+    with open(file.with_suffix(".lock"), "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        log, now = read(), clock()
+        log, now = read(name), clock()
         if log and now.date() <= at(log[-1]).date():
             return False
-        log.append(observe(log, now))
+        log.append(observe(log, now, name))
         account(log)  # an observation the account cannot use is not recorded
-        tmp = LOG.with_suffix(".tmp")
+        tmp = file.with_suffix(".tmp")
         with open(tmp, "w") as f:
             f.writelines(json.dumps(o) + "\n" for o in log)
             f.flush()
             os.fsync(f.fileno())
-        tmp.replace(LOG)
+        tmp.replace(file)
     return True
+
+
+def update_all() -> list[str]:
+    """Update every portfolio, the control first, each under its own lock. A failure is printed and
+    does not reach the others; the names of those that failed are returned."""
+    failed = []
+    for name in PORTFOLIOS:
+        try:
+            print(f"{name}: {'recorded' if update(name) else 'already up to date'}", flush=True)
+        except Exception:
+            failed.append(name)
+            print(f"{name}: FAILED, nothing recorded", flush=True)
+            traceback.print_exc()
+    return failed
 
 
 # --- reading the account -----------------------------------------------------------------------
 
 
-def status(log: list[dict]) -> dict:
+def status(log: list[dict], name: str = "control") -> dict:
     rows = account(log)
     r = returns(rows)
     days = (at(log[-1]) - at(log[0])) / DAY
     limits = [x["results"]["limits"] for x in registry.records()
-              if x["hypothesis"] == "PAPER.control_reference"]  # fmt: skip
+              if x["hypothesis"] == f"PAPER.{name}_reference"]  # fmt: skip
     review = max((d for d in REVIEWS if d <= days), default=None)
     trades = [o["rebalance"] for o in log if o["rebalance"]]
     return {
@@ -347,27 +401,34 @@ def shared_limits(drawdowns: np.ndarray, share: float) -> tuple[np.ndarray, floa
     return np.quantile(drawdowns, 1 - lo, axis=0), lo
 
 
+def reviews(paths: list[np.ndarray]) -> dict:
+    """The drawdown limits and medians at each review, from daily net returns over a year."""
+    dd = np.array([[max_drawdown(net[:d]) for d in REVIEWS] for net in paths])
+    limits, tail = shared_limits(dd, FALSE_STOPS)
+    return {
+        "limits": {str(d): float(x) for d, x in zip(REVIEWS, limits, strict=True)},
+        "median": {str(d): float(x) for d, x in zip(REVIEWS, np.median(dd, axis=0), strict=True)},
+        "tail": tail,
+    }
+
+
 def reference() -> None:
     """PAPER §4: drawdown limits from one random year of each random book, on the coins and the
     period that Hyperliquid covers."""
     cands, p, _ = load()
     cands = listed(cands, pl.read_parquet(costs.MAPPING))
     p = p.filter(pl.col("open_time") >= cands["open_time"].min())
-    rng, drawdowns, daily = np.random.default_rng(1), [], []
+    rng, nets, daily = np.random.default_rng(1), [], []
     for _ in range(PATHS):
         r = returns(book(p, sides(ar_scores(cands, RHO, rng), "score")))
         start = rng.integers(0, r.height - REVIEWS[-1] + 1)
         year = r[int(start) : int(start) + REVIEWS[-1]]
-        drawdowns.append([max_drawdown(year["net"].to_numpy()[:d]) for d in REVIEWS])
+        nets.append(year["net"].to_numpy())
         daily.append(year.select(pl.col(COMPONENTS).mean()).row(0))
-    dd = np.array(drawdowns)
-    limits, tail = shared_limits(dd, FALSE_STOPS)
     results = {
         "days": p["open_time"].n_unique(),
         "members": cands.height / cands["open_time"].n_unique(),
-        "limits": {str(d): float(x) for d, x in zip(REVIEWS, limits, strict=True)},
-        "median": {str(d): float(x) for d, x in zip(REVIEWS, np.median(dd, axis=0), strict=True)},
-        "tail": tail,
+        **reviews(nets),
         "daily_mean": dict(zip(COMPONENTS, np.mean(daily, axis=0).tolist(), strict=True)),
     }
     config = {"paths": PATHS, "false_stops": FALSE_STOPS, "rho": RHO, "seed": 1,
@@ -376,16 +437,53 @@ def reference() -> None:
     print(json.dumps(results, indent=1))
 
 
+def month_paths(r: pl.DataFrame, rng: np.random.Generator) -> list[np.ndarray]:
+    """PATHS years of daily net returns, each made of calendar months drawn with replacement."""
+    by_month = r.sort("open_time").group_by(
+        pl.col("open_time").dt.truncate("1mo"), maintain_order=True
+    )
+    months = [g["net"].to_numpy() for _, g in by_month]
+    # enough draws for a year even if every one were the shortest month
+    draws = math.ceil(REVIEWS[-1] / min(map(len, months)))
+    return [np.concatenate([months[i] for i in rng.integers(0, len(months), draws)])[: REVIEWS[-1]]
+            for _ in range(PATHS)]  # fmt: skip
+
+
+def reference_h8() -> None:
+    """PAPER §8: drawdown limits from H8's own net returns on the coins listed on Hyperliquid."""
+    from src import composite
+
+    cands, p, daily = load()
+    cands = composite.signals(cands, composite.closes(daily))
+    cands = listed(cands, pl.read_parquet(costs.MAPPING))
+    p = p.filter(pl.col("open_time") >= cands["open_time"].min())
+    r = returns(book(p, composite.weights(cands)))
+    results = {
+        "days": r.height,
+        "members": cands.height / cands["open_time"].n_unique(),
+        **reviews(month_paths(r, np.random.default_rng(1))),
+        "daily_mean": r.select(pl.col(COMPONENTS).mean()).row(0, named=True),
+    }
+    config = {"paths": PATHS, "false_stops": FALSE_STOPS, "blocks": "calendar month", "seed": 1,
+              "start": HL_COSTS, "reviews": list(REVIEWS)}  # fmt: skip
+    registry.log("validation", "PAPER.h8_reference", config, results)
+    print(json.dumps(results, indent=1))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("command", choices=["update", "status", "reference"])
+    ap.add_argument("command", choices=["update", "status", "reference", "reference-h8"])
     command = ap.parse_args().command
     if command == "reference":
         return reference()
-    if command == "update":
-        print("recorded" if update() else "already up to date")
-    log = read()
-    print(json.dumps(status(log), indent=1) if log else "no observations yet")
+    if command == "reference-h8":
+        return reference_h8()
+    failed = update_all() if command == "update" else []
+    for name in PORTFOLIOS:
+        log = read(name)
+        print(f"{name}:", json.dumps(status(log, name), indent=1) if log else "no observations yet")
+    if failed:
+        sys.exit(f"update failed: {', '.join(failed)}")
 
 
 if __name__ == "__main__":
