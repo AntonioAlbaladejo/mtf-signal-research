@@ -203,8 +203,8 @@ portfolio, to keep a record of its behaviour on live prices from a date fixed in
 summed ranks, the sides and the sizes. As for the control, coins without a live Hyperliquid market
 are excluded, and the ranks are computed among those that remain, as in the tradable-only result of
 RESULTS.md. Everything in §2 applies: calendar, prices, costs, funding and gaps. Its first
-observation trades the rebalance of 24 December late. The first that can be on time is that of 31
-December 2026 at 00:00 UTC.
+observation trades the rebalance of 24 December, with the delay that the log records. The first that
+the timer can trade on schedule is that of 31 December 2026 at 00:00 UTC.
 
 **Log.** `data/paper/h8.jsonl`, with the format and guarantees of §6. `src.paper update` records the
 control first and H8 second, each under its own lock. A failure of H8 leaves the control's
