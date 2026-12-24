@@ -140,6 +140,10 @@ padded or not, is closed at its last traded close.
 the registered tests, constraints and stability checks. `src/trend.py` (H7) adds only its weights
 and its random signals, and `src/composite.py` (H8) its signals and score.
 
+`src/setups.py` does the same for the single-trade strategies (H14-H16): the random entries matched to
+each signal, the random books made from a shifted calendar of signals, and the registered tests. The
+daily returns book each trade whole, on the day of its last exit.
+
 ## 5. Event studies
 
 `src/events.py`:
