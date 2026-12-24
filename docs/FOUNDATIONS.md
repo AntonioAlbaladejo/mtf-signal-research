@@ -131,10 +131,26 @@ are evaluated as an ablation over **the same set of entries**:
 | Id | Policy |
 |---|---|
 | X1 | Fixed SL and TP at ATR multiples |
-| X2 | ATR trailing stop (chandelier style) |
-| X3 | Exit on a moving-average cross at the setup timeframe |
+| X2 | ATR trailing stop (chandelier style): the best price since the entry minus k·ATR(14) |
+| X3 | Exit on a moving-average cross at the setup timeframe (not programmed) |
 | X4 | Time stop (N bars) |
 | X5 | X1 + X4 combined |
+| X6 | Trailing stop at the last swing low confirmed since the entry (swing high for a short) |
+| X7 | Stop moved to the entry price once the trade is a set distance ahead |
+| X8 | Partial exits: shares of the position closed at different targets, under one stop |
+
+**Amended 2026-12-24, before any of them was run on a signal:** X6, X7 and X8 join the menu, and X2
+gets its exact definition. A strategy may combine them, but it registers one combination, with its
+parameters, before its test. All share these rules ([ENGINE.md](ENGINE.md) §4):
+
+- Every trade has an initial stop and a time limit. A stop only moves in the trade's favour, and only
+  on bars that have closed.
+- A stop and a target in the same minute count as the stop, for whatever is still open.
+- Each partial exit pays its own costs.
+
+**Size** is fixed risk: notional = risk / stop distance, so a stop-out loses the same fraction of
+equity whatever the distance (costs and gaps come on top), under a cap on the total notional open
+at once. Both numbers are registered with the strategy.
 
 Entries are studied through event studies; exits, over a fixed set of entries. **Entries and exits
 are never optimised together** before phase 4.
