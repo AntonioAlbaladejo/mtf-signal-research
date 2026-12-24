@@ -46,6 +46,7 @@ uv run python -m src.trend random                     # H7 validation on random 
 uv run python -m src.trend H7                         # H7 test, logged
 uv run python -m src.composite random                 # H8 validation on random books, logged, first
 uv run python -m src.composite H8                     # H8 test, logged
+uv run python -m src.price_action                     # price-action signals: counts, no returns
 uv run python -m src.paper update                     # paper trading: today's observations
 uv run python -m src.paper status                     # the paper accounts, gaps and drawdown
 uv run python -m src.paper reference                  # the control's drawdown limits, logged
@@ -85,6 +86,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/carry.py` | H6.b: the funding signal, its weekly book, and the validation and tests H7 and H8 share |
 | `src/trend.py` | H7: portfolio momentum, its volatility-scaled weights, and the runs that test it |
 | `src/composite.py` | H8: funding, relative momentum and low volatility in one score, and its runs |
+| `src/price_action.py` | Three multi-timeframe setups: detectors on 1d/4h/1h/15m, and the exits of each |
 | `src/paper.py` | Paper trading of the random control book, and of H8 under observation, on live public prices |
 | `src/compare.py` | PAPER §3: the control's log against the backtest, evaluated once |
 | `src/stats.py` | Calendar-block bootstrap, FDR, Sharpe/Sortino/Calmar, PSR and DSR |
