@@ -247,6 +247,16 @@ def read(name: str = "control") -> list[dict]:
     return [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
 
 
+def save(file: Path, log: list[dict]) -> None:
+    """Replace the log whole, so that a run that dies leaves it as it was."""
+    tmp = file.with_suffix(".tmp")
+    with open(tmp, "w") as f:
+        f.writelines(json.dumps(o) + "\n" for o in log)
+        f.flush()
+        os.fsync(f.fileno())
+    tmp.replace(file)
+
+
 def at(observation: dict) -> datetime:
     return datetime.fromisoformat(observation["at"])
 
@@ -329,9 +339,8 @@ def observe(log: list[dict], now: datetime, name: str) -> dict:
 
 
 def update(name: str = "control") -> bool:
-    """Record the portfolio's observation of today unless it exists. The log is replaced whole, so
-    a run that dies leaves it as it was, and the next one starts over with the prices of its own
-    time."""
+    """Record the portfolio's observation of today unless it exists. A run that dies records
+    nothing, and the next one starts over with the prices of its own time."""
     file = path(name)
     file.parent.mkdir(parents=True, exist_ok=True)
     with open(file.with_suffix(".lock"), "w") as lock:
@@ -341,12 +350,7 @@ def update(name: str = "control") -> bool:
             return False
         log.append(observe(log, now, name))
         account(log)  # an observation the account cannot use is not recorded
-        tmp = file.with_suffix(".tmp")
-        with open(tmp, "w") as f:
-            f.writelines(json.dumps(o) + "\n" for o in log)
-            f.flush()
-            os.fsync(f.fileno())
-        tmp.replace(file)
+        save(file, log)
     return True
 
 

@@ -246,3 +246,33 @@ Each limit leaves 1.5 % of the paths beyond it. The reference returns +6.08 bps 
 net, the figure of RESULTS.md. Its own maximum drawdown over the whole period is 18.0 %, and none of
 its 682 overlapping 360-day stretches crosses a limit. The effect of breaking up long declines
 is therefore not visible in this sample, which holds fewer than three separate years.
+
+## 9. The crowded-accounts signal, live
+
+**Written on 25 December 2026, before the first hour was recorded.** This is a record of data, not a portfolio: no
+position, no gain and no order. H18 ([RESULTS.md](RESULTS.md)) found that price moves against the accounts of a coin
+in the four hours after they lean to one side. The gain after costs is too small to be confirmed soon, so no
+strategy was registered, and nothing recorded here changes that.
+
+**The question** is whether the signal could be traded at the hours that H18 assumed. The archive stamps each ratio of
+long to short accounts and does not say when it was published. H18 read, at each hourly close, the one stamped five
+minutes before.
+
+**What is recorded,** every hour, by `src/crowd.py`, in `data/paper/crowd.jsonl`:
+
+- for the ten most liquid coins of the month, the universe of H18: the ratio stamped five minutes before the close, and
+  between which two questions, five seconds apart, it appeared;
+- the signal of H18 at that close, computed by the code of `src/positioning.py`, with the same threshold and window;
+- the ratios of the hours in which the computer was off, while the exchange still serves them (30 days). They
+  complete the signal and say nothing about the delay.
+
+**What is decided with it.** After at least 14 days and 200 hours watched from their stamp on:
+
+- If at least 99 % of the ratios appear within five minutes of their stamp, the clock of H18 is confirmed.
+- Otherwise H18 assumed data that were not there yet. It is said so in RESULTS.md, and any strategy built on the signal
+  must use the delay measured here.
+- The live ratios are compared with those of the archive of the same days. If they differ, the archive was revised, and the
+  signals that change are counted.
+
+**What it cannot do.** It does not show a gain, however many signals it collects: that would take years (RESULTS.md,
+H18). No other threshold, window or coin is chosen from it.

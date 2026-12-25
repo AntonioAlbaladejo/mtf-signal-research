@@ -102,6 +102,8 @@ uv run python -m src.paper update                     # paper trading: today's o
 uv run python -m src.paper status                     # the paper accounts, gaps and drawdown
 uv run python -m src.paper reference                  # the control's drawdown limits, logged
 uv run python -m src.paper reference-h8               # H8's drawdown limits, logged
+uv run python -m src.crowd record                     # live ratio of long to short accounts and its delay, hourly
+uv run python -m src.crowd status                     # delays so far and the signals of the last hour
 uv run python -m src.compare                          # paper against backtest, once, at 8 clean weeks
 ```
 
@@ -156,6 +158,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/venues.py` | H19: the same coin on Binance and Hyperliquid in opposite directions, its ledger, margin and runs |
 | `src/small_effects.py` | H20: pension rebalancing and the VIX premium in one book, its validation and runs |
 | `src/paper.py` | Paper trading of the random control book, and of H8 under observation, on live public prices |
+| `src/crowd.py` | Live record of the crowded-accounts signal of H18 and of when its data are published; no positions |
 | `src/compare.py` | PAPER §3: the control's log against the backtest, evaluated once |
 | `src/stats.py` | Calendar-block bootstrap, FDR, Sharpe/Sortino/Calmar, PSR and DSR |
 | `src/registry.py` | Append-only `research/trials.jsonl`; hold-out access, once per family |
