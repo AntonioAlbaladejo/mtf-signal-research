@@ -1121,3 +1121,181 @@ run and the failure is reported.
 limit.
 
 **Hold-out:** as in H14, once, if H16 is confirmed.
+
+---
+
+## H17: Map of reactions at support and resistance levels
+
+**Status:** pre-registered (25 December 2026).
+
+**Family C** (FOUNDATIONS D-15). An exploratory map under PROTOCOL §10, not a strategy: it adds nothing
+to the count of strategy trials. Its number of cells, 20, is reported next to any strategy built on it.
+
+**Question:** after touching a level of each type, does price move differently from how it moves after
+touching a control level?
+
+**Null hypothesis,** in each cell: the mean reaction is zero.
+
+**Evidence for:** Osler (2000) finds that currency trends were interrupted at published levels 60.8 %
+of the time, against 56.2 % at arbitrary ones. Osler (2002) finds faster moves once stop orders are
+reached, which points to breaks and not to bounces. **Evidence against:** H2, H15 and H16 found no
+useful reaction at levels in this crypto history. An advantage like Osler's in an even bet of 1 ATR(1h)
+would be worth about 0.09 ATR, less than a round trip costs in any cell. The prior expectation is
+that few cells, or none, will pay for their costs.
+
+**Code:** `src/levels.py` and `src/level_map.py` at commit `92c6862`. If the text below and that code
+disagree, the code is the rule.
+
+**Markets and periods:**
+
+- **Crypto:** the point-in-time top 10, from its first bars with a defined regime to the start of the
+  hold-out. The hold-out stays closed.
+- **Currencies:** the seven pairs of DATA §8, from 2003 (NZDUSD, 2006) to **31 December 2014**.
+- **Left unread for the strategies:** the currencies from 2015 to February 2023, and the five indices and
+  two metals in their whole history. The hold-out of the fourteen, from August 2023, stays sealed.
+  The split is by date and not by pair, because pairs that share the dollar move together.
+
+**Timeframe:** touches are read on 1h bars. The timeframe of the level belongs to its type, so it is
+not another axis of the grid.
+
+**Level types,** one fixed rule each:
+
+| Type | Rule | Why it is there |
+|---|---|---|
+| `day`, `week` | High and low of the previous day and of the previous week | No parameters, seen by everyone, with stops behind |
+| `round` | Multiples of 1 or 5 times a power of ten, at least half a daily ATR apart | Client orders are known to gather there |
+| `swing` | Confirmed daily swings of 2 ATR, for 60 days | The classic support and resistance |
+| `base` | Ceiling of a stretch of 5 days or more, at most 2.5 daily ATR high, that price left upwards; the floor if it left downwards; for 60 days | Orders left behind where price rested |
+| `range20` | Highest high and lowest low of 20 days | The breakout with the best evidence |
+| `ma200` | 200-day simple average | The most followed average |
+| `band` | Daily Bollinger bands (20, 2) | A fixed rule of volatility |
+| `channel` | Both sides of a 1h channel through four swings, with widths within 25 % | The only diagonal with a fixed rule |
+
+**Touch:** the first contact in 24 bars, from at least 1 ATR(1h) away at the start of the approach. All
+touches count, not only the first of each level.
+
+**Controls:** up to 10 per touch, displaced levels first touched at another time. They share the symbol,
+the R0 cell and the time of day (within 2 hours), lie within a year, and repeat the distance (within
+15 %), the length and the slope of the approach. None is within a day of the touch or within 0.5 ATR(1h) of
+a real level of the same type. If more than 10 fit, those with the closest previous 20-day
+move are kept. Touches without controls, about 14 % in crypto and 6 % elsewhere, are left out:
+they are the most violent approaches, and the map says nothing about them.
+
+**Metric:** the *reaction*. From the open of the bar after the touch to the open 4 or 24 bars later, the
+return is divided by the ATR(14, 1h) known before the touch. It is signed so that **a bounce is
+positive and a break is negative**. The mean return of the controls, signed the same way, is subtracted, and
+then the bias below.
+
+- **4 bars:** most of the evidence on orders at levels lasts minutes or hours.
+- **24 bars:** costs weigh less on a longer move, and Osler saw effects that last for days.
+
+The bar of the touch is not counted, because nobody could have traded it at that price.
+
+**Bias of the comparison.** Controls within a day of a touch are left out. That removes the price run
+of the touch itself from its controls and not from those of others, so even random levels show a small
+negative reaction, between 0.00 and −0.06 ATR in the rehearsal. In a check on five pairs it
+disappeared when those controls were kept. The mean reaction of each cell over the random maps of the
+registered validation is subtracted from every touch of that cell.
+
+**The grid.** Of the 54 cells of nine types, three groups of markets and two horizons, 34 were removed
+before registration, looking only at counts, costs and the spread of random levels. **Rule:** a cell stays
+if it would detect, at least 80 % of the time and at the strictest threshold of the correction
+(0.05 / 20), an effect of twice the cost of a round trip.
+
+- **Crypto, 4 bars:** `day`, `round`, `swing`, `range20`, `channel`.
+- **Currencies, 4 bars:** the nine types.
+- **Currencies, 24 bars:** `day`, `week`, `round`, `swing`, `range20`, `channel`.
+- **Indices and metals:** none, by decision and not by the rule. Before 2015 they have only four years and
+  their costs are the highest, near 0.3 ATR, so they are worth more kept whole for the strategies.
+
+**Test:** two-sided. The mean reaction is bootstrapped by calendar month, all assets together (10,000
+resamples, seed 0). Benjamini-Hochberg controls the false discovery rate at 0.05 over the 20 cells at once.
+
+**Three separate answers per cell:**
+
+1. **It differs:** it is a discovery after the correction.
+2. **It is stable.** The effect has the same sign in at least 2/3 of the complete years (2021-2025 in crypto,
+   2004-2014 in currencies) and in at least 2/3 of the assets with 20 touches or more. It also
+   keeps its sign and at least half of its size among the touches whose previous 20-day move is within
+   0.25 of the mean of their controls. That move is in units of what a random walk would cover. The last
+   check is there because `range20` arrives with more momentum than its controls.
+3. **It exceeds costs:** in the direction of the effect, both the reaction and the return of the touches
+   themselves, without subtracting anything, are larger than a round trip. A strategy earns the
+   second, not the first.
+
+Only a cell with all three can feed a strategy. The third uses point estimates, and the best cells of a map
+are flattered by the choice: the confirmation comes from the data left unread.
+
+**Costs,** the smallest effect that would pay: two taker fees and twice the median slippage of the symbol in
+crypto, and `markets.round_trip` in currencies, each over the ATR(1h) of the touch. They are lower bounds: they
+leave out funding and overnight financing, slippage in fast minutes, and the wider spreads of currencies
+before 2013.
+
+**Validation before the test:** 200 maps of random levels, with the same code. In each map every touch becomes
+one of its own controls, all of them equally likely, and the rest act as its controls. The touches of
+one month move together in all the assets, so that they stay clustered. Half of the maps give the bias that
+corrects the other half. Seed 170 for the maps, and the index of the map for the bootstraps. It passes if:
+
+- p is below 0.05 in at most 6 % of all the cells and maps, and in at most 12 % of the maps in any one cell;
+- at most 6 % of the maps have any discovery after the correction.
+
+If it fails, the map does not run and the failure is reported.
+
+**Measured before the test,** with no return after a real level computed:
+
+- **Rehearsal of the validation,** with seed 9: p below 0.05 in 3.2 % of cells and maps, and in 6.5 % in the
+  worst cell; 3 % of the maps have a discovery. The test is somewhat strict. Part of that is because every
+  random map reuses the same history, so this is not proof against a peculiarity of that history.
+- **An error found on the way:** the first versions placed each random level at the control closest to a
+  random date, or at the first one after it. They rejected 10 to 11 % at 5 %, because the first and the last
+  control of a run are not like the average one: the last is the last precisely when price turns
+  after it. All controls are now equally likely.
+- **Power,** with the spread of the rehearsal and the strictest threshold. SE is the standard error of the mean;
+  costs, bias and SE are in ATR(1h).
+
+| Market | Type | Bars | Touches | Cost | SE | Bias | Power at 0.09 | At the cost | At twice the cost | Detectable at 80 % |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Crypto | `day` | 4 | 9,156 | 0.10 | 0.025 | −0.019 | 73 % | 89 % | 100 % | 0.10 |
+| Crypto | `round` | 4 | 6,179 | 0.10 | 0.041 | −0.026 | 21 % | 32 % | 98 % | 0.16 |
+| Crypto | `swing` | 4 | 2,475 | 0.10 | 0.044 | −0.034 | 17 % | 24 % | 95 % | 0.17 |
+| Crypto | `range20` | 4 | 1,962 | 0.10 | 0.049 | −0.025 | 12 % | 18 % | 89 % | 0.19 |
+| Crypto | `channel` | 4 | 4,966 | 0.10 | 0.028 | −0.019 | 57 % | 73 % | 100 % | 0.11 |
+| Currencies | `day` | 4 | 11,147 | 0.18 | 0.021 | −0.008 | 88 % | 100 % | 100 % | 0.08 |
+| Currencies | `week` | 4 | 4,089 | 0.18 | 0.032 | −0.022 | 40 % | 99 % | 100 % | 0.13 |
+| Currencies | `round` | 4 | 10,921 | 0.18 | 0.024 | −0.024 | 75 % | 100 % | 100 % | 0.09 |
+| Currencies | `swing` | 4 | 3,885 | 0.18 | 0.034 | −0.023 | 35 % | 99 % | 100 % | 0.13 |
+| Currencies | `base` | 4 | 2,094 | 0.17 | 0.050 | −0.027 | 11 % | 66 % | 100 % | 0.19 |
+| Currencies | `range20` | 4 | 3,506 | 0.18 | 0.038 | −0.019 | 26 % | 97 % | 100 % | 0.15 |
+| Currencies | `ma200` | 4 | 523 | 0.19 | 0.084 | −0.023 | 3 % | 21 % | 92 % | 0.32 |
+| Currencies | `band` | 4 | 2,169 | 0.18 | 0.047 | −0.016 | 14 % | 79 % | 100 % | 0.18 |
+| Currencies | `channel` | 4 | 5,713 | 0.18 | 0.026 | −0.014 | 66 % | 100 % | 100 % | 0.10 |
+| Currencies | `day` | 24 | 11,144 | 0.18 | 0.050 | −0.003 | 11 % | 74 % | 100 % | 0.19 |
+| Currencies | `week` | 24 | 4,088 | 0.18 | 0.078 | −0.024 | 3 % | 23 % | 94 % | 0.30 |
+| Currencies | `round` | 24 | 10,919 | 0.18 | 0.065 | −0.044 | 5 % | 39 % | 99 % | 0.25 |
+| Currencies | `swing` | 24 | 3,884 | 0.18 | 0.088 | −0.058 | 2 % | 16 % | 84 % | 0.34 |
+| Currencies | `range20` | 24 | 3,506 | 0.18 | 0.092 | −0.023 | 2 % | 15 % | 83 % | 0.36 |
+| Currencies | `channel` | 24 | 5,711 | 0.18 | 0.059 | −0.016 | 7 % | 50 % | 100 % | 0.23 |
+
+A cell without a discovery therefore excludes a reaction worth twice its costs, not a small one. An
+effect of the size of Osler's would go unseen in most cells, and could not be traded in any.
+
+**Limits known in advance:**
+
+- The types overlap: half of the touches of `range20` are also touches of `day`. Two discoveries may be one.
+- Random levels cannot show a difference between real levels and their controls that the matching misses.
+- Crypto from 2020 to 2023 shares its dates with the currencies left for the strategies.
+
+**Reported as well,** deciding nothing and opening no variant:
+
+- the share of bounces: the first hourly close at least 1 ATR(1h) away from the level, on either side,
+  from the bar of the touch to 24 bars later, for the touches and for their controls;
+- supports and resistances apart, the first touch of each level, and every year and asset;
+- the touches of a `base` in both markets and horizons, narrowed step by step: the first touch; back at the edge
+  that was broken; after a retracement of 1/3 to 2/3; and slower than the impulse. In crypto this type has no
+  power (806 touches), and the full version is rarer still, so it gets an interval and no p-value. The bias is not subtracted from these figures.
+
+**Hold-out:** a map opens none.
+
+**Causality:** levels are known before the bar of the touch opens and are covered by the
+future-invariance tests of `src/levels.py`. A control may be later than its touch, as in any matched
+baseline, but is defined with nothing later than its own bar.
