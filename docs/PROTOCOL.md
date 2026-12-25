@@ -22,7 +22,9 @@ execution delay of §4, the costs of §6, the stability rules of §7 and the ann
 Nothing changes for crypto. **Amended 2026-12-24, before any single-trade strategy was registered:**
 for strategies made of separate trades whose rules include their own trend filter, §5 matches the
 baseline on that filter instead of R0, with the same position management, and §7 counts only the
-assets with at least 20 signals.
+assets with at least 20 signals. **Amended 2026-12-25, before any level map was registered or
+measured:** §10 adds the rules for exploratory maps, for changes made before and after a result, for
+one trial count across markets and for stopping early. No earlier verdict changes.
 
 ---
 
@@ -169,3 +171,40 @@ No result is read in isolation. Every signal is compared with:
   reason. It is never silently deleted.
 - If no hypothesis beats its null net of costs by the end of phase 3, that is the project's result
   for that phase. It is documented, and the decision to continue is made then.
+
+## 10. Exploratory maps and the strategies built on them
+
+**A map measures; a strategy trades.** A map asks where price behaves differently from a control,
+over a grid of definitions, markets, timeframes and horizons. It has no position management and
+no equity curve, and its verdict is never "this makes money". It follows every rule above, plus these:
+
+- **One map, one family.** The whole grid is pre-registered in a single entry before any real level
+  is measured: level types, controls, markets, timeframes, horizons, metrics, stability rules and the
+  smallest effect that would cover costs. Each cell needs a reason to be there.
+- **False discoveries are controlled over all the cells at once** (Benjamini-Hochberg, q = 0.05), not
+  per level type or per market. Tests are two-sided: a level that price breaks through counts as much
+  as one where it bounces. Every cell is published, including the empty and the contrary ones.
+- **Controls are comparable levels** (§5): displaced levels at the same distance from price, with the
+  same volatility and background trend. The test is validated on random levels first, and cells
+  without power are removed before registration, not after.
+- **Three separate answers per cell:** whether the reaction differs from the control, whether it is
+  stable, and whether it exceeds costs. Only a cell with all three can feed a strategy.
+
+**From map to strategy.** A map selects, so the data it used can no longer confirm what it selected.
+A strategy built on a map is tested only on markets or periods the map did not use. Each new market
+gets its own hold-out, sealed before any return is read.
+
+**Before and after a result:**
+
+- **Before registration,** a definition may be adjusted freely while looking only at counts, costs,
+  power and examples drawn without the bars that follow. Never at later returns.
+- **After a result has been seen,** every adjustment is a new trial. It is registered, it raises the
+  bar, and it is confirmed on data not used to choose it.
+
+**One count for every market.** The number of strategy trials (§2, §8) never restarts with a new
+market, dataset or batch. The cells of a map are not strategies: the control over the whole grid
+accounts for them, and the number of cells is reported next to every strategy built on the map.
+
+**Stopping early.** If it is clear that something cannot work (no power, costs above the plausible
+effect, unreliable data), it stops, the reason is written down and the rest goes on. A stop is
+recorded like any other outcome.
