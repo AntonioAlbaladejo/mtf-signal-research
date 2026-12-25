@@ -1300,3 +1300,125 @@ effect of the size of Osler's would go unseen in most cells, and could not be tr
 **Causality:** levels are known before the bar of the touch opens and are covered by the
 future-invariance tests of `src/levels.py`. A control may be later than its touch, as in any matched
 baseline, but is defined with nothing later than its own bar.
+
+---
+
+## H18: Liquidations, resting depth and crowded accounts anticipate price
+
+**Status:** pre-registered (25 December 2026).
+
+**Family D** (FOUNDATIONS D-16). An exploratory map under PROTOCOL §10, not a strategy: it adds nothing to
+the count of strategy trials. Its number of cells, 4, is reported next to any strategy built on it.
+
+**Question:** when positioning or the order book is unusual, does price then move differently from how it
+moves after the same price action without it?
+
+**Null hypothesis,** in each cell: the mean difference is zero.
+
+**Evidence for:** forced sales carry no information, so price may overshoot and come back.
+Miralles-Quirós (2022) reports rebounds of Bitcoin after sharp falls, larger 6 to 24 hours later. Kim and
+Hansen (2026) find that order imbalance predicts perpetuals for 4 to 12 hours, by a few basis points.
+**Evidence against:** Caporale and Plastun find that price continues after abnormal days. The published
+effects of order flow are below 2 bps per trade, against a round trip of about 14 bps here. No study was
+found on depth within 5 % of price, or on account ratios, at these horizons. The prior expectation is
+that few cells, or none, pay for their costs.
+
+**Code:** `src/positioning.py` at commit `6803182`. If the text below and that code disagree, the code is the
+rule.
+
+**Market and period:** the point-in-time top 10 of crypto. Open interest and account ratios from
+December 2021 (Bitcoin, September 2020), depth from January 2023, plus the warm-up of each signal, all of them
+to **31 March 2025**.
+
+- **Left unread for the strategies:** 1 April 2025 to 31 March 2026. No return in this test ends after
+  1 April 2025. That year is not unseen: earlier hypotheses, H17 included, used its prices.
+- **The hold-out** stays closed. A map opens none.
+
+**Signals,** read at the close of each 1h bar. Deviations are those of the coin's own previous 720 hours,
+of which 600 must have data. The direction is the one predicted; the opposite result counts as much.
+
+| Signal | On when | Predicted | Compared with |
+|---|---|---|---|
+| `flush_long` | The hour falls 2 deviations or more **and** open interest drops 1 % or more | Up | Falls of 2 deviations or more without that drop |
+| `flush_short` | The hour rises 2 deviations or more **and** open interest drops 1 % or more | Down | Rises of 2 deviations or more without that drop |
+| `depth` | First hour in which the bid share of the volume within 5 % of price is 2 deviations from its mean | Towards the side with more orders | Hours within 2 deviations |
+| `crowd` | First hour in which the log ratio of long to short accounts is 2 deviations from its mean | Against the majority | Hours within 2 deviations |
+
+In the coin-margined contracts, whose liquidations are published, hours like `flush_long` were 1 %
+of the hours and held 10 to 26 % of the liquidated volume. They are a proxy, not observed
+liquidations. Open interest is taken 5 minutes late, and snapshots of broken books are dropped (DATA §9).
+
+**Metric:** the return from the first open after the signal to the first open **4 hours** later, in ATR(14, 1h),
+signed by the predicted direction. Two means are subtracted:
+
+1. that of the same symbol and R0 cell (PROTOCOL §5), over the hours of the population;
+2. what is left, on average, in the control hours with the same previous move: 12 bins of the last hour
+   and 5 of the last day, in deviations. Events whose bin has fewer than 20 controls are left out.
+
+The result is what the new data add to what price already said.
+
+**Why 4 hours.** At 15 minutes and 1 hour, costs are several times the published effects. At
+24 hours the test could only see effects of 0.33 to 0.47 ATR, four to five times the cost, and the year
+left to confirm them would see even less. Of the 8 cells of two horizons, only those with a power of at
+least two thirds for an effect of twice the cost of a round trip, at the strictest threshold of the
+correction (0.05 / 4), were kept, looking only at counts, costs and the spread of displaced signals. These are
+the four at 4 hours. The four at 24 hours are reported with their interval and enter no decision.
+
+**Test:** two-sided. The p-value is **the larger of two:**
+
+- a bootstrap of calendar months, all assets together, events and controls at once (10,000 resamples, seed 0);
+- the share of 1,000 copies of the signal displaced in time with an effect at least as large. The labels of all the
+  hours are rotated together, at least 5 % of the sample away, so that they keep their clustering. Those of
+  a liquidation move only among moves of the same side.
+
+Benjamini-Hochberg controls the false discovery rate at 0.05 over the 4 cells.
+
+**Three separate answers per cell:**
+
+1. **It differs:** it is a discovery after the correction.
+2. **It is stable:** the effect has the same sign in at least 2/3 of the complete years (2022-2024; for `depth`,
+   2023 from its first signals and 2024, so both) and of the assets with 20 events or more.
+3. **It exceeds costs:** the effect is larger than a round trip, and trading its direction earns something on average
+   after every cost: taker fees, slippage at the minutes of both fills, and funding.
+
+Only a cell with all three can feed a strategy, which is then tested on the year left unread.
+
+**Validation before the test:** the same test on 200 of the displaced copies of each signal, seed 180. It passes if
+p is below 0.05 in at most 6 % of all the cells and copies and in at most 12 % in any one cell, and if at most
+6 % of the copies have a discovery. If it fails, the map does not run and the failure is reported.
+
+**Measured before the test,** with no effect of a signal in its real place computed:
+
+- **Rehearsal,** seed 9: p below 0.05 in 4.3 % of cells and copies, 5 % in the worst cell; 2 % of the copies have a
+  discovery.
+- **An error found on the way:** the bootstrap of months alone rejected 7.0 % of the displaced signals at 4
+  hours, 8.5 % in the worst cell and up to 14 % at 24. There are only 27 to 55 months, and few of them hold most of the
+  events. That is why the second p-value was added.
+- **Power.** "Detectable" is the effect seen 80 % of the time at the strictest threshold. SD is the spread over the
+  displaced copies. Costs, SD and effects are in ATR(1h), whose median is 146 to 189 bps.
+
+| Signal | Hours | Events | Days | Assets | Controls | Cost | SD | Detectable |
+|---|---|---|---|---|---|---|---|---|
+| `flush_long` | 4 | 2,327 | 707 | 56 | 3,728 | 0.083 | 0.051 | 0.17 |
+| `flush_short` | 4 | 1,442 | 559 | 55 | 4,608 | 0.082 | 0.052 | 0.19 |
+| `depth` | 4 | 3,807 | 724 | 43 | 146,972 | 0.102 | 0.030 | 0.10 |
+| `crowd` | 4 | 2,083 | 799 | 53 | 232,213 | 0.089 | 0.040 | 0.13 |
+| `flush_long` | 24 | 2,326 | 707 | 56 | 3,725 | 0.083 | 0.141 | 0.47 |
+| `flush_short` | 24 | 1,442 | 559 | 55 | 4,607 | 0.081 | 0.122 | 0.41 |
+| `depth` | 24 | 3,807 | 724 | 43 | 146,972 | 0.101 | 0.098 | 0.33 |
+| `crowd` | 24 | 2,078 | 799 | 53 | 232,207 | 0.089 | 0.141 | 0.47 |
+
+The power for an effect of twice the cost is 78 % in `flush_long`, 68 % in `flush_short`, above 97 % in the
+other two, and well below half in all the cells at 24 hours. A cell without a discovery therefore makes an effect of
+twice its costs unlikely, but not a small one.
+
+**Limits known in advance:**
+
+- The archive does not say when each reading was published. The 5 minutes of delay are an assumption.
+- Displaced copies reuse the same history: they are not proof against a peculiarity of this period.
+- The mean of a symbol and R0 cell covers its whole period, before and after each event, as in every matched
+  baseline of the project.
+- The sample of liquidations excludes October 2025, the largest cascade, which is in the year left unread.
+
+**Reported as well,** deciding nothing and opening no variant: each side of `depth` and `crowd`, every year and
+asset, the effect without matching the previous move, and Bitcoin, Ethereum and the rest apart.
