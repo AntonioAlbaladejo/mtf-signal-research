@@ -1381,3 +1381,107 @@ Every other year of a rate is rejected for lack of a monthly series, except the 
 The database, and one monthly file or more for each reference: OECD series from FRED, the NBER Macrohistory Database, the Bank of England's millennium data set, Shiller's US stock data, and the
 historical statistics of Norges Bank, the Riksbank and the Swiss National Bank. `data/countries/2026-12-25/` keeps them with their SHA-256. **The database is licensed for non-commercial use
 (CC BY-NC-SA 4.0):** no figure of it is stored in the repository. `src.countries.load()` is the only read. It serves 1870-1989, and opens 1990-2020 once for each family, marked "unchecked".
+
+## 17. Japanese payment days in the dollar against the yen
+
+Japanese companies settle on days 5, 10, 15, 20, 25 and 30 (gotobi), and importers buy the dollars at the rate their bank fixes at 9:55 in Tokyo. The dollar would rise before that minute and fall after it.
+`src.paydays` holds the calendar, the reader, the costs and the power of a first test. **It passes the thresholds to run that test, but a strategy would be hard to confirm.** No command has read what the price did on
+a payment day, and no mean of any day has been printed.
+
+### Calendar
+
+The holidays are the official list of the Cabinet Office of Japan
+([syukujitsu.csv](https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv), 1955-2027), kept with its SHA-256 in `data/paydays/2026-12-25/`. These rules were committed before any cost or power was computed:
+
+- **Closed days:** weekends, official holidays, and 31 December to 3 January, when banks close.
+- **A payment day that falls on a closed day moves to the business day before.** Two that meet on the same day count once.
+- **February has no day 30,** so its last day takes that place.
+- **Day 31 is not a payment day,** as in the study that inspired the idea. Companies also settle at the end of the month, so a last business day that is not a payment day belongs to neither group: 3 to 6 days a year.
+- **The other days** are the remaining business days: about 169 a year, against 71 or 72 payment days. Over 40 % of the payment days are Fridays, because those of the weekend move there.
+
+### Hours and prices
+
+From 3:00 to 9:55 and from 9:55 to 12:00, Tokyo time. The market is closed at 3:00 on Mondays, so they start at 8:00. No other hour is tried. Each price is the first of the five minutes that start at the hour. Of the
+payment days, 97 % have the three prices in 2003-2014 and 99.5 % in 2015-2023. Their dates are known in advance.
+
+| Stretch | Use | Payment days | What `load()` serves |
+|---|---|---|---|
+| 2003-2014 | Map: does the effect exist? | 860 | The other days. The payment days only to a named hypothesis |
+| 2015 to 17 February 2023 | Strategy | 582 | The same, and naming one opens it once for each family, logged |
+| August 2023 to May 2026 | Hold-out | 203 | Nothing without a name; it also counts as the hold-out of §8 |
+
+### Costs
+
+`uv run python -m src.paydays spreads` reads January, April, July and October of 2015-2022: 32 months of ticks, measured and not stored. Quoted spread in the five minutes after each hour, in basis points.
+
+| Hour in Tokyo | Payment days, mean / 95th percentile | Other days, mean / 95th percentile |
+|---|---|---|
+| 3:00, Tuesday to Friday | 0.40 / 0.62 | 0.39 / 0.62 |
+| 8:00, Mondays | 0.71 / 1.16 | 0.72 / 1.46 |
+| 9:55 | 0.44 / 0.75 | 0.42 / 0.70 |
+| 12:00 | 0.45 / 0.76 | 0.41 / 0.67 |
+
+The strategy would buy one unit at the start, sell two at 9:55 and buy one at 12:00.
+
+| Part | Basis points per payment day |
+|---|---|
+| Spread: half, one, and half | 0.88 (0.55 in 2019 to 1.31 in 2016) |
+| Commission: four sides of 0.2 | 0.80 |
+| Financing | 0.65 |
+| **Total** | **2.33** |
+
+- **Financing was missing from the first estimate, of 1.5 bp.** The day of the currency market ends at 17:00 in New York, which is 6:00 or 7:00 in Tokyo, so a position opened at 3:00 is held overnight. Thursdays pay three nights and
+  Mondays none. The markup is 2 % a year, that of a retail client in the European Union; at 1 % the total is 2.00.
+- The interest on the difference between dollar and yen rates is left out. It favours the buyer of dollars whenever dollar rates are higher, so the real cost may be lower.
+- A quote is not a fill: slippage in the minute of the fixing is not measured.
+
+**Money needed.** Each order pays at least 2 USD. The gain assumes two thirds of the published effect, which nobody has verified here.
+
+| Position (USD) | Margin at 30:1 (USD) | Cost (bp) | Net gain a year (USD) | Typical deviation of a year (USD) | Of a day (USD) |
+|---|---|---|---|---|---|
+| 10,000 | 333 | 7.5 | -186 | 232 | 27 |
+| 25,000 | 833 | 3.9 | 180 | 581 | 69 |
+| 50,000 | 1,667 | 2.7 | 789 | 1,162 | 137 |
+| 100,000 | 3,333 | 2.3 | 1,865 | 2,324 | 275 |
+| 250,000 | 8,333 | 2.3 | 4,662 | 5,811 | 687 |
+
+The minimum stops weighing at 100,000 USD. The margin is only what the broker requires: the account also has to stand the losses.
+
+### Power
+
+The published effect, 7.4 bp gross, is deduced from the profit factors of a study of 2018-2020 ([arXiv 2301.13204](https://arxiv.org/abs/2301.13204)), assuming normal returns; the study does not give it in basis points. Half is
+placed before the fixing and half after. `uv run python -m src.paydays power` compares payment days with the others of the same year in 2003-2014, without costs. The noise comes from the other days of the same year and weekday, with
+random signs. The effect counts as found at z > 2.5. 2,000 histories per row.
+
+| Share of the published effect | Both halves | Before the fixing only | After it only |
+|---|---|---|---|
+| 100 % | 99.8 % | 84 % | 99 % |
+| **67 %** | **88 %** | 44 % | 79 % |
+| 50 % | 62 % | 21 % | 50 % |
+| 33 % | 26 % | 8 % | 21 % |
+| None, either sign | 1.4 % | 1.0 % | 1.2 % |
+
+| Doubt, at 67 % and both halves | Found |
+|---|---|
+| Noise 10 % larger on payment days | 82 % |
+| Mondays, which start at 8:00, keep none of the first half | 82 % |
+| Without 2008 | 91 % |
+
+- **Both thresholds, fixed beforehand, are met:** 88 % against 80 % at two thirds of the published effect, and a cost of 2.33 bp against the 4.93 bp of those two thirds. The map can be registered.
+- Asking also for the expected sign in two thirds of the years takes away less than one point.
+- The first estimate gave 92 %. It ignored the Japanese holidays and the weekday of each day.
+- The rows count every payment day of the calendar, and 3 % of them miss a price, which slightly overstates the power.
+- The noise of the payment days themselves was not measured.
+
+**What it means for a strategy.** An approximate calculation (normal returns, trial number 10, z of 3.22, 2015-2023), with the costs above:
+
+| Real effect, share of the published one | Chance of confirming the strategy |
+|---|---|
+| 100 % | 89 % |
+| 67 % | 18 % |
+| 50 % | 2 % |
+
+- **The strategy goes on only if its power reaches 50 % at two thirds of what the map measures.** For that the map would have to measure about 9.0 bp, more than the published 7.4. Its standard error is 1.3 bp, so with a real
+  effect of 7.4 bp that happens about 11 % of the time, and with two thirds of it, 0.1 %. Without any financing it would take 8.0 bp.
+- So the map can answer whether the effect exists. It will probably not lead to a strategy that this sample can confirm.
+- **The map is not independent of what is published.** Ito and Yamada found the pattern around 9:55 in 1999-2013, almost the same years.
