@@ -63,6 +63,8 @@ uv run python -m src.paydays spreads                  # USDJPY spreads at the To
 uv run python -m src.paydays quality                  # payment days by year and missing prices, no returns
 uv run python -m src.paydays costs                    # cost of a payment day, and by size of the order
 uv run python -m src.paydays power                    # chance that the map finds the effect
+uv run python -m src.payday_map random                # H22 validation on random dates, logged, first, 30 s
+uv run python -m src.payday_map H22                   # H22, the map of payment days in 2003-2014, logged, once
 uv run python -m src.liquidity metrics                # open interest and long/short ratios, top 10
 uv run python -m src.liquidity bookDepth              # resting volume within 1-5 % of price
 uv run python -m src.liquidity quality                # usable share and clock checks, no returns
@@ -134,6 +136,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/closes.py` | Stock indices bought at a low close, not registered: the rule, futures costs, criteria, power and capital |
 | `src/countries.py` | Annual stock and bond returns of 16 countries since 1870: ingestion, sealed `load()`, and the check of what each figure measures |
 | `src/paydays.py` | Japanese payment days in USDJPY: calendar, `load()` that hides what happened on them, costs and power of the map |
+| `src/payday_map.py` | H22: payment days against the other days, its validation on random dates, the map and the rule for a strategy |
 | `src/liquidity.py` | Order-book depth and open interest: ingestion, broken-book filter, `load()` and `attach()` |
 | `src/bars.py` | Multi-timeframe bars from 1m, and `asof()`, the only way to join timeframes |
 | `src/indicators.py` | Causal EMA, Wilder average, ATR, RSI with warm-up |
