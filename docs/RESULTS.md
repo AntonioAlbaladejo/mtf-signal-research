@@ -1170,6 +1170,81 @@ now has evidence against it in the closest market with a long history, although 
 
 ---
 
+## H22: Japanese payment days in the dollar against the yen
+
+**Run:** 25 December 2026, clean tree. Validation `2551c14`, map `7658098`. This is a map, not a strategy, with 3 cells: the count of strategy trials stays at 9. The
+payment days of 2015 onwards were not read.
+
+**Verdict: the effect exists, and no strategy follows from it under the registered rule.** On payment days, from 2003 to 2014, the rise of the dollar before 9:55 in Tokyo plus its
+fall until 12:00 is 7.8 bp larger than on the other days of the same year. The rule asked for about 9.0. At two thirds of 7.8 bp, a strategy would be confirmed in 2015-2023 only
+25 % of the time (50 % required), so the line is closed.
+
+**Validation, passed with little room.** On 2,000 sets of random dates among the days that do not pay, p is below 0.05 in 5.9 % in the cell that decides and in 5.6 % and 4.8 % in the
+others (at most 6 %); 4.2 % of the sets have a discovery (at most 6 %).
+
+**The cells,** in basis points before costs, signed as published. 836 payment days and 1,986 other days. The larger p decides.
+
+| Cell | Effect (95 % interval) | p, months · random dates | Years with its sign | Mean of payment days | Mean of other days | Discovery |
+|---|---|---|---|---|---|---|
+| **`both`** | **+7.8** (+5.3 to +10.5) | 0.0001 · 0.0001 | 12 of 12 | +10.9 | +3.1 | **yes** |
+| `before`, rise to 9:55 | +5.7 (+3.5 to +7.9) | 0.0001 · 0.0001 | 10 of 12 | +6.8 | +1.1 | **yes** |
+| `after`, fall to 12:00 | +2.2 (+0.5 to +3.8) | 0.009 · 0.010 | 9 of 12 | +4.1 | +2.0 | **yes** |
+
+| | 2003 | 2004 | 2005 | 2006 | 2007 | 2008 | 2009 | 2010 | 2011 | 2012 | 2013 | 2014 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `both` | 5.4 | 8.7 | 9.7 | 10.2 | 0.5 | 16.2 | 1.2 | 11.8 | 11.7 | 2.0 | 12.6 | 4.3 |
+| `before` | 4.0 | 5.9 | 3.9 | 7.5 | −1.0 | 11.3 | −3.2 | 12.0 | 9.1 | 2.6 | 13.5 | 2.3 |
+| `after` | 1.4 | 2.8 | 5.8 | 2.7 | 1.6 | 4.9 | 4.3 | −0.2 | 2.6 | −0.7 | −0.9 | 2.0 |
+
+| Question | Needed | Result | |
+|---|---|---|---|
+| Does it differ? | p < 0.0124 and a discovery | 0.0001 | Yes |
+| Is it stable? | 8 of 12 years | 12 | Yes |
+| Does it exceed costs? | 2.33 bp | 7.8, and 10.9 without subtracting other days | Yes |
+| Does the payment explain it? | Four comparisons | All four hold | Yes |
+| **Would a strategy have power?** | 50 % at two thirds of the effect | **25 %** (1 % to 81 % at the ends of the interval) | **No** |
+
+**The comparisons,** all on `both`. The first four belong to the fourth answer; the rest decide nothing.
+
+| Comparison | Payment days | Effect (95 % interval) | p, months |
+|---|---|---|---|
+| With the same weekday | 836 | +6.6 (+3.5 to +10.0) | 0.0002 |
+| With the days just before and after a payment day | 836 | +7.2 (+4.6 to +10.0) | 0.0001 |
+| Without Fridays | 473 | +6.6 (+3.7 to +9.6) | 0.0001 |
+| Without the last payment day of each month | 695 | +7.9 (+5.2 to +10.8) | 0.0001 |
+| Only Fridays, against other Fridays | 363 | +6.7 (+0.6 to +13.3) | 0.041 |
+| Only the last payment day of each month | 141 | +7.3 (+1.3 to +13.3) | 0.019 |
+| Without Mondays | 730 | +9.0 (+6.2 to +12.1) | 0.0001 |
+| Without 2008 | 765 | +7.1 (+4.7 to +9.4) | 0.0001 |
+| Without the three best months | 819 | +7.0 (+4.5 to +9.5) | 0.0001 |
+| The day before, as if it paid | 845 | +2.9 (+0.4 to +5.4) | 0.027 |
+| The day after, as if it paid | 767 | −0.6 (−3.0 to +1.6) | 0.60 |
+| Month ends that do not pay | 50 | −0.5 (−24.6 to +17.6) | 0.96 |
+
+**Attempts to break it,** logged as a diagnostic (`H22.checks`):
+
+- **Is it an error?** Separate code, which shares only the price reader and the list of holidays, gives the same days and the same effects to the last decimal.
+- **A few large days?** No. With the extremes clipped at 1 % and 99 % it is +7.7. The median payment day gives +11.0 against +3.4, and 67 % of them are positive against 56 %.
+- **Does it fade?** Slightly at most: +8.5 in 2003-2008 and +7.2 in 2009-2014.
+- **Look-ahead?** The dates and the hours are known years before. The prices are the first quoted at each hour.
+- **The day before also shows something,** +2.9 bp. Some buying may come a day early, or it may be chance: it is one of several descriptive figures without correction.
+
+**What it says.** The published effect repeats with an official calendar and fixed hours, close to the 7.4 bp deduced from a study of later years. It is not Fridays, the end of the month
+or 2008. Most of it is before the fixing.
+
+**What it does not say:**
+
+- **That it makes money.** The spreads of 2003-2014 were not those of the 2.33 bp, which were measured in 2015-2022. No profit was computed.
+- **That it is still there.** Nothing after 2014 has been read, and the effect is public.
+- **That it is new.** Ito and Yamada studied almost the same years.
+
+**The rule turned out stricter than it had to be, and it stands.** It subtracts from the gain what the dollar does on any other day, and then subtracts the costs too. A strategy earns the
+whole move of a payment day, 10.9 bp here, and pays costs once; against a random day, both would pay the same costs. With two thirds of 10.9 bp the same calculation gives 87 % instead of 25 %. This
+was noticed after seeing the result, so it changes nothing here: the line stays closed. Reopening it would be an explicit exception to a registered rule, and would have to be recorded as one.
+The years 2015-2023 have not been read, so a test on them would still be honest.
+
+---
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The

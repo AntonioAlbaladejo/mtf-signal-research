@@ -1385,8 +1385,8 @@ historical statistics of Norges Bank, the Riksbank and the Swiss National Bank. 
 ## 17. Japanese payment days in the dollar against the yen
 
 Japanese companies settle on days 5, 10, 15, 20, 25 and 30 (gotobi), and importers buy the dollars at the rate their bank fixes at 9:55 in Tokyo. The dollar would rise before that minute and fall after it.
-`src.paydays` holds the calendar, the reader, the costs and the power of a first test. **It passes the thresholds to run that test, but a strategy would be hard to confirm.** No command has read what the price did on
-a payment day, and no mean of any day has been printed.
+`src.paydays` holds the calendar, the reader, the costs and the power of a first test. **It passes the thresholds to run that test, but a strategy would be hard to confirm.** When this section was written, no command had read what the price did on
+a payment day, and no mean of any day had been printed. The map ran later the same day: H22 in [RESULTS.md](RESULTS.md).
 
 ### Calendar
 

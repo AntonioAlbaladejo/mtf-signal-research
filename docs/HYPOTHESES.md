@@ -1753,7 +1753,8 @@ the result before costs; the costs that would leave no gain; and the best and wo
 
 ## H22: The dollar rises before the Tokyo fixing on Japanese payment days
 
-**Status:** pre-registered, 25 December 2026.
+**Status:** run once; the effect exists, with all four answers, but the rule for a strategy is not met (25 December 2026;
+[RESULTS.md](RESULTS.md)). The line is closed.
 
 **An exploratory map** (PROTOCOL §10, FOUNDATIONS D-24), not a strategy: it adds nothing to the count of strategy trials. Its number of
 cells, 3, is reported next to any strategy built on it.
