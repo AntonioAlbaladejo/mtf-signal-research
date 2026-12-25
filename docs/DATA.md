@@ -1137,3 +1137,93 @@ costs. 3,000 histories per row, with every criterion of PROTOCOL §12.
 - The book is small: 18 % of the capital in use on an average weekend since 2013, with a volatility of 0.3 % a year without leverage. If a third is returned, the net gain is 0.4 % a year.
 - **The minimum ticket of 2 USD decides.** Without leverage it takes away the whole gain below roughly 50,000 USD. With positions ten times larger, which means up to ten times the capital in the worst weekend, 5,000 USD
   barely break even, 10,000 USD would gain 2.3 % a year with a volatility of 3.3 %, and 50,000 USD 3.6 %. With a fifth returned, 10,000 USD would gain 0.3 %.
+
+## 15. Stock indices bought at a low close
+
+Preparation of one published idea: an index that closes near the low of its session tends to recover the next day. `src.closes` holds the rule, its costs
+and its power, on the minutes of §8. Measured on 25 December 2026. **What follows a low close has not been read.** The rule, the assumed effect and the
+criteria are in [PROTOCOL.md](PROTOCOL.md) §13, committed before the figures below.
+
+### Sessions
+
+| Index | Sessions used | Nights left out at expiries | Nights held | Median daily volatility (bp) |
+|---|---|---|---|---|
+| S&P 500 | 3,018 | 64 | 504 | 76 |
+| Nasdaq 100 | 3,021 | 64 | 526 | 97 |
+| DAX, to June 2020 | 2,391 | 64 | 382 | 99 |
+| CAC 40 | 3,084 | 192 | 516 | 98 |
+| FTSE 100 | 3,050 | 64 | 548 | 79 |
+| Nikkei 225 | 2,697 | 64 | 530 | 116 |
+| Hang Seng | 2,878 | 192 | 527 | 112 |
+| ASX 200 | 2,983 | 64 | 626 | 79 |
+
+- **There is a position on 1,930 of 3,133 dates,** 41 % of the capital on average and 2.4 times at most.
+- **Japan loses quiet sessions in 2011 and 2012,** 272 of 515: the rule asks for quotes in 60 % of the minutes, and the source writes none when the price does not move. A position held then
+  waits for the next full session. Asking for 30 % instead does not help (below).
+
+### Costs
+
+Each side pays 1.5 times half of the spread, the larger of one tick and the mean measured in the five minutes before the close (§8), plus the fees of the smallest contract listed that year. Fees are
+today's, applied to the past.
+
+| Index | Contract used, value of a point, tick | Fees per side | Round trip, futures (bp) | Round trip, contracts for difference (bp) |
+|---|---|---|---|---|
+| S&P 500 | E-mini, 50 USD, 0.25; [micro](https://www.cmegroup.com/media-room/press-releases/2019/5/06/cme_group_announceslaunchofnewmicroe-miniequityindexfutures.html), 5 USD, from 6 May 2019 | 2.24; 0.62 (a) | 2.8 | 3.1 |
+| Nasdaq 100 | E-mini, 20 USD, 0.25; micro, 2 USD, from the same day | 2.24 (a); 0.62 (a) | 2.1 | 3.5 |
+| DAX | 25 EUR, 0.5; [mini](https://www.eurex.com/ex-en/find/news-center/news/mini-dax-futures-a-decade-of-growth-4740444), 5 EUR, 1, from 28 October 2015 | 2.16; 0.75 | 2.1 | 2.8 |
+| CAC 40 | 10 EUR, 0.5 (a) | 1.20 | 3.1 | 4.6 |
+| FTSE 100 | [10 GBP, 0.5](https://www.ice.com/products/38716764/FTSE-100-Index-Future) | 1.70 (a) | 2.4 | 2.9 |
+| Nikkei 225 | [Mini](https://www.jpx.co.jp/english/derivatives/products/domestic/225mini/01.html), 100 JPY, 5, since July 2006 | 51 (a) | 6.8 | 8.2 |
+| Hang Seng | [Mini](https://www.hkex.com.hk/Products/Listed-Derivatives/Equity-Index/Hang-Seng-Index-(HSI)/Mini-Hang-Seng-Index-Futures?sc_lang=en), 10 HKD, 1, since October 2000 | 17 | 6.8 | 7.3 |
+| ASX 200 | 25 AUD, 1; [mini](https://www.asx.com.au/content/dam/asx/participants/derivatives-market/ird/asx24-contract-specifications.pdf), 5 AUD, 1, from 12 October 2015 | 6.40 (a); 1.28 | 5.1 | 6.1 |
+
+- **(a) Assumed.** No source was found for that figure. The other fees are those of Interactive Brokers
+  ([Europe](https://www.interactivebrokers.com/en/pricing/commissions-futures-europe.php),
+  [Asia](https://www.interactivebrokers.com/en/pricing/commissions-futures-asia-pacific.php)), read as extracts of a search because the pages refuse automated reading, and they differ between its regional
+  sites. Fees are 0.1 to 0.9 bp a side; the spread decides the cost.
+- The minis of the CAC 40 and the FTSE 100 (1 EUR and 1 GBP a point) exist today. Their date of listing was not found, so they give no historical cost.
+- **A contract for difference pays 0.6 bp more per night held,** the 1.5 % a year over the benchmark (§8). The benchmark itself, less the dividends, is not charged.
+- **A signal that repeats does not trade again,** so the book pays 3.5 bp per night held with futures and 4.9 with contracts for difference.
+- From 2019 the source no longer follows the future, and the small difference between its financing and the dividends is not modelled.
+
+### Power
+
+Strategy trial number 10: a z of 3.22 is needed. `uv run python -m src.closes power`: 3,000 histories per row, with every criterion.
+
+| Excess per trade over holding (bp) | Futures | Contracts for difference |
+|---|---|---|
+| 17, the published figure of the lowest 10 % | 94 % | 81 % |
+| 13 | 45 % | 20 % |
+| **10, the assumption** | **8 %** | 2 % |
+| 7 | 0.3 % | |
+| 0 | 0 % | |
+
+**No strategy was registered.** The rule fixed before these figures asked for 50 % at 10 bp.
+
+- **What fails is the comparison with holding.** At 10 bp the book would earn 8.5 % a year after costs, with a Sharpe ratio of 0.95, and its deflated ratio would pass 53 % of the time. Part of that gain is the rise of the
+  indices. Over holding it passes 8 %.
+- **No doubt examined changes the answer.** At 10 bp and with futures:
+
+| Doubt | Every criterion |
+|---|---|
+| The same 10 bp every night, instead of more when the volatility is high | 26 % |
+| Without the margin of 1.5 on the spread | 19 % |
+| Nights around the expiries kept | 10 % |
+| Quotes in 30 % of the minutes | 7 % |
+| Twice the costs | 0.1 % |
+| **No costs at all** | **63 %** |
+
+- The effect would have to be somewhat over 13 bp at the 20 % threshold, close to what the published figure would give with no loss from the wider threshold or the other instrument.
+- **Limits of the simulation.** The random sign keeps the size of each night and the links between indices on a date. It loses any relation between one date and the next, and the sign of the falls, which are larger than the rises.
+- An earlier calculation gave 23 % at 10 bp. It had five indices, fewer criteria, no comparison test, no expiries and lower assumed costs.
+
+### Can it be traded?
+
+`uv run python -m src.closes capital` rounds the positions held since 2019 to the smallest contracts of today, at the last prices of the research period (February 2023).
+
+| Capital, USD | 25,000 | 50,000 | 100,000 | 250,000 |
+|---|---|---|---|---|
+| Error from rounding, as a share of the book's volatility | 67 % | 44 % | 18 % | 7 % |
+| Positions too small for one contract | 58 % | 28 % | 8 % | 0 % |
+
+**About 100,000 dollars, and more where prices have risen since.** With contracts for difference a few thousand would be enough, but their power is 2 %.

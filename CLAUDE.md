@@ -52,6 +52,9 @@ uv run python -m src.gaps power                       # chance of meeting every 
 uv run python -m src.gaps random                      # H21 validation on random sides, logged, first, 20 s
 uv run python -m src.gaps H21                         # H21, weekend gaps in currencies, logged
 uv run python -m src.gaps holdout                     # H21 on its sealed period, once, only if it passed
+uv run python -m src.closes quality                   # low closes of stock indices: counts and costs, no gains
+uv run python -m src.closes power                     # chance of meeting every criterion, 2 min
+uv run python -m src.closes capital                   # error of whole contracts by size of the account
 uv run python -m src.liquidity metrics                # open interest and long/short ratios, top 10
 uv run python -m src.liquidity bookDepth              # resting volume within 1-5 % of price
 uv run python -m src.liquidity quality                # usable share and clock checks, no returns
@@ -120,6 +123,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/premia.py` | Excess returns and carry of 19 markets for trend and carry: sealed `load()`, contract rolls, and costs |
 | `src/weekend.py` | US stock perpetuals while the market is closed: ingestion, sealed `load()`, closures, eligible stocks, positions and order-book costs |
 | `src/gaps.py` | H21: weekend gaps in currencies, their positions, measured spreads, criteria, power, validation and runs |
+| `src/closes.py` | Stock indices bought at a low close, not registered: the rule, futures costs, criteria, power and capital |
 | `src/liquidity.py` | Order-book depth and open interest: ingestion, broken-book filter, `load()` and `attach()` |
 | `src/bars.py` | Multi-timeframe bars from 1m, and `asof()`, the only way to join timeframes |
 | `src/indicators.py` | Causal EMA, Wilder average, ATR, RSI with warm-up |
