@@ -1554,3 +1554,127 @@ without Binance's slippage.
 **Causality:** rates settle before the decision, slippage in the threshold is that of the closed hour, fills
 use the price of the decision, and the universe is point in time. The future-invariance test is applied to
 the signal and to the positions.
+
+## H20: Two small published effects in one book
+
+**Status:** pre-registered.
+
+**Outside the families** of FOUNDATIONS §4: effects already published, held together (D-17). **Strategy trial number 8:** E(8) is 1.46 and
+the z required, 3.10. The currency fixings, the third candidate, were dropped on costs before any test ([DATA.md](DATA.md) §10).
+
+**Rationale.** Two groups trade for reasons other than price, and someone is paid to stand on the other side:
+
+- **Rebalancing.** Funds with fixed weights in stocks and bonds sell what has risen and buy what has fallen, on a schedule others
+  can compute. Whoever trades just before earns the pressure.
+- **VIX futures.** Buyers of insurance against a fall pay more than the index will be worth. The seller collects the difference
+  as the contract approaches expiry.
+
+**Sources,** read in the sections that state the rules and their results:
+
+- Harvey, Mazzoleni and Melone, *The Unintended Consequences of Rebalancing* (NBER 33554;
+  [version of December 2025](https://afajof.org/management/viewp.php?n=144452)), Section 4 and Appendix B.
+- Simon and Campasano, *The VIX Futures Basis*
+  ([version of 2013](https://www.efmaefm.org/0EFMAMEETINGS/EFMA%20ANNUAL%20MEETINGS/2013-Reading/papers/EFMA2013_0164_fullpaper.pdf)), Section III and Table 4.
+
+**What is already known of this sample.** Nearly all of it. The first study covers September 1997 to March 2023 and the second,
+2007 to 2011. The research period is therefore a replication after costs, with a delay and with other data, and **only the sealed
+period is new evidence.** Trial number 8 counts the trials of this project, not those of the authors.
+
+**Null hypothesis:** the mean daily return, net of costs, is zero or negative, over cash or over holding the average position.
+
+**Metric:** the annualised Sharpe ratio of the daily returns, with √252.
+
+**Periods:** research from 10 September 1997 to 17 February 2023, with the VIX piece from January 2007; sealed, from 1 August 2023
+to 31 May 2026.
+
+**Piece 1, rebalancing.** Long stocks and short the 10-year note by the same amount, or the opposite:
+
+- A portfolio starts at 60 % stocks and 40 % bonds and drifts with their returns. The *threshold* signal is its distance from
+  60 %, averaged over 26 portfolios that go back to 60 % after a close at which the distance is at least δ, for δ from 0 to 2.5 % by
+  0.1. The *calendar* signal is the same distance for one that goes back at the close of each month.
+- The position is the average of two parts: minus the threshold signal divided by 1.5 %; and minus the sign of the calendar
+  signal at the last five closes of the month; at the first close of the next one, plus its sign at the fourth close from the end.
+  On other days the second part is zero.
+- It is decided and traded at the close and earns the next session (INDICES §10).
+
+**Piece 2, VIX futures.** The contract is the first with at least ten business days to settlement:
+
+- The *roll* is its price minus the index, divided by those business days. Above 0.10 points, sell one contract; below −0.10, buy one.
+- The trade opens at the **next** close, lasts five sessions, and closes. The next signal is read one session after the exit
+  would have come without the delay, as in the study.
+- Each contract is hedged with stocks, in the same direction. The amount comes from a regression of the contract's daily change on the
+  stock return, alone and times the days left, over 2006 to the previous year. It is fixed when the signal appears.
+- The study's first rule is used, the exit after five days. Its other exits were compared on results, so they are not.
+
+**One book.** Sizes are constant: 1.08 times the capital in each leg of the first piece, and 0.0109 contracts-points per unit of capital
+in the second. Each then has a volatility of 10 % a year over the research period, 9.24 % and 9.20 points at one unit. Those volatilities use the
+whole research period, as the first study does for its two parts. Only the proportion between the pieces depends on that, and it is
+known before the sealed period. From 2007 the book is the sum of both over √2; before, the first alone.
+
+**Data and costs:** `flows.load()` and the table of DATA §10, with four rolls a year in stocks and bonds. Stocks are the whole US
+market and not the S&P 500; the bond is a 10-year note at par and not its future.
+
+**Criterion:** a single strategy, so no FDR. All must hold, and those marked * both over cash and over the average position. That
+benchmark holds each piece's average position all the time and pays no costs (INDICES §7).
+
+1. * The Deflated Sharpe Ratio with N = 8, its standard error widened by the 28-session variance ratio, exceeds 0.95.
+2. * The calendar-month block bootstrap of the mean gives a one-sided p-value below 0.05 (2,000 resamples, seed 0).
+3. * A positive return in at least 2/3 of the 25 complete years, 1998 to 2022. The eras of INDICES §7 span a century and do not
+   fit a sample of 25 years, so the rule of PROTOCOL §7 applies.
+4. * A positive mean with each calendar decade left out in turn.
+5. * A positive mean for each piece alone, which is the book without the other.
+6. A maximum drawdown of at most 30 % of the capital, three times the volatility of each piece.
+7. From 2011, a positive net mean of piece 1 with stocks filled at the price of 16:10, and another with the position decided
+   with the price of 15:30 (INDICES §10).
+
+The number of trades is known and decides nothing: 380 in VIX futures.
+
+**If it passes,** before the sealed period is opened, it is examined with twice the costs, one more session of delay, without
+2008 and March 2020, without the three best months, and before 1997 for piece 1, where the study finds no effect.
+These are attempts to find an error. They do not add criteria, and a reason to doubt found there is written before opening.
+
+**Hold-out,** once: the net mean of the book is positive, over cash and over the average position of the research period, and so is that
+of piece 1 under both conditions of point 7. April and May 2026 are also inside the crypto hold-out.
+
+**Validation before the test:** 2,000 books in which each piece's positions are displaced in time, end to end, by an independent
+random number of sessions. Without costs and over the average position:
+
+- the mean of the books is within two standard errors of zero;
+- criteria 1 (before deflation) and 2 each reject at most 6 %.
+
+Books with the real positions and one random side per piece and month are reported and decide nothing. If the validation fails, H20
+does not run.
+
+**Measured before the test:**
+
+- **The rules are those of the studies.** Piece 1 at one unit has a volatility of 9.24 %, against the published 9.17 %. Piece 2 opens 83 sales
+  and 37 purchases in 2007-2011, against 82 and 42. The roll collected in those years, a property of the signal, is 17.6 points a year
+  against 18.0.
+- **Costs:** 1.8 % a year in piece 1 and 2.4 % in piece 2, each at 10 % volatility.
+- **Tails.** In March 2020 VIX futures moved up to 12 points in a day, in every contract at once and inside the range traded, so the prices are
+  right. A few weeks weigh a great deal in this sample.
+- **An accidental hint.** A first rehearsal of the validation excluded displacements of less than a month. Without them the average of
+  the books is no longer zero, and it came out slightly negative (−0.25 % a year), which suggests a gain around the real dates. The design was corrected to use every
+  displacement. No rule, size or criterion was changed after it. The assumed gain of piece 2 in the power calculation was, from the
+  dollars of the study to the roll, which lowered the power.
+- **Rehearsal** with 500 books: the two tests reject 4.8 % and 5.6 %. With one side per month, 6.6 % and 4.2 %.
+- **Power,** with all the criteria. The gain of piece 1 is the published 10.2 % a year for each unit, spread in proportion to position and
+  volatility. That of piece 2 is the roll, which the study finds equal to its profit. Point 7 is approximated by the plain result since 2011:
+
+| Share of the published gain | 0 | 1/2 | 2/3 | 2/3, and 1/2 in the VIX | 1 |
+|---|---|---|---|---|---|
+| Sharpe ratio, net | −0.3 | 0.6 | 0.8 | 0.7 | 1.4 |
+| Passed, one random side per day, or per week | 0 % | 15-17 % | **57 %** | 37-38 % | 78-88 % |
+| Passed, one random side per month | 0 % | 11 % | 46 % | 30 % | 74 % |
+| Passed, noise from displaced positions | 0 % | 34 % | 84 % | 69 % | 98 % |
+
+  The first two kinds of noise keep the real sizes and dates, so the largest positions fall on the turbulent days. A side per day or per
+  week is the relevant one: without skill, the results of successive trades are unrelated, and a trade lasts a week. A side per month
+  also counts as noise whatever March 2020 brought as a whole, and with it the power falls just below 50 %, the least that was asked to
+  register. The test is therefore worth running by a small margin. A rejection would not exclude half of the published gain.
+
+**Reported as well,** deciding nothing: each piece, their correlation, the years, and the examinations listed above. The result of
+one piece does not open a variant.
+
+**Causality:** the calendar of sessions is published in advance. Everything else uses prices up to the decision. The future-invariance
+test is applied to both positions.
