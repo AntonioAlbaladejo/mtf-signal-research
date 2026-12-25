@@ -32,7 +32,7 @@ def market(whole, monkeypatch):  # noqa: F811
     returns = [m.forward(x, opens, h) for h in m.HORIZONS]
     months = h1["time"].dt.truncate("1mo").dt.date()
     monkeypatch.setattr(m, "CRYPTO_COST", {"X": 0.001})
-    monkeypatch.setattr(m, "prepare", lambda _: (x, found, real, returns, months))
+    monkeypatch.setattr(m, "prepare", lambda *_: (x, found, real, returns, months))
     return x, found, returns
 
 
@@ -43,7 +43,7 @@ def test_random_maps_never_read_what_follows_a_real_touch(market, monkeypatch):
     x, _, real, _, months = m.prepare("X")
     for i in (0, kept.height // 2):
         one = kept[i : i + 1]
-        monkeypatch.setattr(m, "prepare", lambda _, one=one: (x, one, real, returns, months))
+        monkeypatch.setattr(m, "prepare", lambda *_, one=one: (x, one, real, returns, months))
         before = m.random_map("X", 0)
         assert before["map"].n_unique() == m.DRAWN
         t = one["bar"][0]
@@ -106,3 +106,21 @@ def test_an_effect_that_needs_unbalanced_controls_is_not_stable():
                        d4=pl.when(half).then(pl.col("d4") - 0.3).otherwise("d4"))  # fmt: skip
     first = m.evaluate(d, dict.fromkeys(m.CELLS, 0.0))[0]
     assert first["differs"] and not first["stable"]
+
+
+def test_displaced_levels_keep_their_shape_and_leave_their_place():
+    x = {"atr": np.array([2.0, 4.0, 9.0])}
+    found = [("swing", 1, 1, np.array([100.0, 101.0])), ("day", -1, 0, np.array([50.0]))]
+    moved = m.displace(x, found, 3)
+    assert [line[:3] for line in moved] == [line[:3] for line in found]
+    shift = moved[0][3] - found[0][3]
+    assert shift[0] == pytest.approx(shift[1])
+    assert m.SHIFT[0] * 2 <= abs(shift[0]) <= m.SHIFT[1] * 2  # the ATR known before it is born
+
+
+def test_the_comparison_with_displaced_levels_finds_a_planted_difference():
+    real, moved = rows(0.5), rows(0.0).with_columns(map=pl.lit(0))
+    extra = {c: pl.lit(0.0) for c in ("depth", "depth_control")}
+    got = m.compare(real.with_columns(**extra), moved.with_columns(**extra))
+    assert got[0]["differs"] and got[0]["excess"] == pytest.approx(0.5, abs=0.1)
+    assert not got[-1]["differs"]

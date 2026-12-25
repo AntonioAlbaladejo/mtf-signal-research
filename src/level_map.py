@@ -2,6 +2,7 @@
 
     uv run python -m src.level_map random    # validation on random levels, logged
     uv run python -m src.level_map H17       # the map, logged
+    uv run python -m src.level_map displaced # the same on displaced levels, logged, after the map
 
 The reaction is the return from the open after the bar of the touch, in ATR(1h), signed so that a
 bounce is positive and a break negative, minus the mean of the touch's controls. `random` never
@@ -43,6 +44,7 @@ MAX_REJECTED, MAX_CELL = 0.06, 0.12
 NEAR = 0.25  # greatest gap in the previous 20-day move for a touch and its controls to be balanced
 MIN_TOUCHES = 20  # for an asset to count in the rule on assets
 SHARE = 2 / 3
+MOVES, SHIFT = 6, (1.0, 5.0)  # displaced maps; how far each level is moved, in ATR(1h)
 EFFECTS = (0.0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.6, 0.8)  # planted, in ATR(1h)
 
 
@@ -78,13 +80,33 @@ def first_exit(x: dict, t: int, level: float, side: int) -> float:
     return float(away[out[0]] > 0) if out.size else np.nan
 
 
-def prepare(symbol: str) -> tuple:
+def displace(x: dict, found: list[tuple], seed: int) -> list[tuple]:
+    """Every level at an arbitrary distance from its place, with the same shape and life."""
+    rng = np.random.default_rng(seed)
+    shift = rng.uniform(*SHIFT, len(found)) * rng.choice([-1, 1], len(found))
+    return [
+        (name, kind, born, path + s * x["atr"][max(born - 1, 0)])
+        for (name, kind, born, path), s in zip(found, shift, strict=True)
+    ]
+
+
+def prepare(symbol: str, seed: int | None = None) -> tuple:
+    """What the maps read of a symbol. With a seed, its levels are displaced, and the touches next
+    to a real level of the same type are left out."""
     h1, h4, d1 = levels.load(symbol)
     if symbol in markets.RESEARCH:
         h1, h4, d1 = (b.filter(pl.col("time") < MAP_END) for b in (h1, h4, d1))
     h1 = h1.sort("time")
     x, d = levels.arrays(h1, h4, d1)
     found, real = levels.detect(x, d)
+    if seed is not None:
+        true = real
+        found, real = levels.detect(x, d, displace(x, levels.lines(x, d), seed))
+        found = found.filter(pl.Series([
+            not (np.abs(true[r["type"]][:, r["bar"]] - r["level"])
+                 < levels.APART * x["atr"][r["bar"] - 1]).any()
+            for r in found.iter_rows(named=True)
+        ], dtype=pl.Boolean))  # fmt: skip
     traded = h1["tradable"].to_numpy() if "tradable" in h1.columns else np.full(len(h1), True)
     opens = np.where(traded, h1["open"].cast(pl.Float64).to_numpy(), np.nan)
     months = h1["time"].dt.truncate("1mo").dt.date()
@@ -144,11 +166,13 @@ def mean_gap(y: np.ndarray, t: int, near: np.ndarray) -> float:
     return y[t] - base.mean() if base.size else np.nan
 
 
-def real_map(symbol: str) -> pl.DataFrame:
+def real_map(symbol: str, seed: int | None = None) -> pl.DataFrame:
     """One row per touch with a control: the reaction at each horizon (`d`), its raw return (`r`),
     the bounce within a day and that of its controls, and the cost, all but the bounces in ATR.
-    `gap` is what is left of the difference in the previous 20-day move, signed by the side."""
-    x, found, real, returns, months = prepare(symbol)
+    `gap` is what is left of the difference in the previous 20-day move, signed by the side.
+    `depth` is how far beyond the level the bar of the touch closes. A seed displaces the levels.
+    """
+    x, found, real, returns, months = prepare(symbol, seed)
     found = wanted(symbol, found)
     cost = CRYPTO_COST.get(symbol) or markets.round_trip(symbol)
     rows = []
@@ -160,6 +184,7 @@ def real_map(symbol: str) -> pl.DataFrame:
         near = bars[keep]
         exits = [first_exit(x, b, v, side) for b, v in zip(near, values[keep], strict=True)]
         exits = [e for e in exits if e == e]
+        beyond = side * (values[keep] - x["close"][near]) / x["atr"][near - 1]
         by_horizon = list(zip(HORIZONS, returns, strict=True))
         rows.append({
             "sample": sample(symbol), "symbol": symbol, "month": months[t],
@@ -167,6 +192,8 @@ def real_map(symbol: str) -> pl.DataFrame:
             "gap": side * (x["move"][t] - x["move"][near].mean()),
             **{f"d{h}": side * mean_gap(y, t, near) for h, y in by_horizon},
             **{f"r{h}": side * y[t] for h, y in by_horizon},
+            "depth": side * (r["level"] - x["close"][t]) / x["atr"][t - 1],
+            "depth_control": beyond.mean(),
             "bounce": first_exit(x, t, r["level"], side),
             "bounce_control": float(np.mean(exits)) if exits else np.nan,
             "cost": cost * x["close"][t - 1] / x["atr"][t - 1],
@@ -309,6 +336,35 @@ def bases(rows: pl.DataFrame) -> list[dict]:
     return out
 
 
+def compare(rows: pl.DataFrame, moved: pl.DataFrame) -> list[dict]:
+    """Each cell on the real levels against the displaced ones, resampling their months together."""
+    out = []
+    for name in CELLS:
+        a, b = cell(rows, name), cell(moved, name)
+        sums = [
+            d.group_by("month").agg(pl.col("diff").sum().alias(f"s{i}"), pl.len().alias(f"n{i}"))
+            for i, d in enumerate((a, b))
+        ]
+        s = sums[0].join(sums[1], on="month", how="full", coalesce=True).fill_null(0)
+        s = s.sort("month").select("s0", "n0", "s1", "n1").to_numpy()
+        draw = np.random.default_rng(0).integers(len(s), size=(REPS, len(s)))
+        s0, n0, s1, n1 = s[draw].sum(axis=1).T
+        low, high = np.quantile(s0 / n0 - s1 / n1, [0.025, 0.975])
+        by_map = b.group_by("map").agg(pl.col("diff").mean())["diff"]
+        side = 1 if a["diff"].mean() > 0 else -1
+        out.append({
+            "sample": name[0], "type": name[1], "h": name[2], "n": b.height,
+            "real": a["diff"].mean(), "displaced": b["diff"].mean(),
+            "lowest_map": by_map.min(), "highest_map": by_map.max(),
+            "excess": a["diff"].mean() - b["diff"].mean(), "ci_low": low, "ci_high": high,
+            "differs": bool(low > 0 or high < 0), "cost": a["cost"].mean(),
+            "raw_displaced": side * b[f"r{name[2]}"].mean(),
+            **{f"{c}{k}": d[c].drop_nans().mean() for k, d in (("", a), ("_displaced", b))
+               for c in ("bounce", "bounce_control", "depth", "depth_control")},
+        })  # fmt: skip
+    return out
+
+
 def config() -> dict:
     return {"cells": CELLS, "horizons": HORIZONS, "map_end": MAP_END, "reps": REPS, "q": Q,
             "min_touches": MIN_TOUCHES, "share": SHARE, "near": NEAR}  # fmt: skip
@@ -324,6 +380,16 @@ def main() -> None:
         pl.DataFrame(results.pop("cells")).write_parquet(OUT / "level_map_random.parquet")
         print(results)
         return
+    if sys.argv[1] == "displaced":
+        parts = [everywhere(real_map, k).with_columns(map=pl.lit(k)) for k in range(MOVES)]
+        moved = pl.concat(parts, how="vertical_relaxed")
+        moved.write_parquet(OUT / "level_map_displaced.parquet")
+        cells = compare(everywhere(real_map), moved)
+        settings = config() | {"maps": MOVES, "shift": SHIFT}
+        registry.log("diagnostic", "H17.displaced", settings, {"cells": cells})
+        with pl.Config(tbl_rows=-1, tbl_cols=-1, tbl_width_chars=300):
+            print(pl.DataFrame(cells))
+        return
     last = [r for r in registry.records() if r["hypothesis"] == "H17.random_levels"][-1]["results"]
     if not last["passed"]:
         raise SystemExit("the validation on random levels did not pass")
@@ -333,7 +399,9 @@ def main() -> None:
     results = {"cells": evaluate(rows, bias), "bases": bases(rows)}
     registry.log("map", "H17", config(), results)
     with pl.Config(tbl_rows=-1, tbl_cols=-1, tbl_width_chars=250):
-        print(pl.DataFrame(results["cells"]).drop("by_year", "by_asset"))
+        nested = ("by_year", "by_asset")
+        print(pl.DataFrame([{k: v for k, v in c.items() if k not in nested}
+                            for c in results["cells"]]))  # fmt: skip
         print(pl.DataFrame(results["bases"]))
 
 

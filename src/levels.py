@@ -298,13 +298,14 @@ def arrays(h1: pl.DataFrame, h4: pl.DataFrame, d1: pl.DataFrame) -> tuple[dict, 
     return x, d
 
 
-def detect(x: dict, d: dict) -> tuple[pl.DataFrame, dict]:
+def detect(x: dict, d: dict, found: list[tuple] | None = None) -> tuple[pl.DataFrame, dict]:
     """Every usable touch, one row per type, bar and side; and the live levels of each type.
 
     When a bar reaches several levels of a type from the same side, the first one reached is kept
     and `reached` counts them all. `shape` is the level's path during the approach, in ATR(1h).
+    `found` replaces the levels of `lines`.
     """
-    rows, found = [], lines(x, d)
+    rows, found = [], lines(x, d) if found is None else found
     for name, kind, born, path in found:
         for t, side, lag, distance, number in touches(x, born, path):
             if not x["usable"][t] or x["cell"][t] is None:
