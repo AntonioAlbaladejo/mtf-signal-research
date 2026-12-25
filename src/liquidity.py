@@ -47,6 +47,8 @@ COLUMNS = {"metrics": list(METRICS.values()), "bookDepth": [*DEPTH, "price"]}
 MAX_AGE = {"metrics": "10m", "bookDepth": "2m"}
 # A depth snapshot priced further than this from the last closed minute is a broken book.
 MAX_GAP = 0.01
+# Snapshots in a row with the same volume within 1 % on one side that mark it as frozen: 5 minutes.
+FROZEN = 10
 
 CONNECTION = threading.local()
 
@@ -138,15 +140,21 @@ def member_months(kind: str) -> list[tuple[str, date]]:
 
 
 def sound(depth: pl.DataFrame, minutes: pl.DataFrame) -> pl.DataFrame:
-    """Drop the snapshots taken from a broken book, and those with no price to check them against.
+    """Drop one symbol's snapshots taken from a broken book, or with no price to check them against.
 
-    The archive's own copy of the book sometimes loses updates. A side then stays frozen for hours
-    or days while price moves away, as in the crash of 10 October 2025, so the imbalance it shows is
-    false exactly when it looks most extreme. Only minutes closed by the snapshot are used.
+    The archive's own copy of the book sometimes loses updates. One or both sides then stay frozen
+    for hours or weeks while price moves away, as from 16 April to 19 May 2025 and in the crash of
+    10 October 2025, so the imbalance is false. The price alone does not show it, because the market
+    can come back to where the book froze. Only earlier snapshots and closed minutes are used.
     """
     close = pl.col("close_minutes")
     near = (pl.col("price") / close - 1).abs() <= MAX_GAP
-    return asof(depth, minutes, ["close"], "minutes", tolerance="5m").filter(near).drop(close)
+    frozen = pl.any_horizontal(
+        pl.col(c).rolling_max(FROZEN) == pl.col(c).rolling_min(FROZEN) for c in ("bid_1", "ask_1")
+    ).fill_null(False)
+    return (
+        asof(depth, minutes, ["close"], "minutes", tolerance="5m").filter(near, ~frozen).drop(close)
+    )
 
 
 def load(kind: str, symbol: str) -> pl.DataFrame:

@@ -137,6 +137,21 @@ def test_a_broken_book_is_dropped_using_only_closed_minutes():
     assert liquidity.sound(depth, later).filter(early).equals(kept.filter(early))
 
 
+def test_a_frozen_side_is_dropped_even_at_the_right_price():
+    minutes = pl.DataFrame(
+        {"symbol": "BTCUSDT", "time": [T0 + timedelta(minutes=i) for i in range(30)]}
+    ).with_columns(close=pl.lit(100.0))
+    n = liquidity.FROZEN
+    row = pl.int_range(pl.len())
+    depth = snapshots(50).with_columns(
+        price=pl.lit(100.0), ask_1=pl.when(row.is_between(20, 34)).then(7.0).otherwise("ask_1")
+    )
+    kept = liquidity.sound(depth, minutes)
+    # a freeze is only known once it has lasted, so its first snapshots stay
+    lost = range(20 + n - 1, 35)
+    assert kept["time"].to_list() == [t for i, t in enumerate(depth["time"]) if i not in lost]
+
+
 def test_zero_readings_are_missing_not_a_collapse(monkeypatch):
     rows = pl.DataFrame(
         {"symbol": "BTCUSDT", "time": [T0, T0 + timedelta(minutes=5)]}
