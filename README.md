@@ -66,6 +66,9 @@ uv run python -m src.bars                            # 15m, 1h, 4h and 1d bars
 uv run python -m src.costs                           # Binance -> Hyperliquid symbol mapping
 uv run python -m src.indices download                # equity indices, a dated copy
 uv run python -m src.indices quality                 # needs the frozen copy (docs/DATA.md §7)
+uv run python -m src.markets download                # currencies, indices and metals
+uv run python -m src.markets build
+uv run python -m src.markets quality
 uv run python -m src.events candidates 1h            # also 4h and 1d
 ```
 

@@ -250,3 +250,132 @@ agreement between sources, never a mean or cumulative return:
 **Sealed parts.** `research()` serves the United States up to 2026-03-31 and nothing else. `holdout()`
 serves the three regions together, once per hypothesis family, and logs it; it is counted apart from
 the crypto hold-out. US data from April 2026 has no loader.
+
+## 8. Currencies, indices and metals
+
+Markets new to the project, for the strategies that come out of the level map (FOUNDATIONS D-15,
+PROTOCOL §10). `src.markets` downloads, converts, checks and serves them. Measured on 25 December 2026.
+
+### Sources compared
+
+| Source | What it offers | Decision |
+|---|---|---|
+| [HistData](https://www.histdata.com/) | 1-minute bid bars of currencies since 2000, and of metals, index and oil quotes since 2009-2010; ticks with bid and ask | **Used.** Free download form, no account |
+| Dukascopy | Bid and ask, down to ticks | Its data server refuses anonymous requests and points to a bucket that needs AWS credentials and bills the reader |
+| Stooq | Daily and some intraday bars | Its `robots.txt` excludes automated clients and the site checks for a browser |
+| FRED | Official daily rates and closes, no highs or lows | Used only to check the prices |
+| Single stocks | No free source without an account was found that includes delisted companies | **Not used.** A sample of survivors would flatter any strategy |
+
+**Licence.** HistData publishes no licence. It says the data is shared free for testing strategies, without
+warranty, and charges only for faster access. The files are used for research, downloaded over two
+connections with pauses, and never redistributed: neither they nor any series derived from them.
+
+### What is served
+
+| | |
+|---|---|
+| Markets | EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF, NZDUSD; XAUUSD, XAGUSD; SPXUSD (S&P 500), NSXUSD (Nasdaq 100), GRXEUR (DAX), UKXGBP (FTSE 100), JPXJPY (Nikkei 225) |
+| Bars | 1 minute, **bid** prices, no volume; a minute without quotes has no bar |
+| Research | From 2003 (currencies; NZDUSD 2006), 2010 (metals) or 2011 (indices) to **2023-02-17** |
+| Damaged | 2023-02-18 to 2023-07-31, served to nobody |
+| Hold-out | **2023-08-01 to 2026-05-31**, sealed for the fourteen markets at once |
+
+`markets.scan()` serves the research period only. `unseal_for=<hypothesis>` adds the hold-out, logs the
+access and refuses a second one to the same family, whatever markets it names. It is counted apart
+from the crypto and index hold-outs. The limits were fixed before any return was read. They are the
+same for every market because the markets move together: one that is open would reveal another.
+
+These are quotes for contracts on the index or metal, not exchange prices, so there is no central volume
+and no exchange opening auction. The indices follow the future, adjusted towards the cash index.
+
+### Four defects found, and what was done
+
+- **The documented time zone is wrong.** The source declares Eastern Standard Time without daylight
+  saving. Compared with the official noon rates and with the weekly opening, the stamps are New York local time
+  until 2018, and **London local time minus five hours from 2019 on**. The two agree except during the
+  three or four weeks a year when only one of them has changed its clock, when the second is an hour
+  behind New York. Read as documented, every summer would be an hour off. After the conversion to UTC, the
+  week opens at the expected hour of New York in 97 % or more of the weeks for currencies, over 99 % for
+  metals and US indices, and about 90 % for the other three, whose quotes started later at times.
+- **2023 lost whole hours.** From 20 February to 28 July 2023, about a quarter of the minutes are
+  missing in every market, and up to 40 % in the DAX. Daily highs and lows would be false, so research ends before.
+- **The latest files repeat minutes with different prices,** from 28 June 2026. The data ends in May 2026. The
+  only other repetition is one identical hour at the end of October, from 2019 on, which is dropped.
+- **Oil is rejected.** WTIUSD and BCOUSD jump from one expiry to the next without saying when. In WTI from
+  2013 to 2019, 21 daily breaks moved the price more than 0.5 %, all between the 15th and the 22nd of
+  the month, when the front contract expires. Each roll shifts every earlier level and books a false
+  profit or loss several times its cost. WTI also has no files from 2024 to May 2026. The loader refuses
+  both.
+
+### Checks
+
+`uv run python -m src.markets quality`: complete years before 2023, prices compared inside the research
+period only. A hole is a session whose main hours lack more than 30 minutes in a row; half-day holidays count
+as holes. A misprint is a move over 0.5 % that the next minute takes back.
+
+| Market | Bars (millions) | Sessions | With holes | Misprints | Impossible bars |
+|---|---|---|---|---|---|
+| EURUSD | 7.07 | 5,181 | 78 | 1 | 0 |
+| GBPUSD | 7.01 | 5,183 | 86 | 1 | 0 |
+| USDJPY | 7.00 | 5,185 | 92 | 3 | 0 |
+| AUDUSD | 6.82 | 5,183 | 131 | 9 | 0 |
+| USDCAD | 6.50 | 5,185 | 97 | 2 | 0 |
+| USDCHF | 7.00 | 5,176 | 81 | 5 | 0 |
+| NZDUSD | 5.83 | 4,408 | 62 | 10 | 0 |
+| XAUUSD | 4.59 | 3,356 | 8 | 8 | 0 |
+| XAGUSD | 4.38 | 3,356 | 8 | 88 | 0 |
+| SPXUSD | 3.41 | 3,087 | 99 | 16 | 0 |
+| NSXUSD | 4.01 | 3,087 | 99 | 16 | 0 |
+| GRXEUR | 2.67 | 3,054 | 10 | 17 | 0 |
+| UKXGBP | 2.93 | 3,041 | 26 | 6 | 0 |
+| JPXJPY | 3.13 | 3,088 | 28 | 30 | 0 |
+
+- Most holes in currencies are from 2003 to 2006, and minutes without quotes are common until 2008-2011.
+  Hourly and daily bars are sound then; a 1-minute stop is less precise.
+- Quoting hours changed. The DAX was quoted for 14 hours a day in most years and for 21 in others, and the FTSE
+  went from 13 to 21 in 2019. An indicator over 24 hours is not comparable across those dates.
+
+| Against FRED, last price of the hour | Days | Median gap (bp) | 99th percentile (bp) |
+|---|---|---|---|
+| Seven currencies, noon New York | 4,291 to 5,044 | 0.8 to 2.6 | 6.1 to 12.4 |
+| SPXUSD, 16:00 New York, from December 2016 | 1,530 | 2.6 | 23.7 |
+| NSXUSD, 16:00 New York | 3,023 | 4.7 | 31.0 |
+| JPXJPY, 15:00 Tokyo | 2,936 | 5.7 | 86.4 |
+
+The gap of the Nikkei widens in March and September, the dividend months, as a future does. **Not checked against
+a second source:** gold, silver, the DAX and the FTSE.
+
+### Costs
+
+`markets.round_trip()`: two commissions and one spread. The commission is the published tariff of
+Interactive Brokers for contracts for difference
+([indices](https://www.interactivebrokers.co.uk/en/pricing/commissions-cfd-index.php),
+[metals](https://www.interactivebrokers.co.uk/en/pricing/commissions-cfd-metals.php),
+[currencies](https://www.interactivebrokers.co.uk/en/pricing/commissions-cfd-forex.php)), smallest tier. The spread
+is the median quote per minute in the ticks of the source, the larger of October 2013 and October 2023
+(`uv run python -m src.markets spreads`).
+
+| Market | Commission, each side (bp) | Spread 2013 / 2023 (bp) | Round trip (bp) |
+|---|---|---|---|
+| EURUSD | 0.2 | 1.25 / 0.28 | 1.7 |
+| GBPUSD | 0.2 | 1.86 / 0.74 | 2.3 |
+| USDJPY | 0.2 | 2.04 / 0.34 | 2.4 |
+| AUDUSD | 0.2 | 2.11 / 1.58 | 2.5 |
+| USDCAD | 0.2 | 2.90 / 0.87 | 3.3 |
+| USDCHF | 0.2 | 3.32 / 1.00 | 3.7 |
+| NZDUSD | 0.2 | 3.61 / 1.88 | 4.0 |
+| XAUUSD | 1.5 | 3.87 / 1.61 | 6.9 |
+| XAGUSD | 3.0 | 20.52 / 13.24 | 26.5 |
+| SPXUSD | 0.5 | 1.47 / 1.20 | 2.5 |
+| NSXUSD | 1.0 | 0.78 / 2.28 | 4.3 |
+| GRXEUR | 0.5 | 0.58 / 5.84 | 6.8 |
+| UKXGBP | 0.5 | 0.78 / 1.95 | 3.0 |
+| JPXJPY | 1.0 | 6.96 / 2.27 | 9.0 |
+
+- **Not included:** slippage beyond the quote, which matters in stops and at the opening after a weekend; and the
+  minimum ticket, about 2 USD in currencies and metals, which weighs on small sizes.
+- **Overnight financing** is the benchmark rate plus or minus 1.5 % a year in indices and metals, and the rate
+  difference plus or minus 1 % in currencies (`FINANCING` holds only the markup). Retail clients under MiFID
+  pay one more point in the currency and metal tariffs. The benchmark is not modelled yet: a strategy that
+  holds for days must add it before its test.
+- Two sampled months are not a history of spreads, and a quote is not a fill.

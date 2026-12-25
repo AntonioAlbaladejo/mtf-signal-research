@@ -164,6 +164,7 @@ are never optimised together** before phase 4.
 | `data.binance.vision` (USDⓈ-M) | 1-minute candles, aggregated trades and funding since 2020, with checksums | Signal research: regime and setup across several market regimes |
 | Hyperliquid archive on S3 (`hyperliquid-archive`, requester pays) | L2 snapshots (20 levels per side, ≈5.4 s apart, since 2023-04-15) and asset contexts | Spread and slippage. The archive is documented as **possibly incomplete**, and it holds no candles |
 | Hyperliquid node data on S3 (`hl-mainnet-node-data`, requester pays) | Every fill with its aggressor side, in hourly files for all coins (≈1 GB/day, since 2025-07-27) | Maker-fill and adverse-selection studies, on sampled windows |
+| HistData (free, no account) | 1-minute bid bars of seven currencies, five equity indices, gold and silver, with their own sealed hold-out | Strategies built on the level map (D-15). Oil and single stocks were rejected ([DATA.md](DATA.md) §8) |
 
 Hyperliquid candles are neither archived nor served by the API beyond a recent window. Mid prices
 are taken from the snapshots instead. Measured details are in [DATA.md](DATA.md).

@@ -31,6 +31,10 @@ uv run python -m src.bars                             # 15m/1h/4h/1d bars, check
 uv run python -m src.costs                            # Binance -> Hyperliquid symbol mapping
 uv run python -m src.indices download                 # equity indices, a dated copy never overwritten
 uv run python -m src.indices quality                  # index checks; prints no mean return
+uv run python -m src.markets download                 # currencies, indices, metals: 1m bid bars
+uv run python -m src.markets build                    # the same in UTC, indexed by close
+uv run python -m src.markets quality                  # structure and agreement with FRED, no returns
+uv run python -m src.markets spreads                  # quoted spreads in two sampled months
 uv run python -m src.events candidates 1h             # event-study candidates per timeframe
 uv run python -m src.events random 1h                 # validation: random events show no effect
 uv run python -m src.backtest random                  # validation: random entries lose ~costs
@@ -78,6 +82,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/quality.py` | Structural data checks |
 | `src/hyperliquid.py` | Hyperliquid archive: L2 snapshots, asset contexts per hour and minute |
 | `src/indices.py` | Equity index snapshots, their quality checks, and the only loaders for them |
+| `src/markets.py` | Currencies, indices and metals: ingestion, checks, costs, and their guarded `scan()` |
 | `src/bars.py` | Multi-timeframe bars from 1m, and `asof()`, the only way to join timeframes |
 | `src/indicators.py` | Causal EMA, Wilder average, ATR, RSI with warm-up |
 | `src/regime.py` | R0, the pre-registered regime |
