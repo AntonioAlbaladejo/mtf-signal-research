@@ -272,3 +272,44 @@ S&P Dow Jones Indices. It keeps the venue of the project (D-04). From its
 2. Download, quality report and sealed loader. Nothing about returns is printed.
 3. A draft of the first hypothesis, with validity and power measured on random signals. It is
    registered only if approved, in its own commit, before its test runs.
+
+## 10. Amendment of 25 December 2026: trading at the close, for one portfolio
+
+Written before the portfolio of FOUNDATIONS D-17 is registered and before any return of its pieces is read. It applies to that
+portfolio only. Everything else keeps §3.
+
+**What changes.** §3 makes a signal known at the close of session *t* wait until the close of *t+1*, because the files have no
+other price. The rebalancing piece now trades **between 16:00 and 16:15 New York time on the day of the signal,** and earns from the
+next session. In the data, its position is set at the close of *t*.
+
+**Why a full session is the wrong delay for it.** The published effect is the pressure of the next day. The position keeps a
+correlation of only 0.47 with that of the session before, so a day later it is mostly another position.
+
+**Why minutes are realistic.** Measured from 1997 to February 2023, or from 2011 where minutes are needed, without computing any gain:
+
+| Question | Answer |
+|---|---|
+| Is there a market? | The E-mini S&P 500 trades without a break until 16:15, with a spread of one tick at any hour ([DATA.md](DATA.md) §10). Treasury notes trade in New York until 17:30, with spreads that widen from 16:30 ([Fleming, 1997](https://www.newyorkfed.org/medialibrary/media/research/epr/97v03n2/9707flem.pdf)). Their future now trades until 17:00 |
+| Is there time to decide? | The position computed with the price of 15:45 has a correlation of 0.99 with the one of the close; with that of 15:30, 0.98 |
+| How far does price move first? | From 16:00 to 16:10, a standard deviation of 11 bp, against 115 bp for a day |
+| Does the yield, taken at 15:30, leak the future? | A little. The bond's move from 15:30 to 16:00 is booked as earned although the position came after it. Given how stocks and bonds moved together, this is estimated to cost the piece 0.2 to 0.5 % a year until 2020 and **flatters it by about 0.1 % from 2021**, when the correlation turned positive |
+
+The authors report largely the same results with prices of 15:30 instead of the close
+([version of December 2025](https://afajof.org/management/viewp.php?n=144452), footnote 27).
+
+**What it requires.** The entry that registers the portfolio must include, as conditions to pass and not as information:
+
+1. From 2011, the net result stays positive with the stock leg filled at the price of 16:10.
+2. From 2011, it stays positive with the position decided at the price of 15:30, the hour of the yield. This removes the
+   overlap above, and it applies to the hold-out too, where the correlation may flatter the piece.
+
+The result with a full session of delay is also reported, and decides nothing.
+
+**VIX futures keep the full session.** Their signal needs the settlement price and the closing index, both known only when the
+regular session is over. The delay costs them less: the correlation with the position of the session before is 0.74.
+
+**Costs** are those of DATA §10 instead of §5, as §8 foresaw for a future. **Dates:** research ends on 17 February 2023, and August
+2023 to May 2026 is sealed for the whole portfolio. April and May 2026 are also inside the crypto hold-out and the quarantine
+of §4: opening them would say something about both, and the report must say so.
+
+**Trial.** The portfolio is one strategy, number 8: E(8) is 1.46 and the z required, 3.10.
