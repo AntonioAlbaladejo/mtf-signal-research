@@ -26,23 +26,23 @@ def root(tmp_path, monkeypatch):
     for market in markets.FIRST:
         folder = tmp_path / "raw" / market
         folder.mkdir(parents=True)
-        # 18:58 and 18:59 in New York are 23:58 and 23:59 UTC: the second bar closes at the seal
-        old = "20231231 185800;1;2;0.5;1.5;0\n20231231 185900;2;2;2;2;0\n"
-        (folder / "2023.zip").write_bytes(published(old))
-        (folder / "2024.zip").write_bytes(published("20231231 190000;3;3;3;3;0\n"))
+        # New York 18:58 and 18:59 are 23:58 and 23:59 UTC: the second bar closes at the end
+        rows = "20230217 185800;1;1;1;1;0\n20230217 185900;2;2;2;2;0\n"
+        damaged = "20230301 100000;3;3;3;3;0\n"
+        (folder / "2023.zip").write_bytes(published(rows + damaged + "20230801 100000;4;4;4;4;0\n"))
     markets.build()
     return tmp_path
 
 
-def test_scan_never_serves_the_holdout(root):
-    assert markets.scan().collect()["close"].to_list() == [1.5, 1.5]
-    last = markets.scan(["EURUSD"]).collect()["time"].max()
-    assert last < markets.HOLDOUT_START
+def test_scan_never_serves_the_holdout_or_the_damaged_months(root):
+    assert markets.scan().collect()["close"].to_list() == [1.0, 1.0]
+    assert markets.scan(["EURUSD"]).collect()["time"].max() < markets.RESEARCH_END
 
 
 def test_the_holdout_opens_once_per_family_and_is_counted_apart(root):
     registry.unseal("H20", "crypto access")
-    assert markets.scan(["EURUSD"], unseal_for="H20.a").collect().height == 3
+    opened = markets.scan(["EURUSD"], unseal_for="H20.a").collect()
+    assert opened["close"].to_list() == [1.0, 4.0]
     with pytest.raises(PermissionError, match="markets"):
         markets.scan(["XAUUSD"], unseal_for="H20.b")
     assert [r["config"]["sample"] for r in registry.records()] == ["crypto", "markets"]
@@ -54,18 +54,26 @@ def test_rejected_markets_are_refused_before_anything_is_logged(root):
     assert registry.records() == []
 
 
-def test_stamps_are_new_york_time_and_bars_are_indexed_by_close():
-    raw = published("20230110 083000;1.5   ;2;1;1.5;0\n20230711 083000;1;2;1;1;0\n")
-    bars = markets.to_utc(markets.parse(raw))
-    assert bars["time"].to_list() == [
-        datetime(2023, 1, 10, 13, 31, tzinfo=UTC),
-        datetime(2023, 7, 11, 12, 31, tzinfo=UTC),
-    ]
-    assert bars["open"].to_list() == [1.5, 1.0]
+@pytest.mark.parametrize(
+    ("stamp", "opened"),
+    [
+        ("20180110 083000", datetime(2018, 1, 10, 13, 30, tzinfo=UTC)),  # winter
+        ("20180711 083000", datetime(2018, 7, 11, 12, 30, tzinfo=UTC)),  # summer
+        ("20180314 083000", datetime(2018, 3, 14, 12, 30, tzinfo=UTC)),  # only New York changed
+        ("20230110 083000", datetime(2023, 1, 10, 13, 30, tzinfo=UTC)),
+        ("20230711 083000", datetime(2023, 7, 11, 12, 30, tzinfo=UTC)),
+        ("20230315 083000", datetime(2023, 3, 15, 13, 30, tzinfo=UTC)),  # stamps follow London
+    ],
+)
+def test_stamps_become_utc_and_bars_are_indexed_by_close(stamp, opened):
+    bars = markets.to_utc(markets.parse(published(f"{stamp};1.5   ;2;1;1.5;0\n")))
+    assert bars["open_time"].to_list() == [opened]
+    assert bars["time"].to_list() == [opened + timedelta(minutes=1)]
+    assert bars["open"].to_list() == [1.5]
 
 
 def test_a_minute_with_two_different_bars_is_refused(root):
-    (root / "raw" / "EURUSD" / "2025.zip").write_bytes(published("20231231 190000;4;4;4;4;0\n"))
+    (root / "raw" / "EURUSD" / "2025.zip").write_bytes(published("20230801 100000;5;5;5;5;0\n"))
     with pytest.raises(ValueError, match="EURUSD"):
         markets.build()
 
@@ -85,42 +93,42 @@ def test_download_keeps_what_it_has_and_never_stores_an_error_page(root, monkeyp
     assert not (root / "raw" / "XAUUSD" / "2025.zip").exists()
 
 
-def minutes(start: datetime, n: int, busy: int) -> pl.DataFrame:
-    """`n` narrow minutes; each day, the one `busy` minutes after its start is ten times wider."""
-    t = [start + timedelta(minutes=i) for i in range(n)]
-    wide = [0.01 if i % 1440 == busy else 0.001 for i in range(n)]
-    return pl.DataFrame({"open_time": t, "range": wide}).select(
+def minutes(start: datetime, n: int) -> pl.DataFrame:
+    return pl.DataFrame({"open_time": [start + timedelta(minutes=i) for i in range(n)]}).select(
         "open_time",
         time=pl.col("open_time").dt.offset_by("1m"),
         open=pl.lit(1.0),
-        high=1 + pl.col("range"),
+        high=pl.lit(1.01),
         low=pl.lit(1.0),
         close=1 + pl.int_range(pl.len()) % 2 * 1e-4,
         symbol=pl.lit("EURUSD"),
     )
 
 
-def test_the_clock_check_catches_an_hour_of_error():
-    start = datetime(2023, 7, 10, tzinfo=UTC)  # in summer 08:30 New York is 12:30 UTC
-    right = minutes(start, 5 * 1440, busy=12 * 60 + 30)
-    wrong = minutes(start, 5 * 1440, busy=13 * 60 + 30)
-    assert markets.structure(right)["clock"].to_list() == [True]
-    assert markets.structure(wrong)["clock"].to_list() == [False]
+def test_structure_checks_the_weekly_opening_in_new_york_time():
+    friday = minutes(datetime(2023, 7, 7, 12, tzinfo=UTC), 60)
+    right = minutes(datetime(2023, 7, 9, 21, tzinfo=UTC), 60)  # Sunday 17:00 in summer
+    late = right.with_columns(pl.col("open_time", "time").dt.offset_by("1h"))
+    for sunday, expected in ((right, 1), (late, 0)):
+        row = markets.structure(pl.concat([friday, sunday])).row(0, named=True)
+        assert (row["weeks"], row["at_17h"]) == (1, expected)
 
 
-def test_structure_counts_misprints_and_impossible_bars():
-    bars = minutes(datetime(2023, 7, 10, tzinfo=UTC), 1440, busy=0)
+def test_structure_counts_misprints_impossible_bars_and_holes():
+    bars = minutes(datetime(2023, 7, 10, 7, tzinfo=UTC), 2 * 1440)  # from 03:00 New York
     i = pl.int_range(pl.len())
     bars = bars.with_columns(
         close=pl.when(i == 500).then(2.0).otherwise("close"),
         high=pl.when(i == 500).then(2.0).when(i == 700).then(0.9).otherwise("high"),
     )
     row = markets.structure(bars).row(0, named=True)
-    assert (row["undone"], row["bad"], row["frozen"]) == (1, 1, 0)
+    assert (row["undone"], row["bad"], row["sessions"], row["holes"]) == (1, 1, 2, 0)
+    assert markets.structure(bars.filter(~i.is_between(100, 130)))["holes"].to_list() == [1]
+    assert markets.structure(bars.filter(~i.is_between(100, 129)))["holes"].to_list() == [0]
 
 
 def test_agreement_with_an_official_series_uses_the_last_price_of_the_hour():
-    bars = minutes(datetime(2023, 7, 10, tzinfo=UTC), 2 * 1440, busy=0)
+    bars = minutes(datetime(2023, 7, 10, tzinfo=UTC), 2 * 1440)
     fred = pl.DataFrame({"date": [date(2023, 7, 10), date(2023, 7, 11)], "value": [1.0, 1.1]})
     got = markets.against_fred(bars, fred, markets.NY, (12, 0))
     assert (got["days"], got["over_1pct"]) == (2, 1)
@@ -136,3 +144,8 @@ def test_spreads_use_one_quote_a_minute():
     )
     got = markets.spread(ticks)
     assert (got["minutes"], got["median_bp"]) == (2, 3.0)
+
+
+def test_every_research_market_has_a_cost():
+    assert markets.round_trip("EURUSD") == pytest.approx(1.65e-4)
+    assert all(markets.round_trip(m) > 0 and markets.FINANCING[m] > 0 for m in markets.RESEARCH)

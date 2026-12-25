@@ -22,6 +22,7 @@ import urllib.request
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
+from pathlib import Path
 
 import polars as pl
 
@@ -35,9 +36,12 @@ SITE = "https://www.histdata.com"
 PAGE = SITE + "/download-free-forex-historical-data/?/ascii/{}/{}/{}"
 M1, TICKS = "1-minute-bar-quotes", "tick-data-quotes"
 
-# Downloaded up to 2026-10 on 2026-12-25. Sealed before any return was read, on the same date for
-# every market because they move together: 34 months, against 13 to 23 years of research.
-HOLDOUT_START = datetime(2024, 1, 1, tzinfo=UTC)
+# Sealed on 2026-12-25, before any return was read, on the same dates for every market because they
+# move together. From 20 February to 28 July 2023 the source lost a quarter of the minutes, whole
+# hours at a time: those months are served to nobody and separate research from the hold-out, which
+# runs to the end of May 2026.
+RESEARCH_END = datetime(2023, 2, 18, tzinfo=UTC)
+HOLDOUT_START = datetime(2023, 8, 1, tzinfo=UTC)
 
 # First year used of each market: the source starts in November 2010 for indices and oil. Currencies
 # go back to 2001, but 2001 and 2002 miss whole weeks and one bar in four.
@@ -47,20 +51,22 @@ FIRST |= dict.fromkeys(["SPXUSD", "NSXUSD", "GRXEUR", "UKXGBP", "JPXJPY", "WTIUS
 # Checked and rejected: the series jumps from one expiry to the next without saying when (DATA §8)
 REJECTED = {"WTIUSD", "BCOUSD"}
 RESEARCH = [m for m in FIRST if m not in REJECTED]
-PERIODS = [str(y) for y in range(2003, 2026)] + [f"2026/{m}" for m in range(1, 11)]
+# The files after 28 June 2026 repeat minutes with different prices, so the data ends in May
+PERIODS = [str(y) for y in range(2003, 2026)] + [f"2026/{m}" for m in range(1, 6)]
 MAX_BYTES = 2_000_000_000  # a year of minutes takes about 25 MB, a busy month of ticks 200 MB
 BARS = ["open", "high", "low", "close"]
 
 YEARS = (2013, 2023)  # of the spread samples
 
 NY, TOKYO = "America/New_York", "Asia/Tokyo"
-# The minute at which each market is known to wake up, in its own time zone; 08:30 New York, when US
-# figures are published, for the currencies, and
-# the US opening for the DAX, whose quotes start just one hour before the exchange
-OPENING = {
-    "SPXUSD": (NY, (9, 30)), "NSXUSD": (NY, (9, 30)), "GRXEUR": ("Europe/Berlin", (15, 30)),
-    "UKXGBP": ("Europe/London", (8, 0)), "JPXJPY": (TOKYO, (9, 0)), "WTIUSD": (NY, (9, 0)),
-    "BCOUSD": (NY, (9, 0)), "XAUUSD": (NY, (8, 20)), "XAGUSD": (NY, (8, 20)),
+# Hours at which each market must have prices, in its own time zone: those of its exchange, and
+# from the London opening to the New York close for the currencies
+HOURS = {
+    "SPXUSD": (NY, (9, 30), (16, 0)), "NSXUSD": (NY, (9, 30), (16, 0)),
+    "GRXEUR": ("Europe/Berlin", (9, 0), (17, 30)), "UKXGBP": ("Europe/London", (8, 0), (16, 30)),
+    "JPXJPY": (TOKYO, (9, 0), (15, 0)), "XAUUSD": (NY, (8, 20), (13, 30)),
+    "XAGUSD": (NY, (8, 20), (13, 30)), "WTIUSD": (NY, (9, 0), (14, 30)),
+    "BCOUSD": (NY, (9, 0), (14, 30)),
 }  # fmt: skip
 # FRED daily series, with the local time each one is taken at
 OFFICIAL = {
@@ -71,6 +77,19 @@ OFFICIAL = {
     "NSXUSD": ("NASDAQ100", NY, (16, 0)), "JPXJPY": ("NIKKEI225", TOKYO, (15, 0)),
     "WTIUSD": ("DCOILWTICO", NY, (14, 30)), "BCOUSD": ("DCOILBRENTEU", NY, (14, 30)),
 }  # fmt: skip
+
+
+def raw_path(market: str, period: str) -> Path:
+    return ROOT / "raw" / market / f"{period.replace('/', '-')}.zip"
+
+
+def round_trip(market: str) -> float:
+    """Cost of a trade as a fraction of its notional: two commissions and one full spread.
+
+    Bars are bid prices, so a long pays the spread at its entry and a short at its exit. Slippage
+    beyond the quote, at the open or through a stop, and FINANCING are not included.
+    """
+    return (2 * COMMISSION_BP[market] + SPREAD_BP[market]) / 1e4
 
 
 def read_csv(raw: bytes, separator: str, columns: list[str]) -> pl.DataFrame:
@@ -112,7 +131,7 @@ def download() -> None:
 
     def one(job: tuple[str, str]) -> None:
         market, period = job
-        path = ROOT / "raw" / market / f"{period.replace('/', '-')}.zip"
+        path = raw_path(market, period)
         if path.exists():
             return
         for attempt in range(4):
@@ -146,18 +165,28 @@ def download() -> None:
 def to_utc(bars: pl.DataFrame) -> pl.DataFrame:
     """Stamps -> open_time and time (the close) in UTC.
 
-    The source documents fixed Eastern Standard Time. Measured, the stamps are New York local time,
-    daylight saving included (DATA §8). An impossible or ambiguous local minute raises.
+    The source documents fixed Eastern Standard Time. Measured, the stamps are New York local time
+    until 2018, and London local time minus five hours from 2019 (DATA §8). Both agree except in the
+    three or four weeks a year when only one of them has changed its clock. An impossible or
+    ambiguous local minute raises.
     """
-    opened = pl.col("stamp").dt.replace_time_zone(NY).dt.convert_time_zone("UTC")
+    stamp = pl.col("stamp")
+    opened = (
+        pl.when(stamp.dt.year() < 2019)
+        .then(stamp.dt.replace_time_zone(NY).dt.convert_time_zone("UTC"))
+        .otherwise(
+            stamp.dt.offset_by("5h")
+            .dt.replace_time_zone("Europe/London")
+            .dt.convert_time_zone("UTC")
+        )
+    )
     return bars.select(opened.alias("open_time"), opened.dt.offset_by("1m").alias("time"), *BARS)
 
 
 def build() -> None:
     for market in FIRST:
-        raws = sorted((ROOT / "raw" / market).glob("*.zip"))
-        raws = [p for p in raws if int(p.stem[:4]) >= FIRST[market]]
-        bars = pl.concat([parse(p.read_bytes()) for p in raws]).unique(maintain_order=True)
+        raws = [raw_path(market, p) for p in PERIODS if int(p[:4]) >= FIRST[market]]
+        bars = pl.concat([parse(p.read_bytes()) for p in raws if p.exists()]).unique()
         bars = to_utc(bars.sort("stamp")).with_columns(symbol=pl.lit(market))
         if bars["open_time"].is_duplicated().any():
             raise ValueError(f"{market}: a minute has two different bars")
@@ -172,7 +201,7 @@ def _scan(markets: list[str] | None = None) -> pl.LazyFrame:
 
 
 def scan(markets: list[str] | None = None, unseal_for: str | None = None) -> pl.LazyFrame:
-    """1-minute bid bars without the hold-out, like src.data.scan(): the only read for research.
+    """1-minute bid bars up to RESEARCH_END, like src.data.scan(): the only read for research.
 
     `unseal_for` opens it for a hypothesis, once per family and for all the markets it names in
     that call. The access is logged and counted apart from the crypto and index hold-outs.
@@ -182,9 +211,10 @@ def scan(markets: list[str] | None = None, unseal_for: str | None = None) -> pl.
         raise ValueError(f"not research markets: {sorted(unknown)}")
     lf = _scan(markets)
     if unseal_for is None:
-        return lf.filter(pl.col("time") < HOLDOUT_START)
+        return lf.filter(pl.col("time") < RESEARCH_END)
     unseal(unseal_for, f"scan {' '.join(markets)}", sample="markets")
-    return lf
+    # earlier bars are needed to warm indicators up; the damaged months are not served here either
+    return lf.filter((pl.col("time") < RESEARCH_END) | (pl.col("time") > HOLDOUT_START))
 
 
 # One side, in basis points of the notional: Interactive Brokers' published CFD tariff for the
@@ -193,63 +223,59 @@ COMMISSION_BP = dict.fromkeys(CURRENCIES, 0.2) | {
     "XAUUSD": 1.5, "XAGUSD": 3.0, "SPXUSD": 0.5, "NSXUSD": 1.0, "GRXEUR": 0.5, "UKXGBP": 0.5,
     "JPXJPY": 1.0,
 }  # fmt: skip
+# Quoted spread: the larger of the medians of October 2013 and October 2023 (`spreads`)
+SPREAD_BP = {
+    "EURUSD": 1.25, "GBPUSD": 1.86, "USDJPY": 2.04, "AUDUSD": 2.11, "USDCAD": 2.90, "USDCHF": 3.32,
+    "NZDUSD": 3.61, "XAUUSD": 3.87, "XAGUSD": 20.52, "SPXUSD": 1.47, "NSXUSD": 2.28,
+    "GRXEUR": 5.84, "UKXGBP": 1.95, "JPXJPY": 6.96,
+}  # fmt: skip
 # Annual charge on either side for a position held overnight, over the benchmark rate, or over the
 # difference between the two in a currency pair. The benchmark itself is not modelled here: a long
 # index or metal pays it and a short receives it, so a test that holds for days must add it.
 FINANCING = dict.fromkeys(RESEARCH, 0.015) | dict.fromkeys(CURRENCIES, 0.010)
 
 
-def session(col: str) -> pl.Expr:
-    """The trading date a UTC time belongs to: days end at 17:00 New York, as in currencies."""
-    local = pl.col(col).dt.convert_time_zone(NY).dt.replace_time_zone(None)
-    return local.dt.offset_by("7h").dt.date()
-
-
 def structure(bars: pl.DataFrame) -> pl.DataFrame:
     """Per year: coverage, suspicious bars and whether the clock is right. Never a return."""
     symbol = bars["symbol"][0]
-    zone, clock = OPENING.get(symbol, (NY, (8, 30)))
+    zone, start, end = HOURS.get(symbol, (NY, (3, 0), (17, 0)))
     size = pl.col("close").log().diff()
     b = bars.sort("time").with_columns(
-        day=session("open_time"),
-        local=pl.col("open_time").dt.convert_time_zone(zone),
-        range=pl.col("high") / pl.col("low") - 1,
+        local=pl.col("open_time").dt.convert_time_zone(zone).dt.replace_time_zone(None),
+        year=pl.col("open_time").dt.year(),
         # a misprint shows as a jump that the next minute takes back
         undone=(size.abs() > 0.005) & ((size + size.shift(-1)).abs() < size.abs() / 5),
-        still=(pl.col("high") == pl.col("low")) & (pl.col("close") == pl.col("close").shift(1)),
         bad=(pl.col("high") < pl.max_horizontal("open", "close"))
         | (pl.col("low") > pl.min_horizontal("open", "close"))
         | (pl.col("low") <= 0),
     )
-    b = b.with_columns(run=(~pl.col("still")).cum_sum(), year=pl.col("day").dt.year())
-    frozen = b.group_by("run").agg(pl.col("year").first(), n=pl.len()).filter(pl.col("n") > 60)
-    days = b.group_by("year", "day").agg(n=pl.len()).filter(pl.col("day").dt.weekday() < 6)
-    typical = pl.col("n").median().over("year")
-    per_day = (
-        days.with_columns(thin=pl.col("n") < typical / 2)
-        .group_by("year")
-        .agg(sessions=pl.len(), minutes=pl.col("n").median(), thin=pl.col("thin").sum())
-    )
-    # the busiest known minute of the day must stand out from the same minute an hour either side,
-    # in the summer and in the winter
+    # a session has a hole when its hours miss more than 30 minutes in a row, edges included
+    day, clock = pl.col("local").dt.date(), pl.col("local").dt.time()
+    hours = b.filter(clock >= pl.time(*start), clock < pl.time(*end), day.dt.weekday() < 6)
     minute = pl.col("local").dt.hour().cast(pl.Int32) * 60 + pl.col("local").dt.minute()
-    at = clock[0] * 60 + clock[1]
-    season = b.with_columns(
-        summer=pl.col("day").dt.month().is_between(5, 9),
-        winter=pl.col("day").dt.month().is_in([12, 1, 2]), minute=minute,
-    ).filter(pl.col("summer") | pl.col("winter"))  # fmt: skip
-    means = season.group_by("year", "summer").agg(
-        ok=pl.col("range").filter(pl.col("minute") == at).median()
-        > pl.max_horizontal(
-            pl.col("range").filter(pl.col("minute") == at + k).median() for k in (-60, 60)
+    first, last = start[0] * 60 + start[1], end[0] * 60 + end[1]
+    sessions = (
+        hours.group_by("year", day=day)
+        .agg(
+            hole=pl.max_horizontal(
+                minute.min() - first, last - 1 - minute.max(), minute.diff().max() - 1
+            )
         )
+        .group_by("year")
+        .agg(sessions=pl.len(), holes=(pl.col("hole") > 30).sum())
     )
+    # the week must open at one hour of New York: 17:00 currencies, 18:00 futures and metals
+    opened = pl.col("open_time").dt.convert_time_zone(NY)
+    weeks = b.filter(
+        pl.col("open_time").diff() > pl.duration(hours=25), opened.dt.weekday() == 7
+    ).group_by("year")
+    at = weeks.agg(weeks=pl.len(), at_17h=(opened.dt.hour() == 17).sum(),
+                   at_18h=(opened.dt.hour() == 18).sum())  # fmt: skip
     return (
         b.group_by("year")
         .agg(bars=pl.len(), bad=pl.col("bad").sum(), undone=pl.col("undone").sum())
-        .join(per_day, on="year")
-        .join(frozen.group_by("year").agg(frozen=pl.len()), on="year", how="left")
-        .join(means.group_by("year").agg(clock=pl.col("ok").all()), on="year", how="left")
+        .join(sessions, on="year", how="left")
+        .join(at, on="year", how="left")
         .select(pl.lit(symbol).alias("market"), pl.all().fill_null(0))
         .sort("year")
     )
@@ -281,7 +307,7 @@ def quality() -> None:
         if market in OFFICIAL:
             series, zone, clock = OFFICIAL[market]
             fred = parse_fred(get(FRED.format(series)))
-            bars = _scan([market]).filter(pl.col("time") < HOLDOUT_START).collect()
+            bars = _scan([market]).filter(pl.col("time") < RESEARCH_END).collect()
             row = against_fred(bars, fred, zone, clock)
             checks.append({"market": market, "series": series} | row)
     table = pl.concat(tables)
