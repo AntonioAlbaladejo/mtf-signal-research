@@ -19,7 +19,8 @@ left unread is too short to confirm a gain of that size. Holding the same coin o
 opposite directions, to collect the difference in funding (H19), met every criterion on its research period and
 then failed its confirmation year: the difference had shrunk to its costs. Two effects published for US markets, the rebalancing of pension funds
 and the premium in VIX futures, were held together in one book (H20): it earned money after costs, but mostly in 2008 and March 2020, and it was
-rejected for its Sharpe ratio and its losing years. Equity indices have their own rules, fixed beforehand; no other strategy has been tested on them.
+rejected for its Sharpe ratio and its losing years. Buying government bonds before the end of each month, another
+published effect, was not registered: after costs, the test would have found a realistic effect only 39 % of the time. Equity indices have their own rules, fixed beforehand; no other strategy has been tested on them.
 There is **no claim of profitability**. Profitability is a hypothesis under test. If nothing beats
 a cost-adjusted random baseline, that is the result, and it will be documented as such.
 

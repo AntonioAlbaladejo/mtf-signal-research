@@ -611,3 +611,136 @@ One way, applied to every change of position (`flows.STOCK_BP`, `BOND_BP`, `VIX_
 - **Today's commission is applied to the whole past,** when it was higher. At the median price of 18.8, the VIX cost is 28 and 15 bp.
 - **Not measured:** the spread of the E-mini before 2004, and that of VIX futures after 2014 or in a crisis. Every result is also reported
   at twice these costs.
+
+## 11. Ten-year government bonds of six countries, and the month-end effect
+
+Data for one published effect: index funds and insurers buy long bonds on the last session of the month, when the indices they
+follow are rebalanced, and prices rise in the sessions before
+([Hartley and Schwarz](https://rodneywhitecenter.wharton.upenn.edu/wp-content/uploads/2019/12/17-19.Schwarz.pdf), United States,
+1990-2018). `src.bonds` downloads, checks and serves it. Measured on 25 December 2026. **No return of the last days of any month
+was computed,** only counts, costs, volatility, timing and power. **No strategy was registered:** the test would miss a realistic
+effect more often than it would find it (below).
+
+### Sources
+
+| Country | 10-year yield | From | Taken at | Terms |
+|---|---|---|---|---|
+| United States | [Federal Reserve](https://www.federalreserve.gov/data/nominal-yield-curve.htm), par yield of its fitted curve (`SVENPY10`) | 1971-08 | End of day: New York Fed quotes since December 1987, CRSP before ([paper](https://www.federalreserve.gov/pubs/feds/2006/200628/200628pap.pdf)) | Public domain |
+| Germany | [Riksbank](https://www.riksbank.se/en-gb/statistics/), benchmark bond (`DEGVB10Y`) | 1991-01 | Afternoon (measured, below) | Free use, source cited |
+| United Kingdom | [Bank of England](https://www.bankofengland.co.uk/statistics/yield-curves), zero-coupon yield, continuously compounded | 1979-01 | Close of business, as its pages say of market yields; afternoon (measured) | [Non-commercial use](https://www.bankofengland.co.uk/legal) |
+| Japan | [Ministry of Finance](https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/qa.htm), constant maturity, semi-annual | 1986-07 | 15:00 Tokyo, the market close | No explicit licence found; not redistributed |
+| Canada | [Bank of Canada](https://www.bankofcanada.ca/rates/interest-rates/canadian-bonds/), benchmark bond | 2001-01 | Closing mid-market yield; hour not stated | Property of CanDeal, for reference only: no commercial use or redistribution |
+| Sweden | Riksbank, benchmark bond (`SEGVB10YC`) | 1987-01 | Afternoon (measured) | As Germany |
+
+**Short rates,** to finance the position: 3-month deposits in dollars, euros, pounds and yen (Riksbank), 3-month Treasury bills in
+Canada and Sweden (Bank of Canada, Riksbank) and, for Germany until 1998, the monthly 3-month interbank average of
+[FRED](https://fred.stlouisfed.org/series/IR3TIB01DEM156N), used only once its month has ended. The published study uses overnight
+repo, for which no free series covers the period. A deposit rate usually sits above it, so it charges the position slightly more: 0.2
+points a year are 0.2 bp over four days.
+
+The snapshot is dated, never overwritten and pinned by the SHA-256 of its manifest. No yield is stored elsewhere or republished.
+
+### The hour of each curve
+
+What moves a price at the close of the last session is lost if that day's yield was taken at noon. Where the publisher gives no hour, it was
+measured: US payrolls come out at 08:30 in New York, early afternoon in Europe, so a yield taken later reacts the same day and one taken
+earlier reacts the next. Correlation of each daily change with that of the US yield, on the first Fridays of the month:
+
+| Same day / next day | 1988-1997 | 1998-2004 | 2005-2010 | 2011-2016 | 2017-2023 |
+|---|---|---|---|---|---|
+| Germany, Bundesbank curve | | 0.33 / 0.58 | 0.31 / 0.61 | −0.04 / 0.69 | 0.30 / 0.62 |
+| Germany, Riksbank series | 0.63 / 0.07 | 0.77 / 0.10 | 0.67 / 0.16 | 0.76 / −0.02 | 0.78 / 0.08 |
+| United Kingdom | 0.45 / −0.07 | 0.72 / 0.02 | 0.47 / 0.09 | 0.77 / 0.05 | 0.79 / −0.08 |
+| Sweden | 0.34 / 0.20 | 0.70 / 0.26 | 0.57 / 0.35 | 0.65 / 0.21 | 0.37 / 0.23 |
+| Canada | | 0.92 / −0.18 | 0.85 / 0.10 | 0.89 / −0.13 | 0.85 / 0.02 |
+| Japan | 0.11 / 0.37 | 0.18 / 0.27 | 0.21 / 0.54 | −0.10 / 0.69 | 0.26 / 0.50 |
+
+- **The Bundesbank's curve is a noon curve in every period.** Its reference prices are
+  [fixed around noon](https://www.bundesbank.de/en/service/federal-securities/prices-and-yields). Germany therefore uses the afternoon
+  series that the Riksbank publishes, and the Bundesbank's serves only as a check and as the German calendar.
+- **No other yield shows a change of hour.** Japan reacts the next day because its market closes before the US opens.
+- Canada's test cannot tell mid-morning from the close, since payrolls come out at 08:30 there too. The publisher says closing yields.
+- **Sweden's reaction is the least clean.** Part of its trading may fall on the next day.
+
+### What is served
+
+`bonds.load()` returns each country up to **2023-02-17**. `load("H<n>")` adds **2023-08-01 to 2026-05-31** in one logged access, shared
+with §8 and §10. Later dates are served to nobody.
+
+- **Calendar.** One row per planned session of each country, so the last session of a month is known in advance from its holidays.
+  Closures decided at the last moment and gaps in a source keep their row without a yield, and an order waits for the next session that
+  has one: from 1990 to the end of the research period, three month ends in the United States, six in Germany and two in Sweden.
+- **Germany starts in 1991.** One session in seven is missing before. The Riksbank skips Swedish holidays on which Germany trades.
+- **From yield to return** (`bonds.hold`). A yield of a bond with coupons buys a bond at par, and a zero-coupon yield a bond without
+  them, which moves 10 % for each point instead of about 8.4 %. Both are repriced as they age, less the short rate. The slope of the curve
+  over the days held is ignored, which understates the gain by 1 bp at a slope of 10 bp a year.
+- **Benchmark bonds** (Germany, Canada, Sweden) change from time to time, and part of the change in yield on that day is the new bond.
+
+### Checks
+
+`uv run python -m src.bonds quality`: structure, sealed dates included, and never a return.
+
+| | US | Germany | UK | Japan | Canada | Sweden |
+|---|---|---|---|---|---|---|
+| Sessions to May 2026 | 13,678 | 8,981 | 11,981 | 9,795 | 6,354 | 9,880 |
+| Without a yield | 11 | 130 | 0 | 0 | 0 | 8 |
+| Yield unchanged from the day before | 0.1 % | 3.1 % | 0.0 % | 5.6 % | 8.9 % | 3.8 % |
+| Moves over 0.2 points undone the next day | 3 | 1 | 4 | 1 | 0 | 5 |
+| Correlation with a second source, 1 and 3 sessions | 0.93, 0.97 | 0.43, 0.79 | 0.95, 0.97 | 0.84, 0.88 | none | none |
+
+- **The price formula reproduces the Bundesbank's own list** of 2 May 2022 within the rounding of its yields: four bonds with coupons of 0 to 5.5 %.
+- Germany's low daily correlation is the difference in hour: the second source is the noon curve.
+- Two of the five Swedish reversals are consecutive days, 29 and 30 March 1995, and look like a misprint. They were left as published.
+
+### Costs
+
+One way, in basis points of a 10-year bond at par (`bonds.COST_BP`). A position in the United Kingdom, a zero-coupon bond, pays 10/8.4 of it.
+
+| Country | Cost | Basis |
+|---|---|---|
+| United States | 1.5 | §10. Half of the 3.03 bp average spread of the note in [BIS Working Paper 1229](https://www.bis.org/publications/working-paper-1229-through-stormy-seas-how-fragile-liquidity-across-asset-classes-and-time_1.pdf), Table 1 |
+| Germany | 1.2 | Bund future: half a tick of 0.01, scaled to the duration of the bond, plus commission, about 0.7, with a margin for the [slightly wider spreads of the 1990s](https://www.bauer.uh.edu/spirrong/dtbtip2.pdf) |
+| United Kingdom | 2.2, then 1.2 from 1999 | Long gilt future, almost always [one tick wide](https://www.bankofengland.co.uk/-/media/boe/files/working-paper/2018/liquidity-resilience-in-the-uk-gilt-futures-market-evidence-from-the-order-book.pdf): 1/32 before decimal pricing and 0.01 since |
+| Japan | 1.5 | JGB future, [one tick of 0.01 yen](https://www.boj.or.jp/en/research/wps_rev/wps_2015/data/wp15e02.pdf), on a bond of about seven years, with a margin for early years |
+| Canada | 4.2 | Half of the [1 bp of yield](https://www.bankofcanada.ca/wp-content/uploads/2010/06/r954a.pdf) between bid and offer on long benchmark bonds |
+| Sweden | 5.0 | Half of the [0.08 to 0.10 points](https://www.imf.org/external/np/seminars/eng/2008/bondmkt/pdf/olofsson.pdf) quoted on 10-year bonds. No liquid future was found |
+
+- **The bonds themselves cost more than their futures:** half of the spread is 2.3 bp in Germany, 3.7 in the United Kingdom and 5.5 in Japan (same BIS table).
+- **Commissions are an assumption,** about 0.2 bp a trade, as in §10. The margins are judgement, not measurements.
+
+### Power
+
+The book buys each country three sessions before the last of the month, sells at the last one, at equal risk, as strategy trial number 9: a z of
+3.17 is needed. Months are simulated from January 1990 to December 2022 with real windows of three sessions, drawn at random between
+the fourth session and the last six, with the same position in every country and a random sign. This keeps volatility, tails and correlation, and
+shows nothing about the end of the month. Volatility there, the only thing measured on those days, is 0.93 to 0.98 of that of the random windows.
+
+| | US | Germany | UK | Japan | Canada | Sweden |
+|---|---|---|---|---|---|---|
+| Volatility of one window, % | 0.80 | 0.64 | 0.95 | 0.47 | 0.68 | 0.77 |
+| Round trip, bp | 3.0 | 2.4 | 3.5 | 3.0 | 8.4 | 10.0 |
+| Costs in units of Sharpe ratio | 0.14 | 0.14 | 0.13 | 0.28 | 0.45 | 0.50 |
+
+**Canada and Sweden drop out on costs:** they take 0.45 and 0.50 from an expected gross Sharpe ratio of 0.59, two thirds of the published 0.88.
+The study reports 0.17 % a month in futures against 0.25 %. That is no weaker per unit of risk, because its bond is a zero-coupon with a duration of ten
+years and its future has one of about six.
+
+Probability of meeting every criterion (both z tests, two thirds of the years, every decade, and without each country):
+
+| True effect in each country | US alone | Six countries | US, Germany, UK, Japan | The four, double costs |
+|---|---|---|---|---|
+| Two thirds of the published Sharpe ratio, 0.59 | 18 % | 19 % | **39 %** | 6 % |
+| Two thirds of the published price move, 14 bp, in every country | 30 % | 78 % | 95 % | 68 % |
+| Halfway between the two | 24 % | 47 % | 77 % | 29 % |
+| The first in the US, none elsewhere | | | 0 % | |
+
+**No strategy was registered.** The rule was fixed before these figures: at two thirds of the published effect, the criteria have to be met at
+least half of the time. The effect had been defined by its Sharpe ratio in the calculation that opened this line, and on that definition the best set of
+countries reaches 39 %, or 50 % counting a single z test alone.
+
+- **The answer depends on an assumption that cannot be checked without reading the result.** If the price moved by the same amount
+  everywhere, instead of in proportion to each market's risk, the test would have power to spare. No study of this effect was found for Japan or the
+  United Kingdom, so the generous case has no support. Choosing it after seeing the first row would be relaxing the rule.
+- **It is close to the line on costs as well.** At half these costs, which is more than the futures of the four countries are likely to allow, the first
+  row reaches 63 %. Starting in 1986 gives 46 %.
+- The data stay unread at the end of the month, and the hold-out sealed. No trial was spent.
