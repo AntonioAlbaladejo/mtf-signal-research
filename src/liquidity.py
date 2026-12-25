@@ -2,10 +2,11 @@
 
     uv run python -m src.liquidity metrics       # open interest and long/short ratios, 5 minutes
     uv run python -m src.liquidity bookDepth     # resting volume within 0.2-5 % of price, 30 s
+    uv run python -m src.liquidity quality       # usable share of bars and clock checks; no returns
 
 Output: data/binance/um/<kind>/<SYMBOL>/<YYYY-MM>.parquet, for every month a symbol is in the top 10
-and the month before it. Research reads it through `src.data.scan(kind)` and joins it to bars with
-`attach`. Nothing from the hold-out onwards is downloaded.
+and the month before it. Research reads it with `load`, on the guarded scan, and joins it to bars
+with `attach`. Nothing from the hold-out onwards is downloaded.
 """
 
 import argparse
@@ -22,7 +23,8 @@ import polars as pl
 
 from src.bars import asof
 from src.binance import OUT, write
-from src.data import HOLDOUT_START
+from src.data import HOLDOUT_START, files, scan
+from src.quality import OUT as QUALITY
 from src.universe import UNIVERSE
 
 DAILY = "data/futures/um/daily/{0}/{1}/{1}-{0}-{2}.zip"
@@ -43,6 +45,8 @@ DEPTH = [f"{side}_{b:g}" for side in ("bid", "ask") for b in BANDS]
 COLUMNS = {"metrics": list(METRICS.values()), "bookDepth": [*DEPTH, "price"]}
 # How old a row may be and still describe a bar's close. Older means an outage, hence null.
 MAX_AGE = {"metrics": "10m", "bookDepth": "2m"}
+# A depth snapshot priced further than this from the last closed minute is a broken book.
+MAX_GAP = 0.01
 
 CONNECTION = threading.local()
 
@@ -133,15 +137,111 @@ def member_months(kind: str) -> list[tuple[str, date]]:
     return [(s, m) for s, m in wanted.rows() if research_days(kind, s, m)]
 
 
+def sound(depth: pl.DataFrame, minutes: pl.DataFrame) -> pl.DataFrame:
+    """Drop the snapshots taken from a broken book, and those with no price to check them against.
+
+    The archive's own copy of the book sometimes loses updates. A side then stays frozen for hours
+    or days while price moves away, as in the crash of 10 October 2025, so the imbalance it shows is
+    false exactly when it looks most extreme. Only minutes closed by the snapshot are used.
+    """
+    close = pl.col("close_minutes")
+    near = (pl.col("price") / close - 1).abs() <= MAX_GAP
+    return asof(depth, minutes, ["close"], "minutes", tolerance="5m").filter(near).drop(close)
+
+
+def load(kind: str, symbol: str) -> pl.DataFrame:
+    """The research rows of one symbol, sorted by `time`; depth without its broken snapshots."""
+    rows = scan(kind, [symbol]).sort("time").collect()
+    if kind == "metrics":
+        return rows
+    minutes = scan("klines/1m", [symbol]).select("symbol", "time", "close").collect()
+    return sound(rows, minutes)
+
+
 def attach(bars: pl.DataFrame, rows: pl.DataFrame, kind: str) -> pl.DataFrame:
     """Give each bar the last row of `kind` known at its close, or nulls if that row is too old."""
     return asof(bars, rows, COLUMNS[kind], kind, tolerance=MAX_AGE[kind])
 
 
+def usable(kind: str, symbol: str) -> pl.DataFrame:
+    """15m bars per month in the downloaded months, and how many get a value for each column."""
+    months = [p.stem for p in files(kind, [symbol])]
+    bars = (
+        scan("bars/15m", [symbol])
+        .select("symbol", "time", month=pl.col("open_time").dt.strftime("%Y-%m"))
+        .filter(pl.col("month").is_in(months), pl.col("time") > FIRST_BTC[kind])
+        .collect()
+    )
+    values = pl.col(f"^.*_{kind}$")
+    return (
+        attach(bars, load(kind, symbol), kind)
+        .group_by("symbol", "month")
+        .agg(pl.len().alias("bars"), values.is_not_null().sum())
+        .sort("month")
+    )
+
+
+def clocks(symbol: str) -> dict:
+    """Open interest and taker ratio against the 1m klines, to confirm what each one is dated by.
+
+    `time` is the archive's stamp plus 5 minutes. The mark price implied by the open interest should
+    be the close at the stamp, and the taker ratio the one of the 5 minutes before it.
+    """
+    rows = scan("metrics", [symbol]).with_columns(
+        stamp=pl.col("time").dt.offset_by("-5m"),
+        mark=pl.col("open_interest_value") / pl.col("open_interest"),
+    )
+    bought, volume = pl.col("taker_buy_volume").sum(), pl.col("volume").sum()
+    five = (
+        scan("klines/1m", [symbol])
+        .sort("open_time")
+        .group_by_dynamic("open_time", every="5m")
+        .agg(pl.col("close").last(), ratio=bought / (volume - bought))
+        .with_columns(stamp=pl.col("open_time").dt.offset_by("5m"))
+    )
+    price = (pl.col("mark") / pl.col("close") - 1).abs()
+    ratio = (pl.col("taker_ratio") / pl.col("ratio") - 1).abs()
+    same = pl.col("open_interest")
+    return (
+        rows.sort("time")
+        .with_columns(frozen=same.rolling_max(12) == same.rolling_min(12))
+        .join(five, on="stamp")
+        .select(
+            symbol=pl.lit(symbol),
+            rows=pl.len(),
+            mark_gap_bps=price.median() * 1e4,
+            mark_off_1pct=(price > 0.01).mean(),
+            taker_gap=ratio.median(),
+            taker_off_10pct=(ratio > 0.1).mean(),
+            frozen_hour=pl.col("frozen").mean(),
+        )
+        .collect()
+        .row(0, named=True)
+    )
+
+
+def quality() -> None:
+    for kind in FIRST:
+        names = sorted({p.parent.name for p in files(kind)})
+        share = pl.concat([usable(kind, s) for s in names])
+        share.write_csv(QUALITY / f"{kind}.csv")
+        total = pl.exclude("symbol", "month", "bars").sum() / pl.col("bars").sum()
+        year = pl.col("month").str.head(4).alias("year")
+        with pl.Config(tbl_rows=-1, tbl_cols=-1, float_precision=3):
+            print(kind, share.group_by(year).agg(pl.col("bars").sum(), total).sort("year"))
+            print(share.group_by("symbol").agg(pl.col("bars").sum(), total).sort("symbol"))
+    report = pl.DataFrame([clocks(s) for s in sorted({p.parent.name for p in files("metrics")})])
+    report.write_csv(QUALITY / "metrics_clocks.csv")
+    with pl.Config(tbl_rows=-1, tbl_cols=-1):
+        print(report)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("kind", choices=[*FIRST])
+    ap.add_argument("kind", choices=[*FIRST, "quality"])
     a = ap.parse_args()
+    if a.kind == "quality":
+        return quality()
     tasks = member_months(a.kind)
     print(f"{a.kind}: {len(tasks)} symbol-months", flush=True)
 

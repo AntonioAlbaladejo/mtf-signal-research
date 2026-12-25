@@ -115,3 +115,23 @@ def test_attach_leaves_an_outage_empty():
     hole = pl.col("time").is_between(T0 + timedelta(minutes=40), T0 + timedelta(minutes=70))
     got = liquidity.attach(bars(5), snapshots(200).filter(~hole), "bookDepth")
     assert got["ask_5_bookDepth"].is_null().to_list() == [False, False, True, True, False]
+
+
+def test_a_broken_book_is_dropped_using_only_closed_minutes():
+    minutes = pl.DataFrame(
+        {"symbol": "BTCUSDT", "time": [T0 + timedelta(minutes=i) for i in range(4)]}
+        | {"close": [100.0, 100.0, 90.0, 90.0]}
+    )
+    stamps = [30, 90, 110, 130, 900]  # seconds: sound, sound, sound, broken, nothing to check
+    depth = snapshots(5).with_columns(
+        time=pl.Series([T0 + timedelta(seconds=s) for s in stamps]), price=pl.lit(100.5)
+    )
+    kept = liquidity.sound(depth, minutes)
+    assert kept["time"].to_list() == depth["time"].to_list()[:3]
+    assert kept.columns == depth.columns
+    # at 110 s the minute that closes at 120 s already trades at 90, and the filter cannot know
+    later = minutes.with_columns(
+        close=pl.when(pl.col("time") > T0 + timedelta(seconds=110)).then(1.0).otherwise("close")
+    )
+    early = pl.col("time") <= T0 + timedelta(seconds=110)
+    assert liquidity.sound(depth, later).filter(early).equals(kept.filter(early))
