@@ -35,6 +35,9 @@ uv run python -m src.markets download                 # currencies, indices, met
 uv run python -m src.markets build                    # the same in UTC, indexed by close
 uv run python -m src.markets quality                  # structure and agreement with FRED, no returns
 uv run python -m src.markets spreads                  # quoted spreads in two sampled months
+uv run python -m src.liquidity metrics                # open interest and long/short ratios, top 10
+uv run python -m src.liquidity bookDepth              # resting volume within 1-5 % of price
+uv run python -m src.liquidity quality                # usable share and clock checks, no returns
 uv run python -m src.events candidates 1h             # event-study candidates per timeframe
 uv run python -m src.events random 1h                 # validation: random events show no effect
 uv run python -m src.backtest random                  # validation: random entries lose ~costs
@@ -83,6 +86,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/hyperliquid.py` | Hyperliquid archive: L2 snapshots, asset contexts per hour and minute |
 | `src/indices.py` | Equity index snapshots, their quality checks, and the only loaders for them |
 | `src/markets.py` | Currencies, indices and metals: ingestion, checks, costs, and their guarded `scan()` |
+| `src/liquidity.py` | Order-book depth and open interest: ingestion, broken-book filter, `load()` and `attach()` |
 | `src/bars.py` | Multi-timeframe bars from 1m, and `asof()`, the only way to join timeframes |
 | `src/indicators.py` | Causal EMA, Wilder average, ATR, RSI with warm-up |
 | `src/regime.py` | R0, the pre-registered regime |

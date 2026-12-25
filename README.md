@@ -69,6 +69,9 @@ uv run python -m src.indices quality                 # needs the frozen copy (do
 uv run python -m src.markets download                # currencies, indices and metals
 uv run python -m src.markets build
 uv run python -m src.markets quality
+uv run python -m src.liquidity metrics               # open interest and long/short ratios
+uv run python -m src.liquidity bookDepth             # order-book depth
+uv run python -m src.liquidity quality
 uv run python -m src.events candidates 1h            # also 4h and 1d
 ```
 
