@@ -1423,3 +1423,133 @@ twice its costs unlikely, but not a small one.
 
 **Reported as well,** deciding nothing and opening no variant: each side of `depth` and `crowd`, every year and
 asset, the effect without matching the previous move, and Bitcoin, Ethereum and the rest apart.
+
+---
+
+## H19: The same coin on two venues, for the difference in funding
+
+**Status:** pre-registered.
+
+**Family D** (FOUNDATIONS §4). **Strategy trial number 7.** It does not reopen H6: that one held some coins
+against others and carried their relative price risk; this one holds the same coin on both sides.
+
+**Rationale:** each perpetual venue sets its own funding from its own imbalance of leveraged traders. Whoever
+buys the coin where funding is lower and sells it where it is higher collects the difference and carries
+almost no price risk. The one who pays is the trader who takes leverage on the more crowded venue.
+
+**Evidence against:** a 2026 study of funding arbitrage across venues (Mathematics 14(2), 346; abstract only)
+reports that about 40 % of the best opportunities are profitable after costs. The position also locks capital on two
+venues, so it has to beat a Treasury bill and not zero.
+
+**What is already known of this sample.** The average level of funding in it is known: H6.b, H8 and H18 used
+Binance's rates, and Hyperliquid's have been charged as a cost since phase 2. That Hyperliquid's have often
+been the higher ones is therefore no surprise here. No run has measured the return of this rule or the
+average difference that it would collect. October 2025, with a market-wide cascade of liquidations, is in the
+confirmation year, and its existence is known.
+
+**Null hypothesis:** the mean daily return, net of all costs and in excess of the Treasury bill, is zero or
+negative.
+
+**Metric:** the annualised Sharpe ratio of those daily returns (PROTOCOL §8).
+
+**Periods:**
+
+- research, from 2023-05-27, when seven days of both fundings exist, to 2025-03-31;
+- confirmation, from 2025-04-01 to 2026-03-31, only if research meets every criterion;
+- the hold-out, only if the confirmation does too.
+
+**Universe:** the point-in-time top 10 of the month, among the coins mapped to Hyperliquid with both prices.
+
+**Rule.** One decision a day, at 08:00 UTC:
+
+- **Signal D:** the sum of Hyperliquid's hourly rates minus the sum of Binance's, over the settlements of the
+  previous 7 days, without the one at 08:00 itself.
+- **Open** when 4 × |D|, what four weeks at the current pace would pay, exceeds the round trip: both taker
+  fees twice, plus four times the slippage of the hour that has just closed. If D > 0, long on Binance and
+  short on Hyperliquid; if D < 0, the opposite.
+- **Close** when D reaches zero or changes sign, when the coin leaves the universe, or at the last decision at
+  which both venues trade it, since delistings are announced. If D has changed sign by enough, the opposite position opens at once.
+- **Size:** 1/10 of the capital per coin on each venue, the same number of coins on both, reset on the 1st of
+  each month. No position is opened, closed or resized without both prices at that minute.
+
+The window is that of H6. The four weeks, the sizes and the thresholds were set without looking at any
+return. A 28-day window was compared on costs and margin only, and dropped because it left less margin (0.08
+against the 0.10 required below). Nothing else was tried.
+
+**Capital and margin:** the capital is what is locked on both venues, half on each, so ten open coins mean
+twice each venue's collateral. All of it is charged the bill every day, also when it is idle. Collateral is
+evened out between the venues once a day. If at any hour a venue's equity falls below 10 % of its notional,
+with every coin at its worst price of the hour at once, the strategy counts as liquidated and fails.
+
+**Costs:**
+
+- **Fees:** 0.050 % on Binance and 0.045 % on Hyperliquid, both base taker rates, on every trade.
+- **Slippage:** Hyperliquid's, at the minute of the fill (PROTOCOL §6), on both venues. There is no order-book
+  history for Binance below 1 % of depth. Its books are deeper, so this should overstate its cost.
+- **Price gap:** both legs are marked at the same instant, the last minute of the hour. The USDC/USDT rate is
+  inside the gap.
+- **Funding:** each venue's rates at their own settlements, on the notional at that moment. Hyperliquid's is
+  the last estimate of each hour. An hour missing from its archive takes the last known rate.
+- **Collateral:** 0.02 % of what is moved between venues each day, an assumption.
+- **Bill:** the 3-month Treasury bill (FRED `DTB3`), the last value dated before the day.
+
+**Criterion in research:** a single strategy, so no FDR. All of the following must hold.
+
+1. The Deflated Sharpe Ratio of H6.b with N = 7, whose standard error is widened by the 28-day variance
+   ratio, exceeds 0.95.
+2. The calendar-month block bootstrap of the mean gives a one-sided p-value below 0.05 (2,000 resamples, seed
+   0).
+3. At least 100 positions, a maximum drawdown of at most 5 % of the capital, and the margin rule above.
+4. Stability: a positive mean in at least 2/3 of the seven complete quarters; with each coin removed in turn;
+   and in ranks 1-5 and 6-10 apart, each with 1/5 of the capital per coin.
+
+**Criterion in the confirmation year:** the same, with three changes. Criterion 1 is not deflated (N = 1),
+because the rule arrives chosen; at least 50 positions; and no rule on quarters or on halves, which are
+reported.
+
+**Hold-out:** if both periods pass, the rule runs once on it. Its mean must be positive and the margin rule
+must hold.
+
+**Validation before the test:** 2,000 books with the strategy's own dates and sizes and with sides drawn at
+random for each coin and calendar month, the block of the bootstrap. Both must hold:
+
+- the gross mean, averaged over the books, lies within two standard errors of zero;
+- criteria 1 and 2, on gross returns and before any deflation, accept together at most 6 % of them.
+
+Two harsher draws are reported and decide nothing: one side per position for its whole life, and one side per
+month shared by every coin. A long position with a random side collects or pays the level of funding for months,
+so its book has a real mean and not only noise.
+
+If the validation fails, H19 does not run and the failure is reported.
+
+**Measured before the test,** without reading the gain of the real sides:
+
+- **The data.** Hyperliquid's archive loses the last hours of some 120 days, nearly all from July to December
+  2024. At midnight, stale prices made the gap look four times as noisy. Until noon UTC it is complete, hence
+  the decision at 08:00. The daily change of the gap has a standard deviation of 5.5 bps in the median coin.
+- **The book.** 241 positions in 39 coins, 8.6 open on average, with a median life of 13 days. The lowest
+  margin of the period is 0.13.
+- **Costs.** 4.0 % of the capital a year (fees 2.6, slippage 1.2, transfers 0.2), plus 5.1 % of the bill. The
+  book needs a gross 9.1 % a year to break even.
+- **Rehearsal of the validation.** The two tests accept 5.0 % of the random books, and 1.0 % once deflated. With
+  one side per position they accept 10.4 % and 2.4 %; with one per month, 6.2 % and 1.4 %.
+- **Power,** from the noise of the random books plus a constant gain:
+
+| Net gain over the bill, % a year | 0 | 2 | 4 | 5 | 6 | 8 | 10 |
+|---|---|---|---|---|---|---|---|
+| Criteria 1 and 2, research | 1 % | 9 % | 31 % | 44 % | 58 % | 76 % | 87 % |
+| Criteria 1 and 2, confirmation year | 5 % | 48 % | 82 % | 88 % | 92 % | 98 % | 100 % |
+
+  The other criteria lower these figures and were not simulated. A rejection would exclude a net gain of about
+  10 % a year, not one of 2 % to 4 %.
+
+**Not in the model:** the failure of a venue or of a stablecoin, forced deleveraging of a winning leg,
+withdrawal delays, and one leg filling without the other. A confirmation would come before those risks.
+
+**Reported as well,** deciding nothing: the return split into price gap, funding, fees, slippage, transfers
+and bill; the three best months; every quarter and month; the largest contributions by coin; and the return
+without Binance's slippage.
+
+**Causality:** rates settle before the decision, slippage in the threshold is that of the closed hour, fills
+use the price of the decision, and the universe is point in time. The future-invariance test is applied to
+the signal and to the positions.
