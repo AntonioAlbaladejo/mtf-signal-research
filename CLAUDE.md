@@ -55,6 +55,9 @@ uv run python -m src.gaps holdout                     # H21 on its sealed period
 uv run python -m src.closes quality                   # low closes of stock indices: counts and costs, no gains
 uv run python -m src.closes power                     # chance of meeting every criterion, 2 min
 uv run python -m src.closes capital                   # error of whole contracts by size of the account
+uv run python -m src.countries download               # 150 years of annual returns and monthly references, a dated copy
+uv run python -m src.countries clocks                 # which annual returns are year-end and which are averages, 5 s
+uv run python -m src.countries quality                # useful years, gaps and jumps of those files, no returns
 uv run python -m src.liquidity metrics                # open interest and long/short ratios, top 10
 uv run python -m src.liquidity bookDepth              # resting volume within 1-5 % of price
 uv run python -m src.liquidity quality                # usable share and clock checks, no returns
@@ -124,6 +127,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/weekend.py` | US stock perpetuals while the market is closed: ingestion, sealed `load()`, closures, eligible stocks, positions and order-book costs |
 | `src/gaps.py` | H21: weekend gaps in currencies, their positions, measured spreads, criteria, power, validation and runs |
 | `src/closes.py` | Stock indices bought at a low close, not registered: the rule, futures costs, criteria, power and capital |
+| `src/countries.py` | Annual stock and bond returns of 16 countries since 1870: ingestion, sealed `load()`, and the check of what each figure measures |
 | `src/liquidity.py` | Order-book depth and open interest: ingestion, broken-book filter, `load()` and `attach()` |
 | `src/bars.py` | Multi-timeframe bars from 1m, and `asof()`, the only way to join timeframes |
 | `src/indicators.py` | Causal EMA, Wilder average, ATR, RSI with warm-up |
@@ -149,7 +153,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `tests/` | pytest; `tests/causality.py` holds the future-invariance check every feature needs |
 
 `data/` is generated and never committed. `data/paper/`, `data/indices/`, `data/flows/`, `data/bonds/`,
-`data/premia/` and `data/weekend/` are the exception to the first half: they record what each run or download saw and cannot be regenerated, so
+`data/premia/`, `data/weekend/` and `data/countries/` are the exception to the first half: they record what each run or download saw and cannot be regenerated, so
 never delete or edit them.
 
 ## Non-negotiable research rules
