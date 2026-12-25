@@ -225,7 +225,7 @@ def costs() -> dict:
     table = paid.group_by("kind", year).agg(pl.len(), *(pl.col(c).mean().round(2) for c in parts))
     by_hour = (
         gaps.join(days, on="day")
-        .filter((pl.col("fix") == "monday") == (pl.col("day").dt.weekday() == 1)
+        .filter(((pl.col("fix") == "monday") == (pl.col("day").dt.weekday() == 1))
                 | pl.col("fix").is_in(["fix", "end"]))
         .group_by("fix", "side", "kind")
         .agg(pl.len(), mean=pl.col("gap").mean().round(2), median=pl.col("gap").median().round(2),
