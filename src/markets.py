@@ -474,13 +474,24 @@ FIXES = {
 FIX_PERIODS = [f"{y}/{m}" for y in range(2003, 2023) for m in (1, 4, 7, 10)]
 
 
-def spread_at(ticks: pl.DataFrame, hours: dict[str, tuple] = FIXES) -> pl.DataFrame:
+def tick_file(market: str, period: str) -> pl.DataFrame:
+    """A month of quotes as text, asked for up to three times."""
+    for attempt in range(3):
+        time.sleep(1 + 10 * attempt)
+        try:
+            raw = fetch(market, period, TICKS)
+            return read_csv(raw, ",", ["stamp", "bid", "ask", "volume"])
+        except (OSError, ValueError, zipfile.BadZipFile) as e:
+            error = e
+    raise OSError(f"{market} {period}: {error}")
+
+
+def spread_days(ticks: pl.DataFrame, hours: dict[str, tuple]) -> pl.DataFrame:
     """Quoted spread in the five minutes before and after each of some hours, in basis points.
 
-    One value a day and side, the median of the last quote of each minute; then the mean, the
-    median and the 95th percentile across days. Some early files swap bid and ask, so only the size
-    is read: `swapped` is the share of quotes in which the ask is the lower one. Never a price
-    change.
+    One value a day and side, the median of the last quote of each minute. Some early files swap
+    bid and ask, so only the size is read: `swapped` is the share of quotes in which the ask is the
+    lower one. Never a price change.
     """
     bid, ask = (pl.col(c).str.strip_chars().cast(pl.Float64) for c in ("bid", "ask"))
     t = ticks.select(
@@ -493,23 +504,30 @@ def spread_at(ticks: pl.DataFrame, hours: dict[str, tuple] = FIXES) -> pl.DataFr
     for name, (zone, clock) in hours.items():
         local = pl.col("at").dt.convert_time_zone(zone)
         past = local.dt.hour().cast(pl.Int32) * 60 + local.dt.minute() - clock[0] * 60 - clock[1]
-        days = (
-            t.filter(past.is_between(-5, 4))
-            .group_by(day=local.dt.date(), side=pl.when(past < 0).then(pl.lit("before"))
-                      .otherwise(pl.lit("after")))
-            .agg(pl.col("gap").abs().median())
-        )  # fmt: skip
+        side = pl.when(past < 0).then(pl.lit("before")).otherwise(pl.lit("after"))
         out.append(
-            days.group_by("side")
-            .agg(
-                days=pl.len(),
-                mean_bp=pl.col("gap").mean(),
-                median_bp=pl.col("gap").median(),
-                p95_bp=pl.col("gap").quantile(0.95),
-            )
+            t.filter(past.is_between(-5, 4))
+            .group_by(day=local.dt.date(), side=side)
+            .agg(pl.col("gap").abs().median())
             .select(pl.lit(name).alias("fix"), pl.all(), swapped=pl.lit(swapped))
         )
-    return pl.concat(out).sort("fix", "side")
+    return pl.concat(out).sort("fix", "side", "day")
+
+
+def spread_at(ticks: pl.DataFrame, hours: dict[str, tuple] = FIXES) -> pl.DataFrame:
+    """Mean, median and 95th percentile across days of `spread_days`."""
+    return (
+        spread_days(ticks, hours)
+        .group_by("fix", "side")
+        .agg(
+            days=pl.len(),
+            mean_bp=pl.col("gap").mean(),
+            median_bp=pl.col("gap").median(),
+            p95_bp=pl.col("gap").quantile(0.95),
+            swapped=pl.col("swapped").first(),
+        )
+        .sort("fix", "side")
+    )
 
 
 def fixes() -> None:
@@ -548,16 +566,10 @@ def closes() -> None:
     def one(job: tuple[str, str]) -> pl.DataFrame:
         market, period = job
         zone, _, end = HOURS[market]
-        for attempt in range(3):
-            time.sleep(1 + 10 * attempt)
-            try:
-                raw = fetch(market, period, TICKS)
-                ticks = read_csv(raw, ",", ["stamp", "bid", "ask", "volume"])
-                break
-            except (OSError, ValueError, zipfile.BadZipFile) as e:
-                error = e
-        else:
-            print(f"failed {market} {period}: {error}", flush=True)
+        try:
+            ticks = tick_file(market, period)
+        except OSError as e:
+            print(f"failed {e}", flush=True)
             return pl.DataFrame()
         table = spread_at(ticks, {"close": (zone, end)})
         return table.with_columns(market=pl.lit(market), period=pl.lit(period))
