@@ -970,3 +970,86 @@ histories per cell, with every criterion of PROTOCOL §11.
 - **What holds it back is the number of closures.** With the same stocks as since July, a third of the move would pass 63 % of the time with 32 closures and 76 % with 39. A fifth would not pass a quarter of the time even with 78.
 - The third is an assumption, not a published figure. The closest study found by this project, on tokenised stocks, saw moves continue on the Monday after a weekend.
 - No gain was read, the hold-out is sealed, and the next strategy is still number 9.
+
+## 14. Weekend gaps in currencies
+
+Preparation of one idea: when currencies reopen on Sunday few dealers quote, the price may jump too far, and part of the jump may be undone in a few
+hours. `src.gaps` holds the rule, its costs and its power, on the minutes of §8. Measured on 25 December 2026. **Whether gaps are undone has not been
+looked at.** The rule and its criteria are in [PROTOCOL.md](PROTOCOL.md) §12.
+
+### Weekends
+
+- **1,012 weekends** between January 2003 and February 2023, of 1,050 on the calendar. The others lack prices in the last hour of Friday or after 18:05 on Sunday:
+  most are Christmas and New Year, and several are the first weekend of a month in 2004, when the source has a hole.
+- **481 have a position,** 1,131 positions in total. From 2003 to 2012 there are 29 traded weekends a year, and 19 since 2013. 2021 has only 7.
+- **Three positions are cancelled** because no price came between 19:00 and 20:00. All fall on the Sunday when London changes its clock in March, from 2019 on, when the
+  source has no prices in that hour.
+- **One exit is late.** The source has no prices for most of Monday 30 November 2020, so the position closes at 19:00 and pays a night of financing. Only the markup is charged, not
+  the difference between both interest rates.
+
+### The false gap
+
+The bars are bid prices, so a change of spread moves them without any trade. In 27 sampled months of ticks:
+
+- **It comes from Friday, not from Sunday.** Since 2014 the spread is widest just before 17:00 on Friday, 4 to 14 bp by currency on average, and narrower at 18:05 on Sunday. The Friday bid is too low, and the gap between bids is
+  too high by 1.6 bp (EURUSD) to 6.4 bp (NZDUSD). `FALSE_GAP_BP` removes that average.
+- **Until 2013 there is nothing to correct:** the source quotes nearly fixed spreads. October 2008 is the exception, with 2.4 bp in the other direction, and is left as it is.
+- **What is left:** the average does not fit every weekend. In 5 % of the traded positions the last price of Friday is over 10 bp away from the median of the last five minutes. That adds
+  positions against gaps that did not exist, which costs money and cannot fake a gain, because the entry uses a later price.
+
+### Costs
+
+`uv run python -m src.gaps spreads` samples nine ordinary and crisis months and, for each year, the month with most positions. Spreads in basis points, in the first five
+minutes after 19:00 on Sunday.
+
+| Currency | Until 2012, normal / large gap | Since 2013, normal / large gap |
+|---|---|---|
+| EURUSD | 2.41 / 2.35 | 0.62 / 1.00 |
+| GBPUSD | 2.72 / 3.42 | 1.30 / 2.08 |
+| USDJPY | 3.74 / 3.61 | 0.76 / 1.41 |
+| AUDUSD | 4.76 / 5.83 | 1.64 / 2.22 |
+| USDCAD | 5.12 / 5.36 | 1.49 / 1.61 |
+| USDCHF | 4.29 / 4.68 | 2.45 / 4.00 |
+| NZDUSD | 5.35 / 9.91 | 2.42 / 3.49 |
+
+- **The spread is wider when the gap is large,** so the larger of each pair is used, plus two commissions of 0.2 bp, all times 1.5.
+- **In a crisis it is wider still:** 11.5 bp on average in October 2008 and 4.9 in March 2020, on weekends with large gaps. November 2008 and March 2009 were back to about 5.
+- The spreads before 2013 look indicative rather than traded. The real ones may have been different.
+- A position closes before 17:00 on Monday, so there is no financing except after a late exit.
+
+### Power
+
+Strategy trial number 9: a z of 3.17 is needed. `uv run python -m src.gaps power` keeps what followed each gap, gives every weekend a random sign, and adds the assumed return minus the
+costs. 3,000 histories per row, with every criterion of PROTOCOL §12.
+
+| Share of the gap returned after the entry | Every criterion | Net gain per weekend (bp of capital) |
+|---|---|---|
+| **33 %** | **64 %** | 1.9 |
+| 28 % | 28 % | 1.4 |
+| 20 % | 2 % | 0.6 |
+| 33 % until 2012, 20 % since | 31 % | 1.4 |
+| 33 % until 2012, 10 % since | 9 % | 1.1 |
+| 33 %, twice the costs | 1 % | 0.4 |
+| None, without costs | 0.1 % | 0.0 |
+
+**The rule was fixed before any figure: 50 % at a third of the gap. It is met, so the strategy can be registered.** How firm that figure is, at a third returned:
+
+| Doubt | Every criterion |
+|---|---|
+| Only the gap from the median of the last five minutes of Friday is returned | 60 % |
+| Without 2008 | 63 % |
+| Noise 10 % larger | 53 % |
+| Costs doubled in 2008 and 2009 | 32 % |
+| **The part of a gap beyond 60 bp is not returned** | **27 %** |
+
+- **The figure rests on the largest gaps** being returned as much as the others. The registered assumption is a third of the whole gap.
+- The third is an assumption, not a published figure, and it counts only what is returned after 19:00. What is returned before the entry is lost to the strategy.
+- An earlier estimate gave 83 %. It used spreads of ordinary months, no correction for the false gap and fewer criteria.
+- **The hold-out** has 148 weekends, of which 42 to 54 would be traded at the rates of recent years. With a third returned, its mean would be positive 96 % of the time and significant alone
+  (p < 0.05) about 65 %. With a fifth, 80 % and 29 %.
+
+### Can it be traded?
+
+- The book is small: 18 % of the capital in use on an average weekend since 2013, with a volatility of 0.3 % a year without leverage. If a third is returned, the net gain is 0.4 % a year.
+- **The minimum ticket of 2 USD decides.** Without leverage it takes away the whole gain below roughly 50,000 USD. With positions ten times larger, which means up to ten times the capital in the worst weekend, 5,000 USD
+  barely break even, 10,000 USD would gain 2.3 % a year with a volatility of 3.3 %, and 50,000 USD 3.6 %. With a fifth returned, 10,000 USD would gain 0.3 %.
