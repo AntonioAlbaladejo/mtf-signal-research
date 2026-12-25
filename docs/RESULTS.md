@@ -711,6 +711,154 @@ r is a trade's return divided by its stop distance; a trade risks 0.5 % of the c
 
 ---
 
+## H17: map of reactions at support and resistance levels
+
+**Run:** 25 December 2026, clean tree, code of `92c6862`; the validation is stamped `17ef24c` and the
+map `b98c36d`, which differ only in the trial registry. Crypto from 2020 to March 2026, currencies from
+2003 to 2014. No hold-out was opened, and the data left for the strategies were not read. This is a
+map, not a strategy: the count of strategy trials stays at 6.
+
+**Verdict: no type of level passes the three questions.** Three of the 20 cells differ from their
+controls, all of them channels, and in the three price tends to go on through the line and not to bounce.
+The move is smaller than a round trip costs. A check made afterwards shows most of it
+at channels moved to arbitrary prices too. No strategy is built on this map.
+
+**Validation, passed.** On 200 maps of random levels, p is below 0.05 in 3.2 % of cells and maps (at most
+6 %) and in 5.5 % in the worst cell (at most 12 %); 2 % of the maps have a discovery (at most 6 %).
+
+**The 20 cells.** The reaction is in ATR(1h), net of the controls and of the bias: positive is a bounce,
+negative a break. "Balanced" is the reaction where the previous move is like that of the controls,
+"raw" the return of the touches with nothing subtracted. Years and assets are shares with the sign of the effect.
+
+| Market | Type | Bars | Touches | Reaction (95 % interval) | p | Years · assets | Balanced | Raw | Cost | Differs | Stable | Pays |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Crypto | `day` | 4 | 9,883 | −0.036 (−0.090 to +0.019) | 0.200 | 80 % · 57 % | −0.030 | −0.045 | 0.11 | no | no | no |
+| Crypto | `round` | 4 | 7,645 | +0.001 (−0.063 to +0.069) | 0.970 | 40 % · 47 % | −0.004 | −0.054 | 0.09 | no | no | no |
+| Crypto | `swing` | 4 | 3,114 | +0.026 (−0.076 to +0.120) | 0.607 | 60 % · 65 % | −0.004 | +0.014 | 0.09 | no | no | no |
+| Crypto | `range20` | 4 | 2,228 | −0.111 (−0.249 to +0.018) | 0.098 | 80 % · 56 % | −0.185 | −0.178 | 0.09 | no | no | **yes** |
+| Crypto | `channel` | 4 | 5,294 | −0.091 (−0.148 to −0.035) | 0.001 | 80 % · 73 % | −0.063 | −0.072 | 0.10 | **yes** | **yes** | no |
+| Currencies | `day` | 4 | 11,455 | −0.041 (−0.080 to −0.003) | 0.039 | 82 % · 71 % | −0.020 | −0.019 | 0.19 | no | no | no |
+| Currencies | `week` | 4 | 4,405 | −0.065 (−0.133 to +0.001) | 0.057 | 73 % · 86 % | −0.056 | −0.037 | 0.18 | no | **yes** | no |
+| Currencies | `round` | 4 | 12,211 | −0.045 (−0.082 to −0.008) | 0.019 | 64 % · 100 % | −0.049 | −0.020 | 0.17 | no | no | no |
+| Currencies | `swing` | 4 | 4,307 | −0.025 (−0.079 to +0.027) | 0.349 | 64 % · 71 % | −0.017 | −0.008 | 0.18 | no | no | no |
+| Currencies | `base` | 4 | 2,348 | +0.018 (−0.055 to +0.098) | 0.640 | 64 % · 57 % | +0.027 | +0.050 | 0.17 | no | no | no |
+| Currencies | `range20` | 4 | 3,678 | +0.042 (−0.031 to +0.114) | 0.257 | 73 % · 57 % | +0.050 | +0.028 | 0.18 | no | no | no |
+| Currencies | `ma200` | 4 | 573 | +0.035 (−0.134 to +0.221) | 0.688 | 50 % · 57 % | +0.081 | +0.013 | 0.18 | no | no | no |
+| Currencies | `band` | 4 | 2,349 | −0.031 (−0.121 to +0.058) | 0.504 | 45 % · 57 % | −0.025 | −0.001 | 0.18 | no | no | no |
+| Currencies | `channel` | 4 | 5,837 | −0.070 (−0.123 to −0.017) | 0.007 | 91 % · 86 % | −0.069 | −0.048 | 0.17 | **yes** | **yes** | no |
+| Currencies | `day` | 24 | 11,451 | −0.011 (−0.114 to +0.086) | 0.817 | 45 % · 57 % | −0.003 | −0.016 | 0.19 | no | no | no |
+| Currencies | `week` | 24 | 4,404 | −0.080 (−0.240 to +0.082) | 0.328 | 64 % · 71 % | −0.051 | −0.038 | 0.18 | no | no | no |
+| Currencies | `round` | 24 | 12,209 | −0.031 (−0.136 to +0.072) | 0.553 | 55 % · 86 % | −0.062 | −0.038 | 0.17 | no | no | no |
+| Currencies | `swing` | 24 | 4,306 | −0.122 (−0.277 to +0.030) | 0.121 | 64 % · 71 % | −0.059 | −0.144 | 0.18 | no | no | no |
+| Currencies | `range20` | 24 | 3,676 | +0.055 (−0.122 to +0.226) | 0.543 | 64 % · 71 % | +0.055 | −0.047 | 0.18 | no | no | no |
+| Currencies | `channel` | 24 | 5,836 | −0.142 (−0.240 to −0.042) | 0.003 | 82 % · 71 % | −0.114 | −0.120 | 0.17 | **yes** | **yes** | no |
+
+- **Touches** are more than in the entry, because the rehearsal needed two controls per touch and the
+  map needs one.
+- **The one cell that pays** is `range20` in crypto: breaks of 0.11 ATR, but p = 0.098, a failure among
+  assets, and two years, 2020 and 2023, that hold most of it.
+- **What the map excludes.** In 12 of the 20 cells the interval leaves out a reaction as large as the cost
+  of a round trip, in either direction. The rest exclude one of twice the cost, except `range20` in
+  crypto, whose interval reaches 2.7 times its cost on the side of breaks. Smaller reactions may exist.
+
+### Attempts to break the channel cells
+
+Made after seeing the result. They decide nothing and none is a new test of the map.
+
+**Displaced levels.** The random levels of the validation are controls themselves, so they cannot show a
+difference between real levels and controls that the matching misses; the entry lists it as a limit.
+Here every real level is moved 1 to 5 ATR(1h) up or down at random, keeping its shape and its life, and goes
+through the whole process, controls included: six maps, without the touches within 0.5 ATR(1h) of
+a real level of the type (`level_map displaced`, logged as a diagnostic). If the place matters, the real levels must beat these.
+No bias is subtracted here from either side. "Bounces" is the share of touches that move 1 ATR
+away on the side they came from, next to that of their controls.
+
+| Market | Type | Bars | Real | Displaced | Difference (95 % interval) | Bounces, real · controls | Bounces, displaced · controls |
+|---|---|---|---|---|---|---|---|
+| Crypto | `day` | 4 | −0.059 | −0.007 | −0.052 (−0.102 to +0.001) | 52 % · 60 % | 56 % · 61 % |
+| Crypto | `round` | 4 | −0.023 | −0.031 | +0.008 (−0.037 to +0.052) | 53 % · 62 % | 56 % · 62 % |
+| Crypto | `swing` | 4 | −0.012 | −0.007 | −0.004 (−0.090 to +0.077) | 56 % · 64 % | 57 % · 62 % |
+| Crypto | `range20` | 4 | −0.137 | −0.046 | −0.091 (−0.209 to +0.021) | 47 % · 60 % | 56 % · 62 % |
+| Crypto | `channel` | 4 | −0.109 | −0.060 | −0.049 (−0.107 to +0.008) | 50 % · 60 % | 53 % · 60 % |
+| Currencies | `day` | 4 | −0.050 | −0.013 | −0.037 (−0.080 to +0.005) | 48 % · 57 % | 52 % · 57 % |
+| Currencies | `week` | 4 | −0.091 | −0.034 | −0.057 (−0.127 to +0.013) | 47 % · 57 % | 51 % · 57 % |
+| Currencies | `round` | 4 | −0.068 | −0.045 | −0.023 (−0.060 to +0.015) | 50 % · 58 % | 51 % · 57 % |
+| Currencies | `swing` | 4 | −0.048 | −0.013 | −0.035 (−0.093 to +0.023) | 50 % · 57 % | 52 % · 57 % |
+| Currencies | `base` | 4 | −0.013 | −0.014 | +0.001 (−0.076 to +0.082) | 53 % · 57 % | 52 % · 58 % |
+| Currencies | `range20` | 4 | +0.021 | −0.013 | +0.034 (−0.042 to +0.110) | 48 % · 55 % | 52 % · 57 % |
+| Currencies | `ma200` | 4 | +0.004 | −0.020 | +0.024 (−0.165 to +0.225) | 47 % · 57 % | 52 % · 58 % |
+| Currencies | `band` | 4 | −0.048 | −0.025 | −0.024 (−0.118 to +0.071) | 52 % · 58 % | 51 % · 57 % |
+| Currencies | `channel` | 4 | −0.080 | −0.061 | −0.019 (−0.074 to +0.035) | 48 % · 56 % | 51 % · 57 % |
+| Currencies | `day` | 24 | −0.020 | −0.021 | +0.001 (−0.098 to +0.100) | 48 % · 57 % | 52 % · 57 % |
+| Currencies | `week` | 24 | −0.119 | −0.077 | −0.042 (−0.192 to +0.108) | 47 % · 57 % | 51 % · 57 % |
+| Currencies | `round` | 24 | −0.071 | −0.072 | +0.001 (−0.069 to +0.073) | 50 % · 58 % | 51 % · 57 % |
+| Currencies | `swing` | 24 | −0.164 | −0.121 | −0.043 (−0.185 to +0.098) | 50 % · 57 % | 52 % · 57 % |
+| Currencies | `range20` | 24 | +0.008 | −0.032 | +0.040 (−0.128 to +0.203) | 48 % · 55 % | 52 % · 57 % |
+| Currencies | `channel` | 24 | −0.156 | −0.106 | −0.051 (−0.154 to +0.050) | 48 % · 56 % | 51 % · 57 % |
+
+- **Channels moved elsewhere break too:** −0.060, −0.061 and −0.106 ATR, against −0.109, −0.080 and
+  −0.156 at the real lines. Between 55 % and 76 % of the reaction does not need the line to be where it is, and
+  what is left is not distinguishable from zero. The registered answer "it differs" stands as
+  logged, but it is not evidence that the line itself matters.
+- **No other cell differs from its displaced levels** either: the 20 intervals include zero, that of
+  `day` in crypto only just (−0.102 to +0.001). The six maps reuse the same history, and `ma200` and `band`
+  are one line per asset, moved only six times.
+- **The share of bounces cannot be read against the controls.** Controls bounce more in every cell, by 5 to 12
+  points, and they do so against displaced levels as well. The bar of a control closes 0.11 to 0.27 ATR
+  short of its level on average, and that of a real touch closes at it or beyond it. A control counts even
+  if its bar barely reaches it, and the first distance that fits is taken, so levels near the end of
+  the bar are favoured. The reaction starts at the next open and does not
+  use the level, but it could inherit part of this. That is one more reason to trust the displaced levels
+  over the controls.
+
+**The rest,** on the three channel cells (crypto at 4 bars, currencies at 4 and at 24):
+
+| Check | Crypto, 4 | Currencies, 4 | Currencies, 24 |
+|---|---|---|---|
+| Reaction | −0.091 | −0.070 | −0.142 |
+| Without any one asset, range | −0.103 to −0.083 | −0.080 to −0.052 | −0.172 to −0.113 |
+| Without any one year, range | −0.114 to −0.083 | −0.085 to −0.057 | −0.173 to −0.117 |
+| Without the 3 best months | −0.070 (p = 0.010) | −0.052 (p = 0.043) | −0.111 (p = 0.023) |
+| Tails clipped at 1 % and 99 % | −0.094 | −0.070 | −0.137 |
+| One value per asset and month | −0.107 | −0.098 | −0.215 |
+| Trading the break, net of costs | −0.029 | −0.127 | −0.055 |
+
+- **Not one coin, one year or a few months.** The reaction is regular, but it is small and mostly not
+  due to the place.
+- **Overlap:** 30 % of the channel touches in crypto and 29 % in currencies are in the same bar and direction as
+  a touch of another type. The two currency cells share their touches, so they are not two findings.
+- **Look-ahead:** the detectors pass the future-invariance tests, and the return starts at the open after the touch.
+- **Trading the break loses in the three cells** after costs that are lower bounds.
+
+### Bases, described only
+
+Reaction at the edge of a previous base, narrowed step by step. No p-value and no bias subtracted. The
+step "back at the broken edge" removes nothing after the first touch, so it is not shown.
+
+| Market | Bars | Touches kept | Touches | Reaction (95 % interval) |
+|---|---|---|---|---|
+| Crypto | 4 | all | 1,041 | +0.004 (−0.236 to +0.207) |
+| Crypto | 4 | first touch | 251 | +0.095 (−0.199 to +0.396) |
+| Crypto | 4 | and a retracement of 1/3 to 2/3 | 161 | +0.016 (−0.390 to +0.461) |
+| Crypto | 4 | and slower than the impulse | 48 | +0.290 (−0.755 to +1.477) |
+| Crypto | 24 | all | 1,040 | +0.209 (−0.090 to +0.503) |
+| Crypto | 24 | first touch | 251 | +0.247 (−0.301 to +0.797) |
+| Crypto | 24 | and a retracement of 1/3 to 2/3 | 161 | +0.010 (−0.784 to +0.797) |
+| Crypto | 24 | and slower than the impulse | 48 | +0.376 (−1.137 to +2.065) |
+| Currencies | 4 | all | 2,348 | −0.013 (−0.088 to +0.070) |
+| Currencies | 4 | first touch | 496 | +0.084 (−0.080 to +0.260) |
+| Currencies | 4 | and a retracement of 1/3 to 2/3 | 282 | +0.034 (−0.164 to +0.239) |
+| Currencies | 4 | and slower than the impulse | 84 | +0.068 (−0.326 to +0.465) |
+| Currencies | 24 | all | 2,348 | −0.072 (−0.275 to +0.132) |
+| Currencies | 24 | first touch | 496 | +0.163 (−0.179 to +0.514) |
+| Currencies | 24 | and a retracement of 1/3 to 2/3 | 282 | +0.275 (−0.213 to +0.778) |
+| Currencies | 24 | and slower than the impulse | 84 | +0.350 (−0.729 to +1.435) |
+
+All the intervals include zero. The full version has 48 touches in crypto and 84 in currencies: too few to
+say anything about it, for or against.
+
+---
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The

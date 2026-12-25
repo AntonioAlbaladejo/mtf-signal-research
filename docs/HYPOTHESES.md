@@ -1126,7 +1126,8 @@ limit.
 
 ## H17: Map of reactions at support and resistance levels
 
-**Status:** pre-registered (25 December 2026).
+**Status:** run once; no type of level passes the three questions (25 December 2026;
+[RESULTS.md](RESULTS.md)).
 
 **Family C** (FOUNDATIONS D-15). An exploratory map under PROTOCOL §10, not a strategy: it adds nothing
 to the count of strategy trials. Its number of cells, 20, is reported next to any strategy built on it.
