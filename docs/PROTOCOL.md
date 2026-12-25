@@ -30,7 +30,9 @@ same coin on two venues in opposite directions. Nothing changes for other strate
 2026-12-25, before any strategy on stock perpetuals was registered and before its power was
 computed:** §11 adds the rules for perpetuals on US stocks held while the stock market is closed. **Amended
 2026-12-25, before any strategy on weekend gaps was registered and before its power was computed with
-these rules:** §12 adds the rules for currency positions held once a week after the reopening.
+these rules:** §12 adds the rules for currency positions held once a week after the reopening. **Amended
+2026-12-25, before any strategy on low closes was registered and before its power was computed with
+these rules:** §13 adds the rules for stock indices bought at a low close and held for one night.
 
 ---
 
@@ -282,3 +284,47 @@ replace §5, §6 and §7 where they differ, for this strategy only. The data and
   of the time at the costs above. The figures for 28 % and 20 %, and for a smaller return since 2013, are published with it.
 - **Simulated noise is the real one with its sign lost.** What followed each gap is kept next to it, with one random sign for all
   the currencies of a weekend. The size of the noise after large gaps is therefore the real one, unlike when weekends are paired at random (§11).
+
+## 13. Stock indices bought at a low close
+
+A long-only strategy that holds an index from one close to the next. These rules replace §5, §6 and §7 where they
+differ, for this strategy only. The data are those of [DATA.md](DATA.md) §8, the costs are in DATA §15, and
+`src.closes` holds the rule.
+
+- **Rule, fixed before any figure.** Five minutes before the close of its exchange, an index is bought if its price is in the
+  lowest 20 % of the range of the session so far. It trades at the first price quoted from four minutes before the close, and
+  sells at the same time of the next session unless the signal repeats. No shorts.
+- **The signal and the trade never share a price.** A session without prices in those minutes, such as a half day, makes no
+  decision, and a position waits for the next one.
+- **Eight indices, five bets:** United States (S&P 500, Nasdaq 100), Europe (DAX, CAC 40, FTSE 100), Japan, Hong Kong and
+  Australia. The indices of a group that give a signal on the same date share its size.
+- **Size:** 40 % of the capital per group at a daily volatility of 1 %, more or less in inverse proportion, and at most
+  60 %. The volatility is that of the last 20 nights and ends at the previous session. The whole book never exceeds three times the capital.
+- **Nights around an expiry are left out until 2018,** by calendar: the one before and the one after the expiry day, monthly in Paris
+  and Hong Kong and quarterly elsewhere. The source has false steps there (DATA §8). They count neither in the volatility nor in the comparison.
+- **The unit is one date,** the sum of every index on its local date. The bootstrap resamples whole months.
+- **Two nulls:** a mean of zero after costs, and the exact expectation of an entry on a random night: the same positions, each
+  earning the mean of all the nights of its index. Stock indices rise, and that is not to be rewarded.
+- **The costs that decide are those of futures,** each year with the smallest contract then listed: its fees at today's
+  tariff, plus 1.5 times the larger of one tick and the spread measured before the close. A contract gives no cost to the years before it was
+  listed. Contracts for difference are published next to it. Futures decide because they existed in every year, their price already includes
+  the financing, and a night of a contract for difference pays a charge on top of a wider commission. What they need is more
+  capital, which is reported apart.
+- **Every criterion must be met:** a Deflated Sharpe Ratio above 0.95 as strategy number 10 (z of 3.22) and a one-sided
+  p below 0.05 in the bootstrap, each against both nulls; at least 2/3 of the years 2011 to 2022 positive; and a positive mean without
+  each index in turn, since 2016, and without the three best months.
+- **Maximum drawdown:** as in §11 and §12, at most the standard deviation of one date's return times the square root of their number.
+- **Assumed effect: 10 bp per trade over holding the index,** before costs. The published figure is about 20 bp per trade for the lowest
+  10 % of the range in 2013-2026, some 17 over holding. It is lowered twice:
+  - *Wider threshold.* If the effect falls in a straight line from the low to the middle of the range, the lowest 20 % earns 15 bp. If it
+    exists only in the lowest 10 %, about 8.5. The middle is 12.
+  - *Another instrument.* The published figure comes from country funds, more volatile than these indices, many of them listed in New York while
+    their market is closed, so part of it may be a late price. Its signal uses the close itself. A fifth less leaves 10.
+  - The larger figures from before 2013 are not used, not even for 2011 and 2012.
+- **Power decides registration.** With 10 bp and the costs of futures, a test with every criterion has to pass at least half of the
+  time. If not, nothing is registered, and neither the threshold nor the costs are changed. The figures for 7, 13 and 17 bp, for
+  contracts for difference and for twice the costs are published with it.
+- **Simulated nights are the real ones without their mean and with one random sign per date,** common to every index. A night earns 3 bp on average, and one
+  after a signal 10 more than that, in proportion to the volatility known beforehand.
+- **What was known when this was written:** a rough earlier calculation with five indices, fewer criteria and assumed costs, which gave 73 % at 13 bp and
+  23 % at 10 bp with futures, and 24 % and 2 % with contracts for difference. The choice of futures is therefore not blind, and is argued above.
