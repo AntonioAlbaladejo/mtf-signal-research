@@ -1678,3 +1678,73 @@ one piece does not open a variant.
 
 **Causality:** the calendar of sessions is published in advance. Everything else uses prices up to the decision. The future-invariance
 test is applied to both positions.
+
+---
+
+## H21: Weekend gaps in currencies are partly undone
+
+**Status:** pre-registered.
+
+**Outside the families** of FOUNDATIONS §4: a published effect in the currencies of [DATA.md](DATA.md) §8 (D-21). **Strategy trial number 9:** E(9) is 1.52
+and the z required, 3.17. One strategy and one test. No other hour, threshold, cap or currency will be tried.
+
+**Rationale.** On Sunday afternoon few dealers quote. Whoever has to trade at the reopening, to hedge or because a stop is hit, moves the price
+too far. Whoever takes the other side is paid for waiting until London opens.
+
+**Sources:**
+
+- Dao, McGroarty and Urquhart (2016), [*A calendar effect: Weekend overreaction (and subsequent reversal) in spot FX
+  rates*](https://ideas.repec.org/a/eee/mulfin/v37-38y2016ip158-167.html). Only the abstract was read. It finds reversals after large gaps over several horizons in the
+  following week, and says that they survive costs.
+- Caporale and Plastun (2017), [*Price gaps: Another market anomaly?*](https://bura.brunel.ac.uk/bitstream/2438/25828/5/FullText.pdf), read in part. On daily
+  data from 2000 to 2015, 63 % of the trades against a gap win in EURUSD and 60 % in GBPUSD. The size of the gap was chosen on the same data.
+
+**What is already known of this sample.** The effect was published in 2016 and 2017, and most of the research period falls inside those studies. **A pass would mean
+that the effect repeats with this rule, these hours and these costs, not that it is new.** Only the sealed period is new evidence. Neither study says how
+much of a gap is undone in the first hours.
+
+**Null hypothesis:** the mean return of a weekend, net of costs, is zero or negative.
+
+**Metric:** the Sharpe ratio per weekend, over the weekends with some position.
+
+**Period:** research, January 2003 to February 2023; sealed, August 2023 to May 2026.
+
+**Rule, data and costs:** those of [PROTOCOL.md](PROTOCOL.md) §12 and DATA §14, in `src/gaps.py`. Against gaps of more than 20 bp, in proportion up to 60 bp, from the first
+price after 19:00 on Sunday to the first after 3:00 on Monday, in New York. A seventh of the capital for each currency, and 1.5 times the measured costs.
+
+**Criteria.** A single strategy, so no FDR. All must hold, at the registered costs:
+
+1. The Deflated Sharpe Ratio with N = 9 exceeds 0.95.
+2. The bootstrap of the mean, by calendar months, gives a one-sided p below 0.05 (2,000 resamples, seed 0).
+3. A positive return in at least 14 of the 20 complete years, 2003 to 2022.
+4. A positive mean from 2013 on.
+5. A positive mean without each currency in turn.
+6. A positive total without the three best weekends.
+7. A maximum drawdown of at most the standard deviation of a weekend times the square root of their number.
+
+**If it passes,** and before the sealed period is opened, it is examined in five ways. The sealed period stays closed if any of them has a mean of zero or less:
+
+- twice the registered costs, which is three times the measured ones;
+- the entry one hour later, at the first price from 20:00;
+- without 2008;
+- only from 2016 on, once the effect was published;
+- without the dollar as a common factor: the average position against the dollar is taken from each currency, and the resulting positions pay
+  their own costs.
+
+Three times the registered costs are reported and decide nothing: with a third of the gap undone, the strategy would lose money with them.
+
+**Hold-out,** once: a positive net mean over the weekends with some position, at the registered costs. The last Sunday of the data has no Monday to close on and is left out.
+
+**If the sign is the opposite,** H21 is rejected. Trading with the gaps would be a new strategy suggested by this result, and is not opened.
+
+**Validation, passed before this entry** (`H21.signs` in the registry). Of 2,000 histories of the real book without costs, with one random side per weekend for all its
+currencies, the Sharpe test before deflation rejects 5.05 % and the bootstrap 4.8 % (at most 6 %). Their mean is 0.6 standard errors from zero.
+
+**Power,** measured before this entry (DATA §14): 64 % if a third of the gap is undone after the entry, 28 % with 28 %, and 2 % with a fifth. It is 27 % if the
+part of a gap beyond 60 bp is not undone. **A rejection would not show that gaps are not undone, only that a gain of the size needed is not
+established.** No figure on what follows a gap has been read.
+
+**Reported as well,** deciding nothing: the share of the gap undone; the result by currency, before and since 2013, and for gaps under and over 60 bp;
+the result before costs; the costs that would leave no gain; and the best and worst weekends.
+
+**Causality:** the gap and the weight use no price after the signal, at the latest 18:30, and the entry is at 19:00 or later. The future-invariance test is applied to both.
