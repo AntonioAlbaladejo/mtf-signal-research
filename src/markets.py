@@ -230,6 +230,49 @@ def scan(markets: list[str] | None = None, unseal_for: str | None = None) -> pl.
     return lf.filter((pl.col("time") < RESEARCH_END) | (pl.col("time") > HOLDOUT_START))
 
 
+def bars(m1: pl.LazyFrame) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
+    """1h, 4h and daily bars of one market from its minutes, indexed by close.
+
+    A trading day ends at 17:00 in New York, and its name is the date on which it ends. The 4h bars
+    count from that hour and the 1h bars from each hour of UTC. `time` is the hour at which a bar
+    has to close, even when its last minutes have no price. The 1h bars carry the `day` and the
+    `week` (its Monday) they belong to and the local `hour` of their opening.
+    """
+    opened = pl.col("open_time")
+    wall = opened.dt.convert_time_zone(NY).dt.replace_time_zone(None).dt.offset_by("7h")
+    ohlc = [pl.col("open").first(), pl.col("high").max(), pl.col("low").min(),
+            pl.col("close").last()]  # fmt: skip
+    h1 = (
+        m1.with_columns(minute="open_time")
+        .set_sorted("open_time")  # as stored; checked below, since sorting takes a gigabyte
+        .group_by_dynamic("open_time", every="1h")
+        .agg(pl.col("symbol").first(), *ohlc, ordered=pl.col("minute").is_sorted())
+        .with_columns(time=opened.dt.offset_by("1h"), wall=wall)
+        .collect()
+    )
+    if not (h1["ordered"].all() and h1["open_time"].is_sorted()):
+        raise ValueError("the minutes are not in order")
+
+    def longer(every: str) -> pl.DataFrame:
+        close = pl.col("start").dt.offset_by(every).dt.offset_by("-7h")
+        return (
+            h1.group_by("symbol", start=pl.col("wall").dt.truncate(every), maintain_order=True)
+            .agg(opened.first(), *ohlc)
+            .with_columns(
+                time=close.dt.replace_time_zone(NY, ambiguous="latest")
+                .dt.convert_time_zone("UTC")
+                .cast(h1.schema["time"])
+            )
+            .drop("start")
+        )
+
+    day = pl.col("wall").dt.date()
+    h1 = h1.with_columns(
+        day=day, week=day.dt.truncate("1w"), hour=pl.col("wall").dt.offset_by("-7h").dt.hour()
+    )
+    return h1.drop("wall", "ordered"), longer("4h"), longer("1d")
+
+
 # One side, in basis points of the notional: Interactive Brokers' published CFD tariff for the
 # smallest tier (read on 2026-12-25). Minimum tickets of about 2 USD come on top for small sizes.
 COMMISSION_BP = dict.fromkeys(CURRENCIES, 0.2) | {

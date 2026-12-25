@@ -160,3 +160,27 @@ def test_spreads_use_one_quote_a_minute():
 def test_every_research_market_has_a_cost():
     assert markets.round_trip("EURUSD") == pytest.approx(1.65e-4)
     assert all(markets.round_trip(m) > 0 and markets.FINANCING[m] > 0 for m in markets.RESEARCH)
+
+
+def test_trading_days_end_at_17h_in_new_york_across_the_clock_change():
+    # Friday 8 March 2013 to Tuesday 12 March; the clocks changed on Sunday 10 March
+    start = datetime(2013, 3, 8, 12, tzinfo=UTC)
+    opened = [start + timedelta(minutes=i) for i in range(4 * 1440)]
+    closed = (datetime(2013, 3, 8, 22, tzinfo=UTC), datetime(2013, 3, 10, 21, tzinfo=UTC))
+    opened = [t for t in opened if not closed[0] <= t < closed[1]]
+    price = [float(i) for i in range(len(opened))]
+    m1 = pl.DataFrame({"symbol": "EURUSD", "open_time": opened, "open": price, "high": price,
+                       "low": price, "close": price})  # fmt: skip
+    h1, h4, d1 = markets.bars(m1.lazy())
+    assert d1["time"].to_list()[:3] == [
+        datetime(2013, 3, 8, 22, tzinfo=UTC),  # 17:00 in winter
+        datetime(2013, 3, 11, 21, tzinfo=UTC),  # 17:00 in summer
+        datetime(2013, 3, 12, 21, tzinfo=UTC),
+    ]
+    assert d1["close"][0] == 599 and d1["open"][1] == 600
+    assert h1["day"].unique().sort().dt.weekday().to_list() == [5, 1, 2]
+    assert h1["week"].n_unique() == 2 and h1["hour"][0] == 7
+    assert h4["time"].to_list()[:2] == [start + timedelta(hours=h) for h in (2, 6)]
+    for longer in (h4, d1):  # every hour belongs to a bar that closes no earlier than it does
+        joined = h1.sort("open_time").join_asof(longer.sort("open_time"), on="open_time")
+        assert (joined["time"] <= joined["time_right"]).all()

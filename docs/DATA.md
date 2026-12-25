@@ -305,6 +305,8 @@ and no exchange opening auction. The indices follow the future, adjusted towards
   2004. One such minute sets a false high or low for its day. `build` drops every minute whose high or low is more than
   3 % beyond those of both neighbours: nine before the hold-out (USDCHF 3, AUDUSD 2, JPXJPY 2, NZDUSD 1, USDJPY 1)
   and one inside it, in the DAX. Those nine are at least 4.5 % away, and the largest genuine case is 2.4 %.
+- **A trading day ends at 17:00 in New York** and takes the date on which it ends. `markets.bars` builds 1h, 4h
+  and daily bars on that calendar, so Sunday evening belongs to Monday.
 - **Oil is rejected.** WTIUSD and BCOUSD jump from one expiry to the next without saying when. In WTI from
   2013 to 2019, 21 daily breaks moved the price more than 0.5 %, all between the 15th and the 22nd of
   the month, when the front contract expires. Each roll shifts every earlier level and books a false
