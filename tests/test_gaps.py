@@ -129,3 +129,52 @@ def test_tick_spreads_measure_the_false_gap():
         (row["signal"] - row["ref"]) / 2, abs=0.01
     )
     assert (row["entry"], row["exit"]) == pytest.approx((2, 1), abs=0.01)
+
+
+def test_the_dollar_is_removed_and_a_later_entry_uses_its_own_price():
+    weight = np.zeros((1, 7))
+    weight[0, CURRENCIES.index("EURUSD")], weight[0, CURRENCIES.index("USDJPY")] = 0.1, 0.04
+    side = np.array([-1 if m.startswith("USD") else 1 for m in CURRENCIES])
+    left = gaps.without_dollar({"weight": weight})["weight"] * side
+    assert left.sum() == pytest.approx(0)  # as many dollars bought as sold
+    # a common move of the dollar earns nothing
+    assert left[0, 0] - left[0, 1] == pytest.approx((weight * side)[0, 0] - (weight * side)[0, 1])
+    late = WEEKEND | {utc(2020, 3, 9, 0, 0): 1.05}  # 20:00 on Sunday
+    row = gaps.panel(bars(late).lazy(), gaps.DELAYED).row(0, named=True)
+    assert (row["signal"], row["entry"]) == (1.01, 1.05)
+
+
+def book(days: int, undone: float) -> tuple[list, dict]:
+    """One currency with gaps of 40 and 80 bp, of which a share is undone, plus noise."""
+    rng = np.random.default_rng(3)
+    gap = np.zeros((days, 7))
+    gap[:, 0] = rng.choice([-80, -40, 40, 80], days) / 1e4
+    weight = -np.clip(gap, -gaps.CAP, gaps.CAP) / gaps.CAP / 7
+    move = -undone * gap + rng.normal(0, 1e-3, (days, 7)) * (gap != 0)
+    label = [date(2003, 1, 5) + timedelta(weeks=2 * i) for i in range(days)]
+    return label, {"gap": gap, "weight": weight, "move": move, "cost": np.full((days, 7), 1e-4)}
+
+
+def test_validation_hides_a_real_gain_and_the_parts_add_up():
+    days, a = book(520, undone=0.3)
+    got = gaps.validate(days, a, books=300)
+    assert max(got["rejected"].values()) < 0.1 and abs(got["mean"]) < 4 * got["se"]
+    exams, parts = gaps.describe(days, a, (days, a))
+    assert parts["all"]["undone"] == pytest.approx(0.3, abs=0.03)
+    for split in (("gap_up_to_60", "gap_over_60"), ("until_2012", "since_2013")):
+        for k in ("positions", "gross", "net"):
+            assert sum(parts[s][k] for s in split) == pytest.approx(parts["all"][k])
+    assert exams["one_hour_later"]["effect"] > exams["double_costs"]["effect"] > 0
+
+
+def test_the_test_and_the_sealed_period_wait_for_what_comes_before(monkeypatch):
+    read = pytest.fail  # nothing may be read
+    monkeypatch.setattr(gaps.markets, "scan", lambda *a, **k: read("data were read"))
+    records = []
+    monkeypatch.setattr(gaps.registry, "records", lambda: records)
+    for command in ("H21", "holdout"):
+        with pytest.raises(SystemExit):
+            gaps.run(command)
+    records.append({"hypothesis": "H21", "results": {"passed": True, "examined": False}})
+    with pytest.raises(SystemExit):
+        gaps.run("holdout")

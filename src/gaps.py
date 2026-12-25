@@ -1,23 +1,28 @@
-"""Weekend gaps in seven currencies: the rule against them, its costs and its power (DATA §14).
+"""H21, weekend gaps in seven currencies: the rule, its costs, its power and its test (DATA §14).
 
     uv run python -m src.gaps spreads    # quoted spreads around the weekend in sampled months
     uv run python -m src.gaps quality    # counts, false gaps and costs; never what follows a gap
     uv run python -m src.gaps power      # chance of meeting every criterion of PROTOCOL §12
+    uv run python -m src.gaps random     # validation on random sides, logged; first
+    uv run python -m src.gaps H21        # the research period, logged
+    uv run python -m src.gaps holdout    # the sealed period, once; only if H21 passed
 
-Nothing here says whether gaps close: `power` gives every weekend a random sign before using what
-followed its gap.
+Only the last two say whether gaps close: `power` and `random` give every weekend a random sign
+before using what followed its gap.
 """
 
+import json
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date
 from multiprocessing import get_context
 from zipfile import BadZipFile
 
 import numpy as np
 import polars as pl
 
-from src import markets
+from src import markets, registry
 from src.binance import write
 from src.markets import CURRENCIES, NY, ROOT, TICKS
 from src.stats import N, bootstrap_test, expected_max, max_drawdown, psr_z
@@ -36,6 +41,10 @@ THRESHOLD, CAP = 20 / 1e4, 60 / 1e4
 MARGIN = 1.5
 TRIAL = 9  # of the strategies of every market
 ERA = 2013  # first year of the recent costs
+BOOKS, MAX_REJECTED = 2000, 0.06
+DELAYED = (7, 20 * 60, 21 * 60)  # the entry of an examination, one hour later
+# Sundays of the sealed period: the last one in the data has no Monday to close on
+SEALED = (markets.HOLDOUT_START.date(), date(2026, 5, 30))
 # Quoted spread at the entry until 2012 and from ERA on: the mean of the weekends sampled, or that
 # of those with a gap over the threshold if it is larger (`spreads`, `quality`)
 SPREAD_BP = {
@@ -120,7 +129,7 @@ def spreads() -> None:
                 write(path, pl.concat([*done, *pool.map(one, jobs)]))
 
 
-def panel(m1: pl.LazyFrame) -> pl.DataFrame:
+def panel(m1: pl.LazyFrame, entry_at: tuple[int, int, int] = ENTRY) -> pl.DataFrame:
     """One row per market and weekend with a price in the last hour of Friday and after the opening.
 
     `ref` is the last bid of Friday before 17:00. The others are the first bid from their hour on.
@@ -128,7 +137,7 @@ def panel(m1: pl.LazyFrame) -> pl.DataFrame:
     that finds no price until 20:00 is cancelled: `entry` is null. `night` marks an
     exit that found no price until 17:00 on Monday, when a night of financing is charged.
     """
-    ref, signal, entry, leave = (inside("open_time", w) for w in (REF, SIGNAL, ENTRY, EXIT))
+    ref, signal, entry, leave = (inside("open_time", w) for w in (REF, SIGNAL, entry_at, EXIT))
     late = inside("open_time", (1, 17 * 60, 24 * 60))
     return (
         m1.filter(ref | signal | entry | leave)
@@ -188,18 +197,37 @@ def arrays(rows: pl.DataFrame) -> tuple[list, dict[str, np.ndarray]]:
     return days.to_list(), out
 
 
-def criteria(net: np.ndarray, days: list, trials: int = TRIAL) -> dict[str, bool]:
-    """PROTOCOL §12 on the net return of each weekend (rows) and currency (columns)."""
+def figures(net: np.ndarray, days: list, trials: int = TRIAL) -> dict:
+    """What PROTOCOL §12 asks of the net return of each weekend (rows) and currency (columns)."""
     x, year = net.sum(axis=1), np.array([d.year for d in days])
-    complete = [x[year == y].sum() > 0 for y in range(2003, 2023)]
+    z = psr_z(x)
     return {
-        "deflated": N.cdf(psr_z(x) - expected_max(trials)) > 0.95,
-        "bootstrap": bootstrap_test(x, [12 * d.year + d.month for d in days])["p"] < 0.05,
-        "years": sum(complete) >= len(complete) * 2 / 3,
-        "recent": x[year >= ERA].mean() > 0,
-        "currencies": bool(((x[:, None] - net).mean(axis=0) > 0).all()),
-        "best": np.sort(x)[:-3].sum() > 0,
-        "drawdown": max_drawdown(x) <= x.std(ddof=1) * len(x) ** 0.5,
+        "z": z,
+        "dsr": N.cdf(z - expected_max(trials)),
+        "bootstrap": bootstrap_test(x, months(days)),
+        "years": {y: float(x[year == y].sum()) for y in range(2003, 2023)},
+        "recent": float(x[year >= ERA].mean()),
+        "without": dict(zip(CURRENCIES, (x[:, None] - net).mean(axis=0).tolist(), strict=True)),
+        "without_best": float(np.sort(x)[:-3].sum()),
+        "drawdown": max_drawdown(x),
+        "drawdown_limit": float(x.std(ddof=1) * len(x) ** 0.5),
+    }
+
+
+def months(days: list) -> list[int]:
+    return [12 * d.year + d.month for d in days]
+
+
+def criteria(net: np.ndarray, days: list, trials: int = TRIAL) -> dict[str, bool]:
+    f = figures(net, days, trials)
+    return {
+        "deflated": f["dsr"] > 0.95,
+        "bootstrap": f["bootstrap"]["p"] < 0.05,
+        "years": sum(v > 0 for v in f["years"].values()) >= len(f["years"]) * 2 / 3,
+        "recent": f["recent"] > 0,
+        "currencies": min(f["without"].values()) > 0,
+        "best": f["without_best"] > 0,
+        "drawdown": f["drawdown"] <= f["drawdown_limit"],
     }
 
 
@@ -282,8 +310,116 @@ def power() -> None:
         print(table)
 
 
+def net_of(a: dict[str, np.ndarray], costs: float = 1.0) -> np.ndarray:
+    return a["weight"] * a["move"] - abs(a["weight"]) * a["cost"] * costs
+
+
+def validate(days: list, a: dict[str, np.ndarray], books: int = BOOKS) -> dict:
+    """The real book without costs and with a random side per weekend: each test may reject at 5 %
+    in at most MAX_REJECTED of the histories, and their mean must be zero."""
+    x, label, rng = (a["weight"] * a["move"]).sum(axis=1), months(days), np.random.default_rng(21)
+    rows = []
+    for i in range(books):
+        y = x * rng.choice([-1, 1], len(x))
+        rows.append((y.mean(), psr_z(y) > N.inv_cdf(0.95), bootstrap_test(y, label, seed=i)["p"]))
+    mean, psr, p = np.array(rows, dtype=float).T
+    rejected = {"psr": float(psr.mean()), "bootstrap": float((p < 0.05).mean())}
+    se = float(mean.std(ddof=1) / books**0.5)
+    passed = max(rejected.values()) <= MAX_REJECTED and abs(mean.mean()) <= 2 * se
+    return {"passed": bool(passed), "rejected": rejected, "mean": float(mean.mean()), "se": se}
+
+
+def without_dollar(a: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
+    """The same weekends with the average position against the dollar taken from each currency."""
+    side = np.array([-1 if m.startswith("USD") else 1 for m in CURRENCIES])
+    against = a["weight"] * side
+    return a | {"weight": (against - against.mean(axis=1, keepdims=True)) * side}
+
+
+def describe(days: list, a: dict[str, np.ndarray], delayed: tuple) -> tuple[dict, dict]:
+    """The examinations of H21, and where its result comes from. Neither is a criterion."""
+    net, year = net_of(a), np.array([d.year for d in days])
+    gross, size = a["weight"] * a["move"], abs(a["gap"])
+
+    def summary(net: np.ndarray, label: list) -> dict:
+        x = net.sum(axis=1)
+        return {"z": psr_z(x)} | bootstrap_test(x, months(label))
+
+    def part(rows: np.ndarray) -> dict:
+        kept = rows & (a["weight"] != 0)
+        # the share of the gap undone after the entry, weighted like the book
+        undone = gross[kept].sum() / (abs(a["weight"]) * size)[kept].sum()
+        return {"positions": int(kept.sum()), "gross": float(gross[kept].sum()),
+                "net": float(net[kept].sum()), "undone": float(undone)}  # fmt: skip
+
+    def since(start: int, end: int = 9999) -> dict:
+        keep = (year >= start) & (year <= end)
+        return summary(net[keep], [d for d, k in zip(days, keep, strict=True) if k])
+
+    exams = {
+        "double_costs": summary(net_of(a, 2), days),
+        "one_hour_later": summary(net_of(delayed[1]), delayed[0]),
+        "without_2008": summary(net[year != 2008], [d for d in days if d.year != 2008]),
+        "since_2016": since(2016),
+        "without_dollar": summary(net_of(without_dollar(a)), days),
+    }
+    x, by_year = net.sum(axis=1), year[:, None]
+    parts = {
+        "all": part(size > 0),
+        "gap_up_to_60": part(size <= CAP), "gap_over_60": part(size > CAP),
+        "until_2012": part((by_year < ERA) & (size > 0)), "since_2013": part(by_year >= ERA),
+        "by_currency": {m: part(np.arange(7) == i) for i, m in enumerate(CURRENCIES)},
+    }  # fmt: skip
+    return exams, parts | {
+        "gross": summary(gross, days), "triple_costs": summary(net_of(a, 3), days),
+        "until_2012_net": since(2003, ERA - 1), "since_2013_net": since(ERA),
+        "best": {str(days[i]): float(x[i]) for i in np.argsort(x)[-3:]},
+        "worst": {str(days[i]): float(x[i]) for i in np.argsort(x)[:3]},
+        "break_even_costs": float(gross.sum() / (abs(a["weight"]) * a["cost"]).sum()),
+    }  # fmt: skip
+
+
+def run(command: str) -> None:
+    done = {r["hypothesis"]: r["results"] for r in registry.records()}
+    needs = {"H21": "H21.signs", "holdout": "H21"}.get(command)
+    if needs and not done.get(needs, {}).get("passed"):
+        raise SystemExit(f"{needs} has not passed")
+    if command == "holdout" and not done["H21"]["examined"]:
+        raise SystemExit("an examination of H21 lost money")
+    config = {
+        "ref": REF, "signal": SIGNAL, "entry": ENTRY, "exit": EXIT, "threshold": THRESHOLD,
+        "cap": CAP, "margin": MARGIN, "spread_bp": SPREAD_BP, "false_gap_bp": FALSE_GAP_BP,
+        "strategy_trial": TRIAL, "reps": 2000,
+    }  # fmt: skip
+    if command == "holdout":
+        rows = panel(markets.scan(CURRENCIES, unseal_for="H21"))
+        rows = rows.filter(pl.col("sunday").is_between(*SEALED))
+        write(ROOT / "weekend_gaps_sealed.parquet", rows)  # the period is read only once
+        days, a = arrays(positions(rows))
+        x = net_of(a).sum(axis=1)
+        results = {"passed": bool(x.mean() > 0), "z": psr_z(x)} | bootstrap_test(x, months(days))
+        registry.log("trial", "H21.holdout", config, results)
+    else:
+        days, a = arrays(research())
+        if command == "random":
+            results = validate(days, a)
+            registry.log("validation", "H21.signs", config | {"books": BOOKS}, results)
+        else:
+            delayed = arrays(positions(panel(markets.scan(CURRENCIES), DELAYED)))
+            checks = {k: bool(v) for k, v in criteria(net_of(a), days).items()}
+            exams, parts = describe(days, a, delayed)
+            results = {
+                "passed": all(checks.values()), "checks": checks,
+                "examined": all(e["effect"] > 0 for e in exams.values()),
+                **figures(net_of(a), days), "examinations": exams, "parts": parts,
+            }  # fmt: skip
+            registry.log("trial", "H21", config, results)
+    print(json.dumps(results, indent=1, default=str))
+
+
 def main() -> None:
     commands = {"spreads": spreads, "quality": quality, "power": power}
+    commands |= {c: lambda c=c: run(c) for c in ("random", "H21", "holdout")}
     if len(sys.argv) == 2 and sys.argv[1] in commands:
         commands[sys.argv[1]]()
     else:
