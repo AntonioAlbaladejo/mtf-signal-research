@@ -1272,3 +1272,112 @@ documentation of the database attributes to one source. Only 1870-1989 is read.
 **Enough data?** A year counts for stocks, or for bonds, if at least 8 countries have an accepted
 return in it. The test needs both halves, since either alone had a chance of 26-40 % of passing. With
 fewer than 80 years that count for both, it is not run.
+
+### Result: not enough years
+
+Measured on 25 December 2026 with `uv run python -m src.countries clocks` and `quality`. No signal was computed and no gain was read.
+
+| Years with at least 8 countries, 1870-1989 | Stocks | Bonds | Both |
+|---|---|---|---|
+| **By the rule** | 70, from 1913 | 27, from 1961 | **27** |
+| If every stretch that was measured and rejected were accepted | 109 | 55 | 55 |
+
+**The minimum was 80, so the test is not run and nothing is registered.** Bonds decide it, and not because the thresholds are strict: five of the sixteen countries (Denmark, Finland, Italy,
+Japan and Portugal) have no monthly yield before 1987 among the files used, and Spain's starts in 1980. Their bond returns may well be right, but nothing here shows it.
+
+### Accepted and rejected stretches
+
+"Wait" means only with signals known one full year before. The years in the table are those served; closed markets and the like (below) are taken out of them.
+
+**Stocks**
+
+| Country | Year-end | Wait | Rejected |
+|---|---|---|---|
+| Australia | 1960-1988 | | 1870-1959: no monthly series. The later match covers too little of the source to extend it |
+| Belgium | 1870-1989 | | None. Dated by the stocks of other countries: 0.55 with December, 0.35 with the average |
+| Denmark | | | 1873-1922: no series. **1923-1989: looks like an average,** 0.48 against 0.35 |
+| Finland | 1913-1989 | | 1896-1912: no series |
+| France | 1870-1989 | | None |
+| Germany | 1870-1889, 1960-1989 | 1890-1913, 0.92 with December but 0.82 with the average | 1914-1959: fits neither |
+| Italy | 1955-1989 | | 1870-1912: no series. 1913-1954: fits neither |
+| Japan | | **1949-1989: an average,** 0.97 against 0.55 | 1886-1940: fits neither. 1941-1948: closed or no series |
+| Netherlands | 1900-1989 | | None |
+| Norway | 1921-1989 | | 1881-1920: December and average fit alike |
+| Portugal | | | 1871-1987: fits neither. 1988-1989: too short |
+| Spain | | | 1900-1940: fits neither. **1941-1989: looks like an average,** 0.40 against 0.09 |
+| Sweden | 1871-1989 | | None |
+| Switzerland | 1926-1983 | | 1900-1925 and 1984-1989: too few years in common |
+| United Kingdom | 1908-1989 | | 1871-1907: 0.69 with an index of industrial shares |
+| United States | 1872-1989 | | None |
+
+**Bonds**
+
+| Country | Year-end | Wait | Rejected |
+|---|---|---|---|
+| Australia | 1969-1987 | | 1900-1968 and 1988-1989: no yields, or too few |
+| Belgium | | 1938-1989, 0.94 and 0.85 | 1870-1937: no yields |
+| France | 1870-1969 | 1970-1989, 0.86 and 0.80 | None |
+| Germany | 1969-1989 | **1956-1968: an average,** 0.96 against 0.63 | 1870-1903: 0.72 with December. 1904-1955: too few years |
+| Netherlands | | 1961-1987: closer to January than to December | 1870-1960 and 1988-1989: no yields, or too few |
+| Norway | 1870-1989 | | None |
+| Sweden | | | 1871-1989: 0.77 with December, just below the threshold |
+| Switzerland | | 1900-1989: the two references disagree, or both clocks fit | None |
+| United Kingdom | 1870-1989 | | None |
+| United States | | 1929-1989: closer to January in one of three references | 1871-1928: 0.61 with railway bonds |
+| Denmark, Finland, Italy, Japan, Portugal, Spain | | | All: no monthly yields, or too few. Japan's 1941-1965 are yields written as returns |
+
+**Rates.** Nearly every rate that could be measured is a yearly average, not a year-end value: the correlation is 0.80 to 1.00 with the average and 0.29 to 0.88 with December. It is known at the
+year-end, but it is half a year old. The main exception is the Swiss discount rate, a December value from 1907 to 1968.
+
+| Country | Short rate accepted | Long rate accepted |
+|---|---|---|
+| Australia | 1929-1944, 1969-1989 | 1915-1925, 1935-1989 |
+| Belgium | 1913-1914, 1920-1989 | 1920-1985 |
+| Denmark | | |
+| Finland | None. From 1987 it is January of the next year, by its own documentation | 1914-1920 |
+| France | 1870-1914, 1925-1938, 1948-1989 | 1948-1989 |
+| Germany | 1870-1921, 1924-1944, 1950-1989 | 1880-1913, 1956-1989 |
+| Italy | 1870-1871, 1885-1914, 1930-1965 | |
+| Japan | 1957-1989 | 1914-1929 |
+| Netherlands | 1870-1872, 1913-1914 | 1948-1989 |
+| Norway | | 1870-1989 |
+| Portugal | 1885-1914 | 1926-1930, 1974-1975 |
+| Spain | 1870-1919, 1975-1989 | 1972-1978 |
+| Sweden | 1870-1989 | 1874-1989 |
+| Switzerland | 1907-1968 | 1899-1912, 1916-1989 |
+| United Kingdom | 1870-1989 | 1870-1989 |
+| United States | 1870-1989 | 1871-1939, 1954-1989 |
+
+Every other year of a rate is rejected for lack of a monthly series, except the Swiss short rate from 1969 (compared with two rates, and one does not match) and the United States long rate of
+1940-1953 (closer to January). Canada and Ireland have no returns in the database.
+
+### Defects of the source
+
+- **Closed or frozen markets, never served:** Swiss stocks and bonds 1914-1916, Dutch 1944-1946, Spanish 1937-1940, Portuguese stocks 1974-1977 and bonds 1974-1975, Japanese stocks 1945-1948,
+  and German 1943-1948 with its currency reform. The database fills in Spain 1937-1940 and Portugal 1975-1977.
+- **German hyperinflation, never served:** stocks 1922-1924, bonds 1922-1925, rates 1922-1923.
+- **Leaving these years out flatters any rule.** Nobody knew in 1913 or 1936 which market would close. A test would have to charge the loss to whoever held the country.
+- **Missing years to 1989:** Belgian bonds 1914-1919, German bonds 1944-1948, Danish and Swiss bonds 1915, Spanish bonds 1937-1940, Japanese stocks 1946-1947. Short rates miss 5 to 20 years
+  in Belgium, France, Germany, Italy and Japan. 1990-2020 is complete.
+- **Years in which stocks doubled or halved, outside those above:** Germany 1921, 1926, 1949 and 1951, Belgium and the Netherlands 1940, Italy 1943, 1944 and 1946, Finland 1945, Japan 1949, France 1954,
+  the United Kingdom 1974 and 1975, Portugal 1980, 1985 and 1987, Spain 1986. The British pair is the real crash and rebound. The others were not checked one by one.
+- **Bonds that moved over 25 % in a year:** 50 cases, 10 of them Portuguese, 6 British and 6 Finnish. No default was dated: the documentation does not mark them.
+- **Three parts that do not add up.** Price change and dividend differ from the total return by over half a point in many years in Germany, Finland, Japan, the Netherlands and Sweden.
+- **The dividend may not have been known.** The yield divides the dividends of a year by its last price, and the documentation does not say when they were announced. A signal would have to use those of the year before over the last price.
+
+### What limits this check
+
+- The rule was committed before the comparison. One defect was mended after seeing the first run: three months of 1931, when the German exchange was closed, were stored as negative prices and spoilt
+  the average of other countries. The repair moved Belgium's stocks from rejected to accepted, and changed no other verdict.
+- Some references share an author with the figure they date (Sweden, Norway, United States). They show the clock well, but are not a second opinion on the figures.
+- A match in part of a source is taken to hold for the rest of it: Finland and the Netherlands before 1957, and France before 1899, rest on that.
+- The search for monthly series was not exhaustive. The statistics pages of the Reserve Bank of Australia refuse automated downloads, and the monthly Finnish index is not published yet.
+
+**To reopen it:** free monthly bond yields from before 1910 for at least four more countries, and monthly stock indices that date about ten more years of stocks. Changing the thresholds would not be enough, as the second row of the first table shows.
+1990-2020 stays sealed.
+
+### Sources
+
+The database, and one monthly file or more for each reference: OECD series from FRED, the NBER Macrohistory Database, the Bank of England's millennium data set, Shiller's US stock data, and the
+historical statistics of Norges Bank, the Riksbank and the Swiss National Bank. `data/countries/2026-12-25/` keeps them with their SHA-256. **The database is licensed for non-commercial use
+(CC BY-NC-SA 4.0):** no figure of it is stored in the repository. `src.countries.load()` is the only read. It serves 1870-1989, and opens 1990-2020 once for each family, marked "unchecked".
