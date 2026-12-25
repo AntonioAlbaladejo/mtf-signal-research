@@ -37,16 +37,28 @@ def resample(m1: pl.DataFrame, every: str) -> pl.DataFrame:
     )
 
 
-def asof(left: pl.DataFrame, right: pl.DataFrame, columns: list[str], suffix: str) -> pl.DataFrame:
+def asof(
+    left: pl.DataFrame,
+    right: pl.DataFrame,
+    columns: list[str],
+    suffix: str,
+    tolerance: str | None = None,
+) -> pl.DataFrame:
     """Attach to each `left` bar the latest `right` values whose bar had closed by `left`'s close.
 
     A 4h bar that opens at 08:00 closes at 12:00, so a 15m bar closing at 10:15 sees the 4h bar
-    that closed at 08:00, never the one still forming (PROTOCOL §4).
+    that closed at 08:00, never the one still forming (PROTOCOL §4). With `tolerance`, a value older
+    than that is null instead of being carried over an outage.
     """
     r = right.select("symbol", "time", *columns).rename({c: f"{c}_{suffix}" for c in columns})
     # Sorted by time here, hence within each symbol; Polars cannot verify that itself with `by`.
     return left.sort("time").join_asof(
-        r.sort("time"), on="time", by="symbol", strategy="backward", check_sortedness=False
+        r.sort("time"),
+        on="time",
+        by="symbol",
+        strategy="backward",
+        tolerance=tolerance,
+        check_sortedness=False,
     )
 
 
