@@ -280,11 +280,12 @@ connections with pauses, and never redistributed: neither they nor any series de
 
 | | |
 |---|---|
-| Markets | EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF, NZDUSD; XAUUSD, XAGUSD; SPXUSD (S&P 500), NSXUSD (Nasdaq 100), GRXEUR (DAX), UKXGBP (FTSE 100), JPXJPY (Nikkei 225) |
+| Markets | EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF, NZDUSD; XAUUSD, XAGUSD; SPXUSD (S&P 500), NSXUSD (Nasdaq 100), GRXEUR (DAX), UKXGBP (FTSE 100), JPXJPY (Nikkei 225), FRXEUR (CAC 40), HKXHKD (Hang Seng), AUXAUD (ASX 200) |
 | Bars | 1 minute, **bid** prices, no volume; a minute without quotes has no bar |
 | Research | From 2003 (currencies; NZDUSD 2006), 2010 (metals) or 2011 (indices) to **2023-02-17** |
 | Damaged | 2023-02-18 to 2023-07-31, served to nobody |
-| Hold-out | **2023-08-01 to 2026-05-31**, sealed for the fourteen markets at once |
+| Withheld | GRXEUR from 2020-06-13 to 2023-12-01, served to nobody: another index under its name |
+| Hold-out | **2023-08-01 to 2026-05-31**, sealed for the seventeen markets at once; the DAX has it from 2023-12-03 only |
 
 `markets.scan()` serves the research period only. `unseal_for=<hypothesis>` adds the hold-out, logs the
 access and refuses a second one to the same family, whatever markets it names. It is counted apart
@@ -292,9 +293,10 @@ from the crypto and index hold-outs. The limits were fixed before any return was
 same for every market because the markets move together: one that is open would reveal another.
 
 These are quotes for contracts on the index or metal, not exchange prices, so there is no central volume
-and no exchange opening auction. The indices follow the future, adjusted towards the cash index.
+and no exchange auction. The indices follow the future: until 2018 as it trades, with its discount and its expiries,
+and from 2019 close to the cash index (see the false steps below).
 
-### Four defects found, and what was done
+### Defects found, and what was done
 
 - **The documented time zone is wrong.** The source declares Eastern Standard Time without daylight
   saving. Compared with the official noon rates and with the weekly opening, the stamps are New York local time
@@ -311,13 +313,16 @@ and no exchange opening auction. The indices follow the future, adjusted towards
   2004. One such minute sets a false high or low for its day. `build` drops every minute whose high or low is more than
   3 % beyond those of both neighbours: nine before the hold-out (USDCHF 3, AUDUSD 2, JPXJPY 2, NZDUSD 1, USDJPY 1)
   and one inside it, in the DAX. Those nine are at least 4.5 % away, and the largest genuine case is 2.4 %.
-- **The DAX is not the DAX from 15 June 2020 to December 2023.** `GRXEUR` closes near 12,000 on Friday 12 June and
-  opens the next Monday near 3,100, the level of the Euro Stoxx 50, and stays below 5,000 until some day of December
-  2023, inside the hold-out. The source serves another index under the same name. Found on 25 December 2026 from one
-  daily change of 133 log points; inside the hold-out only the level was read, above or below 5,000. The loader
-  still serves those rows: **use `GRXEUR` only before 15 June 2020** until it is fixed. No verdict changes, since
-  the map of levels (H17) measured crypto and currencies only. The DAX counts, spread of October 2023 and
-  examples in this repository that postdate the switch describe the other index.
+- **The DAX is not the DAX from 15 June 2020 to 1 December 2023.** `GRXEUR` closes near 12,000 on Friday 12 June and
+  opens the next Monday near 3,100, the level of the Euro Stoxx 50. It returns to the level of the DAX on Sunday 3
+  December 2023, inside the hold-out, where only the level was read. **Fixed:** `WITHHELD` in `src/markets.py` keeps
+  those rows from every reader, the structural checks included, and the raw files are untouched. DAX research
+  therefore ends on 12 June 2020. No verdict changes, since the map of levels (H17) measured crypto and currencies
+  only. The counts of index levels published before this fix include the wrong rows.
+- **The Euro Stoxx 50 is not usable either.** `ETXEUR` jumps from 3,060 to 8,800, the level of the Ibex 35, on 17
+  December 2018, and has no file after 1 February 2019. **Rejected.** The missing years are partly inside `GRXEUR`,
+  but sixteen months would still be absent, and the hold-out would end four months after it starts.
+- **The indices carry false steps at the expiries until 2018.** See "Three more indices" below.
 - **A trading day ends at 17:00 in New York** and takes the date on which it ends. `markets.bars` builds 1h, 4h
   and daily bars on that calendar, so Sunday evening belongs to Monday.
 - **Oil is rejected.** WTIUSD and BCOUSD jump from one expiry to the next without saying when. In WTI from
@@ -346,9 +351,12 @@ counted after `build` has dropped the impossible ones.
 | XAGUSD | 4.38 | 3,356 | 8 | 88 | 0 |
 | SPXUSD | 3.41 | 3,087 | 99 | 16 | 0 |
 | NSXUSD | 4.01 | 3,087 | 99 | 16 | 0 |
-| GRXEUR | 2.67 | 3,054 | 10 | 17 | 0 |
+| GRXEUR, to June 2020 | 2.17 | 2,395 | 9 | 15 | 0 |
 | UKXGBP | 2.93 | 3,041 | 26 | 6 | 0 |
 | JPXJPY | 3.13 | 3,088 | 28 | 28 | 0 |
+| FRXEUR | 2.54 | 3,068 | 26 | 19 | 0 |
+| HKXHKD | 2.04 | 2,955 | 127 | 4 | 0 |
+| AUXAUD | 3.10 | 3,035 | 99 | 16 | 0 |
 
 - Most holes in currencies are from 2003 to 2006, and minutes without quotes are common until 2008-2011.
   Hourly and daily bars are sound then; a 1-minute stop is less precise.
@@ -363,7 +371,51 @@ counted after `build` has dropped the impossible ones.
 | JPXJPY, 15:00 Tokyo | 2,936 | 5.7 | 86.4 |
 
 The gap of the Nikkei widens in March and September, the dividend months, as a future does. **Not checked against
-a second source:** gold, silver, the DAX and the FTSE.
+a second source:** gold and silver.
+
+**Identity.** The same command counts, for every market, the days with a price outside limits that its history
+never crossed (`LEVELS`, all dates) and the daily changes over 15 % (before the hold-out only). In the markets
+served, no day is outside. Three changes exceed 15 %, all real: the Swiss franc on 15 January 2015, and silver on 23
+September 2011 and 11 August 2020. The check finds both defects above. It would miss a swap between two indices of
+similar level, such as the FTSE and the ASX, so the next table compares year ends, which cover up to 2022 and
+not the hold-out.
+
+### Three more indices
+
+Added on 25 December 2026: the CAC 40, the Hang Seng and the ASX 200. The research dates and the hold-out are those of
+the other markets, sealed before any return was read.
+
+| Year ends against the published close | Years | Gap (bp) |
+|---|---|---|
+| FRXEUR | 2011-2022 | -22 to +14; -125 in 2018, whose last session is missing |
+| HKXHKD | 2011-2022 | -28 to +24 |
+| AUXAUD | 2011-2018, 2019-2022 | -95 to -54, then -25 to +28 |
+| GRXEUR | 2011-2019 | -39 to +56; -124 in 2019, compared one day late |
+| UKXGBP | 2011-2017, 2018-2022 | -135 to -67, then -17 to +6 |
+| ETXEUR (rejected) | 2011-2017, 2018 | -91 to +50, then +18,526 |
+
+The closes come from the index tables of Wikipedia (Hang Seng after 2017: Statista) and, for the ASX, from the
+[month-end statistics](https://www.asx.com.au/about/market-statistics/historical-market-statistics.html) of the exchange.
+
+- **No index repeats another.** The highest correlation of daily changes among those served is 0.93, between the DAX and
+  the CAC 40 and between the two US indices. For sizing, the European three (0.84 to 0.93) are close to one bet.
+- **The clock is right.** The first quote of the day is at 08:00 in Paris, 09:15 in Hong Kong and 09:50 in Sydney, in
+  winter, in summer and in the weeks when only New York or London has changed its clock.
+- **Hong Kong stops at noon.** Since 5 March 2012 the quotes break from 12:00 to 13:00 in 97 % of the sessions. From
+  7 March 2011 the exchange stopped from 12:00 to 13:30, and only 114 of 246 sessions show it exactly. Before that the exchange opened at 10:00 and reopened at 14:30, and the quotes break at irregular
+  hours. The checks join both halves of the session. Of its 127 sessions with holes, 69 are in 2011, so **2011 is
+  weak in Hong Kong**.
+- **The close of a session is not the official close.** Hong Kong (since July 2016), Paris and Sydney end with an
+  auction 5 to 12 minutes after the hour used here. Tokyo has closed at 15:30 since 5 November 2024, inside the
+  hold-out, while `HOURS` holds 15:00.
+- **False steps at the expiries until 2018.** Against the month ends of the exchange, 120 from 2011 to 2020, the ASX is 28 to
+  145 bp below the cash index at the end of December, January, June and July until 2018, and close to it or above it
+  at the end of May: the discount of a future that goes over to the next contract without adjustment. On the expiry day the
+  quotes reopen with a median change of -91 bp in June and -31 bp in December. The same shows in the FTSE in
+  December (-43 bp), the S&P 500 in September (-35 bp) and the Nikkei in March (-22 bp), over eight years each. From
+  2019 those months no longer stand out, and 19 of 24 month ends are within 30 bp of the exchange. No holder of a contract gains or loses
+  that step. **A strategy that holds one night must leave out the nights around the expiries, by calendar;** one that
+  holds for weeks cannot use these indices before 2019 without correcting it.
 
 ### Costs
 
@@ -388,9 +440,12 @@ is the median quote per minute in the ticks of the source, the larger of October
 | XAGUSD | 3.0 | 20.52 / 13.24 | 26.5 |
 | SPXUSD | 0.5 | 1.47 / 1.20 | 2.5 |
 | NSXUSD | 1.0 | 0.78 / 2.28 | 4.3 |
-| GRXEUR | 0.5 | 0.58 / 5.84 | 6.8 |
+| GRXEUR | 0.5 | 0.58 / 1.72 (2019) | 2.7 |
 | UKXGBP | 0.5 | 0.78 / 1.95 | 3.0 |
 | JPXJPY | 1.0 | 6.96 / 2.27 | 9.0 |
+| FRXEUR | 1.0 | 1.19 / 1.68 (2022) | 3.7 |
+| HKXHKD | 1.0 | 4.32 / 6.66 (2022) | 8.7 |
+| AUXAUD | 1.0 | 5.71 / 6.08 (2022) | 8.1 |
 
 - **Not included:** slippage beyond the quote, which matters in stops and at the opening after a weekend; and the
   minimum ticket, about 2 USD in currencies and metals, which weighs on small sizes.
@@ -399,6 +454,28 @@ is the median quote per minute in the ticks of the source, the larger of October
   pay one more point in the currency and metal tariffs. The benchmark is not modelled yet: a strategy that
   holds for days must add it before its test.
 - Two sampled months are not a history of spreads, and a quote is not a fill.
+
+**At the close of each exchange** (`uv run python -m src.markets closes`): the median spread, in basis points, in the five
+minutes before the end of the session. One month a year from 2011 to 2022, fixed before any was read: February, May,
+August and November in turn, which avoids the quarterly expiries.
+
+| Market | 2011 | 2012 | 2013 | 2014 | 2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | Median |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| SPXUSD | 1.9 | 1.9 | 1.5 | 1.2 | 1.2 | 1.2 | 1.0 | 0.9 | 1.7 | 1.7 | 1.1 | 1.3 | 1.3 |
+| NSXUSD | 1.1 | 1.0 | 0.8 | 0.7 | 0.7 | 0.7 | 0.5 | 0.4 | 1.5 | 1.5 | 1.0 | 1.3 | 0.9 |
+| GRXEUR | 0.7 | 0.8 | 0.6 | 1.6 | 1.4 | 1.5 | 1.2 | 1.3 | 1.0 | 1.2 | - | - | 1.2 |
+| UKXGBP | 0.8 | 0.9 | 0.8 | 0.8 | 0.7 | 0.8 | 0.7 | 0.7 | 1.4 | 2.0 | 1.7 | 1.4 | 0.8 |
+| JPXJPY | 8.5 | 11.3 | 7.3 | 2.9 | 2.8 | 3.0 | 2.6 | 2.3 | 2.8 | 3.5 | 2.6 | 2.5 | 2.9 |
+| FRXEUR | 2.4 | 1.7 | 1.2 | 1.2 | 1.1 | 1.2 | 1.0 | 1.0 | 2.0 | 3.3 | 1.5 | 1.5 | 1.4 |
+| HKXHKD | 2.2 | 5.3 | 4.6 | 2.1 | 2.0 | 2.5 | 1.8 | 1.9 | 3.9 | 4.6 | 4.2 | 6.3 | 3.2 |
+| AUXAUD | 4.1 | 4.8 | 5.9 | 1.8 | 1.7 | 1.9 | 1.8 | 1.7 | 2.4 | 2.8 | 2.3 | 2.3 | 2.3 |
+| ETXEUR (rejected) | 6.6 | 9.3 | 7.1 | 9.7 | 8.7 | 10.3 | 8.7 | 9.4 | 8.4 | - | - | - | 8.7 |
+
+- **After the close it is wider from 2019** where the exchange is the main source of the price: 2.3 to 3.7 bp in the FTSE,
+  1.9 to 2.4 in the DAX and 1.6 to 2.4 in the S&P 500. In the others both sides are nearly equal,
+  except the CAC 40 in 2020 (3.3 and 4.6).
+- The first year of the new feed is 2019: spreads rise then in seven of the eight, so the average of the whole period
+  understates the cost of the recent years.
 
 ## 9. Liquidity and positioning in crypto
 
