@@ -1227,3 +1227,48 @@ Strategy trial number 10: a z of 3.22 is needed. `uv run python -m src.closes po
 | Positions too small for one contract | 58 % | 28 % | 8 % | 0 % |
 
 **About 100,000 dollars, and more where prices have risen since.** With contracts for difference a few thousand would be enough, but their power is 2 %.
+
+## 16. Annual returns of 18 countries since 1870
+
+The Jordà-Schularick-Taylor Macrohistory Database, release 6 (macrohistory.net), gives one stock
+return, one bond return and several interest rates per country and year. It is the longest free sample
+found, for a rule that chooses countries once a year. 1870-1989 is for research and 1990-2020 is
+sealed.
+
+An annual figure hides its clock. A return between two year-end prices can follow a signal known at
+the year-end. A return between two yearly averages cannot: it still contains part of the year before,
+which creates false persistence and lets the signal see its own result.
+
+### The rule for accepting a stretch
+
+Written before it is applied to any stretch. A **stretch** is a run of years of one country that the
+documentation of the database attributes to one source. Only 1870-1989 is read.
+
+1. **Reference.** Each stretch is compared with a monthly series of the same country from another
+   file. Stocks: log price changes. Bonds: the return less the yield of the December before, against
+   the change in the monthly yield with its sign reversed, or in the monthly price. Rates: changes in
+   the level. Years of closed markets, of interpolated values and of hyperinflation are left out first.
+2. **Candidates.** December to December, yearly average to yearly average, and both one year earlier
+   and one year later. At least 10 years in common.
+3. **Year-end.** Accepted if the correlation with December is at least 0.80, is at least 0.10 above
+   the average and above every shifted candidate, and stays above them all when any one year is removed.
+4. **One-year wait.** If a stretch is not year-end but December or the average reaches 0.80 and the
+   better of the two is at least 0.10 above every shifted candidate, it may be used only with signals
+   known one full year before. That holds for either clock: an average-to-average return labelled
+   *t+1* starts in January of *t*, after a signal of December *t-1*. The same applies to a year-end
+   match that is late: February or March of the next year fits better than December, or January does
+   by at least 0.05.
+5. **Rates** are signals, not returns. A yearly average is known at the year-end, so December and the
+   average are both accepted under the conditions of point 4. A late match is rejected.
+6. **No monthly series of the country.** The average change of the monthly stock indices of the other
+   countries stands in, with at least 30 years. Year-end is accepted if the correlation with December
+   is at least 0.40 and exceeds that with the average by at least 0.10, with a 95 % interval
+   of the difference above zero (bootstrap of five-year blocks). There is no such route for bonds or rates.
+7. **Everything else is rejected**, including what cannot be checked. A statement in the documentation
+   that a rate is a December value or a yearly average counts as a check of a rate, not of a return.
+8. **Reach.** The verdict covers the whole stretch if the common years are at least a third of it, and
+   only the common years otherwise. With two references, the stricter verdict holds.
+
+**Enough data?** A year counts for stocks, or for bonds, if at least 8 countries have an accepted
+return in it. The test needs both halves, since either alone had a chance of 26-40 % of passing. With
+fewer than 80 years that count for both, it is not run.
