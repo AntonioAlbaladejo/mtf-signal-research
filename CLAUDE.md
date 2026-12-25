@@ -45,6 +45,9 @@ uv run python -m src.premia quality                   # structure of those files
 uv run python -m src.weekend download                 # stock perpetuals on both venues, a dated copy, 25 min
 uv run python -m src.weekend quality                  # counts and agreement of both venues, no gains
 uv run python -m src.weekend book                     # one sample of Hyperliquid's stock books, appended
+uv run python -m src.gaps spreads                     # weekend spreads of currencies in sampled months, 20 min
+uv run python -m src.gaps quality                     # weekend gaps: counts, false gaps and costs, no gains
+uv run python -m src.gaps power                       # chance of meeting every criterion, 1 min
 uv run python -m src.liquidity metrics                # open interest and long/short ratios, top 10
 uv run python -m src.liquidity bookDepth              # resting volume within 1-5 % of price
 uv run python -m src.liquidity quality                # usable share and clock checks, no returns
@@ -112,6 +115,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/bonds.py` | Ten-year government yields of six countries: sealed `load()`, bond returns from yields, and costs |
 | `src/premia.py` | Excess returns and carry of 19 markets for trend and carry: sealed `load()`, contract rolls, and costs |
 | `src/weekend.py` | US stock perpetuals while the market is closed: ingestion, sealed `load()`, closures, eligible stocks, positions and order-book costs |
+| `src/gaps.py` | Weekend gaps in currencies: prices around the weekend, positions, measured spreads, criteria and power |
 | `src/liquidity.py` | Order-book depth and open interest: ingestion, broken-book filter, `load()` and `attach()` |
 | `src/bars.py` | Multi-timeframe bars from 1m, and `asof()`, the only way to join timeframes |
 | `src/indicators.py` | Causal EMA, Wilder average, ATR, RSI with warm-up |
