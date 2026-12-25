@@ -311,6 +311,13 @@ and no exchange opening auction. The indices follow the future, adjusted towards
   2004. One such minute sets a false high or low for its day. `build` drops every minute whose high or low is more than
   3 % beyond those of both neighbours: nine before the hold-out (USDCHF 3, AUDUSD 2, JPXJPY 2, NZDUSD 1, USDJPY 1)
   and one inside it, in the DAX. Those nine are at least 4.5 % away, and the largest genuine case is 2.4 %.
+- **The DAX is not the DAX from 15 June 2020 to December 2023.** `GRXEUR` closes near 12,000 on Friday 12 June and
+  opens the next Monday near 3,100, the level of the Euro Stoxx 50, and stays below 5,000 until some day of December
+  2023, inside the hold-out. The source serves another index under the same name. Found on 25 December 2026 from one
+  daily change of 133 log points; inside the hold-out only the level was read, above or below 5,000. The loader
+  still serves those rows: **use `GRXEUR` only before 15 June 2020** until it is fixed. No verdict changes, since
+  the map of levels (H17) measured crypto and currencies only. The DAX counts, spread of October 2023 and
+  examples in this repository that postdate the switch describe the other index.
 - **A trading day ends at 17:00 in New York** and takes the date on which it ends. `markets.bars` builds 1h, 4h
   and daily bars on that calendar, so Sunday evening belongs to Monday.
 - **Oil is rejected.** WTIUSD and BCOUSD jump from one expiry to the next without saying when. In WTI from
