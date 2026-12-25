@@ -26,7 +26,9 @@ assets with at least 20 signals. **Amended 2026-12-25, before any level map was 
 measured:** §10 adds the rules for exploratory maps, for changes made before and after a result, for
 one trial count across markets and for stopping early. No earlier verdict changes. **Amended
 2026-12-25, before any two-venue position was registered:** §6 and §7 add the rules for holding the
-same coin on two venues in opposite directions. Nothing changes for other strategies.
+same coin on two venues in opposite directions. Nothing changes for other strategies. **Amended
+2026-12-25, before any strategy on stock perpetuals was registered and before its power was
+computed:** §11 adds the rules for perpetuals on US stocks held while the stock market is closed.
 
 ---
 
@@ -218,3 +220,30 @@ accounts for them, and the number of cells is reported next to every strategy bu
 **Stopping early.** If it is clear that something cannot work (no power, costs above the plausible
 effect, unreliable data), it stops, the reason is written down and the rest goes on. A stop is
 recorded like any other outcome.
+
+## 11. Perpetuals on US stocks while the market is closed
+
+This market has existed since 2026, so it has no complete year. These rules replace §3, §6 and §7
+where they differ, for this market only. The data and the costs are in [DATA.md](DATA.md) §13.
+
+- **The unit is one closure:** three days or more without a session, from the last real price
+  until it returns. A strategy holds one book per closure and has one return for each. The bootstrap
+  resamples whole closures, and the Sharpe ratio and its deflation use one observation per closure.
+- **Hold-out:** everything from the closure that begins on 2 October 2026. It is counted apart from
+  the other markets, and each family opens it once.
+- **Only what could be traded counts.** A stock enters if, before the closure, its contract was listed on
+  Hyperliquid, at the reduced fee, and if its real price returns on the eve of the next
+  session at 20:05 in New York. Signals and returns come from Binance's prices of the same stock.
+- **The signal and the entry never share a price.** At least one hour separates them, and each price
+  is the average traded over five minutes, not the last trade.
+- **Costs, each way:** Hyperliquid's reduced taker fee and 1.5 times the slippage of a 5,000 USD
+  market order, measured on its books while the stock market is closed. The margin is there because
+  the books have been sampled on few days. Results are also given with 3 times the slippage.
+- **Stability:** no rule on years. At least 2/3 of the closures must be positive after costs. The mean
+  must stay positive without each stock in turn, without each sector in turn, and in the more
+  liquid and the less liquid half of the stocks, each forming its own book.
+- **Maximum drawdown** depends on the volatility of the book, so that it does not depend on its size:
+  at most the standard deviation of one closure's return times the square root of the number of
+  closures. That is the typical size of the whole path of a book without any gain.
+- **Power decides registration.** With a third of the move returned, a test with every criterion has to
+  pass at least half of the time at the costs above. The figure for a fifth is published with it.
