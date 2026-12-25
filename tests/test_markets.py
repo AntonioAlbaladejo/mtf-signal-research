@@ -78,6 +78,17 @@ def test_a_minute_with_two_different_bars_is_refused(root):
         markets.build()
 
 
+def test_only_a_spike_beyond_both_neighbours_is_a_misprint():
+    bars = minutes(datetime(2023, 7, 10, tzinfo=UTC), 40)
+    i = pl.int_range(pl.len())
+    bars = bars.with_columns(
+        high=pl.when(i == 5).then(39.8).when(i >= 20).then(1.5).otherwise("high"),
+        low=pl.when(i == 10).then(0.5).when(i >= 20).then(1.4).otherwise("low"),
+    )  # from bar 20 the price has moved for good, and the first and last bars lack a neighbour
+    wrong = bars.select(markets.misprint()).to_series()
+    assert wrong.arg_true().to_list() == [5, 10]
+
+
 def test_download_keeps_what_it_has_and_never_stores_an_error_page(root, monkeypatch):
     monkeypatch.setattr(markets, "PERIODS", ["2023", "2025"])
     monkeypatch.setattr(markets.time, "sleep", lambda s: None)

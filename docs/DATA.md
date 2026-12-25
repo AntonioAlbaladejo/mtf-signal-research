@@ -301,6 +301,10 @@ and no exchange opening auction. The indices follow the future, adjusted towards
   missing in every market, and up to 40 % in the DAX. Daily highs and lows would be false, so research ends before.
 - **The latest files repeat minutes with different prices,** from 28 June 2026. The data ends in May 2026. The
   only other repetition is one identical hour at the end of October, from 2019 on, which is dropped.
+- **A few minutes carry impossible prices:** AUDUSD at 39.82 in November 2004, USDCHF at half its price in
+  2004. One such minute sets a false high or low for its day. `build` drops every minute whose high or low is more than
+  3 % beyond those of both neighbours: nine before the hold-out (USDCHF 3, AUDUSD 2, JPXJPY 2, NZDUSD 1, USDJPY 1)
+  and one inside it, in the DAX. Those nine are at least 4.5 % away, and the largest genuine case is 2.4 %.
 - **Oil is rejected.** WTIUSD and BCOUSD jump from one expiry to the next without saying when. In WTI from
   2013 to 2019, 21 daily breaks moved the price more than 0.5 %, all between the 15th and the 22nd of
   the month, when the front contract expires. Each roll shifts every earlier level and books a false
@@ -311,24 +315,25 @@ and no exchange opening auction. The indices follow the future, adjusted towards
 
 `uv run python -m src.markets quality`: complete years before 2023, prices compared inside the research
 period only. A hole is a session whose main hours lack more than 30 minutes in a row; half-day holidays count
-as holes. A misprint is a move over 0.5 % that the next minute takes back.
+as holes. A misprint is a move over 0.5 % that the next minute takes back,
+counted after `build` has dropped the impossible ones.
 
 | Market | Bars (millions) | Sessions | With holes | Misprints | Impossible bars |
 |---|---|---|---|---|---|
 | EURUSD | 7.07 | 5,181 | 78 | 1 | 0 |
 | GBPUSD | 7.01 | 5,183 | 86 | 1 | 0 |
 | USDJPY | 7.00 | 5,185 | 92 | 3 | 0 |
-| AUDUSD | 6.82 | 5,183 | 131 | 9 | 0 |
+| AUDUSD | 6.82 | 5,183 | 131 | 8 | 0 |
 | USDCAD | 6.50 | 5,185 | 97 | 2 | 0 |
 | USDCHF | 7.00 | 5,176 | 81 | 5 | 0 |
-| NZDUSD | 5.83 | 4,408 | 62 | 10 | 0 |
+| NZDUSD | 5.83 | 4,408 | 62 | 9 | 0 |
 | XAUUSD | 4.59 | 3,356 | 8 | 8 | 0 |
 | XAGUSD | 4.38 | 3,356 | 8 | 88 | 0 |
 | SPXUSD | 3.41 | 3,087 | 99 | 16 | 0 |
 | NSXUSD | 4.01 | 3,087 | 99 | 16 | 0 |
 | GRXEUR | 2.67 | 3,054 | 10 | 17 | 0 |
 | UKXGBP | 2.93 | 3,041 | 26 | 6 | 0 |
-| JPXJPY | 3.13 | 3,088 | 28 | 30 | 0 |
+| JPXJPY | 3.13 | 3,088 | 28 | 28 | 0 |
 
 - Most holes in currencies are from 2003 to 2006, and minutes without quotes are common until 2008-2011.
   Hourly and daily bars are sound then; a 1-minute stop is less precise.

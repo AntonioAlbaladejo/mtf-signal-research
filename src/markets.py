@@ -183,6 +183,16 @@ def to_utc(bars: pl.DataFrame) -> pl.DataFrame:
     return bars.select(opened.alias("open_time"), opened.dt.offset_by("1m").alias("time"), *BARS)
 
 
+def misprint() -> pl.Expr:
+    """A minute whose high or low is over 3 % beyond those of both the minute before and the one
+    after. The nine found before the hold-out are 4.5 % away or more; the largest real one, 2.4 %.
+    """
+    high, low = pl.col("high"), pl.col("low")
+    above = [high > 1.03 * high.shift(n) for n in (1, -1)]
+    below = [1.03 * low < low.shift(n) for n in (1, -1)]
+    return ((above[0] & above[1]) | (below[0] & below[1])).fill_null(False)
+
+
 def build() -> None:
     for market in FIRST:
         raws = [raw_path(market, p) for p in PERIODS if int(p[:4]) >= FIRST[market]]
@@ -190,6 +200,9 @@ def build() -> None:
         bars = to_utc(bars.sort("stamp")).with_columns(symbol=pl.lit(market))
         if bars["open_time"].is_duplicated().any():
             raise ValueError(f"{market}: a minute has two different bars")
+        wrong = bars.select(misprint()).to_series()
+        print(f"{market}: {wrong.sum()} misprinted minutes dropped")  # never their prices
+        bars = bars.filter(~wrong)
         for (year,), df in bars.group_by(pl.col("time").dt.year(), maintain_order=True):
             write(ROOT / "klines" / "1m" / market / f"{year}.parquet", df)
 
