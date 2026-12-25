@@ -744,3 +744,136 @@ countries reaches 39 %, or 50 % counting a single z test alone.
 - **It is close to the line on costs as well.** At half these costs, which is more than the futures of the four countries are likely to allow, the first
   row reaches 63 %. Starting in 1986 gives 46 %.
 - The data stay unread at the end of the month, and the hold-out sealed. No trial was spent.
+
+## 12. Nineteen markets for one book of trend and carry
+
+Data for two published premia held together: following trends of 1, 3 and 12 months, and holding what pays more interest against
+what pays less. `src.premia` downloads, checks and serves it. Measured on 25 December 2026. **No gain of the book, of its pieces or
+of any market was computed,** only counts, costs, volatility, sizes and power. **No strategy was registered:** the test would find a
+realistic effect slightly less than half of the time (below).
+
+### Sources
+
+| Series | Source | Terms |
+|---|---|---|
+| Nine currencies against the dollar, noon in New York | [FRED](https://fred.stlouisfed.org/series/DEXUSEU), from the Federal Reserve's H.10 | Public domain, citation requested |
+| German mark until 1998, Frankfurt fixing | [Bundesbank](https://api.statistiken.bundesbank.de/rest/data/BBEX3/D.USD.DEM.AA.AC.000?format=csv&lang=en), joined to the euro at 1.95583 | Not found stated for this file; not redistributed |
+| 3-month interbank rates, monthly averages; the call rate where there is none (pound from 2026-02, franc to 1999-06, krona to 1981) | FRED, from the OECD | Citation requested; not redistributed |
+| 3-month yen deposit, and the 10-year yields of the US, Germany, UK and Japan | §11 | §11 |
+| Nikkei 225 | [FRED](https://fred.stlouisfed.org/series/NIKKEI225) | Copyright of Nikkei Inc.: no redistribution |
+| US stocks over the bill | INDICES §2 | INDICES §2 |
+| Crude oil, heating oil, gasoline and natural gas: nearest and second futures | [EIA](https://www.eia.gov/dnav/pet/pet_pri_fut_s1_d.htm), **until 5 April 2024** | [Public domain](https://webarchive.library.unt.edu/web/20121027102427/http:/www.eia.gov/about/copyrights_reuse.cfm) |
+
+FRED and the EIA refused the automated reading of their pages on terms, so those lines come from search extracts and from archived copies.
+The snapshot is dated, never overwritten and pinned by the SHA-256 of its manifest.
+
+### What is served
+
+`premia.load()` returns each market up to **2023-02-17**: date, return over cash since its last session and, in currencies and
+bonds, the carry known at that close. `load("H<n>")` adds **2023-08-01 to 2026-05-31** in one logged access, shared with §8, §10 and §11.
+
+- **Currencies** earn their move plus the difference in short rates. The average of a month is used only once the month has ended, for the
+  signal and for the interest. They start at the float of March 1973, the Australian and New Zealand dollars at their own (December
+  1983 and March 1985), and the yen and the Norwegian krone in 1979, with their rates.
+- **While capital controls lasted,** in the 1970s and 1980s, domestic rates were not those a foreigner earned. Interest before then is an approximation.
+- **The Nikkei** pays the yen rate as its financing. **Its dividends are missing,** which understates a long position and flatters a short one.
+- **Energy** holds the second contract. The day after the nearest one expires, yesterday's second contract is listed as the nearest, so the
+  return ends in that column, and the position moves to the new second contract at that close.
+- **Expiries** follow the exchange: in crude, three sessions before the 25th of the month
+  ([EIA](https://www.eia.gov/dnav/pet/tbldefs/pet_pri_fut_tbldef2.asp)); in heating oil and gasoline, the last session of the month; in gas, three
+  sessions before the next month. For gas in 1994-1995 and in 1996 the prices point to six and five sessions, and those are used.
+- **Energy in the sealed period.** Its source stops eight months into it. Decided before any registration: it would be traded until its last session,
+  closed at that price, and its share of the risk would go to the other classes, as it does in the years before energy has data.
+
+### Checks
+
+`uv run python -m src.premia quality`: structure, sealed dates included, and never a return.
+
+| | From | Sessions to May 2026 | Longest gap, days | Large moves undone the next day | Five-session moves against §8: correlation, standard deviation of the gap |
+|---|---|---|---|---|---|
+| Euro, pound, Canadian dollar, franc | 1973-03 | 13,332-13,345 | 5-6 | 1-5 | 0.999, 4-5 bp |
+| Yen | 1979-11 | 11,667 | 5 | 2 | 0.999, 6 bp |
+| Swedish and Norwegian krone | 1973-03, 1979-02 | 13,344 and 11,873 | 5 | 5 each | no second source |
+| Australian and New Zealand dollar | 1983-12, 1985-03 | 10,655 and 10,349 | 5 | 5 and 8 | 0.999, 6 bp |
+| Nikkei | 1979-11 | 11,501 | 11 | 0 | 0.998, 20 bp |
+| Crude oil | 1985-01 | 9,491 | 8 | 1 | 0.94, 197 bp |
+| Heating oil | 1994-02 | 6,043 | 28 | 1 | no second source |
+| Gasoline, gas | 2005-10, 1994-01 | 4,581 and 7,406 | 5 and 7 | 0 and 2 | no second source |
+
+- "Large" is 2 % in currencies and bonds and 10 % in stocks and energy. They were left as published.
+- The source of crude in §8 is one of those rejected there, since it jumps between expiries without saying when. It confirms the direction and little more.
+- **The files of the EIA miss sessions,** each its own: one in five in heating oil, mostly before 2006. A return then spans the gap, and an order waits for the
+  next price. A gap with two expiries has no return.
+- **The roll falls on the right day.** When both contracts were over 2 % apart, the new nearest price is closer to yesterday's second contract in 60 to 80 %
+  of the cases on the day after an expiry, and in 13 to 33 % on the three sessions either side. Synthetic contracts with a known gain are recovered exactly.
+
+### The rule that was going to be registered
+
+Fixed from the studies. Nothing in it was chosen from a gain:
+
+- **Trend** ([Hurst, Ooi and Pedersen](https://fairmodel.econ.yale.edu/ec439/hurst.pdf)): in each market, the average sign of its return over cash in the last 21, 63 and
+  252 sessions. Equal risk by market inside each class, and by class, with the volatility of the last 63 sessions, never below 1 %.
+- **Carry** (Koijen, Moskowitz, Pedersen and Vrugt): weights by rank, longs equal to shorts. Currencies by their short rate, the dollar included, with at least six; bonds
+  by their yield less the short rate, with at least three. The study adds the roll down the curve, which these data do not give.
+- **One book:** each piece at equal volatility, times 40 % trend, 40 % currency carry and 20 % bond carry, and the whole to 10 % a year, all with the
+  last 252 sessions. The 40/40/20 was chosen for power, before this section.
+- **Dates:** decided at the last close of each month, and traded in each market at its next own session, a full session later.
+
+### Costs
+
+One way, in basis points of the notional (`premia.COST_BP`): the table of
+[Hurst, Ooi and Pedersen (2014)](https://www.TrendFollowing.com/whitepaper/Century_Evidence_Trend_Following.pdf), Appendix B, which includes impact and commission
+and multiplies recent costs by about 2 and 6 for the earlier periods.
+
+| | Until 1992 | 1993-2002 | From 2003 |
+|---|---|---|---|
+| Currencies | 18 | 6 | 3 |
+| Bonds, or §11 where it is larger | 6 | 2 | 1.2-1.5 |
+| Stock indices | 34 | 11 | 6 |
+| Energy | 58 | 19 | 10 |
+
+- They are not below those measured in §8 for any of its currencies. No quoted spread was found for the Swedish and Norwegian krone, or for the energy futures.
+- **Rolls,** which the study leaves out, pay one more cost each: twelve a year in energy and four elsewhere. §10 charges two. One is used here because
+  the two contracts trade as a single spread order. The power below is also given with two.
+- **The book pays** 6.0 % of the capital a year in 1976-1992, 2.1 % in 1993-2002 and 1.2 % since, at a volatility of 10.7 %. Holdings add up to 3.0-3.8 times the capital.
+
+### Can it be traded?
+
+**With futures, from about 500,000 dollars.** Below that, whole contracts distort the book. Average holdings since 2013 against the smallest contract of each market:
+
+| Capital, USD | 25,000 | 50,000 | 100,000 | 250,000 | 500,000 | 1,000,000 |
+|---|---|---|---|---|---|---|
+| Error from rounding, as a share of the book's volatility | 87 % | 81 % | 61 % | 34 % | 19 % | 11 % |
+
+- Micro contracts exist in six currencies ([CME](https://www.cmegroup.com/markets/fx/g10.html)), both stock indices and the four energies. The New Zealand dollar, both krone and the
+  bonds have only larger ones. Prices are approximate, and the sizes of the three currencies, the gilt and the small Japanese bond were not checked against a source.
+- **With contracts for difference, no.** The charge over the benchmark rate (§8: 1 % a year in currencies, 1.5 % elsewhere, one point more for some retail
+  clients) falls on all that is held: **5.2 to 9.4 % of the capital a year,** against the 8.7 % a year that two thirds of the published gain would leave after the costs
+  above. The charge in bonds and energy is assumed equal to that of indices.
+
+### Power
+
+Strategy trial number 9: a z of 3.17 is needed. Real sizes and dates since the start, with one random side per month common to all markets, plus a planted gain in
+proportion to the risk taken. The criteria are those of H20: both tests, two thirds of the years and every decade, over cash and over the average position; positive without each piece,
+without each class and since 2009; and a maximum drawdown of 30 %. The average position is assumed to earn a Sharpe ratio of 0.4 on its stocks and bonds.
+Published, before costs: 0.4 in each market for trend, 0.68 in currency carry and 0.52 in bond carry.
+
+| True effect | From 1993 | From 1993, double costs | From 1976 |
+|---|---|---|---|
+| As published | 88 % | | 21 % |
+| **Two thirds of it** | **48.7 %** | 25 % | 3 % |
+| Two thirds until 2008, half since | 31 % | | |
+| Half of it | 12 % | | 0 % |
+| Only trend, or only carry, at two thirds | 0.5 % and 0.4 % | | |
+| None | 0 % | | |
+
+**No strategy was registered.** The rule was fixed before these figures: at two thirds of the published effect and normal costs, the criteria have to be met at least half of
+the time. The figure in bold comes from 20,000 simulated histories, with a standard error of 0.4 points.
+
+- **It is close to the line, and most doubts push it down.** With two costs per roll it is 38 %, and with one random side per week, 43 %. If the average position earned nothing it would be 59 %.
+- **What holds it back** is the drawdown limit, met 62 % of the time, and the comparison with the average position. Without the limit it would be 69 %. The limit is the
+  one H20 had, and removing it after seeing this would be relaxing the rule.
+- **The start was changed once.** The first calculation began in 1976, as the one that opened this line did, and gave 3.5 %: costs before 1993 take most of the gain. The case that decides was then
+  written down in full before its figure was known. It is stricter than the one case from 1993 already seen, 57 %, in which the average position earned nothing. 1993 is where the table of costs changes and was the only other start in the earlier calculation.
+- That calculation gave 75 %, or 81 % from 1993, with fewer criteria (one test and the years), rougher returns and a scale that used the whole sample.
+- The gains stay unread and the hold-out sealed. No trial was spent, and the next strategy is still number 9.
