@@ -17,8 +17,9 @@ liquidations, order-book depth and crowded accounts (H18) found one signal: pric
 unusually one-sided crowd for a few hours. The margin over costs is thin, and no strategy was registered on it: the year
 left unread is too short to confirm a gain of that size. Holding the same coin on Binance and Hyperliquid in
 opposite directions, to collect the difference in funding (H19), met every criterion on its research period and
-then failed its confirmation year: the difference had shrunk to its costs. Equity indices have their own rules, fixed beforehand; nothing has been tested on
-them.
+then failed its confirmation year: the difference had shrunk to its costs. Two effects published for US markets, the rebalancing of pension funds
+and the premium in VIX futures, were held together in one book (H20): it earned money after costs, but mostly in 2008 and March 2020, and it was
+rejected for its Sharpe ratio and its losing years. Equity indices have their own rules, fixed beforehand; no other strategy has been tested on them.
 There is **no claim of profitability**. Profitability is a hypothesis under test. If nothing beats
 a cost-adjusted random baseline, that is the result, and it will be documented as such.
 

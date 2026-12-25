@@ -1043,6 +1043,72 @@ position worse than the one measured.
 
 ---
 
+## H20: two small published effects in one book
+
+**Run:** 25 December 2026, clean tree. Validation `fb7448b`, test `6cabbc8`. Strategy trial number 8. The hold-out was not
+opened.
+
+**Verdict: rejected.** Trading ahead of pension rebalancing and collecting the premium in VIX futures, at equal risk, earned 6.4 % a year
+after costs from September 1997 to February 2023, with a volatility of 10 %. It fails two criteria. Its Sharpe ratio is not enough after
+eight trials, and only 14 of 25 years are positive. Most of the gain comes from 2008 and March 2020.
+
+**Almost all of this period was already in the two studies.** Even a pass would have been a replication. The new evidence was the
+sealed period, which stays closed.
+
+**Validation, passed.** Of 2,000 books with displaced positions, the two tests reject 4.4 % and 5.1 % (at most 6 %), and the mean is 0.3
+standard errors from zero. With one random side per month they reject 6.2 % and 4.4 %.
+
+| Criterion | Needed | Over cash | Over the average position | |
+|---|---|---|---|---|
+| z of the Sharpe ratio | 3.10 | 2.68 | 2.48 | **Fails** |
+| Deflated Sharpe Ratio | > 0.95 | 0.89 | 0.85 | **Fails** |
+| Bootstrap p | < 0.05 | 0.023 | 0.029 | Passes |
+| Positive years, of 25 | 2/3 | 14 (56 %) | 13 (52 %) | **Fails** |
+| Lowest mean without a decade, % a year | > 0 | +3.6 | +3.6 | Passes |
+| Lowest mean of a piece alone, % a year | > 0 | +4.7 | +5.2 | Passes |
+| Maximum drawdown, % of the capital | ≤ 30 | 20.5 | | Passes |
+| Piece 1 from 2011, filled at 16:10 · decided at 15:30, % a year | > 0 | +3.9 · +3.4 | | Passes |
+
+| | Rebalancing, from 1997 | VIX futures, from 2007 | Book |
+|---|---|---|---|
+| Net return, % a year (95 % interval) | +4.7 (+0.1 to +10.0) | +6.6 (+1.3 to +12.9) | **+6.4** (+1.4 to +12.5) |
+| The same over the average position | +5.2 (+0.7 to +10.3) | +5.7 (−0.5 to +13.3) | +6.4 (+1.2 to +13.1) |
+| Sharpe ratio, net | 0.47 | 0.66 | 0.63 |
+| Costs, % a year | 1.8 | 2.4 | |
+
+The two pieces have a correlation of 0.12.
+
+**Registered examinations.** They decide nothing, since it had already failed:
+
+| | Net, % a year | Sharpe ratio |
+|---|---|---|
+| As registered | +6.4 | 0.63 |
+| Twice the costs | +3.8 | 0.37 |
+| One more session of delay | +2.4 | 0.25 |
+| Without 2008 and March 2020 | +1.9 | 0.24 |
+
+- **Three months make 57 % of the total:** March 2020 (+51 points), October 2008 (+30) and August 2011 (+13), out of 163.
+- **Outside the crises there has been little since 2012.** Without 2020, those years add about 8 points in ten years.
+- **Rebalancing cannot wait.** With one more session of delay it loses 1.1 % a year. The VIX piece loses nothing (+7.3 %).
+- **Before 1997** the rebalancing rule loses 3.8 % a year before costs. The study finds no effect there either.
+
+**Is the shortfall an error?** Checked after the run against figures the studies publish, with no new trial:
+
+- **VIX futures: replicated, and then it faded.** Without the extra session of delay, the rule earns 18.0 points a year before costs in 2007-2011,
+  exactly what the study's tables add up to. From 2012 to 2023, with the registered delay, it earns 3.7 against 1.8 of costs, and 1.3
+  without March 2020: less than it costs.
+- **Rebalancing: the same signals, a smaller gain.** The mean, volatility, persistence and correlation of both signals are close to the
+  published ones, and so is the volatility of the strategy (9.24 % against 9.17 %). The gain before costs is 6.1 % a year for each unit,
+  against 10.2 %. The series differ: here, the whole market at 16:00 and a yield of 15:30; there, both futures. How much of the
+  gap comes from that was not separated.
+
+**What it does not say.** It does not show that the effects do not exist: both means are positive, and with two thirds of the published gain the
+test passed 57 % of the time. It says that a book of the two is not established after eight trials, and that whoever held it
+would have lived through many flat or losing years waiting for a crisis. Trading it only in turbulent markets, or only one of the pieces, would be
+a new trial suggested by these results.
+
+---
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The

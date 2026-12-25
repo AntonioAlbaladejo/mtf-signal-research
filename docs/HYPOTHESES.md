@@ -1557,7 +1557,7 @@ the signal and to the positions.
 
 ## H20: Two small published effects in one book
 
-**Status:** pre-registered.
+**Status:** rejected; the hold-out was not opened (25 December 2026; [RESULTS.md](RESULTS.md)).
 
 **Outside the families** of FOUNDATIONS §4: effects already published, held together (D-17). **Strategy trial number 8:** E(8) is 1.46 and
 the z required, 3.10. The currency fixings, the third candidate, were dropped on costs before any test ([DATA.md](DATA.md) §10).
