@@ -202,3 +202,69 @@ def test_spreads_at_the_fixings_follow_the_local_clock_and_ignore_swapped_quotes
     assert rows["1415 Frankfurt", "before"]["mean_bp"] == pytest.approx(1.0, rel=1e-3)
     assert rows["1415 Frankfurt", "after"]["mean_bp"] == pytest.approx(2.0, rel=1e-3)
     assert rows["1415 Frankfurt", "after"]["swapped"] == pytest.approx(1 / 3)
+
+
+def test_a_series_is_never_served_while_it_holds_another_market(root, monkeypatch):
+    monkeypatch.setattr(markets, "FIRST", {"EURUSD": 2020, "GRXEUR": 2020})
+    monkeypatch.setattr(markets, "RESEARCH", ["EURUSD", "GRXEUR"])
+    stamps = ["20200612 120000", "20200615 020000", "20231201 155900", "20231203 180300"]
+    rows = "".join(f"{t};{i};{i};{i};{i};0\n" for i, t in enumerate(stamps, 1))
+    for market in markets.FIRST:
+        folder = root / "raw" / market
+        folder.mkdir(exist_ok=True)
+        (folder / "2020.zip").write_bytes(published(rows))
+    (root / "raw" / "EURUSD" / "2023.zip").unlink()
+    markets.build()
+    for names in (["GRXEUR"], None):  # read alone or with the others
+        served = markets.scan(names).filter(pl.col("symbol") == "GRXEUR").collect()
+        assert served["close"].to_list() == [1.0]
+    other = markets.scan(["EURUSD"]).collect()
+    assert other["close"].to_list() == [1.0, 2.0]
+    opened = markets.scan(["GRXEUR"], unseal_for="H20").collect()
+    assert opened["close"].to_list() == [1.0, 4.0]
+
+
+def test_identity_finds_a_change_of_market_and_reads_no_change_in_the_holdout():
+    days = [date(2020, 6, 11), date(2020, 6, 12), date(2020, 6, 15), date(2024, 1, 2)]
+    days += [date(2024, 1, 3)]
+    opened = [datetime(d.year, d.month, d.day, 12, tzinfo=UTC) for d in days]
+    price = pl.Series([11900.0, 12000.0, 3100.0, 16000.0, 9000.0])
+    bars = pl.DataFrame({"symbol": "GRXEUR", "open_time": opened, "time": opened, "low": price,
+                         "high": price, "close": price})  # fmt: skip
+    got = markets.identity(bars)
+    assert (got["outside"], got["first_outside"]) == (1, date(2020, 6, 15))
+    assert (got["jumps"], got["jump_days"]) == (1, "2020-06-15")  # not the one of 2024
+
+
+def test_every_market_has_limits_that_tell_the_two_european_indices_apart():
+    assert set(markets.LEVELS) == set(markets.FIRST)
+    assert markets.LEVELS["GRXEUR"][0] > 4600  # the highest price the other index had until 2023
+
+
+def test_the_lunch_break_of_hong_kong_is_not_a_hole():
+    start = datetime(2015, 7, 6, 1, 15, tzinfo=UTC)  # Monday, 09:15 in Hong Kong
+    bars = minutes(start, 480).with_columns(symbol=pl.lit("HKXHKD"))
+    i = pl.int_range(pl.len())  # noon is minute 165 and 13:00 minute 225
+    lunch = i.is_between(165, 224)
+    assert markets.structure(bars.filter(~lunch))["holes"].to_list() == [0]
+    late = lunch | i.is_between(225, 290)  # back at 14:06
+    assert markets.structure(bars.filter(~late))["holes"].to_list() == [1]
+    early = lunch | i.is_between(130, 164)
+    assert markets.structure(bars.filter(~early))["holes"].to_list() == [1]
+
+
+def test_the_spread_at_the_close_follows_the_clock_of_the_exchange():
+    # 17:30 in Paris is 11:30 in New York, the source's clock before 2019
+    ticks = pl.DataFrame(
+        {
+            "stamp": ["20180110 112700000", "20180110 113100000", "20180110 120000000"],
+            "bid": ["1.0", "1.0", "1.0"],
+            "ask": ["1.0001", "1.0002", "1.0009"],
+            "volume": ["0", "0", "0"],
+        }
+    )
+    zone, _, end = markets.HOURS["FRXEUR"]
+    got = {
+        r["side"]: r["mean_bp"] for r in markets.spread_at(ticks, {"close": (zone, end)}).to_dicts()
+    }
+    assert got == {"before": pytest.approx(1.0, rel=1e-3), "after": pytest.approx(2.0, rel=1e-3)}

@@ -3,9 +3,10 @@ sealed hold-out and costs (DATA §8).
 
     uv run python -m src.markets download    # one zip a year (a month in 2026), as published
     uv run python -m src.markets build       # UTC bars indexed by close
-    uv run python -m src.markets quality     # structure, and agreement with FRED; no returns
+    uv run python -m src.markets quality     # structure, identity, agreement with FRED; no returns
     uv run python -m src.markets spreads     # quoted spreads in two sampled months of ticks
     uv run python -m src.markets fixes       # spreads at the hours of the currency fixings
+    uv run python -m src.markets closes      # spreads of the indices around their closing hour
 
 Output under data/markets/: raw/<MARKET>/<period>.zip with one line per file in sources.jsonl, and
 klines/1m/<MARKET>/<year>.parquet. Raw files are never replaced, and none may be redistributed.
@@ -49,15 +50,22 @@ HOLDOUT_START = datetime(2023, 8, 1, tzinfo=UTC)
 CURRENCIES = ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCAD", "USDCHF", "NZDUSD"]
 FIRST = dict.fromkeys(CURRENCIES, 2003) | {"NZDUSD": 2006, "XAUUSD": 2010, "XAGUSD": 2010}
 FIRST |= dict.fromkeys(["SPXUSD", "NSXUSD", "GRXEUR", "UKXGBP", "JPXJPY", "WTIUSD", "BCOUSD"], 2011)
-# Checked and rejected: the series jumps from one expiry to the next without saying when (DATA §8)
-REJECTED = {"WTIUSD", "BCOUSD"}
+FIRST |= dict.fromkeys(["FRXEUR", "ETXEUR", "HKXHKD", "AUXAUD"], 2011)
+# Checked and rejected (DATA §8): oil jumps from one expiry to the next without saying when, and the
+# file of the Euro Stoxx 50 holds the Ibex 35 from 17 December 2018 and ends on 1 February 2019
+REJECTED = {"WTIUSD", "BCOUSD", "ETXEUR"}
 RESEARCH = [m for m in FIRST if m not in REJECTED]
+# Minutes in which a series holds another market, from the first to before the second: the source
+# publishes the Euro Stoxx 50 as the DAX. The limits fall in the weekends in which it changed.
+WITHHELD = {"GRXEUR": (datetime(2020, 6, 13, tzinfo=UTC), datetime(2023, 12, 2, tzinfo=UTC))}
 # The files after 28 June 2026 repeat minutes with different prices, so the data ends in May
 PERIODS = [str(y) for y in range(2003, 2026)] + [f"2026/{m}" for m in range(1, 6)]
 MAX_BYTES = 2_000_000_000  # a year of minutes takes about 25 MB, a busy month of ticks 200 MB
 BARS = ["open", "high", "low", "close"]
 
 YEARS = (2013, 2023)  # of the spread samples
+# The last year of the DAX in October, and the last one before the hold-out of later additions
+LATE = {"GRXEUR": 2019, "ETXEUR": 2018, "FRXEUR": 2022, "HKXHKD": 2022, "AUXAUD": 2022}
 
 NY, TOKYO = "America/New_York", "Asia/Tokyo"
 # Hours at which each market must have prices, in its own time zone: those of its exchange, and
@@ -67,8 +75,24 @@ HOURS = {
     "GRXEUR": ("Europe/Berlin", (9, 0), (17, 30)), "UKXGBP": ("Europe/London", (8, 0), (16, 30)),
     "JPXJPY": (TOKYO, (9, 0), (15, 0)), "XAUUSD": (NY, (8, 20), (13, 30)),
     "XAGUSD": (NY, (8, 20), (13, 30)), "WTIUSD": (NY, (9, 0), (14, 30)),
-    "BCOUSD": (NY, (9, 0), (14, 30)),
+    "BCOUSD": (NY, (9, 0), (14, 30)), "FRXEUR": ("Europe/Paris", (9, 0), (17, 30)),
+    "ETXEUR": ("Europe/Paris", (9, 0), (17, 30)), "AUXAUD": ("Australia/Sydney", (10, 0), (16, 0)),
+    "HKXHKD": ("Asia/Hong_Kong", (9, 30), (16, 0)),
 }  # fmt: skip
+# Minutes of the day without prices. Hong Kong reopened at 14:30 until 4 March 2011, at 13:30 until
+# 2 March 2012 and at 13:00 since; the longest break of the last two is left out in every year.
+LUNCH = {"HKXHKD": (12 * 60, 13 * 60 + 30)}
+# Limits no true price of each market has crossed since its first year, set from public knowledge of
+# their history and wide on purpose: they tell one market from another, not a good price from a bad
+LEVELS = {
+    "EURUSD": (0.9, 1.7), "GBPUSD": (1.0, 2.2), "USDJPY": (70, 180), "AUDUSD": (0.5, 1.2),
+    "USDCAD": (0.85, 1.6), "USDCHF": (0.65, 1.45), "NZDUSD": (0.45, 0.95),
+    "XAUUSD": (1000, 7000), "XAGUSD": (10, 150), "SPXUSD": (1000, 9000), "NSXUSD": (1900, 35000),
+    "GRXEUR": (4900, 30000), "UKXGBP": (4700, 12000), "JPXJPY": (7500, 75000),
+    "WTIUSD": (5, 135), "BCOUSD": (15, 145), "FRXEUR": (2600, 10000), "ETXEUR": (1900, 7000),
+    "HKXHKD": (14000, 36000), "AUXAUD": (3700, 11000),
+}  # fmt: skip
+JUMP = 0.15  # a daily change to explain one by one; a change of market can be smaller
 # FRED daily series, with the local time each one is taken at
 OFFICIAL = {
     "EURUSD": ("DEXUSEU", NY, (12, 0)), "GBPUSD": ("DEXUSUK", NY, (12, 0)),
@@ -213,9 +237,14 @@ def build() -> None:
 
 
 def _scan(markets: list[str] | None = None) -> pl.LazyFrame:
-    """Unguarded: only scan() and the structural checks call it."""
+    """Everything but WITHHELD. Without a seal: only scan() and the structural checks call it."""
     root = ROOT / "klines" / "1m"
-    return pl.scan_parquet(sorted(p for m in markets or ["*"] for p in root.glob(f"{m}/*.parquet")))
+    lf = pl.scan_parquet(sorted(p for m in markets or ["*"] for p in root.glob(f"{m}/*.parquet")))
+    for market, (start, end) in WITHHELD.items():
+        if markets is None or market in markets:
+            held = pl.col("open_time").is_between(start, end, closed="left")
+            lf = lf.filter((pl.col("symbol") != market) | ~held)
+    return lf
 
 
 def scan(markets: list[str] | None = None, unseal_for: str | None = None) -> pl.LazyFrame:
@@ -282,13 +311,13 @@ def bars(m1: pl.LazyFrame) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
 # smallest tier (read on 2026-12-25). Minimum tickets of about 2 USD come on top for small sizes.
 COMMISSION_BP = dict.fromkeys(CURRENCIES, 0.2) | {
     "XAUUSD": 1.5, "XAGUSD": 3.0, "SPXUSD": 0.5, "NSXUSD": 1.0, "GRXEUR": 0.5, "UKXGBP": 0.5,
-    "JPXJPY": 1.0,
+    "JPXJPY": 1.0, "FRXEUR": 1.0, "HKXHKD": 1.0, "AUXAUD": 1.0,
 }  # fmt: skip
-# Quoted spread: the larger of the medians of October 2013 and October 2023 (`spreads`)
+# Quoted spread: the larger of the medians of October 2013 and October 2023, or LATE (`spreads`)
 SPREAD_BP = {
     "EURUSD": 1.25, "GBPUSD": 1.86, "USDJPY": 2.04, "AUDUSD": 2.11, "USDCAD": 2.90, "USDCHF": 3.32,
     "NZDUSD": 3.61, "XAUUSD": 3.87, "XAGUSD": 20.52, "SPXUSD": 1.47, "NSXUSD": 2.28,
-    "GRXEUR": 5.84, "UKXGBP": 1.95, "JPXJPY": 6.96,
+    "GRXEUR": 1.72, "UKXGBP": 1.95, "JPXJPY": 6.96, "FRXEUR": 1.68, "HKXHKD": 6.66, "AUXAUD": 6.08,
 }  # fmt: skip
 # Annual charge on either side for a position held overnight, over the benchmark rate, or over the
 # difference between the two in a currency pair. The benchmark itself is not modelled here: a long
@@ -315,6 +344,11 @@ def structure(bars: pl.DataFrame) -> pl.DataFrame:
     hours = b.filter(clock >= pl.time(*start), clock < pl.time(*end), day.dt.weekday() < 6)
     minute = pl.col("local").dt.hour().cast(pl.Int32) * 60 + pl.col("local").dt.minute()
     first, last = start[0] * 60 + start[1], end[0] * 60 + end[1]
+    if symbol in LUNCH:  # joins both halves of the session
+        lunch, back = LUNCH[symbol]
+        hours = hours.filter(~minute.is_between(lunch, back, closed="left"))
+        minute = minute - pl.when(minute >= back).then(back - lunch).otherwise(0)
+        last -= back - lunch
     sessions = (
         hours.group_by("year", day=day)
         .agg(
@@ -342,6 +376,24 @@ def structure(bars: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def identity(bars: pl.DataFrame) -> dict:
+    """Whether a series is the market it claims to be: days with a price outside its LEVELS, in all
+    the dates, and daily changes over JUMP, before RESEARCH_END only."""
+    symbol = bars["symbol"][0]
+    low, high = LEVELS[symbol]
+    days = (
+        bars.sort("time")
+        .group_by(day=pl.col("open_time").dt.date(), maintain_order=True)
+        .agg(pl.col("low").min(), pl.col("high").max(), pl.col("close").last())
+    )
+    outside = days.filter((pl.col("low") < low) | (pl.col("high") > high))
+    change = pl.col("close").log().diff().abs()
+    jumps = days.filter(pl.col("day") < RESEARCH_END.date()).filter(change > JUMP)
+    return {"market": symbol, "days": days.height, "outside": outside.height,
+            "first_outside": outside["day"].min(), "jumps": jumps.height,
+            "jump_days": ", ".join(map(str, jumps["day"][:5]))}  # fmt: skip
+
+
 def against_fred(bars: pl.DataFrame, fred: pl.DataFrame, zone: str, clock: tuple) -> dict:
     """Levels against an official daily series at its hour, in basis points."""
     local = pl.col("time").dt.convert_time_zone(zone)
@@ -362,9 +414,11 @@ def against_fred(bars: pl.DataFrame, fred: pl.DataFrame, zone: str, clock: tuple
 
 def quality() -> None:
     """Structure reads the sealed dates too (PROTOCOL §3); prices are compared before them only."""
-    tables, checks = [], []
+    tables, checks, names = [], [], []
     for market in FIRST:
-        tables.append(structure(_scan([market]).collect()))
+        whole = _scan([market]).collect()
+        tables.append(structure(whole))
+        names.append(identity(whole))
         if market in OFFICIAL:
             series, zone, clock = OFFICIAL[market]
             fred = parse_fred(get(FRED.format(series)))
@@ -375,6 +429,7 @@ def quality() -> None:
     write(ROOT / "quality.parquet", table)
     with pl.Config(tbl_rows=-1, tbl_cols=-1, tbl_width_chars=140):
         print(table)
+        print(pl.DataFrame(names, infer_schema_length=None))
         print(pl.DataFrame(checks))
 
 
@@ -392,7 +447,10 @@ def spread(ticks: pl.DataFrame) -> dict:
 
 
 def spreads() -> None:
-    """October 2013 and October 2023, both in research. The ticks are measured and not stored."""
+    """October 2013 and October 2023, or LATE. The ticks are measured and not stored.
+
+    October 2023 is inside the hold-out: only the size of its spread is read, never a price.
+    """
 
     def one(job: tuple[str, str]) -> dict:
         market, period = job
@@ -401,7 +459,8 @@ def spreads() -> None:
         return {"market": market, "period": period} | spread(ticks)
 
     with ThreadPoolExecutor(2) as pool:
-        table = pl.DataFrame(list(pool.map(one, [(m, f"{y}/10") for m in FIRST for y in YEARS])))
+        jobs = [(m, f"{y}/10") for m in FIRST for y in (YEARS[0], LATE.get(m, YEARS[1]))]
+        table = pl.DataFrame(list(pool.map(one, jobs)))
     write(ROOT / "spreads.parquet", table)
     with pl.Config(tbl_rows=-1):
         print(table)
@@ -415,8 +474,8 @@ FIXES = {
 FIX_PERIODS = [f"{y}/{m}" for y in range(2003, 2023) for m in (1, 4, 7, 10)]
 
 
-def spread_at(ticks: pl.DataFrame) -> pl.DataFrame:
-    """Quoted spread in the five minutes before and after each fixing hour, in basis points.
+def spread_at(ticks: pl.DataFrame, hours: dict[str, tuple] = FIXES) -> pl.DataFrame:
+    """Quoted spread in the five minutes before and after each of some hours, in basis points.
 
     One value a day and side, the median of the last quote of each minute; then the mean, the
     median and the 95th percentile across days. Some early files swap bid and ask, so only the size
@@ -431,7 +490,7 @@ def spread_at(ticks: pl.DataFrame) -> pl.DataFrame:
     swapped = (t["gap"] < 0).mean()
     t = t.group_by(pl.col("at").dt.truncate("1m"), maintain_order=True).last()
     out = []
-    for name, (zone, clock) in FIXES.items():
+    for name, (zone, clock) in hours.items():
         local = pl.col("at").dt.convert_time_zone(zone)
         past = local.dt.hour().cast(pl.Int32) * 60 + local.dt.minute() - clock[0] * 60 - clock[1]
         days = (
@@ -477,9 +536,53 @@ def fixes() -> None:
         )
 
 
+INDICES = ["SPXUSD", "NSXUSD", "GRXEUR", "UKXGBP", "JPXJPY", "FRXEUR", "ETXEUR", "HKXHKD", "AUXAUD"]
+# One month a year of research, fixed before any was read: each season three times, and none of the
+# months in which the futures expire
+CLOSE_PERIODS = [f"{y}/{(2, 5, 8, 11)[(y - 2011) % 4]}" for y in range(2011, 2023)]
+
+
+def closes() -> None:
+    """Spread of each index around the end of its session. The ticks are measured, not stored."""
+
+    def one(job: tuple[str, str]) -> pl.DataFrame:
+        market, period = job
+        zone, _, end = HOURS[market]
+        for attempt in range(3):
+            time.sleep(1 + 10 * attempt)
+            try:
+                raw = fetch(market, period, TICKS)
+                ticks = read_csv(raw, ",", ["stamp", "bid", "ask", "volume"])
+                break
+            except (OSError, ValueError, zipfile.BadZipFile) as e:
+                error = e
+        else:
+            print(f"failed {market} {period}: {error}", flush=True)
+            return pl.DataFrame()
+        table = spread_at(ticks, {"close": (zone, end)})
+        return table.with_columns(market=pl.lit(market), period=pl.lit(period))
+
+    def held(market: str, period: str) -> bool:
+        start, end = WITHHELD.get(market, (HOLDOUT_START, HOLDOUT_START))
+        return start <= datetime.strptime(period, "%Y/%m").replace(tzinfo=UTC) < end
+
+    jobs = [(m, p) for m in INDICES for p in CLOSE_PERIODS if not held(m, p)]
+    with ThreadPoolExecutor(2) as pool:
+        table = pl.concat([t for t in pool.map(one, jobs) if t.height])
+    write(ROOT / "closes.parquet", table)
+    with pl.Config(tbl_rows=-1, tbl_cols=-1, tbl_width_chars=160):
+        for side in ("before", "after"):
+            print(side)
+            print(
+                table.filter(pl.col("side") == side)
+                .with_columns(pl.col("median_bp").round(2), pl.col("period").str.slice(0, 4))
+                .pivot("period", index="market", values="median_bp")
+            )
+
+
 def main() -> None:
     commands = {"download": download, "build": build, "quality": quality, "spreads": spreads,
-                "fixes": fixes}  # fmt: skip
+                "fixes": fixes, "closes": closes}  # fmt: skip
     if len(sys.argv) == 2 and sys.argv[1] in commands:
         commands[sys.argv[1]]()
     else:

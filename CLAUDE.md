@@ -33,9 +33,10 @@ uv run python -m src.indices download                 # equity indices, a dated 
 uv run python -m src.indices quality                  # index checks; prints no mean return
 uv run python -m src.markets download                 # currencies, indices, metals: 1m bid bars
 uv run python -m src.markets build                    # the same in UTC, indexed by close
-uv run python -m src.markets quality                  # structure and agreement with FRED, no returns
+uv run python -m src.markets quality                  # structure, identity, agreement with FRED, no returns, 1 min
 uv run python -m src.markets spreads                  # quoted spreads in two sampled months
 uv run python -m src.markets fixes                    # spreads at the currency fixing hours, 3 min
+uv run python -m src.markets closes                   # spreads of the indices at their close, 5 min
 uv run python -m src.flows download                   # VIX futures and 10-year yield, a dated copy
 uv run python -m src.flows quality                    # structure of those files, no returns
 uv run python -m src.bonds download                   # 10-year yields of six countries, a dated copy, 3 min
