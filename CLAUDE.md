@@ -57,6 +57,8 @@ uv run python -m src.price_action                     # price-action signals: co
 uv run python -m src.setups random H14                # H14-H16 validation on random books, logged, first
 uv run python -m src.setups H14                       # H14-H16 tests, logged
 uv run python -m src.levels                           # support and resistance touches and controls, no returns
+uv run python -m src.level_map random                 # H17 validation on random levels, logged, first
+uv run python -m src.level_map H17                    # H17, the map of reactions at levels, logged
 uv run python -m src.paper update                     # paper trading: today's observations
 uv run python -m src.paper status                     # the paper accounts, gaps and drawdown
 uv run python -m src.paper reference                  # the control's drawdown limits, logged
@@ -101,6 +103,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/price_action.py` | Three multi-timeframe setups: detectors on 1d/4h/1h/15m, and the exits of each |
 | `src/setups.py` | H14-H16: random baseline, random books, and the runs that test the price-action setups |
 | `src/levels.py` | Nine kinds of support and resistance level, their touches on 1h bars, and matched control levels |
+| `src/level_map.py` | H17: reaction at each type of level against its controls, and its validation on random levels |
 | `src/paper.py` | Paper trading of the random control book, and of H8 under observation, on live public prices |
 | `src/compare.py` | PAPER §3: the control's log against the backtest, evaluated once |
 | `src/stats.py` | Calendar-block bootstrap, FDR, Sharpe/Sortino/Calmar, PSR and DSR |

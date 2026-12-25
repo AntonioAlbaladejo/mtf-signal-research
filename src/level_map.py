@@ -1,0 +1,341 @@
+"""H17: does price react at each type of level differently from its control levels?
+
+    uv run python -m src.level_map random    # validation on random levels, logged
+    uv run python -m src.level_map H17       # the map, logged
+
+The reaction is the return from the open after the bar of the touch, in ATR(1h), signed so that a
+bounce is positive and a break negative, minus the mean of the touch's controls. `random` never
+reads what follows a real level: it puts one of the controls of each touch in its place.
+
+Leaving out the controls within a day of a touch removes its own price run from them and not from
+others, so random levels show a small negative reaction. Its mean in `random` is subtracted.
+"""
+
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from datetime import UTC, datetime
+from multiprocessing import get_context
+
+import numpy as np
+import polars as pl
+
+from src import costs, levels, markets, registry
+from src.events import OUT, same_sign
+from src.levels import DAY, TYPES
+from src.stats import block_bootstrap, bootstrap_test, fdr
+from src.universe import UNIVERSE
+
+HORIZONS = (4, 24)  # 1h bars
+# Later bars of the new markets are left for the strategies that come out of the map
+MAP_END = datetime(2015, 1, 1, tzinfo=UTC)
+# The cells that would see an effect of twice their round-trip cost at least 80 % of the time
+KEPT = {
+    ("crypto", 4): ["day", "round", "swing", "range20", "channel"],
+    ("currencies", 4): TYPES,
+    ("currencies", 24): ["day", "week", "round", "swing", "range20", "channel"],
+}
+CELLS = [(group, kind, h) for (group, h), kinds in KEPT.items() for kind in kinds]
+Q = 0.05  # false discovery rate over all the cells
+REPS, DRAWN = 10_000, 200  # bootstrap resamples; random maps
+SEED = 170  # of the registered validation
+# At most this share of the random maps may give a false positive at 5 %: pooled, and in any cell
+MAX_REJECTED, MAX_CELL = 0.06, 0.12
+NEAR = 0.25  # greatest gap in the previous 20-day move for a touch and its controls to be balanced
+MIN_TOUCHES = 20  # for an asset to count in the rule on assets
+SHARE = 2 / 3
+EFFECTS = (0.0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.6, 0.8)  # planted, in ATR(1h)
+
+
+def sample(symbol: str) -> str:
+    return "currencies" if symbol in markets.CURRENCIES else "crypto"
+
+
+def crypto_costs() -> dict[str, float]:
+    """Two taker fees and two median slippages per symbol, as a fraction. A market order in the
+    minute after a touch may pay more than the median, so this is a lower bound."""
+    mapping = pl.read_parquet(costs.MAPPING)
+    known = dict(mapping.select("symbol", "median_impact_bps").iter_rows())
+    other = mapping["median_impact_bps"].quantile(0.75, interpolation="linear")
+    symbols = pl.read_parquet(UNIVERSE)["symbol"].unique()
+    return {s: 2 * (costs.TAKER + known.get(s, other) / 1e4) for s in symbols}
+
+
+def forward(x: dict, opens: np.ndarray, h: int) -> np.ndarray:
+    """Return from the open after each bar to the open h bars later, over the ATR(1h) known before
+    the bar. Null when either open is not a trade, or lies beyond the data."""
+    n = len(opens)
+    out = np.full(n, np.nan)
+    unit = x["atr"][: n - h - 2] / x["close"][: n - h - 2]
+    out[1 : n - h - 1] = (opens[h + 2 :] / opens[2 : n - h] - 1) / unit
+    return out
+
+
+def first_exit(x: dict, t: int, level: float, side: int) -> float:
+    """1 if the first hourly close at least 1 ATR(1h) away from the level is on the side price came
+    from, 0 if it is beyond the level, nan if there is none from the touch to DAY bars later."""
+    away = side * (x["close"][t : t + DAY + 1] - level) / x["atr"][t - 1]
+    out = np.flatnonzero(np.abs(away) >= 1)
+    return float(away[out[0]] > 0) if out.size else np.nan
+
+
+def prepare(symbol: str) -> tuple:
+    h1, h4, d1 = levels.load(symbol)
+    if symbol in markets.RESEARCH:
+        h1, h4, d1 = (b.filter(pl.col("time") < MAP_END) for b in (h1, h4, d1))
+    h1 = h1.sort("time")
+    x, d = levels.arrays(h1, h4, d1)
+    found, real = levels.detect(x, d)
+    traded = h1["tradable"].to_numpy() if "tradable" in h1.columns else np.full(len(h1), True)
+    opens = np.where(traded, h1["open"].cast(pl.Float64).to_numpy(), np.nan)
+    months = h1["time"].dt.truncate("1mo").dt.date()
+    return x, found, real, [forward(x, opens, h) for h in HORIZONS], months
+
+
+def wanted(symbol: str, found: pl.DataFrame) -> pl.DataFrame:
+    """Only the types measured in this sample. Bases are always kept: they are also described."""
+    types = {t for s, t, _ in CELLS if s == sample(symbol)} | {"base"}
+    return found.filter(pl.col("type").is_in(sorted(types)))
+
+
+def random_map(symbol: str, seed: int) -> pl.DataFrame:
+    """DRAWN maps of random levels: rows (sample, symbol, type, month, map, d4, d24).
+
+    Each touch becomes one of its own controls, and the remaining ones act as its controls. Every
+    control is equally likely: taking the closest to some date would favour the first or the last of
+    a run of them, and what follows those is not what follows the average one. All the touches of a
+    calendar month, of every symbol, move by the same share of their controls, sorted by date, so
+    that they stay clustered in time and across assets.
+    """
+    x, found, real, returns, months = prepare(symbol)
+    found = wanted(symbol, found)
+    # one row for each month since 2000, shared by every symbol
+    shift = np.random.default_rng(seed).random((12 * 40, DRAWN))
+    index = ((months.dt.year() - 2000) * 12 + months.dt.month() - 1).to_numpy()
+    rows = []
+    for r, bars, _ in levels.pools(x, found, real):
+        if len(bars) < 2:
+            continue
+        t, picks, seen = r["bar"], [], {}
+        rank = np.searchsorted(bars, t) / len(bars)
+        for p in ((rank + shift[index[t]]) % 1 * len(bars)).astype(int):
+            if p not in seen:
+                rest = bars[np.abs(bars - bars[p]) >= DAY]
+                near = rest[levels.closest(x, rest, bars[p])]
+                seen[p] = [r["side"] * mean_gap(y, bars[p], near) for y in returns]
+            picks.append((bars[p], *seen[p]))
+        rows.append((r["type"], *map(list, zip(*picks, strict=True))))
+    names = ["type", "bar", *(f"d{h}" for h in HORIZONS)]
+    kinds = [pl.String, pl.List(pl.Int64), *[pl.List(pl.Float64)] * len(HORIZONS)]
+    out = pl.DataFrame(rows, schema=dict(zip(names, kinds, strict=True)), orient="row")
+    out = out.with_columns(map=pl.lit(list(range(DRAWN)))).explode(pl.exclude("type"))
+    cost = CRYPTO_COST.get(symbol) or markets.round_trip(symbol)
+    bar = out["bar"].to_numpy()
+    return out.select(
+        pl.lit(sample(symbol)).alias("sample"), pl.lit(symbol).alias("symbol"), "type",
+        pl.Series("month", months)[bar].alias("month"), pl.col("map").cast(pl.Int32),
+        *(pl.col(f"d{h}").cast(pl.Float32) for h in HORIZONS),
+        cost=pl.Series(cost * x["close"][bar - 1] / x["atr"][bar - 1], dtype=pl.Float32),
+    )  # fmt: skip
+
+
+def mean_gap(y: np.ndarray, t: int, near: np.ndarray) -> float:
+    """The return at bar t minus the mean of those at `near`, ignoring the undefined ones."""
+    base = y[near][~np.isnan(y[near])]
+    return y[t] - base.mean() if base.size else np.nan
+
+
+def real_map(symbol: str) -> pl.DataFrame:
+    """One row per touch with a control: the reaction at each horizon (`d`), its raw return (`r`),
+    the bounce within a day and that of its controls, and the cost, all but the bounces in ATR.
+    `gap` is what is left of the difference in the previous 20-day move, signed by the side."""
+    x, found, real, returns, months = prepare(symbol)
+    found = wanted(symbol, found)
+    cost = CRYPTO_COST.get(symbol) or markets.round_trip(symbol)
+    rows = []
+    for r, bars, values in levels.pools(x, found, real):
+        if not len(bars):
+            continue
+        t, side = r["bar"], r["side"]
+        keep = levels.closest(x, bars, t)
+        near = bars[keep]
+        exits = [first_exit(x, b, v, side) for b, v in zip(near, values[keep], strict=True)]
+        exits = [e for e in exits if e == e]
+        by_horizon = list(zip(HORIZONS, returns, strict=True))
+        rows.append({
+            "sample": sample(symbol), "symbol": symbol, "month": months[t],
+            **{c: r[c] for c in ("type", "kind", "side", "touch", "retrace", "pace")},
+            "gap": side * (x["move"][t] - x["move"][near].mean()),
+            **{f"d{h}": side * mean_gap(y, t, near) for h, y in by_horizon},
+            **{f"r{h}": side * y[t] for h, y in by_horizon},
+            "bounce": first_exit(x, t, r["level"], side),
+            "bounce_control": float(np.mean(exits)) if exits else np.nan,
+            "cost": cost * x["close"][t - 1] / x["atr"][t - 1],
+        })  # fmt: skip
+    return pl.DataFrame(rows, infer_schema_length=None)
+
+
+CRYPTO_COST = crypto_costs() if costs.MAPPING.exists() else {}
+
+
+def everywhere(work, *args) -> pl.DataFrame:
+    names = {c[0] for c in CELLS}
+    symbols = [s for s in [*sorted(CRYPTO_COST), *markets.CURRENCIES] if sample(s) in names]
+    with ProcessPoolExecutor(4, mp_context=get_context("spawn")) as pool:
+        parts = pool.map(work, symbols, *([a] * len(symbols) for a in args))
+        return pl.concat([p for p in parts if p.height], how="vertical_relaxed")
+
+
+def cell(rows: pl.DataFrame, name: tuple) -> pl.DataFrame:
+    """The touches of one cell, with `diff`; undefined reactions drop out."""
+    group, kind, h = name
+    d = rows.filter(pl.col("sample") == group, pl.col("type") == kind)
+    return d.with_columns(diff=pl.col(f"d{h}").cast(pl.Float64)).filter(pl.col("diff").is_finite())
+
+
+def signs(d: pl.DataFrame, effect: float) -> dict:
+    """Share of complete years, and of assets with enough touches, with the sign of the effect."""
+    months = d.select(pl.col("month").unique()).group_by(pl.col("month").dt.year()).len()
+    enough = d.group_by("symbol").len().filter(pl.col("len") >= MIN_TOUCHES)["symbol"]
+    return same_sign(d.filter(pl.col("symbol").is_in(enough.implode())), effect,
+                     months.filter(pl.col("len") == 12)["month"])  # fmt: skip
+
+
+def holds(share: dict) -> bool:
+    return all(v is not None and v >= SHARE - 1e-9 for v in share.values())
+
+
+def check(name: tuple, d: pl.DataFrame) -> tuple[dict, np.ndarray]:
+    """One cell over the random maps, and its p-value in each.
+
+    The first half of the maps gives the bias that the second half is corrected by, and the other
+    way round. `p<effect>` plants a constant effect in this cell and nothing in the rest: the share
+    of maps in which it is a discovery even at the strictest threshold of the correction, q over the
+    number of cells. `a<effect>` also asks for the sign to hold by year and by asset. `sd` is the
+    spread of the mean across maps and `se` the bootstrap's own.
+    """
+    d = d.sort("map", "symbol", "month")
+    half = d.group_by(second=pl.col("map") >= DRAWN // 2).agg(pl.col("diff").mean())
+    bias = dict(half.iter_rows())
+    maps, hits, full = [], [], []
+    for (k,), g in d.group_by("map", maintain_order=True):
+        g = g.with_columns(pl.col("diff") - bias[k < DRAWN // 2])
+        est = g["diff"].mean()
+        boot = np.abs(block_bootstrap(g["diff"], g["month"], REPS, seed=k) - est)
+        p = [((boot >= abs(est + e)).sum() + 1) / (REPS + 1) for e in EFFECTS]
+        maps.append((est, np.sqrt((boot**2).mean()), p[0]))
+        hits.append([v <= Q / len(CELLS) for v in p])
+        full.append([
+            hit and holds(signs(g.with_columns(pl.col("diff") + e), est + e))
+            for hit, e in zip(hits[-1], EFFECTS, strict=True)
+        ])  # fmt: skip
+    est, se, p = np.array(maps).T
+    row = {
+        "sample": name[0], "type": name[1], "h": name[2], "n": d.height // DRAWN,
+        "months": d["month"].n_unique(), "bias": d["diff"].mean(), "sd": est.std(),
+        "se": se.mean(), "reject": (p < 0.05).mean(), "cost": d["cost"].mean(),
+        **{f"p{e}": v for e, v in zip(EFFECTS, np.mean(hits, axis=0), strict=True)},
+        **{f"a{e}": v for e, v in zip(EFFECTS, np.mean(full, axis=0), strict=True)},
+    }  # fmt: skip
+    return row, p
+
+
+def validate(seed: int) -> dict:
+    rows = everywhere(random_map, seed)
+    keep = ["symbol", "month", "map", "cost", "diff"]
+    with ProcessPoolExecutor(4, mp_context=get_context("spawn")) as pool:
+        parts = list(pool.map(check, CELLS, (cell(rows, c).select(keep) for c in CELLS)))
+    ps = np.array([p for _, p in parts])
+    cells = [row for row, _ in parts]
+    rejected = float((ps < 0.05).mean())
+    found = float(np.mean([any(fdr(list(column), Q)) for column in ps.T]))
+    worst = float(max(c["reject"] for c in cells))
+    passed = rejected <= MAX_REJECTED and found <= MAX_REJECTED and worst <= MAX_CELL
+    return {"rejected": rejected, "worst_cell": worst, "maps_with_a_discovery": found,
+            "passed": passed, "cells": cells}  # fmt: skip
+
+
+def evaluate(rows: pl.DataFrame, bias: dict) -> list[dict]:
+    """The three answers of each cell (PROTOCOL §10), and what is reported next to them."""
+    out = []
+    for name in CELLS:
+        d = cell(rows, name).with_columns(pl.col("diff") - bias[name])
+        raw, h = pl.col(f"r{name[2]}"), name[2]
+        test = bootstrap_test(d["diff"], d["month"], "two-sided", REPS)
+        effect, cost = test["effect"], d["cost"].mean()
+        side = 1 if effect > 0 else -1
+        near = d.filter(pl.col("gap").abs() <= NEAR)["diff"].mean()
+        share = signs(d, effect)
+        settled = d.filter(pl.col("bounce").is_finite(), pl.col("bounce_control").is_finite())
+        out.append({
+            "sample": name[0], "type": name[1], "h": h, **test, **share, "balanced": near,
+            "raw": d.select(raw.mean()).item(), "cost": cost,
+            "stable": holds(share) and near is not None and side * near >= abs(effect) / 2,
+            "pays": abs(effect) > cost and side * d.select(raw.mean()).item() > cost,
+            "bounces": settled["bounce"].mean(),
+            "bounces_control": settled["bounce_control"].mean(),
+            "support": d.filter(pl.col("side") == 1)["diff"].mean(),
+            "resistance": d.filter(pl.col("side") == -1)["diff"].mean(),
+            "first_touch": d.filter(pl.col("touch") == 1)["diff"].mean(),
+            "by_year": dict(d.group_by(pl.col("month").dt.year()).agg(pl.col("diff").mean())
+                            .sort("month").iter_rows()),
+            "by_asset": dict(d.group_by("symbol").agg(pl.col("diff").mean())
+                             .sort("symbol").iter_rows()),
+        })  # fmt: skip
+    for row, found in zip(out, fdr([r["p"] for r in out], Q), strict=True):
+        row["differs"] = found
+        row["all_three"] = found and row["stable"] and row["pays"]
+    return out
+
+
+def bases(rows: pl.DataFrame) -> list[dict]:
+    """Touches of a base, narrowed step by step to its first retest: a description, no p-value."""
+    steps = {
+        "all": pl.lit(True),
+        "first touch": pl.col("touch") == 1,
+        "and back at the broken edge": pl.col("kind") == pl.col("side"),
+        "and a retracement of 1/3 to 2/3": pl.col("retrace").is_between(1 / 3, 2 / 3),
+        "and slower than the impulse": pl.col("pace") < 1,
+    }
+    out = []
+    for group in ("crypto", "currencies"):
+        for h in HORIZONS:
+            d = cell(rows, (group, "base", h))
+            for step, keep in steps.items():
+                d = d.filter(keep)
+                if d.height:
+                    t = bootstrap_test(d["diff"], d["month"], "two-sided")
+                    t = {k: t[k] for k in ("n", "effect", "ci_low", "ci_high")}
+                    out.append({"sample": group, "h": h, "step": step} | t)
+    return out
+
+
+def config() -> dict:
+    return {"cells": CELLS, "horizons": HORIZONS, "map_end": MAP_END, "reps": REPS, "q": Q,
+            "min_touches": MIN_TOUCHES, "share": SHARE, "near": NEAR}  # fmt: skip
+
+
+def main() -> None:
+    if sys.argv[1] == "random":
+        seed = int(sys.argv[2]) if len(sys.argv) > 2 else SEED
+        results = validate(seed)
+        if seed == SEED:  # other seeds are rehearsals
+            registry.log("validation", "H17.random_levels",
+                         config() | {"maps": DRAWN, "seed": seed}, results)  # fmt: skip
+        pl.DataFrame(results.pop("cells")).write_parquet(OUT / "level_map_random.parquet")
+        print(results)
+        return
+    last = [r for r in registry.records() if r["hypothesis"] == "H17.random_levels"][-1]["results"]
+    if not last["passed"]:
+        raise SystemExit("the validation on random levels did not pass")
+    bias = {(c["sample"], c["type"], c["h"]): c["bias"] for c in last["cells"]}
+    rows = everywhere(real_map)
+    rows.write_parquet(OUT / "level_map.parquet")
+    results = {"cells": evaluate(rows, bias), "bases": bases(rows)}
+    registry.log("map", "H17", config(), results)
+    with pl.Config(tbl_rows=-1, tbl_cols=-1, tbl_width_chars=250):
+        print(pl.DataFrame(results["cells"]).drop("by_year", "by_asset"))
+        print(pl.DataFrame(results["bases"]))
+
+
+if __name__ == "__main__":
+    main()

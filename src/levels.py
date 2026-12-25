@@ -344,13 +344,12 @@ def pool(x: dict, levels: np.ndarray, touch: dict, near: np.ndarray) -> tuple:
     return near[~real], value[~real]
 
 
-def controls(x: dict, found: pl.DataFrame, levels: dict) -> pl.DataFrame:
-    """Up to DRAWS control touches for each touch: (event, bar, value), and `pool`, how many fit.
+def pools(x: dict, found: pl.DataFrame, levels: dict):
+    """(touch, bars, values) of every control that fits each touch, in the order of `found`.
 
     They come from the same symbol, trend and volatility cell and time of day, within YEAR days
-    before or after, and those whose previous 20-day move is closest to the touch's are kept. As in
-    any matched baseline, a control may be later than its touch; each is defined with nothing later
-    than its own bar.
+    before or after. As in any matched baseline, a control may be later than its touch; each is
+    defined with nothing later than its own bar.
     """
     ready, dates = x["usable"] & ~np.isnan(x["move"]), x["day"]
     groups = {}
@@ -359,13 +358,23 @@ def controls(x: dict, found: pl.DataFrame, levels: dict) -> pl.DataFrame:
         for hour in range(24):
             apart = np.abs(x["hour"] - hour)
             groups[cell, hour] = np.flatnonzero(same & (np.minimum(apart, 24 - apart) <= CLOCK))
-    out = []
-    for event, r in enumerate(found.iter_rows(named=True)):
+    for r in found.iter_rows(named=True):
         t = r["bar"]
         near = groups[r["cell"], x["hour"][t]]
         a, b = np.searchsorted(dates[near], (dates[t] - YEAR, dates[t] + YEAR + 1))
-        bars, values = pool(x, levels[r["type"]], r, near[a:b])
-        for i in np.argsort(np.abs(x["move"][bars] - x["move"][t]), kind="stable")[:DRAWS]:
+        yield r, *pool(x, levels[r["type"]], r, near[a:b])
+
+
+def closest(x: dict, bars: np.ndarray, t: int) -> np.ndarray:
+    """Positions in `bars` of the DRAWS whose previous 20-day move is closest to that of bar t."""
+    return np.argsort(np.abs(x["move"][bars] - x["move"][t]), kind="stable")[:DRAWS]
+
+
+def controls(x: dict, found: pl.DataFrame, levels: dict) -> pl.DataFrame:
+    """Up to DRAWS control touches for each touch: (event, bar, value), and `pool`, how many fit."""
+    out = []
+    for event, (r, bars, values) in enumerate(pools(x, found, levels)):
+        for i in closest(x, bars, r["bar"]):
             out.append((event, int(bars[i]), float(values[i]), len(bars)))
     schema = {"event": pl.Int64, "bar": pl.Int64, "level": pl.Float64, "pool": pl.Int64}
     return pl.DataFrame(out, schema=schema, orient="row")
