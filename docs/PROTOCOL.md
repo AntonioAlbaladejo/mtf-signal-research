@@ -28,7 +28,9 @@ one trial count across markets and for stopping early. No earlier verdict change
 2026-12-25, before any two-venue position was registered:** §6 and §7 add the rules for holding the
 same coin on two venues in opposite directions. Nothing changes for other strategies. **Amended
 2026-12-25, before any strategy on stock perpetuals was registered and before its power was
-computed:** §11 adds the rules for perpetuals on US stocks held while the stock market is closed.
+computed:** §11 adds the rules for perpetuals on US stocks held while the stock market is closed. **Amended
+2026-12-25, before any strategy on weekend gaps was registered and before its power was computed with
+these rules:** §12 adds the rules for currency positions held once a week after the reopening.
 
 ---
 
@@ -252,3 +254,31 @@ where they differ, for this market only. The data and the costs are in [DATA.md]
   simulated returns are therefore scaled until their squares, weighted as the book, match the real ones, after
   subtracting what the assumed return itself adds. Squares do not tell a return from a continuation.
   This point was added on the same day, after the first power figures, which it lowers.
+
+## 12. Weekend gaps in currencies
+
+A strategy that trades once a week, for eight hours, in the seven currencies of [DATA.md](DATA.md) §8. These rules
+replace §5, §6 and §7 where they differ, for this strategy only. The data and the costs are in DATA §14.
+
+- **The unit is one weekend.** The book has one return for each weekend with some position, and the Sharpe ratio and its
+  deflation use one observation for each. The bootstrap resamples them by whole months.
+- **Rule, fixed before any gain is read.** The gap goes from the last price before 17:00 on Friday to the first from
+  18:05 on Sunday, in New York. If it is over 20 bp, the position is against it, in proportion to its size, in full from 60 bp
+  on. It opens at the first price from 19:00 and closes at the first from 3:00 on Monday. Each currency has a seventh of the capital.
+- **The signal and the entry never share a price.** A weekend without prices in the last hour of Friday or in the 25 minutes
+  after 18:05 is skipped. An order without a price until 20:00 is cancelled. An exit is never dropped: it waits for a price.
+- **The gap is measured between mid prices.** The data are bid prices, and the bid also moves when the spread changes. The
+  average change between Friday at 17:00 and Sunday at 18:05 is removed for each currency.
+- **Costs:** 1.5 times the sum of two commissions and one spread, measured on Sunday from 19:00 by currency and period, on the
+  weekends with a large gap if it is wider on them. A position held at 17:00 pays a night of financing. Results are also given with twice those costs.
+- **Null:** a mean of zero after costs. Positions go either way against the dollar and last eight hours, so there is no
+  market direction or holding premium to match.
+- **Every criterion must be met:** a Deflated Sharpe Ratio above 0.95 with the number of trials of every market; a one-sided
+  p below 0.05 in the bootstrap; at least 2/3 of the complete years positive; a positive mean from 2013 on, without each
+  currency in turn, and without the three best weekends.
+- **Maximum drawdown:** as in §11, at most the standard deviation of one weekend's return times the square root of their number.
+- **Hold-out:** that of DATA §8, from August 2023 to May 2026, opened once and only if every criterion is met.
+- **Power decides registration.** With a third of the gap returned after the entry, a test with every criterion has to pass at least half
+  of the time at the costs above. The figures for 28 % and 20 %, and for a smaller return since 2013, are published with it.
+- **Simulated noise is the real one with its sign lost.** What followed each gap is kept next to it, with one random sign for all
+  the currencies of a weekend. The size of the noise after large gaps is therefore the real one, unlike when weekends are paired at random (§11).
