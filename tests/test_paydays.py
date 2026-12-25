@@ -24,9 +24,8 @@ def test_payment_days_move_to_the_business_day_before():
     march = kinds(date(2014, 3, 1), date(2014, 3, 31))
     assert of(march, "pay") == [5, 10, 14, 20, 25, 28]
     assert of(march, "month_end") == [31]
-    # 5 May 2010 closed a row of three holidays after a weekend and moved to the 30th of April,
-    # or rather to the Monday-free days before it: the 1st and the 2nd were Saturday and Sunday
-    assert of(kinds(date(2010, 4, 26), date(2010, 5, 9)), "pay") == [30, 7][:1]
+    # 5 May 2010 ended a weekend and three holidays: it moves to 30 April, itself a payment day
+    assert of(kinds(date(2010, 4, 26), date(2010, 5, 9)), "pay") == [30]
 
 
 def test_february_pays_on_its_last_day_and_has_no_separate_month_end():

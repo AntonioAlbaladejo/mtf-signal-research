@@ -27,7 +27,7 @@ from src.markets import TOKYO
 from src.registry import unseal
 
 ROOT = DATA / "paydays"
-FROZEN = ("2026-12-25", None)
+FROZEN = ("2026-12-25", "acd048f2c828cbac2f76ba7cdf5e5b42c2bb71004d5e23c6379883e770779b2e")
 SOURCES = {"holidays": "https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv"}
 
 NOMINAL = (5, 10, 15, 20, 25, 30)
