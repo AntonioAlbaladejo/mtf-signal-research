@@ -379,3 +379,104 @@ is the median quote per minute in the ticks of the source, the larger of October
   pay one more point in the currency and metal tariffs. The benchmark is not modelled yet: a strategy that
   holds for days must add it before its test.
 - Two sampled months are not a history of spreads, and a quote is not a fill.
+
+## 9. Liquidity and positioning in crypto
+
+Order-book depth, open interest and long/short ratios of the top 10 (FOUNDATIONS D-16). `src.liquidity` downloads,
+checks and serves them. Measured on 25 December 2026, on research dates only: no file from the
+hold-out onwards is ever requested.
+
+| | `metrics` | `bookDepth` |
+|---|---|---|
+| Content | Open interest, three long/short ratios, taker buy/sell ratio | USDT resting within 1, 2, 3, 4 and 5 % of price, each side; 0.2 % only from 15 January 2026 |
+| Every | 5 minutes | 30 seconds |
+| Since | 2021-12-01; Bitcoin, 2020-09-01 | 2023-01-01 |
+| Downloaded | Months in the top 10, plus the month before each entry | The same |
+| Symbols, symbol-months | 89, 698 | 75, 506 |
+
+**Integrity.** The files are daily and small, so each one is checked against the MD5 that the server sends with it
+instead of a second request for its SHA-256. On 224 files the two sources of truth never disagreed.
+
+### What each timestamp means
+
+Checked against the 1-minute klines (`data/quality/metrics_clocks.csv`):
+
+- **Open interest** is the value at the stamp: the mark price it implies is the close of that minute, with a median
+  gap of 1.7 bps across symbols.
+- **The taker ratio covers the 5 minutes before the stamp,** not the ones after it: the median gap with the ratio
+  computed from the klines is 0.005 %.
+- **Publication time is not recorded.** `time` is the stamp plus 5 minutes, so a row is never used before one full
+  interval has passed. Live delays have not been measured.
+- **A depth snapshot shows the book 0 to 10 seconds before its stamp,** judging by the lag at which its implied
+  price fits the klines best. `time` is the stamp.
+
+`attach()` gives each bar the last row known at its close. Rows older than 10 minutes (metrics) or 2 minutes
+(depth) count as missing, so an outage is never filled with an old value.
+
+### Broken books
+
+The archive's copy of the book sometimes stops updating, on one side or both, and repeats the same volume while
+the market moves on. The longest spells:
+
+| Dates (UTC) | What happened |
+|---|---|
+| 16 April to 19 May 2025 | Every coin downloaded for those days, both sides, the whole spell |
+| 10 to 15 October 2025 | Ten of twelve coins, usually one side. In Bitcoin and XRP the bid freezes and the book shows 99 % of the volume within 1 % on the ask |
+| 31 October to 30 November 2025 | Ether alone, the bid |
+
+The second falls on the largest liquidation cascade of the sample, so an unfiltered study would find an imbalance
+signal there that never existed.
+
+`load()` drops two kinds of snapshot, using only earlier snapshots and closed minutes:
+
+- **Wrong price:** the price implied by the snapshot is more than 1 % from the last closed minute (3.1 % of
+  43 million snapshots).
+- **Frozen side:** the volume within 1 % on a side has not changed in 10 snapshots. The price rule alone misses 50,513 of
+  these, mostly from 16 to 22 April 2025, when the market kept returning to where the book had frozen.
+
+The filter has limits. It also drops true snapshots taken while price jumps more than 1 % within the minute, it lets through
+the first 5 minutes of a freeze, and it cannot see a book that moves but is wrong by less than 1 %.
+
+### Coverage
+
+Share of 15-minute bars with a usable value, over the downloaded months:
+
+| Year | Open interest | Ratio of all accounts | Ratios of top accounts | Taker ratio | Depth, 1 to 5 % |
+|---|---|---|---|---|---|
+| 2020 | 99.9 % | 99.9 % | 99.9 % | 99.9 % | none |
+| 2021 | 99.9 % | 98.1 % | 98.1 % | 98.1 % | none |
+| 2022 | 100.0 % | 100.0 % | 18.0 % | 69.3 % | none |
+| 2023 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 96.9 % |
+| 2024 | 99.8 % | 99.9 % | 99.9 % | 99.9 % | 99.6 % |
+| 2025 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 89.1 % |
+| 2026 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 98.5 % |
+
+- **Ratios of top accounts** are mostly missing in 2022: nothing or almost nothing from February to May and from July to
+  November, and between half and 80 % in January, June and December. The taker ratio fails from January to May, but the
+  klines give the same figure.
+- **Depth** is below 97 % in January to March 2023 (85 to 96 %), June 2024 (97 %), April and May 2025 (51 and 40 %) and October
+  and November 2025 (84 and 90 %). Any result on 2025 rests on what is left.
+- Failed readings of open interest are archived as zeros, which would look like a total liquidation. `load()` serves them
+  as missing.
+
+### What this data cannot answer
+
+- **Walls at a price.** The depth is cumulative over wide bands.
+- **Where positions would be liquidated.** Commercial liquidation heatmaps are the output of a model, not
+  observations.
+- **Trade sizes.** They need `aggTrades`, about 223 GB compressed for the universe since September 2020 (estimated from
+  48 sampled symbol-months). Volume delta does not: the 1-minute klines already carry the taker buy volume.
+- **Liquidations of USDT contracts.** Binance publishes none. It does for coin-margined contracts, from 2023-06-25
+  to 2024-10-14 (`futures/cm/daily/liquidationSnapshot`).
+  They serve to check what a fall in open interest means, in Bitcoin and Ether. The hours in which price falls at
+  least two standard deviations and open interest at least 1 % are about 1 % of all hours, and hold 10 % (Bitcoin) and 26 %
+  (Ether) of the volume liquidated. With the same fall in price but not in open interest, 9 and 13 %, over 1.4 to 1.5 % of the hours.
+  It is a proxy: other contracts, two coins and sixteen months.
+
+### Other free sources, not used
+
+| Source | What it offers | Why not |
+|---|---|---|
+| Bybit daily files | The full book of its perpetuals every 100 ms, 500 levels (200 since August 2025), at least since January 2023 | 90 to 290 MB a day for Bitcoin alone, and another venue. The only free route found to walls at a price |
+| Tardis | Books and liquidations of Binance USDT contracts | Without a key, only the first day of each month |
+| Binance `bookTicker` | Best bid and ask | Starts in 2023-05 and is no longer updated |
