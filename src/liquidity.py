@@ -150,10 +150,13 @@ def sound(depth: pl.DataFrame, minutes: pl.DataFrame) -> pl.DataFrame:
 
 
 def load(kind: str, symbol: str) -> pl.DataFrame:
-    """The research rows of one symbol, sorted by `time`; depth without its broken snapshots."""
+    """The research rows of one symbol, sorted by `time`, without the archive's known defects."""
     rows = scan(kind, [symbol]).sort("time").collect()
     if kind == "metrics":
-        return rows
+        # Failed readings are archived as zeros, which would look like a total liquidation.
+        return rows.with_columns(
+            pl.when(pl.col(c) > 0).then(pl.col(c)).alias(c) for c in COLUMNS[kind]
+        )
     minutes = scan("klines/1m", [symbol]).select("symbol", "time", "close").collect()
     return sound(rows, minutes)
 
@@ -187,9 +190,13 @@ def clocks(symbol: str) -> dict:
     `time` is the archive's stamp plus 5 minutes. The mark price implied by the open interest should
     be the close at the stamp, and the taker ratio the one of the 5 minutes before it.
     """
-    rows = scan("metrics", [symbol]).with_columns(
-        stamp=pl.col("time").dt.offset_by("-5m"),
-        mark=pl.col("open_interest_value") / pl.col("open_interest"),
+    rows = (
+        load("metrics", symbol)
+        .lazy()
+        .with_columns(
+            stamp=pl.col("time").dt.offset_by("-5m"),
+            mark=pl.col("open_interest_value") / pl.col("open_interest"),
+        )
     )
     bought, volume = pl.col("taker_buy_volume").sum(), pl.col("volume").sum()
     five = (
@@ -209,6 +216,7 @@ def clocks(symbol: str) -> dict:
         .select(
             symbol=pl.lit(symbol),
             rows=pl.len(),
+            missing=pl.col("open_interest").null_count() / pl.len(),
             mark_gap_bps=price.median() * 1e4,
             mark_off_1pct=(price > 0.01).mean(),
             taker_gap=ratio.median(),

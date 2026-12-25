@@ -135,3 +135,11 @@ def test_a_broken_book_is_dropped_using_only_closed_minutes():
     )
     early = pl.col("time") <= T0 + timedelta(seconds=110)
     assert liquidity.sound(depth, later).filter(early).equals(kept.filter(early))
+
+
+def test_zero_readings_are_missing_not_a_collapse(monkeypatch):
+    rows = pl.DataFrame(
+        {"symbol": "BTCUSDT", "time": [T0, T0 + timedelta(minutes=5)]}
+    ).with_columns(pl.Series(c, [5.0, 0.0]) for c in liquidity.COLUMNS["metrics"])
+    monkeypatch.setattr(liquidity, "scan", lambda kind, symbols: rows.lazy())
+    assert liquidity.load("metrics", "BTCUSDT")["open_interest"].to_list() == [5.0, None]
