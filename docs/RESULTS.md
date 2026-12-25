@@ -950,6 +950,36 @@ variant below replaces the registered definition.
   left unread can say whether something remains. It has 883 signals (a count; no return was read), enough
   to see an effect like this one before costs about nine times in ten, but a net gain of 0.08 ATR only about four.
 
+### No strategy was registered on it
+
+**Decided on 25 December 2026, before reading any return of the year left unread.** A strategy on `crowd`, with
+its exact definition in H18, would have been trial number 7. It was not registered, because one year of data could not
+confirm a gain of a realistic size. The rule was fixed before the calculation: register only if the
+criteria pass at least half of the time for a net gain of 0.08 ATR per trade, the one measured above.
+
+The calculation (`H18.strategy_power`) draws 1,000 years of 883 trades from whole months of the signals of 2022 to
+March 2025, with their real spread and clustering, and sets their mean net gain to a given value. The criteria are those
+of H14 with N = 7: the bootstrap of the net return, that of the excess, and a Deflated Sharpe Ratio above 0.95.
+
+| Net gain per trade, in ATR | 0 | 0.036 | 0.08 | 0.12 | 0.16 | 0.20 |
+|---|---|---|---|---|---|---|
+| Sharpe ratio | 0.0 | 0.6 | 1.3 | 2.0 | 2.7 | 3.3 |
+| Bootstrap of the net return passes | 5 % | 18 % | 44 % | 70 % | 89 % | 97 % |
+| **All three pass, 1 year** | 0 % | 1 % | **6 %** | 21 % | 45 % | 72 % |
+| All three pass, 3 years | 1 % | 3 % | 27 % | 75 % | 98 % | 100 % |
+| All three pass, 5 years | 0 % | 6 % | 55 % | 97 % | 100 % | 100 % |
+
+- **The "about four times in ten" above** is the bootstrap alone. The deflation for seven trials, which every strategy
+  must pass, takes it to 6 %.
+- **Cheaper execution would not solve it.** The whole effect before costs is 0.16 ATR. Even if trading were free, a year would
+  confirm it less than half of the time.
+- **Neither does sharing the risk** among the signals of the same four hours: 7 % instead of 6 %.
+- **These figures are optimistic.** They leave out the rules on drawdown and assets, and the gain of 0.08 is itself flattered. Since
+  costs are measured on Hyperliquid it is 0.036, which would pass 1 % of the time.
+- **What this means.** The signal is neither confirmed nor rejected as a strategy. A test that nearly always says no
+  teaches nothing, and it would have used up the only unread year. That year and the hold-out stay unread. The count of
+  strategy trials stays at 6.
+
 ---
 
 ## What each test could detect

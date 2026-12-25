@@ -14,7 +14,8 @@ multi-timeframe price-action strategies (H14-H16) were rejected too: none earns 
 random entries. A map of nine types of support and resistance level (H17), in crypto and currencies,
 found none with a reaction that is real, stable and larger than its costs. A map of forced
 liquidations, order-book depth and crowded accounts (H18) found one signal: price tends to move against an
-unusually one-sided crowd for a few hours. The margin over costs is thin, and no strategy has confirmed it. Equity indices have their own rules, fixed beforehand; nothing has been tested on
+unusually one-sided crowd for a few hours. The margin over costs is thin, and no strategy was registered on it: the year
+left unread is too short to confirm a gain of that size. Equity indices have their own rules, fixed beforehand; nothing has been tested on
 them.
 There is **no claim of profitability**. Profitability is a hypothesis under test. If nothing beats
 a cost-adjusted random baseline, that is the result, and it will be documented as such.
