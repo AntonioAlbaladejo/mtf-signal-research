@@ -24,7 +24,9 @@ for strategies made of separate trades whose rules include their own trend filte
 baseline on that filter instead of R0, with the same position management, and §7 counts only the
 assets with at least 20 signals. **Amended 2026-12-25, before any level map was registered or
 measured:** §10 adds the rules for exploratory maps, for changes made before and after a result, for
-one trial count across markets and for stopping early. No earlier verdict changes.
+one trial count across markets and for stopping early. No earlier verdict changes. **Amended
+2026-12-25, before any two-venue position was registered:** §6 and §7 add the rules for holding the
+same coin on two venues in opposite directions. Nothing changes for other strategies.
 
 ---
 
@@ -122,6 +124,11 @@ No result is read in isolation. Every signal is compared with:
 - **Zero-volume bars are untradable.** The archive pads exchange outages with flat zero-volume bars
   (DATA.md §3). No order fills in them, and they do not trigger stops. A position held through one
   is exposed to the jump at the next traded bar.
+- **The same coin on two venues in opposite directions** pays the costs of both: each venue's taker
+  fee, slippage and funding at its own settlements, and the change in the price gap between them.
+  Without order-book history for Binance, its slippage is taken to be Hyperliquid's at the same
+  minute, which should overstate it. Returns are over all the capital held on both venues, idle or
+  not, and in excess of the 3-month Treasury bill.
 - **Cost-model sanity check:** a random-entry strategy must return ≈ −costs. If it returns
   anything else, the cost model is wrong.
 
@@ -153,6 +160,9 @@ No result is read in isolation. Every signal is compared with:
   **Single-trade strategies** (H14 onwards) keep both rules, but only assets with at least 20
   signals count for the one on assets. Most of the others have one to five trades, whose sign is
   close to a coin toss.
+  **Positions in the same coin on two venues** carry almost no market direction. Their samples are too
+  short for a rule on complete years, so at least 2/3 of the complete calendar quarters must be
+  positive instead. For assets they follow the rule of portfolio strategies.
 - **Validation:** walk-forward for anything with fitted parameters; purged, embargoed
   cross-validation for ML (phase 4).
 
