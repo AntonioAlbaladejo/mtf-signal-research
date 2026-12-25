@@ -76,21 +76,18 @@ def parse(name: str, raw: bytes) -> pl.DataFrame:
     return (parse_library if raw.startswith(b"PK") else parse_fred)(raw)
 
 
-def download(day: str | None = None) -> Path:
-    """Store all six files as one snapshot, or nothing: a day already on disk is refused."""
-    now = datetime.now(UTC)
-    out = ROOT / (day or now.date().isoformat())
+def store(out: Path, sources: dict[str, str], raws: dict[str, bytes], parse=parse) -> Path:
+    """Files already fetched -> one read-only snapshot with its manifest, or nothing."""
     if out.exists():
         raise FileExistsError(f"{out} exists, and snapshots are never overwritten")
-    raws = {name: get(url) for name, url in SOURCES.items()}
     manifest = {}
     for name, raw in raws.items():
         df = parse(name, raw)  # an error page fails here, before anything is written
         if df.is_empty():
             raise ValueError(f"{name} has no rows")
         manifest[name] = {
-            "source": SOURCES[name],
-            "downloaded_at": now.isoformat(timespec="seconds"),
+            "source": sources[name],
+            "downloaded_at": datetime.now(UTC).isoformat(timespec="seconds"),
             "rows": df.height,
             "first": str(df["date"].min()),
             "last": str(df["date"].max()),
@@ -107,19 +104,34 @@ def download(day: str | None = None) -> Path:
     return out
 
 
+def download(day: str | None = None) -> Path:
+    """Store all six files as one snapshot, or nothing: a day already on disk is refused."""
+    out = ROOT / (day or datetime.now(UTC).date().isoformat())
+    if out.exists():  # before asking the sources for anything
+        raise FileExistsError(f"{out} exists, and snapshots are never overwritten")
+    return store(out, SOURCES, {name: get(url) for name, url in SOURCES.items()})
+
+
+def verified(folder: Path, digest: str | None) -> dict[str, bytes]:
+    """The files of a snapshot by name, checked against its manifest, and that against `digest`."""
+    manifest = (folder / "manifest.json").read_bytes()
+    if digest is not None and hashlib.sha256(manifest).hexdigest() != digest:
+        raise ValueError(f"{folder} is not the frozen snapshot")
+    raws = {}
+    for name, entry in json.loads(manifest).items():
+        raws[name] = (folder / name).read_bytes()
+        if hashlib.sha256(raws[name]).hexdigest() != entry["sha256"]:
+            raise ValueError(f"{folder / name} changed after its download")
+    return raws
+
+
 def _read(name: str, snapshot: str | None = None) -> pl.DataFrame:
     """One file of a snapshot, the frozen one by default, checked against its SHA-256.
 
     Unguarded: only the loaders below and the quality checks call it.
     """
     folder = ROOT / (snapshot or FROZEN[0])
-    manifest = (folder / "manifest.json").read_bytes()
-    if snapshot is None and hashlib.sha256(manifest).hexdigest() != FROZEN[1]:
-        raise ValueError(f"{folder} is not the frozen snapshot")
-    raw = (folder / name).read_bytes()
-    if hashlib.sha256(raw).hexdigest() != json.loads(manifest)[name]["sha256"]:
-        raise ValueError(f"{folder / name} changed after its download")
-    return parse(name, raw)
+    return parse(name, verified(folder, None if snapshot else FROZEN[1])[name])
 
 
 def research() -> pl.DataFrame:
