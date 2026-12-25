@@ -877,3 +877,96 @@ the time. The figure in bold comes from 20,000 simulated histories, with a stand
   written down in full before its figure was known. It is stricter than the one case from 1993 already seen, 57 %, in which the average position earned nothing. 1993 is where the table of costs changes and was the only other start in the earlier calculation.
 - That calculation gave 75 %, or 81 % from 1993, with fewer criteria (one test and the years), rougher returns and a scale that used the whole sample.
 - The gains stay unread and the hold-out sealed. No trial was spent, and the next strategy is still number 9.
+
+## 13. Perpetuals on US stocks while the market is closed
+
+Data for one idea: with the stock market closed nobody can hedge, so perpetuals on stocks overshoot, and part of the move is undone when the
+real price returns, on Sunday at 20:05 in New York. `src.weekend` downloads, checks and serves it. Measured on 25 December 2026. **Whether moves
+are undone has not been looked at,** and no strategy was registered: the reason is at the end.
+
+### Sources
+
+A dated copy in `data/weekend/2026-12-25/`, with a manifest of hashes. All public and without an account.
+
+| Source | What | Dates |
+|---|---|---|
+| `data.binance.vision`, monthly files with published checksums | 5-minute bars and funding of the 215 USDT perpetuals of type `EQUITY`; 5-minute mark prices of the 91 that Hyperliquid also lists | February to November 2026 |
+| Hyperliquid's public API, exchange `xyz` | Contracts, fee mode, first day of trading, and the last 5,000 hourly candles of the 91 | Candles from the end of May 2026 |
+| Hyperliquid's public books | Cost of an order of 1,000, 5,000 and 20,000 USD (`data/weekend/books.jsonl`) | Three samples on 25 December 2026 |
+
+- **No stock contract has been withdrawn.** Every ticker in the archive that Binance no longer lists is an index or a coin.
+- **Three tickers belonged to a coin before** (ANT, MDT and NU, with bars from 2021 or 2023). The loader drops everything before the day the stock contract was listed.
+- The hourly candles cannot be downloaded again: the API only keeps the last 5,000.
+
+### What is served
+
+`weekend.load()` returns bars, mark prices, funding and Hyperliquid's candles up to **2 October 2026 at 20:00 in New York**. What follows is sealed: `unseal_for` opens it,
+once per family. Before the seal was written, October and November were used only for counts, the size of moves and shuffled noise.
+
+`weekend.closures()` gives the instants of each closure, with holidays and daylight saving. After Good Friday, the last real price is Thursday's. When Monday is a holiday,
+the real price returns on Monday evening, and the signal moves to that day.
+
+`weekend.eligible()` keeps **74 stocks,** and each only from the day it could be traded:
+
+- 91 of the 215 exist on Hyperliquid. MSTR, BMNR and STRC pay the full fee, 9 bp instead of 0.9 ([fees](https://docs.trade.xyz/perpetuals/mechanics/fees)), and drop out.
+- 14 drop out because their real price returns at 21:15 on Sunday or at 4:00 on Monday, after the exit ([specifications](https://docs.trade.xyz/perpetuals/specifications-and-schedules/specification-index)).
+  This list is today's: four of them returned at 20:05 until 11 December 2026.
+- Four contracts are older than the stock itself. They enter on the first session of the stock.
+- The reduced fee is also today's. The dates on which each contract received it are not published.
+
+### Checks
+
+`uv run python -m src.weekend quality`, on the research period only.
+
+- **Bars:** 5.0 million, without duplicates or gaps. 10 % have no trades.
+- **Closures:** 34 between 6 February and 25 September 2026. The first with at least 10 stocks is that of 27 March, which leaves **27,** with 11 to 53 stocks each.
+- **No move over 15 %** between the last real price and the signal, so no split falls inside a closure.
+- **Both venues agree.** Over 641 pairs of stock and closure since June, the correlation of the move before the signal is 0.998, and from entry to exit 0.997. The median gap between the two moves is 4 to 5 bp,
+  against a median move of 70 to 76 bp. No stock has a median price gap over 18 bp, so every ticker is the same stock on both.
+- **Bounce between bid and ask does not fake a reversal.** If all the distance between the entry price and the mark price were an error undone by the exit, it would take 0.4 bp per closure away
+  from the strategy, not add to it. The figure is the same with the last trade and with the five-minute average.
+
+### The rule that was going to be registered
+
+- **Reference:** the last real price, on Friday at 20:00 in New York. **Signal:** Sunday at 16:00. **Entry:** 17:00. **Exit:** 21:00.
+- **Position:** against the move of each stock relative to the median one, in proportion to it, capped at 5 %. Longs equal shorts, and together they add up to the capital.
+- **Prices:** the average of five minutes, ending at the reference and at the signal, and beginning at the entry and at the exit. A stock without trades before the signal is not held.
+- At least 10 stocks. Weights by volatility or within sectors were compared by power alone: none improved it.
+
+### Costs
+
+Each way: the 0.9 bp fee and 1.5 times the slippage of a 5,000 USD order ([PROTOCOL.md](PROTOCOL.md) §11).
+
+| One way, against the mid price, bp | 1,000 USD | 5,000 USD | 20,000 USD |
+|---|---|---|---|
+| Median of the eligible stocks | 1.7 | 2.6 | 6.0 |
+| 90th percentile | 9 | 10 | 38 |
+
+- Weighted as the book, 2.0 bp for 5,000 USD: **about 8 bp per closure for the round trip,** margin included.
+- **The sample is weak:** three readings in half an hour of one holiday. No history of these books is public.
+- Funding is not included. Over the four hours it is 0.9 bp in the median, in either direction. The sign that the book would get was not measured.
+- **Capital:** orders have a minimum of 10 USD, so 2,000 USD follow the book with an error of 2 %. The cost grows little up to about 100,000 USD.
+
+### Power
+
+Strategy trial number 9: a z of 3.17 is needed. The moves of each closure are paired with what followed another one, with a random sign, plus the assumed return and minus the costs. 5,000
+histories per cell, with every criterion of PROTOCOL §11.
+
+| Share of the move that is undone | Every criterion | With 3 times the slippage |
+|---|---|---|
+| 50 % | 96 % | |
+| 40 % | 76 % | |
+| **33 %** | **46 %** | 29 % |
+| 20 % | 7 % | 3 % |
+| 10 % | 0.5 % | |
+| None, and no costs | 0.1 % | |
+
+**No strategy was registered.** The rule was fixed before any figure: 50 % at a third of the move.
+
+- **The first figure was 67 %, and it was wrong.** It took the noise of one closure as if it had nothing to do with the moves of the same closure. The stocks that move most at a weekend also move most afterwards, in
+  either direction. Comparing only squares, the real noise is 1.21 times the simulated one if a third is undone, and 1.32 times if nothing is.
+- **That correction is itself uncertain.** It comes from 27 closures, and its 90 % interval, 1.03 to 1.38, gives a power between 64 % and 34 %.
+- Weights by the inverse of volatility give 45 %, and by the inverse of variance, 41 %.
+- **What holds it back is the number of closures.** With the same stocks as since July, a third of the move would pass 63 % of the time with 32 closures and 76 % with 39. A fifth would not pass a quarter of the time even with 78.
+- The third is an assumption, not a published figure. The closest study found by this project, on tokenised stocks, saw moves continue on the Monday after a weekend.
+- No gain was read, the hold-out is sealed, and the next strategy is still number 9.

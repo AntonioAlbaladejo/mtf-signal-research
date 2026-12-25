@@ -247,3 +247,8 @@ where they differ, for this market only. The data and the costs are in [DATA.md]
   closures. That is the typical size of the whole path of a book without any gain.
 - **Power decides registration.** With a third of the move returned, a test with every criterion has to
   pass at least half of the time at the costs above. The figure for a fifth is published with it.
+- **Simulated noise must be as large as the real one.** Pairing the moves of one closure with what
+  followed another hides the result, but also the fact that a stock with news keeps moving. The
+  simulated returns are therefore scaled until their squares, weighted as the book, match the real ones, after
+  subtracting what the assumed return itself adds. Squares do not tell a return from a continuation.
+  This point was added on the same day, after the first power figures, which it lowers.
