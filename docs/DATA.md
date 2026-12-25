@@ -974,8 +974,8 @@ histories per cell, with every criterion of PROTOCOL §11.
 ## 14. Weekend gaps in currencies
 
 Preparation of one idea: when currencies reopen on Sunday few dealers quote, the price may jump too far, and part of the jump may be undone in a few
-hours. `src.gaps` holds the rule, its costs and its power, on the minutes of §8. Measured on 25 December 2026. **Whether gaps are undone has not been
-looked at.** The rule and its criteria are in [PROTOCOL.md](PROTOCOL.md) §12.
+hours. `src.gaps` holds the rule, its costs and its power, on the minutes of §8. Measured on 25 December 2026. **No gain had been read
+when this was written;** the test came later (H21, [RESULTS.md](RESULTS.md)). The rule and its criteria are in [PROTOCOL.md](PROTOCOL.md) §12.
 
 ### Weekends
 

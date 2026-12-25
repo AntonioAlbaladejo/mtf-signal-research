@@ -1683,7 +1683,7 @@ test is applied to both positions.
 
 ## H21: Weekend gaps in currencies are partly undone
 
-**Status:** pre-registered.
+**Status:** rejected; the hold-out was not opened (25 December 2026; [RESULTS.md](RESULTS.md)).
 
 **Outside the families** of FOUNDATIONS §4: a published effect in the currencies of [DATA.md](DATA.md) §8 (D-21). **Strategy trial number 9:** E(9) is 1.52
 and the z required, 3.17. One strategy and one test. No other hour, threshold, cap or currency will be tried.

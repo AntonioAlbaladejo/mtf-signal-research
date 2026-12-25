@@ -1109,6 +1109,67 @@ a new trial suggested by these results.
 
 ---
 
+## H21: weekend gaps in currencies
+
+**Run:** 25 December 2026, clean tree. Validation `edf1ae9`, test `d8f81d8`. Strategy trial number 9. The hold-out was not
+opened.
+
+**Verdict: rejected, on all seven criteria.** After a weekend gap of more than 20 bp, seven currencies did not come back between 19:00 on Sunday and 3:00 on Monday. On
+average they moved slightly further away. Trading against the gaps lost 11.4 % of the capital from January 2003 to February 2023, and 4.5 % before costs.
+
+**Validation, passed.** Of 2,000 histories with one random side per weekend, the two tests reject 5.05 % and 4.8 % (at most 6 %), and the mean is 0.6 standard errors
+from zero.
+
+| Criterion | Needed | Result | |
+|---|---|---|---|
+| z of the Sharpe ratio | 3.17 | −4.74 | **Fails** |
+| Bootstrap p | < 0.05 | 0.9995 | **Fails** |
+| Positive years, of 20 | 14 | 5 | **Fails** |
+| Mean since 2013, bp per weekend | > 0 | −1.1 | **Fails** |
+| Best mean without a currency, bp per weekend | > 0 | −1.7 | **Fails** |
+| Total without the three best weekends, % of the capital | > 0 | −13.0 | **Fails** |
+| Maximum drawdown, % of the capital | ≤ 2.6 | 12.1 | **Fails** |
+
+| 481 weekends | Mean, bp of capital per weekend (95 % interval) |
+|---|---|
+| Before costs | −0.9 (−2.0 to +0.0) |
+| **As registered** | **−2.4** (−3.5 to −1.3) |
+| Until 2012 | −3.2 (−4.9 to −1.6) |
+| Since 2013 | −1.1 (−2.2 to −0.2) |
+
+**Where it comes from.** The share undone is the gain before costs over the size of the gaps, both weighted like the book. A negative share means that the price moved further away.
+
+| | Positions | Share of the gap undone | Before costs, % of the capital | Net, % of the capital |
+|---|---|---|---|---|
+| All | 1,131 | −9 % | −4.5 | −11.4 |
+| Gaps of 20 to 60 bp | 969 | −11 % | −2.8 | −8.1 |
+| **Gaps over 60 bp** | 162 | −8 % | −1.7 | −3.3 |
+| Until 2012 | 713 | −12 % | −3.7 | −9.2 |
+| Since 2013 | 418 | −5 % | −0.8 | −2.2 |
+
+- **The largest gaps were not the exception.** The power rested on them being undone as much as the others. Neither group was.
+- **Six of seven currencies lose before costs.** USDJPY undoes 7 % of its gaps, which does not pay its costs.
+- **The five registered examinations also lose:** twice the costs (−3.8 bp), one hour later (−2.5), without 2008 (−1.8), since 2016 (−1.6) and without the dollar as a common
+  factor (−1.7).
+
+**Is it an error?** The gain before costs was computed again from the minutes with separate code, which does not use `src/gaps.py`. It gives the same 1,131 positions and the same total. The three best and
+three worst weekends include known ones: on 9 May 2010, when the European rescue fund was announced, the gaps kept growing.
+
+**What it says.** This rejection is informative, unlike one for lack of power. The interval of the share undone goes from about −20 % to 0 %, taking the size of the gaps as fixed. It excludes the third that was assumed, and
+also the fifth.
+
+**What it does not say:**
+
+- **That the published studies are wrong.** They look at the days that follow, on other data and with the gap chosen differently. A reversal before 19:00, or later in the week, was not
+  tested here.
+- **That trading with the gap pays.** Before costs the opposite position would have gained 0.9 bp per weekend, less than the 1.4 of its costs, and the interval touches zero. It
+  was registered that the sign would not be turned round.
+
+**What follows from it.** Two ideas on hold rest on the same reason, that prices overshoot when few people trade. Weekend moves of stock perpetuals (DATA §13) assumed the same third. That figure
+now has evidence against it in the closest market with a long history, although not in stocks themselves. Tokenised gold and the euro at weekends, never prepared, are dropped.
+
+---
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The
