@@ -4,7 +4,7 @@ Touches are read on 1h bars. A level is a line with a value for each bar in whic
 that value is known before the bar opens:
 
     day, week   high and low of the previous day and of the previous week
-    round       multiples of a step of 1 or 5 times a power of ten, at least one daily ATR apart
+    round       multiples of a step of 1 or 5 times a power of ten, at least STEP daily ATR apart
     swing       confirmed daily swing highs and lows
     base        the ceiling of a sideways stretch of several days that price left upwards, or the
                 floor of one it left downwards
@@ -40,6 +40,7 @@ DAY = 24  # 1h bars without contact before a touch counts, and the span of the a
 AWAY = 1.0  # least distance to the level at the start of the approach, in ATR(1h)
 LIFE = 60 * DAY  # bars in which a swing or a base is remembered
 BASE_DAYS, BASE_WIDTH, LEAVE = 5, 2.5, 1.0  # least days; greatest height and least exit, in ATR(1d)
+STEP = 0.5  # keeps every cent of EURUSD, where orders are known to gather, in the grid
 PARALLEL = 0.75  # channel: least ratio between its widths at the first and the last swing
 DRAWS, YEAR = 10, 365  # controls kept per touch, and days around it in which they are sought
 CLOCK = 2  # greatest difference in hour of the day between a touch and its controls
@@ -126,7 +127,7 @@ def lines(x: dict, d: dict) -> list[tuple]:
 
     # the step is set by the last daily ATR of the previous week, and kept while it stays the same
     known = np.searchsorted(at, np.arange(n), "right") - 1
-    unit = np.where(known < 0, np.nan, d["atr"][known])
+    unit = np.where(known < 0, np.nan, STEP * d["atr"][known])
     start = np.flatnonzero(np.r_[True, np.diff(x["week"]) != 0])
     unit = unit[start]
     power = 10.0 ** np.floor(np.log10(unit))
