@@ -65,6 +65,7 @@ uv run python -m src.paydays costs                    # cost of a payment day, a
 uv run python -m src.paydays power                    # chance that the map finds the effect
 uv run python -m src.payday_map random                # H22 validation on random dates, logged, first, 30 s
 uv run python -m src.payday_map H22                   # H22, the map of payment days in 2003-2014, logged, once
+uv run python -m src.sec check                        # is the contact for the SEC accepted? One request
 uv run python -m src.liquidity metrics                # open interest and long/short ratios, top 10
 uv run python -m src.liquidity bookDepth              # resting volume within 1-5 % of price
 uv run python -m src.liquidity quality                # usable share and clock checks, no returns
@@ -159,6 +160,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/small_effects.py` | H20: pension rebalancing and the VIX premium in one book, its validation and runs |
 | `src/paper.py` | Paper trading of the random control book, and of H8 under observation, on live public prices |
 | `src/crowd.py` | Live record of the crowded-accounts signal of H18 and of when its data are published; no positions |
+| `src/sec.py` | Downloads from the SEC, with the contact it asks for read from outside the repository |
 | `src/compare.py` | PAPER §3: the control's log against the backtest, evaluated once |
 | `src/stats.py` | Calendar-block bootstrap, FDR, Sharpe/Sortino/Calmar, PSR and DSR |
 | `src/registry.py` | Append-only `research/trials.jsonl`; hold-out access, once per family |
