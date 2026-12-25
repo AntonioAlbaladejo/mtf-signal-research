@@ -164,7 +164,7 @@ def hold(country: str, y0, y1, days, short):
 
     Yields and rates are fractions. Bought at par where the yield is that of a bond with coupons, or
     as a zero-coupon bond. It is sold at the 10-year yield although it has aged a few days: the
-    slope of the curve over them is ignored, 0.5 bp of price at 10 bp of yield a year.
+    slope of the curve over them is ignored, 1 bp of price at 10 bp of yield a year.
     """
     quote = COUNTRIES[country][1]
     left = 10 - np.asarray(days) / 365.25
