@@ -5,6 +5,7 @@ sealed hold-out and costs (DATA §8).
     uv run python -m src.markets build       # UTC bars indexed by close
     uv run python -m src.markets quality     # structure, and agreement with FRED; no returns
     uv run python -m src.markets spreads     # quoted spreads in two sampled months of ticks
+    uv run python -m src.markets fixes       # spreads at the hours of the currency fixings
 
 Output under data/markets/: raw/<MARKET>/<period>.zip with one line per file in sources.jsonl, and
 klines/1m/<MARKET>/<year>.parquet. Raw files are never replaced, and none may be redistributed.
@@ -162,16 +163,15 @@ def download() -> None:
     print(f"{len(list(ROOT.glob('raw/*/*.zip')))} files of {len(jobs)}")
 
 
-def to_utc(bars: pl.DataFrame) -> pl.DataFrame:
-    """Stamps -> open_time and time (the close) in UTC.
+def utc(stamp: pl.Expr) -> pl.Expr:
+    """The source's stamps, without a zone, in UTC.
 
     The source documents fixed Eastern Standard Time. Measured, the stamps are New York local time
     until 2018, and London local time minus five hours from 2019 (DATA §8). Both agree except in the
     three or four weeks a year when only one of them has changed its clock. An impossible or
     ambiguous local minute raises.
     """
-    stamp = pl.col("stamp")
-    opened = (
+    return (
         pl.when(stamp.dt.year() < 2019)
         .then(stamp.dt.replace_time_zone(NY).dt.convert_time_zone("UTC"))
         .otherwise(
@@ -180,6 +180,11 @@ def to_utc(bars: pl.DataFrame) -> pl.DataFrame:
             .dt.convert_time_zone("UTC")
         )
     )
+
+
+def to_utc(bars: pl.DataFrame) -> pl.DataFrame:
+    """Stamps -> open_time and time (the close) in UTC."""
+    opened = utc(pl.col("stamp"))
     return bars.select(opened.alias("open_time"), opened.dt.offset_by("1m").alias("time"), *BARS)
 
 
@@ -402,8 +407,79 @@ def spreads() -> None:
         print(table)
 
 
+# The hours at which the fixing portfolio would trade: zone and clock
+FIXES = {
+    "0200 New York": (NY, (2, 0)), "1415 Frankfurt": ("Europe/Berlin", (14, 15)),
+    "1600 London": ("Europe/London", (16, 0)), "1700 New York": (NY, (17, 0)),
+}  # fmt: skip
+FIX_PERIODS = [f"{y}/{m}" for y in range(2003, 2023) for m in (1, 4, 7, 10)]
+
+
+def spread_at(ticks: pl.DataFrame) -> pl.DataFrame:
+    """Quoted spread in the five minutes before and after each fixing hour, in basis points.
+
+    One value a day and side, the median of the last quote of each minute; then the mean, the
+    median and the 95th percentile across days. Some early files swap bid and ask, so only the size
+    is read: `swapped` is the share of quotes in which the ask is the lower one. Never a price
+    change.
+    """
+    bid, ask = (pl.col(c).str.strip_chars().cast(pl.Float64) for c in ("bid", "ask"))
+    t = ticks.select(
+        at=utc(pl.col("stamp").str.slice(0, 15).str.to_datetime("%Y%m%d %H%M%S")),
+        gap=(ask - bid) / (ask + bid) * 2e4,
+    )
+    swapped = (t["gap"] < 0).mean()
+    t = t.group_by(pl.col("at").dt.truncate("1m"), maintain_order=True).last()
+    out = []
+    for name, (zone, clock) in FIXES.items():
+        local = pl.col("at").dt.convert_time_zone(zone)
+        past = local.dt.hour().cast(pl.Int32) * 60 + local.dt.minute() - clock[0] * 60 - clock[1]
+        days = (
+            t.filter(past.is_between(-5, 4))
+            .group_by(day=local.dt.date(), side=pl.when(past < 0).then(pl.lit("before"))
+                      .otherwise(pl.lit("after")))
+            .agg(pl.col("gap").abs().median())
+        )  # fmt: skip
+        out.append(
+            days.group_by("side")
+            .agg(
+                days=pl.len(),
+                mean_bp=pl.col("gap").mean(),
+                median_bp=pl.col("gap").median(),
+                p95_bp=pl.col("gap").quantile(0.95),
+            )
+            .select(pl.lit(name).alias("fix"), pl.all(), swapped=pl.lit(swapped))
+        )
+    return pl.concat(out).sort("fix", "side")
+
+
+def fixes() -> None:
+    """Four months a year of research, EURUSD and GBPUSD. The ticks are measured and not stored."""
+
+    def one(job: tuple[str, str]) -> pl.DataFrame:
+        market, period = job
+        time.sleep(1)
+        ticks = read_csv(fetch(market, period, TICKS), ",", ["stamp", "bid", "ask", "volume"])
+        return spread_at(ticks).with_columns(market=pl.lit(market), period=pl.lit(period))
+
+    jobs = [(m, p) for m in ("EURUSD", "GBPUSD") for p in FIX_PERIODS]
+    with ThreadPoolExecutor(2) as pool:
+        table = pl.concat(pool.map(one, jobs))
+    write(ROOT / "fixes.parquet", table)
+    year = pl.col("period").str.slice(0, 4).cast(pl.Int32).alias("year")
+    with pl.Config(tbl_rows=-1, tbl_cols=-1, tbl_width_chars=160):
+        print(
+            table.with_columns(cell=pl.col("fix") + " " + pl.col("side"))
+            .group_by("market", year, "cell")
+            .agg(pl.col("median_bp").median().round(2))
+            .pivot("cell", index=["market", "year"], values="median_bp", sort_columns=True)
+            .sort("market", "year")
+        )
+
+
 def main() -> None:
-    commands = {"download": download, "build": build, "quality": quality, "spreads": spreads}
+    commands = {"download": download, "build": build, "quality": quality, "spreads": spreads,
+                "fixes": fixes}  # fmt: skip
     if len(sys.argv) == 2 and sys.argv[1] in commands:
         commands[sys.argv[1]]()
     else:

@@ -493,3 +493,121 @@ Share of 15-minute bars with a usable value, over the downloaded months:
 | Bybit daily files | The full book of its perpetuals every 100 ms, 500 levels (200 since August 2025), at least since January 2023 | 90 to 290 MB a day for Bitcoin alone, and another venue. The only free route found to walls at a price |
 | Tardis | Books and liquidations of Binance USDT contracts | Without a key, only the first day of each month |
 | Binance `bookTicker` | Best bid and ask | Starts in 2023-05 and is no longer updated |
+
+## 10. VIX futures, the 10-year yield and the cost of small published effects
+
+Data for one portfolio of three effects already published: pension funds rebalancing between stocks and bonds, the
+currency fixings, and the premium in VIX futures (FOUNDATIONS D-17). `src.flows` downloads, checks and serves it.
+Measured on 25 December 2026. **No return of any of the three was computed,** only counts, costs, volatility and timing.
+**The currency piece is dropped on costs alone** (below).
+
+### Sources
+
+| Series | Source | Dates | Terms |
+|---|---|---|---|
+| 252 monthly VIX futures, daily | Cboe: [archive](https://www.cboe.com/us/futures/market_statistics/historical_data/) to 2013, one file per contract since | Expiries of 2006 to 2026; 2004 and 2005 lack eight | [Website terms](https://www.cboe.com/terms/): one copy for personal, non-commercial use in connection with Cboe's products; no redistribution, no derived product |
+| VIX index, daily | Cboe | From 1990 | The same |
+| 10-year constant-maturity yield, `DGS10` | [FRED](https://fred.stlouisfed.org/series/DGS10), from the Federal Reserve's H.15 | From 1962 | Public domain, citation requested |
+| US stocks and the bill | The French library, frozen copy of INDICES §2 | From 1926 | INDICES §2 |
+| S&P 500 by minutes | §8 | From 2011 | §8 |
+
+The terms of Cboe are narrow, so its files are kept as one read-only copy, nothing derived from them is stored, and only
+aggregate statistics are published. A use beyond personal research would need its written consent.
+
+The snapshot is dated, never overwritten, and pinned by the SHA-256 of its manifest.
+
+### What is served
+
+`flows.load()` returns every series up to **2023-02-17**. `load("H<n>")` adds **2023-08-01 to 2026-05-31** for all of them in a
+single logged access, the one of §8, so a family cannot open one piece after having seen another. Later dates are served to
+nobody. US stocks from August 2023 to March 2026 belong to the research period of INDICES §4; for this portfolio they are sealed.
+
+- **Futures before 26 March 2007 are divided by ten,** the scale on which they were quoted until then. The settlements
+  join without a step.
+- **`expiry` is the last date of the contract's file.** It matches the published calendar, 30 days before the third Friday
+  of the next month, except in seven contracts that settled a day earlier because of a holiday.
+- **The yield is taken at about 15:30 New York time**
+  ([Treasury](https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics)), half an hour before
+  the stock market closes.
+- **VIX futures settled at 16:15 New York time and, by a
+  [rule change](https://cftc.gov/filings/orgrules/rule092420cfedcm001.pdf) effective on or after 7 October 2020, settle at 16:00.**
+  The stock series closes at 16:00, so hedges before the change miss 15 minutes. That adds noise (13.5 bp a day), not a gain.
+
+### Checks
+
+`uv run python -m src.flows quality`: structure, sealed dates included, and never a return.
+
+| Check | Result |
+|---|---|
+| VIX futures: rows, duplicates | 45,369 to May 2026, none |
+| US sessions since 2006 without VIX futures, or without the index | None of 5,133, none |
+| Rows without a settlement price | 356; none in the contract that the published strategy trades |
+| That contract (first with ten business days left): days without volume | 2 of 5,136, in 2006 and 2007 |
+| The same: settlement outside the day's range | 52 days, never by more than 1 % |
+| Both Cboe routes, four contracts of 2013 | The 539 common rows agree in settlement and volume |
+| Moves over 10 % undone the next session | 38. Those before the hold-out fall on days of market stress, such as August 2011 and March 2020, or in contracts without trades |
+| Yield against the Treasury's own file, 2008 and 2020 | 502 days, all equal |
+| US sessions since 1997 without a yield | 55 of 7,398, bond holidays above all: the last yield is carried forward |
+
+- **Volume in VIX futures is thin at first:** a median of 217 contracts a day in 2006 and 1,000 to 1,500 in 2007-2009, against
+  more than 37,000 from 2012.
+- **A yield is not a price.** The bond is a 10-year note at par, repriced each day at the new yield. Its duration, 8.4 years in
+  the median, is longer than that of the future on the 10-year note, so replicating it takes a larger notional of the future.
+
+### Spreads at the fixing hours
+
+`uv run python -m src.markets fixes`: four months a year from 2003 to 2022, 160 files of ticks, in the five minutes before and
+after each hour. Mean quoted spread, in basis points:
+
+| | 02:00 New York | 14:15 Frankfurt | 16:00 London | Before 17:00 New York | After 17:00 |
+|---|---|---|---|---|---|
+| EURUSD, 2015-2022 | 0.35 | 0.30 | 0.30 | 0.88 | 2.23 |
+| GBPUSD, 2015-2022 | 0.80 | 0.64 | 0.61 | 1.80 | 4.73 |
+
+- **Until 2014 the source quotes an almost flat spread,** the same at every hour of the day: a dealer's price list, not a market.
+  Costs at those hours can be measured only from 2015.
+- **The spread jumps after 17:00,** when the trading day changes, and on Fridays there is no market. An exit has to come before.
+- Files up to 2009 often swap the bid and ask columns. Only the size of the gap is used.
+
+**The currency piece does not cover its costs.** It trades four times a day. The effect published by Krohn, Mueller and Whelan
+([version of 2022](https://www.wu.ac.at/fileadmin/wu/d/ri/isk/VSFX_2022/Paper/Session_III_1a_Krohn__foreign_Exchange_Fixings_Returns_Around_The_Clock_0712.pdf),
+Tables II and IV) is 6.26 bp a day in EURUSD and 4.95 in GBPUSD over 1999-2019. Their split by years covers only the average of nine
+currencies, so each pair is scaled by it:
+
+| Basis points a day | Cost: half of each spread plus 0.2 a trade | Published, scaled | Two thirds of it |
+|---|---|---|---|
+| EURUSD 2004-2009 | 5.3 | 6.8 | 4.5 |
+| EURUSD 2010-2013 | 4.0 | 3.2 | 2.1 |
+| EURUSD 2014-2019 | 2.0 | 3.8 | 2.5 |
+| GBPUSD 2004-2009 | 6.2 | 5.3 | 3.6 |
+| GBPUSD 2010-2013 | 5.5 | 2.5 | 1.7 |
+| GBPUSD 2014-2019 | 2.9 | 3.0 | 2.0 |
+
+At two thirds of the published size, the allowance used for every piece, the pair loses in all three periods. The authors reach
+the same conclusion for whoever pays the spread: −0.98 bp a day in GBPUSD over 2006-2019 (their Table X). EURUSD alone would leave about
+0.5 bp a day over eight years. Keeping one currency because it is the cheap one adds a choice and no power. A desk with
+better prices than these could reach another answer.
+
+### Costs of the futures
+
+One way, applied to every change of position (`flows.STOCK_BP`, `BOND_BP`, `VIX_POINTS`):
+
+| Leg | Cost | Basis |
+|---|---|---|
+| Stocks, 1997-2012 | 2.5 bp | Half a tick of 0.25 points plus 2.24 USD, over the lowest close of the period (676.53, March 2009) |
+| Stocks, from 2013 | 1.2 bp | The same over 1,423, the lowest price in the research data since then |
+| Bond | 1.5 bp | Half the average spread of the 10-year note, 2.44 bp until 2000 and 1.78 since, plus commission. In the future, half a tick is 0.8 bp, which leaves room for its larger notional |
+| VIX futures, 2006-2011 | 0.0525 points | Half of 0.10, the spread exceeded on one day in ten at the close; the average was 0.062 |
+| VIX futures, from 2012 | 0.0275 points | Half of 0.05, the median spread at the close in 2011-2014 and one tick |
+
+- **Sources.** The spread of the E-mini S&P 500 is almost always one tick, at any hour, in 2004-2018
+  ([Market Return Around the Clock](https://portal.northernfinanceassociation.org/viewp.php?n=2240010836)). Treasury note: New York Fed
+  [Staff Report 827](https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr827.pdf), Table 2. VIX futures:
+  [Simon and Campasano](https://www.efmaefm.org/0EFMAMEETINGS/EFMA%20ANNUAL%20MEETINGS/2013-Reading/papers/EFMA2013_0164_fullpaper.pdf) and
+  [CFTC staff](https://www.cftc.gov/idc/groups/public/@economicanalysis/documents/file/oce_volderivatives.pdf). Commissions: the
+  [broker's tariff](https://www.interactivebrokers.com/en/pricing/commissions-futures.php), 0.85 USD a contract plus 1.38 of exchange fee in the
+  E-mini, and [1.51](https://www.cboe.com/us/futures/membership/fee_schedule/) in VIX futures. For the bond future, the total of the E-mini is assumed.
+- **Rolls.** Stock and bond futures change contract four times a year. Each roll costs two trades on what is held.
+- **Today's commission is applied to the whole past,** when it was higher. At the median price of 18.8, the VIX cost is 28 and 15 bp.
+- **Not measured:** the spread of the E-mini before 2004, and that of VIX futures after 2014 or in a crisis. Every result is also reported
+  at twice these costs.

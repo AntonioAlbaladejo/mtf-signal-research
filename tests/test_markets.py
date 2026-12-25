@@ -184,3 +184,21 @@ def test_trading_days_end_at_17h_in_new_york_across_the_clock_change():
     for longer in (h4, d1):  # every hour belongs to a bar that closes no earlier than it does
         joined = h1.sort("open_time").join_asof(longer.sort("open_time"), on="open_time")
         assert (joined["time"] <= joined["time_right"]).all()
+
+
+def test_spreads_at_the_fixings_follow_the_local_clock_and_ignore_swapped_quotes():
+    # 14:15 in Frankfurt is 08:15 in New York in winter, the source's clock before 2019
+    ticks = pl.DataFrame(
+        {
+            "stamp": ["20180110 081200000", "20180110 081559000", "20180110 082000000"],
+            "bid": ["1.0", "1.0002", "1.0"],
+            "ask": ["1.0001", "1.0", "1.0009"],
+            "volume": ["0", "0", "0"],
+        }
+    )
+    got = markets.spread_at(ticks)
+    rows = {(r["fix"], r["side"]): r for r in got.to_dicts()}
+    assert set(rows) == {("1415 Frankfurt", "before"), ("1415 Frankfurt", "after")}
+    assert rows["1415 Frankfurt", "before"]["mean_bp"] == pytest.approx(1.0, rel=1e-3)
+    assert rows["1415 Frankfurt", "after"]["mean_bp"] == pytest.approx(2.0, rel=1e-3)
+    assert rows["1415 Frankfurt", "after"]["swapped"] == pytest.approx(1 / 3)

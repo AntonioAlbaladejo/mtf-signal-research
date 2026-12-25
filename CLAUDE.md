@@ -35,6 +35,9 @@ uv run python -m src.markets download                 # currencies, indices, met
 uv run python -m src.markets build                    # the same in UTC, indexed by close
 uv run python -m src.markets quality                  # structure and agreement with FRED, no returns
 uv run python -m src.markets spreads                  # quoted spreads in two sampled months
+uv run python -m src.markets fixes                    # spreads at the currency fixing hours, 3 min
+uv run python -m src.flows download                   # VIX futures and 10-year yield, a dated copy
+uv run python -m src.flows quality                    # structure of those files, no returns
 uv run python -m src.liquidity metrics                # open interest and long/short ratios, top 10
 uv run python -m src.liquidity bookDepth              # resting volume within 1-5 % of price
 uv run python -m src.liquidity quality                # usable share and clock checks, no returns
@@ -95,6 +98,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/hyperliquid.py` | Hyperliquid archive: L2 snapshots, asset contexts per hour and minute |
 | `src/indices.py` | Equity index snapshots, their quality checks, and the only loaders for them |
 | `src/markets.py` | Currencies, indices and metals: ingestion, checks, costs, and their guarded `scan()` |
+| `src/flows.py` | VIX futures, 10-year yield and US stocks for the portfolio of published effects: sealed `load()` and costs |
 | `src/liquidity.py` | Order-book depth and open interest: ingestion, broken-book filter, `load()` and `attach()` |
 | `src/bars.py` | Multi-timeframe bars from 1m, and `asof()`, the only way to join timeframes |
 | `src/indicators.py` | Causal EMA, Wilder average, ATR, RSI with warm-up |
@@ -118,9 +122,9 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/registry.py` | Append-only `research/trials.jsonl`; hold-out access, once per family |
 | `tests/` | pytest; `tests/causality.py` holds the future-invariance check every feature needs |
 
-`data/` is generated and never committed. `data/paper/` and `data/indices/` are the exception to the
-first half: they record what each run or download saw and cannot be regenerated, so never delete or
-edit them.
+`data/` is generated and never committed. `data/paper/`, `data/indices/` and `data/flows/` are the
+exception to the first half: they record what each run or download saw and cannot be regenerated, so
+never delete or edit them.
 
 ## Non-negotiable research rules
 
