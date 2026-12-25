@@ -42,6 +42,9 @@ uv run python -m src.bonds download                   # 10-year yields of six co
 uv run python -m src.bonds quality                    # structure of those files, no returns
 uv run python -m src.premia download                  # currencies, short rates, Nikkei, energy, a dated copy, 2 min
 uv run python -m src.premia quality                   # structure of those files, no returns
+uv run python -m src.weekend download                 # stock perpetuals on both venues, a dated copy, 25 min
+uv run python -m src.weekend quality                  # counts and agreement of both venues, no gains
+uv run python -m src.weekend book                     # one sample of Hyperliquid's stock books, appended
 uv run python -m src.liquidity metrics                # open interest and long/short ratios, top 10
 uv run python -m src.liquidity bookDepth              # resting volume within 1-5 % of price
 uv run python -m src.liquidity quality                # usable share and clock checks, no returns
@@ -108,6 +111,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/flows.py` | VIX futures, 10-year yield and US stocks for the portfolio of published effects: sealed `load()` and costs |
 | `src/bonds.py` | Ten-year government yields of six countries: sealed `load()`, bond returns from yields, and costs |
 | `src/premia.py` | Excess returns and carry of 19 markets for trend and carry: sealed `load()`, contract rolls, and costs |
+| `src/weekend.py` | US stock perpetuals while the market is closed: ingestion, sealed `load()`, closures, eligible stocks, positions and order-book costs |
 | `src/liquidity.py` | Order-book depth and open interest: ingestion, broken-book filter, `load()` and `attach()` |
 | `src/bars.py` | Multi-timeframe bars from 1m, and `asof()`, the only way to join timeframes |
 | `src/indicators.py` | Causal EMA, Wilder average, ATR, RSI with warm-up |
@@ -132,8 +136,8 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/registry.py` | Append-only `research/trials.jsonl`; hold-out access, once per family |
 | `tests/` | pytest; `tests/causality.py` holds the future-invariance check every feature needs |
 
-`data/` is generated and never committed. `data/paper/`, `data/indices/`, `data/flows/`, `data/bonds/` and
-`data/premia/` are the exception to the first half: they record what each run or download saw and cannot be regenerated, so
+`data/` is generated and never committed. `data/paper/`, `data/indices/`, `data/flows/`, `data/bonds/`,
+`data/premia/` and `data/weekend/` are the exception to the first half: they record what each run or download saw and cannot be regenerated, so
 never delete or edit them.
 
 ## Non-negotiable research rules
