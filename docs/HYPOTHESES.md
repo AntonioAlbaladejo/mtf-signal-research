@@ -1305,7 +1305,8 @@ baseline, but is defined with nothing later than its own bar.
 
 ## H18: Liquidations, resting depth and crowded accounts anticipate price
 
-**Status:** pre-registered (25 December 2026).
+**Status:** run once; one signal of four, crowded accounts, passes the three questions, with a thin margin over
+costs (25 December 2026; [RESULTS.md](RESULTS.md)). It is not a confirmed strategy.
 
 **Family D** (FOUNDATIONS D-16). An exploratory map under PROTOCOL §10, not a strategy: it adds nothing to
 the count of strategy trials. Its number of cells, 4, is reported next to any strategy built on it.

@@ -859,6 +859,99 @@ say anything about it, for or against.
 
 ---
 
+## H18: liquidations, resting depth and crowded accounts
+
+**Run:** 25 December 2026, clean tree, code of `6803182`; the validation is stamped `b3228af` and the map
+`a2cff3a`, which add only documents and the trial registry. Crypto from September 2020 (depth, January 2023)
+to March 2025. The hold-out was not opened, and no return after 1 April 2025 was read. This is a map, not a
+strategy: the count of strategy trials stays at 6.
+
+**Verdict: one signal of four passes the three questions, with a thin margin over costs.** After the
+accounts of a coin lean unusually to one side (`crowd`), price moves against them over the next 4 hours by
+0.16 ATR more than after the same price action without it. It survived every check below. After costs 0.08 ATR
+is left, about half, and that remainder is not established: without its three best months, or since
+costs are measured on Hyperliquid, it cannot be told from zero. Forced liquidations and depth show nothing
+distinguishable from chance. Nothing here is a confirmed strategy.
+
+**Validation, passed.** On 200 displaced copies of each signal, p is below 0.05 in 4.1 % of cells and copies
+(at most 6 %) and in 7.5 % in the worst cell (at most 12 %); 1.5 % of the copies have a discovery (at most 6 %).
+
+**The cells.** In ATR(1h), whose median is 146 to 189 bps. Positive means the predicted direction. "Raw" is the return of
+the signals with nothing subtracted, and "net" what trading the direction of the effect earns after fees,
+slippage at the minutes of the fills and funding. The two p-values are the one that resamples months and
+the one against displaced copies; the larger decides. The cells at 24 hours are described, not tested.
+
+| Signal | Hours | Events | Effect (95 % interval) | p, months · displaced | Years · assets | Raw | Cost | Net | Differs | Stable | Pays |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `flush_long` | 4 | 2,269 | +0.078 (−0.014 to +0.176) | 0.107 · 0.131 | 67 % · 62 % | +0.087 | 0.084 | +0.004 | no | no | no |
+| `flush_short` | 4 | 1,442 | −0.032 (−0.208 to +0.118) | 0.703 · 0.571 | 67 % · 56 % | −0.090 | 0.082 | +0.010 | no | no | no |
+| `depth` | 4 | 3,807 | +0.053 (−0.019 to +0.119) | 0.127 · 0.081 | 100 % · 60 % | +0.062 | 0.102 | −0.043 | no | no | no |
+| `crowd` | 4 | 2,083 | +0.162 (+0.089 to +0.235) | 0.0001 · 0.001 | 100 % · 82 % | +0.168 | 0.089 | +0.080 | **yes** | **yes** | **yes** |
+| `flush_long` | 24 | 2,268 | +0.078 (−0.238 to +0.415) | 0.638 · 0.600 | 67 % · 62 % | +0.235 | 0.084 | +0.145 | | | |
+| `flush_short` | 24 | 1,442 | +0.015 (−0.294 to +0.290) | 0.919 · 0.883 | 33 % · 50 % | −0.278 | 0.081 | −0.360 | | | |
+| `depth` | 24 | 3,807 | +0.112 (−0.052 to +0.300) | 0.217 · 0.269 | 100 % · 64 % | +0.113 | 0.101 | −0.008 | | | |
+| `crowd` | 24 | 2,078 | +0.236 (+0.020 to +0.445) | 0.029 · 0.107 | 100 % · 57 % | +0.257 | 0.089 | +0.179 | | | |
+
+- **Liquidations:** neither side differs from the same move without the drop in open interest. The intervals still
+  allow a rebound of twice its cost after falls, so this is absence of evidence, not evidence of absence.
+- **Depth:** the interval leaves out an effect much larger than its cost (0.119 against 0.102). What may exist would not pay.
+- **Crowding, by group:** Bitcoin +0.217 (+0.062 to +0.379), Ethereum +0.228 (+0.041 to +0.420), the rest +0.139 (+0.062
+  to +0.216). Against a majority of longs +0.198, against a majority of shorts +0.131. By year, 2020 to 2025:
+  +0.115, +0.404, +0.244, +0.075, +0.108 and +0.186 (2020 and 2025 are not complete).
+
+### Attempts to break the crowding cell
+
+Made after seeing the result and logged as a diagnostic (`H18.crowd_robustness`). They decide nothing, and no
+variant below replaces the registered definition.
+
+| Check | Effect (95 % interval) |
+|---|---|
+| As registered | +0.162 (+0.089 to +0.235) |
+| Entry 5 minutes later, same exit | +0.143 (+0.070 to +0.220) |
+| Entry 30 minutes later, same exit | +0.131 (+0.065 to +0.203) |
+| Entry 1 hour later, held 4 hours | +0.117 (+0.055 to +0.180) |
+| Entry 2 hours later, held 4 hours | +0.094 (+0.038 to +0.156) |
+| Entry 4 hours later, held 4 hours | +0.031 (−0.037 to +0.100) |
+| Matched on the moves of 4, 12 and 72 hours | +0.155 (+0.084 to +0.230) |
+| Matched on the last funding rate | +0.157 (+0.087 to +0.230) |
+| Minus the average coin of the universe in the same hours | +0.074 (+0.033 to +0.115) |
+| Threshold of 1.5 · 2.5 · 3 deviations instead of 2 | +0.133 · +0.190 · +0.303 |
+| Window of 14 · 60 days instead of 30 | +0.120 · +0.153 |
+| Without the 3 best months | +0.130 (+0.063 to +0.193) |
+| Without any one year, range | +0.140 to +0.195 |
+| Without any one asset, range | +0.154 to +0.175 |
+| Tails clipped at 1 % and 99 % | +0.150 |
+
+- **Look-ahead was the main suspect.** The change of the ratio correlates by −0.02 to −0.05 with the return of the 5
+  minutes after its timestamp, so the archive may date it slightly early. That could only touch the first
+  minutes. An entry 5 minutes later keeps 88 % of the effect, and one an hour later 72 %.
+- **Not momentum in disguise.** Price was already moving in the signal's direction in the previous hours, by 0.7
+  deviations over 4 hours on average. The same move with a normal ratio is followed by +0.016 (−0.027 to +0.062).
+- **Half of it is the whole market,** not the coin: against the average coin the effect falls to +0.074.
+- **It lives in the tails.** The median event gains 0.02 ATR and 51 % of the events gain. A few large moves make the mean.
+- **It fades within about 5 hours,** which agrees with the weaker result at 24 hours.
+
+**After costs,** the part that matters for a strategy, in ATR per trade:
+
+| Sample | Trades | Net (95 % interval) |
+|---|---|---|
+| All | 2,083 | +0.080 (+0.011 to +0.151) |
+| Without the 3 best months | 1,900 | +0.042 (−0.020 to +0.108) |
+| Since 20 May 2023, with costs measured on Hyperliquid | 1,197 | +0.036 (−0.021 to +0.090) |
+| 2021 | 112 | +0.334 (+0.033 to +0.652) |
+| 2022 | 540 | +0.194 (+0.000 to +0.379) |
+| 2023 | 456 | −0.048 (−0.189 to +0.088) |
+| 2024 | 666 | +0.029 (−0.040 to +0.117) |
+| January to March 2025 | 267 | +0.103 (+0.074 to +0.139) |
+
+- **The information is better established than the profit.** Most of the profit is in 2021 and 2022, 2023 loses, and the median trade
+  loses about 7 bps.
+- **These figures are flattered.** This is the best of four cells, and the choice used the same data. Only the year
+  left unread can say whether something remains. It has 883 signals (a count; no return was read), enough
+  to see an effect like this one before costs about nine times in ten, but a net gain of 0.08 ATR only about four.
+
+---
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The
