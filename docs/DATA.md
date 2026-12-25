@@ -148,6 +148,12 @@ snapshots for the 10 universe members is in the tens of GB, and a week of fills 
 This is what settled D-08: a 5-second, 20-level book is enough to model spread and slippage, so
 nothing is recorded in-house.
 
+**Incomplete days.** The asset contexts lose the last hours of some 120 days before April 2025, nearly all from July to
+December 2024: 23:59 UTC is missing on 119 of them. Before noon UTC nothing is missing. The last row of an incomplete
+hour is older than the hour's end, so comparing its price with Binance's at the end of the hour invents a gap.
+`src/venues.py` therefore requires the last minute of the hour and takes its decisions at 08:00 UTC. The hourly
+rates agree with those the public API reports as settled (correlation of 0.998 or more in the months checked).
+
 ## 5. Venue gap: Hyperliquid versus Binance
 
 The Hyperliquid mid is compared with the Binance 1-minute close at every close. The mid comes from

@@ -982,6 +982,67 @@ of H14 with N = 7: the bootstrap of the net return, that of the excess, and a De
 
 ---
 
+## H19: the same coin on two venues
+
+**Run:** 25 December 2026, clean tree. Validation `a55807e`, research `df21922`, confirmation `eb16a36` (the code of
+`b6ea898`; the later commits add documents and the trial registry). Strategy trial number 7. The hold-out was not
+opened.
+
+**Verdict: rejected in the confirmation year.** Holding a coin where funding is lower and selling it where it is
+higher earned 8.2 % a year over the Treasury bill from May 2023 to March 2025 and met every criterion. From April
+2025 to March 2026 the same rule returned 0.4 % a year less than the bill. The position works as designed, with
+almost no price risk, but the difference in funding that pays for it shrank to about what the costs and the bill take.
+
+**Validation, passed.** Of 2,000 books with random sides per coin and month, the two tests accept 4.4 % (at most
+6 %) and 0.7 % once deflated. The gross mean is 0.9 standard errors from zero. In the two harsher draws they accept
+11.9 % (one side per position) and 6.5 % (one side per month), 2.8 % and 1.1 % deflated.
+
+| | Research, 2023-05-27 to 2025-03-31 | Confirmation, 2025-04-01 to 2026-03-31 |
+|---|---|---|
+| Net return over the bill, % a year (95 % interval) | **+8.2** (+3.1 to +14.0) | **−0.4** (−3.1 to +3.2) |
+| z, and the value it needs | 3.51 (3.00, seven trials) | −0.30 (1.645) |
+| Bootstrap p | 0.005 | 0.546 |
+| Funding collected, % a year | 17.0 | 6.4 |
+| Change of the price gap | +0.3 | +0.4 |
+| Fees · slippage · transfers | 2.6 · 1.2 · 0.2 | 2.4 · 0.6 · 0.1 |
+| Treasury bill | 5.1 | 4.0 |
+| Volatility, % a year | 1.2 | 0.7 |
+| Maximum drawdown, % of the capital | 1.1 | 1.6 |
+| Lowest margin (at least 0.10) | 0.13 | 0.18 |
+| Positions · coins open on average | 241 · 8.6 | 126 · 8.1 |
+| Worst mean without one coin, % a year | +6.3 (DOGE) | −0.8 (XRP) |
+| Ranks 1-5 · 6-10, % a year | +6.6 · +10.1 | −0.9 · +0.5 |
+
+Returns are over all the capital locked on both venues, idle or not.
+
+| Quarter | 2023 Q3 | Q4 | 2024 Q1 | Q2 | Q3 | Q4 | 2025 Q1 | Q2 | Q3 | Q4 | 2026 Q1 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Net over the bill, % in the quarter | +1.0 | +5.3 | +4.4 | +0.7 | −0.7 | +3.3 | −1.0 | −0.1 | +1.2 | −0.6 | −0.9 |
+
+- **The gain came from a few hot months.** December 2023, March 2024 and November 2024 make 8.5 of the 15.2 points
+  of the research period. Without them it is positive but less than half. Since January 2025 only one quarter in five beats
+  the bill.
+- **Costs are not what broke it.** They were lower in the second year, and without any slippage on Binance the result
+  would be −0.1 %. The funding collected fell by more than half.
+- **The confirmation could have seen a smaller gain.** Its two tests pass 82 % of the time with a true gain of 4 % a year
+  and 48 % with one of 2 %. Its interval leaves out the 8.2 % of research. It does not leave out 2 % or 3 %, nor a loss.
+
+**Checked, because either result could come from bad data:**
+
+- **Funding.** The archive's hourly rates against those that Hyperliquid's public API reports as settled, 20 days in
+  each of eight months from July 2023 to February 2026, for four or five coins: the sums agree within 0.02 points and the correlation is
+  0.998 or more.
+- **Prices.** Both legs are read at the same minute. One minute of difference nearly doubled the noise in Bitcoin.
+  The gap contributes 0.3 to 0.4 % a year, so the return does not come from the marks.
+- **Look-ahead.** The signal and the positions pass the future-invariance test.
+
+**What it does not say.** Whether the difference returns when leverage does is unknown. A rule that waits for hot
+months would be a new trial, suggested by these results, and it would need data after them. The
+model also leaves out the failure of a venue, forced deleveraging and one leg filling alone, all of which make the real
+position worse than the one measured.
+
+---
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The

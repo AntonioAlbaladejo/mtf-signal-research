@@ -15,7 +15,9 @@ random entries. A map of nine types of support and resistance level (H17), in cr
 found none with a reaction that is real, stable and larger than its costs. A map of forced
 liquidations, order-book depth and crowded accounts (H18) found one signal: price tends to move against an
 unusually one-sided crowd for a few hours. The margin over costs is thin, and no strategy was registered on it: the year
-left unread is too short to confirm a gain of that size. Equity indices have their own rules, fixed beforehand; nothing has been tested on
+left unread is too short to confirm a gain of that size. Holding the same coin on Binance and Hyperliquid in
+opposite directions, to collect the difference in funding (H19), met every criterion on its research period and
+then failed its confirmation year: the difference had shrunk to its costs. Equity indices have their own rules, fixed beforehand; nothing has been tested on
 them.
 There is **no claim of profitability**. Profitability is a hypothesis under test. If nothing beats
 a cost-adjusted random baseline, that is the result, and it will be documented as such.

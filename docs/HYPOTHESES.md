@@ -1428,7 +1428,8 @@ asset, the effect without matching the previous move, and Bitcoin, Ethereum and 
 
 ## H19: The same coin on two venues, for the difference in funding
 
-**Status:** pre-registered.
+**Status:** rejected in its confirmation year, after meeting every criterion in research; the hold-out was not
+opened (25 December 2026; [RESULTS.md](RESULTS.md)).
 
 **Family D** (FOUNDATIONS §4). **Strategy trial number 7.** It does not reopen H6: that one held some coins
 against others and carried their relative price risk; this one holds the same coin on both sides.
