@@ -1748,3 +1748,83 @@ established.** No figure on what follows a gap has been read.
 the result before costs; the costs that would leave no gain; and the best and worst weekends.
 
 **Causality:** the gap and the weight use no price after the signal, at the latest 18:30, and the entry is at 19:00 or later. The future-invariance test is applied to both.
+
+---
+
+## H22: The dollar rises before the Tokyo fixing on Japanese payment days
+
+**Status:** pre-registered, 25 December 2026.
+
+**An exploratory map** (PROTOCOL §10, FOUNDATIONS D-24), not a strategy: it adds nothing to the count of strategy trials. Its number of
+cells, 3, is reported next to any strategy built on it.
+
+**Question:** on the days when Japanese companies pay, does the dollar rise against the yen before 9:55 in Tokyo and fall after it, more than on the other days?
+
+**Rationale.** On days 5, 10, 15, 20, 25 and 30 importers buy dollars at the rate their bank fixes at 9:55. The banks buy before that minute what they will deliver,
+and the pressure ends with it. The importers pay for it, because they accept the rate of the fixing whatever it is.
+
+**What is already known.** A study of 2018-2020 ([arXiv 2301.13204](https://arxiv.org/abs/2301.13204)) implies about 7.4 bp per payment day before costs (DATA §17). Ito and
+Yamada found the pattern around 9:55 in 1999-2013, almost the years of this map. **A positive result would repeat what is published, with these
+hours and this calendar. It would not be independent evidence.**
+
+**Code:** `src/payday_map.py` and `src/paydays.py` at commit `2551c14`. If the text and that code disagree, the code is the rule.
+
+**Period:** 2003 to 2014. The payment days of 2015 to February 2023 and everything from August 2023 stay closed. No figure of a payment day has been read.
+
+**Days, hours and prices:** those of DATA §17. From 3:00 (8:00 on Mondays) to 9:55, and from 9:55 to 12:00, Tokyo time. No other hour is tried.
+
+**Cells,** in basis points before costs, all signed as published:
+
+| Cell | Measure | Role |
+|---|---|---|
+| `both` | Rise to 9:55 plus fall after it | **Decides** |
+| `before` | Rise to 9:55 | Secondary |
+| `after` | Fall from 9:55 to 12:00 | Secondary |
+
+**Effect:** the mean of the payment days minus that of the other days of the same year, with the years joined by their number of payment days. Month ends that are not payment days are in neither group.
+
+**Null hypothesis,** in each cell: the effect is zero.
+
+**Test:** two-sided. The p-value is **the larger of two:**
+
+- a bootstrap of calendar months, payment days and other days together (10,000 resamples, seed 0);
+- the share of 10,000 sets of random dates with an effect at least as large. Each set has as many days of each year and weekday as the real one. Over 40 % of the
+  payment days are Fridays, so an effect of Fridays appears in the random sets too.
+
+Benjamini-Hochberg controls the false discovery rate at 0.05 over the 3 cells.
+
+**Answers.** The cell `both` must give the first three, and the fourth must hold too:
+
+1. **It differs:** it is a discovery after the correction and its p is below 0.0124, the z of 2.5 used for the power in DATA §17.
+2. **It is stable:** the effect has the same sign in at least 8 of the 12 years.
+3. **It exceeds costs:** both the effect and the plain mean of the payment days are above 2.33 bp.
+4. **The payment explains it:** the effect keeps its sign in four comparisons, and in the first two the bootstrap gives p < 0.05:
+   - with the other days of the same weekday, in blocks of three years;
+   - with the business days just before and just after a payment day, which are the payment days displaced by one day;
+   - without Fridays;
+   - without the last payment day of each month, when other flows of the end of the month also happen.
+
+**Whether a strategy follows.** Only if the four answers are yes, the sign is the published one, and a strategy would have a power of at least 50 % in 2015-2023 if its real gain
+were two thirds of the effect measured in `both`. The power counts 582 payment days, a cost of 2.33 bp, the noise of the other days of those years, and a z of 3.22, that of
+strategy number 10. **It takes about 9.0 bp in `both`.** If it is less, the line is closed, even if the effect exists. The power
+at both ends of the interval is reported and decides nothing.
+
+**Validation, passed before this entry** (`H22.random` in the registry). The test was run on 2,000 sets of random dates among the days that do not pay. At most 6 % may
+be false alarms in any cell, and at most 6 % of the sets may have a discovery.
+
+| | `both` | `before` | `after` |
+|---|---|---|---|
+| p < 0.05 | 5.9 % | 5.6 % | 4.8 % |
+| The bootstrap of months alone | 7.0 % | 7.1 % | 5.5 % |
+
+- 4.2 % of the sets have a discovery, and 1.3 % of them pass the threshold that decides, which should be 1.2 %.
+- **It passes with little room.** A rehearsal with another seed gave 5.0 % in `both`. The bootstrap alone is too lenient, which is why the second p-value exists.
+
+**Power:** 88 % for two thirds of the published effect, 4.93 bp (DATA §17). This test, with fewer events because only free days can be marked, finds that effect 83 %
+of the time. Neither figure asks for the fourth answer, so the real one is lower. A map without a discovery would make an effect of the published size very
+unlikely, but not one of half.
+
+**Reported as well,** deciding nothing: every year; only Fridays and only the last payment day of each month; without Mondays, without 2008 and without the three best
+months; the day before and the day after a payment day, each as if it paid; and the month ends that do not pay.
+
+**If the sign is the opposite,** the line is closed. It is not turned round.
