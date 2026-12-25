@@ -62,6 +62,9 @@ uv run python -m src.level_map H17                    # H17, the map of reaction
 uv run python -m src.level_map displaced              # the same on displaced levels, logged, 2 min
 uv run python -m src.positioning shifted              # H18 validation on displaced signals, logged, first, 30 s
 uv run python -m src.positioning H18                  # H18, liquidations, depth and crowding, logged
+uv run python -m src.venues random                    # H19 validation on random sides, logged, first, 40 s
+uv run python -m src.venues H19                       # H19, the same coin on two venues, logged
+uv run python -m src.venues confirm                   # H19 on its confirmation year, only if it passed
 uv run python -m src.paper update                     # paper trading: today's observations
 uv run python -m src.paper status                     # the paper accounts, gaps and drawdown
 uv run python -m src.paper reference                  # the control's drawdown limits, logged
@@ -108,6 +111,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/levels.py` | Nine kinds of support and resistance level, their touches on 1h bars, and matched control levels |
 | `src/level_map.py` | H17: reaction at each type of level against its controls, its validation on random levels, and the comparison with displaced ones |
 | `src/positioning.py` | H18: liquidations, depth and crowded accounts against hours with the same price move, and its validation on displaced signals |
+| `src/venues.py` | H19: the same coin on Binance and Hyperliquid in opposite directions, its ledger, margin and runs |
 | `src/paper.py` | Paper trading of the random control book, and of H8 under observation, on live public prices |
 | `src/compare.py` | PAPER §3: the control's log against the backtest, evaluated once |
 | `src/stats.py` | Calendar-block bootstrap, FDR, Sharpe/Sortino/Calmar, PSR and DSR |
