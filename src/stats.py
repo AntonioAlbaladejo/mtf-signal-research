@@ -101,6 +101,35 @@ def _summary(est: float, boot: np.ndarray, alternative: str) -> dict:
     }
 
 
+def student_p(t: float, df: float) -> float:
+    """Two-sided p-value of Student's t: with t = sqrt(df) tan(a), its density is cos(a)^(df-1)."""
+    a = math.atan(abs(t) / math.sqrt(df))
+    tail, half = (np.linspace(low, math.pi / 2, 20_001) for low in (a, 0))
+    return float(
+        np.trapezoid(np.cos(tail) ** (df - 1), tail) / np.trapezoid(np.cos(half) ** (df - 1), half)
+    )
+
+
+def block_t(groups: list[tuple], signs: tuple[int, ...] = (1,)) -> float:
+    """Two-sided p-value of a mean, or of a signed sum of means, with errors shared within blocks.
+
+    `groups` holds (values, blocks) of each mean. The degrees of freedom are those of blocks of
+    equal size with the same concentration. The percentile bootstrap ignores that few blocks may
+    hold most of the events, and rejects slightly too often then.
+    """
+    parts = []
+    for (values, blocks), sign in zip(groups, signs, strict=True):
+        v = np.asarray(values, dtype=float)
+        parts.append(pl.DataFrame({"e": sign * (v - v.mean()) / v.size, "b": blocks}))
+    g = pl.concat(parts).group_by("b").agg(pl.col("e").sum(), n=pl.len())
+    n, blocks = g["n"].to_numpy().astype(float), g.height
+    error = math.sqrt(blocks / (blocks - 1) * (g["e"].to_numpy() ** 2).sum())
+    if error == 0:
+        return 1.0  # every value is the same
+    effect = sum(s * np.asarray(v).mean() for (v, _), s in zip(groups, signs, strict=True))
+    return student_p(effect / error, max(n.sum() ** 2 / (n**2).sum() - 1, 1.0))
+
+
 def fdr(p: list[float], q: float = 0.05) -> list[bool]:
     """Benjamini-Hochberg: which hypotheses are discoveries at false discovery rate q."""
     order = sorted(range(len(p)), key=p.__getitem__)

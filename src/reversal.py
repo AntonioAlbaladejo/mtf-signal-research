@@ -35,6 +35,9 @@ SHALLOW, DEEP = 1 / 3, 0.75  # least and greatest retracement
 STOP, EXTENSION, MEAN = 0.618, 1.618, 50
 CAP = 20  # large bars after which a position is closed
 LIMIT_MS = {"day": CAP * 86_400_000, "swing": CAP * 7 * 86_400_000}
+FREE = 3  # one large bar in three gives an entry whatever it shows
+CLOSED = ["half_at", "far_at", "trail_at"]
+ORIGIN = int(datetime(2000, 1, 1, tzinfo=UTC).timestamp()) // 60  # minute 0 of `common`
 FUNNEL = ["ideas", "turns", "retraced", "crossed", "signals"]
 SEED, HISTORIES = 240, 4  # of the logged validation; random series per symbol
 CLAIMED = 0.57  # R per trade after costs that users of such a rule report
@@ -155,15 +158,24 @@ def turns(m: dict) -> list[tuple[int, int]]:
     return out
 
 
-def longs(b: dict, m: dict, s: dict, pivots: list[tuple]) -> tuple[list[tuple], np.ndarray]:
+def longs(b: dict, m: dict, s: dict, pivots: list[tuple]) -> tuple[list, np.ndarray, list]:
     """Long signals, (small bar, stop, end of the impulse, its start, end of the retracement,
-    level, half-height), and how many impulses reached each step of FUNNEL."""
+    level, half-height); how many impulses reached each step of FUNNEL; and (step, small bar) of
+    each of those, with one arbitrary bar of each large bar with an idea alive (`level`) and of
+    one large bar in FREE whatever it shows (`free`)."""
     alive = ideas(b, pivots)
     count = dict.fromkeys(FUNNEL, 0)
     count["ideas"] = sum(
         a is not None and (i == 0 or alive[i - 1] is None) for i, a in enumerate(alive)
     )
     in_large = np.searchsorted(b["time"], s["time"], "right") - 1  # last large bar closed by then
+    moments = []
+    edges = np.searchsorted(in_large, np.arange(len(b["close"]) + 1))
+    for j in range(LAST + BEFORE, len(b["close"])):
+        if edges[j] < edges[j + 1]:
+            phase = j * 0.6180339887 % 1  # spread evenly over the bar, and fixed beforehand
+            i = int(edges[j] + phase * (edges[j + 1] - edges[j]))
+            moments += [("free", i)] * (j % FREE == 0) + [("level", i)] * (alive[j] is not None)
     out, free = [], 0
     high, low, close, mean = s["high"], s["low"], s["close"], s["ema"]
     before = np.r_[0, np.searchsorted(s["time"], m["time"], "right")]  # small bars up to a middle
@@ -173,6 +185,7 @@ def longs(b: dict, m: dict, s: dict, pivots: list[tuple]) -> tuple[list[tuple], 
         if now < 0 or alive[now] is None or first < free or first >= len(close):
             continue
         count["turns"] += 1
+        moments.append(("turns", int(first) - 1))
         start = down + int(np.argmin(m["low"][down : t + 1]))
         inside = slice(before[start], before[start + 1])
         if inside.start == inside.stop:
@@ -196,12 +209,16 @@ def longs(b: dict, m: dict, s: dict, pivots: list[tuple]) -> tuple[list[tuple], 
             depth = (high[top] - bottom) / size
             if depth > DEEP:
                 break
-            steps["retraced"] |= depth >= SHALLOW
+            if depth >= SHALLOW and not steps["retraced"]:
+                steps["retraced"] = True
+                moments.append(("retraced", i))
             # the end of the impulse is known two middle bars after its own
             peak = np.searchsorted(m["time"], s["time"][top])
             settled = peak + 2 < len(m["time"]) and m["time"][peak + 2] <= s["time"][i]
             crossed = i >= 2 and close[i - 1] > mean[i - 1] and close[i - 2] <= mean[i - 2]
             if ready and settled and crossed and close[i] > max(close[i - 1], mean[i]):
+                if not steps["crossed"]:
+                    moments.append(("crossed", i))
                 steps["crossed"] = True
                 j = in_large[i]
                 p = (b["high"][j] + b["low"][j] + b["close"][j]) / 3
@@ -211,40 +228,50 @@ def longs(b: dict, m: dict, s: dict, pivots: list[tuple]) -> tuple[list[tuple], 
                     if stop < close[i]:
                         out.append((i, stop, high[top], base, bottom, *idea[1:]))
                         steps["signals"] = True
+                        moments.append(("signals", i))
                         break
             i += 1
         free = i + 1
         for step, reached in steps.items():
             count[step] += reached
-    return out, np.array([count[c] for c in FUNNEL])
+    return out, np.array([count[c] for c in FUNNEL]), moments
 
 
-NUMBERS = ["price", "stop", "end", "start", "bottom", "level", "half"]
+NUMBERS = ["price", "stop", "end", "start", "bottom", "level", "half", "atr"]
 
 
-def detect(f: dict[str, pl.DataFrame], symbol: str) -> tuple[pl.DataFrame, pl.DataFrame]:
-    """Signals of both styles and the funnel of each. Prices are the real ones for shorts too."""
-    rows, counts = [], []
+def detect(f: dict[str, pl.DataFrame], symbol: str) -> tuple[pl.DataFrame, ...]:
+    """Signals of both styles, the funnel of each, and the moments of every step.
+
+    Prices are the real ones for shorts too. `atr` is that of the last large bar closed."""
+    rows, counts, steps = [], [], []
     for style, names in STYLES.items():
         b, m, s = (arrays(f[tf]) for tf in names)
         pivots = swings(b["high"], b["low"], b["atr"], K)
         for d in (1, -1):
             bars = (b, m, s) if d == 1 else tuple(mirrored(x) for x in (b, m, s))
-            found, count = longs(*bars, [(i, d * kind, at) for i, kind, at in pivots])
+            found, count, moments = longs(*bars, [(i, d * kind, at) for i, kind, at in pivots])
+            size = b["atr"][np.searchsorted(b["time"], s["time"], "right") - 1]
             for i, *prices, half in found:
-                at = s["time"][i]
-                rows.append((style, symbol, at, d, s["close"][i], *(d * p for p in prices), half))
+                prices = [s["close"][i], *(d * p for p in prices), half, size[i]]
+                rows.append((style, symbol, s["time"][i], d, *prices))
+            steps += [(style, symbol, s["time"][i], d, s["close"][i], size[i], step)
+                      for step, i in moments]  # fmt: skip
             counts.append((style, symbol, d, *count.tolist()))
     schema = {"style": pl.String, "symbol": pl.String, "time": pl.Int64, "direction": pl.Int64}
     found = pl.DataFrame(rows, schema=schema | dict.fromkeys(NUMBERS, pl.Float64), orient="row")
+    schema |= {"price": pl.Float64, "atr": pl.Float64, "step": pl.String}
+    moments = pl.DataFrame(steps, schema=schema, orient="row").filter(pl.col("atr") > 0)
+    utc = pl.col("time").cast(pl.Datetime("ms")).dt.replace_time_zone("UTC")
     distance = (pl.col("price") - pl.col("stop")).abs()
     found = found.with_columns(
-        pl.col("time").cast(pl.Datetime("ms")).dt.replace_time_zone("UTC"),
+        utc,
         risk=distance / pl.col("price"),
         reward=(pl.col("end") - pl.col("price")).abs() / distance,
     )
     names = ["style", "symbol", "direction", *FUNNEL]
-    return found, pl.DataFrame(counts, schema=names, orient="row")
+    counts = pl.DataFrame(counts, schema=names, orient="row")
+    return found, counts, moments.with_columns(utc).drop_nans("atr")
 
 
 def member(found: pl.DataFrame) -> pl.DataFrame:
@@ -258,7 +285,8 @@ def member(found: pl.DataFrame) -> pl.DataFrame:
 
 
 def exits(m1: pl.DataFrame, f: dict[str, pl.DataFrame], found: pl.DataFrame) -> pl.DataFrame:
-    """Gross result of both exits, in units of the planned risk, and the hours held by `parts`.
+    """Gross result of both exits, in units of the planned risk, the hours held by `parts`, and when
+    its half (the whole position in `whole`), the quarter at the extension and the last one closed.
 
     If a minute reaches the stop and a target, the stop comes first. A gap fills at the open.
     """
@@ -273,7 +301,7 @@ def exits(m1: pl.DataFrame, f: dict[str, pl.DataFrame], found: pl.DataFrame) -> 
         stop, end = d * r["stop"], d * r["end"]
         far = d * r["bottom"] + EXTENSION * abs(r["end"] - r["start"])
         if j >= len(opened) or not stop < d * minute["open"][i] < end:
-            rows.append((None, None, None))  # past the data, or a gap beyond a limit
+            rows.append((None,) * 6)  # past the data, or a gap beyond a limit
             continue
         o = d * minute["open"][i : j + 1]
         high, low = (d * minute[c][i:j] for c in (("high", "low") if d == 1 else ("low", "high")))
@@ -291,25 +319,37 @@ def exits(m1: pl.DataFrame, f: dict[str, pl.DataFrame], found: pl.DataFrame) -> 
             return max(price, o[k]) if k < stopped else lost
 
         whole = limit(reached, end)
-        parts, last = whole, min(stopped, reached)
+        parts, closed = whole, [min(stopped, reached)] * 3
         if reached < stopped:
             after = np.searchsorted(s["time"], opened[i + reached], "right")
-            under = after + np.flatnonzero(d * (s["close"][after:] - s["ema"][after:]) < 0)[:1]
+            until = np.searchsorted(s["time"], opened[j], "right")
+            gone = d * (s["close"][after:until] - s["ema"][after:until]) < 0
+            under = after + np.flatnonzero(gone)[:1]
             k = np.searchsorted(opened, s["time"][under[0]]) - i if under.size else n
             trail = o[k] if k < min(stopped, n) else lost
             parts = whole / 2 + limit(beyond, far) / 4 + trail / 4
-            last = max(min(beyond, stopped), min(k, stopped, n))
-        hours = (opened[min(i + last, j)] - opened[i]) / 3_600_000
-        rows.append(((whole - entry) / unit, (parts - entry) / unit, hours))
-    schema = dict.fromkeys(["whole", "parts", "hours"], pl.Float64)
-    return pl.concat([found, pl.DataFrame(rows, schema=schema, orient="row")], how="horizontal")
+            closed[1:] = min(beyond, stopped), min(k, stopped, n)
+        closed = [int(opened[min(i + c, j)]) for c in closed]
+        hours = (max(closed) - opened[i]) / 3_600_000
+        rows.append(((whole - entry) / unit, (parts - entry) / unit, hours, *closed))
+    schema = dict.fromkeys(["whole", "parts", "hours"], pl.Float64) | dict.fromkeys(
+        CLOSED, pl.Int64
+    )
+    out = pl.DataFrame(rows, schema=schema, orient="row").with_columns(
+        pl.col(CLOSED).cast(pl.Datetime("ms")).dt.replace_time_zone("UTC")
+    )
+    return pl.concat([found, out], how="horizontal")
 
 
-def signless(m1: pl.DataFrame, seed: int) -> pl.DataFrame:
-    """The same minutes with the sign of each one drawn at random: every size, no direction."""
+def signless(m1: pl.DataFrame, seed: int, common: bool = False) -> pl.DataFrame:
+    """The same minutes with the sign of each one drawn at random: every size, no direction.
+
+    `common` flips the same minutes in every market, which keeps how they move together."""
     x = np.log(m1.select(BARS).to_numpy())
     x = x[1:] - x[:-1, 3:]
-    up = np.random.default_rng(seed).random(len(x)) < 0.5
+    minute = m1["open_time"][1:].dt.epoch("s").to_numpy() // 60 - ORIGIN if common else None
+    draws = np.random.default_rng(seed).random(minute[-1] + 1 if common else len(x))
+    up = (draws[minute] if common else draws) < 0.5
     x = np.where(up[:, None], x, -x[:, [0, 2, 1, 3]])
     close = np.log(m1["close"][0]) + np.cumsum(x[:, 3])
     prices = np.exp(x + np.r_[np.log(m1["close"][0]), close[:-1]][:, None])
@@ -317,13 +357,13 @@ def signless(m1: pl.DataFrame, seed: int) -> pl.DataFrame:
 
 
 def real(symbol: str) -> tuple[pl.DataFrame, pl.DataFrame]:
-    return detect(frames(minutes(symbol)), symbol)
+    return detect(frames(minutes(symbol)), symbol)[:2]
 
 
 def random(symbol: str, seed: int) -> tuple[pl.DataFrame, pl.DataFrame]:
     m1 = signless(minutes(symbol), seed + sum(symbol.encode()) * 1000)
     f = frames(m1)
-    found, counts = detect(f, symbol)
+    found, counts, _ = detect(f, symbol)
     return exits(m1, f, member(found)), counts
 
 

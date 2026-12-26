@@ -33,7 +33,7 @@ def noise(days: int, symbol: str = "BTCUSDT", seed: int = 0) -> pl.DataFrame:
 @pytest.mark.parametrize("symbol", ["BTCUSDT", "EURUSD"])
 def test_signals_do_not_depend_on_later_minutes(symbol):
     m1 = noise(420, symbol)
-    full, _ = R.detect(frames(m1), symbol)
+    full, _, steps = R.detect(frames(m1), symbol)
     assert full.filter(pl.col("style") == "day").height > 10
     for cut in (200, 301, 390):
         until = T0 + timedelta(days=cut, hours=7, minutes=20)
@@ -42,9 +42,14 @@ def test_signals_do_not_depend_on_later_minutes(symbol):
             m1.filter(~later),
             m1.with_columns(pl.when(later).then(pl.col(c) * 1.3).otherwise(c) for c in R.BARS),
         ):
-            got, _ = R.detect(frames(change), symbol)
+            got, _, seen = R.detect(frames(change), symbol)
             known = pl.col("time") <= until
             assert got.filter(known).equals(full.filter(known))
+            # the arbitrary bar of a large one depends on how many it has, so the last one may move
+            old = pl.col("time") <= until - timedelta(days=8)
+            assert seen.filter(old).equals(steps.filter(old))
+            chain = known & ~pl.col("step").is_in(["free", "level"])
+            assert seen.filter(chain).equals(steps.filter(chain))
 
 
 def test_shorts_mirror_longs():
@@ -123,7 +128,7 @@ def staged(monkeypatch, small: list[float], pivot: float = 50.0) -> tuple:
          "ema": np.full(len(price), 107.0)}  # fmt: skip
     b = {"high": np.array([pivot]), "low": np.array([pivot]), "close": np.array([pivot]),
          "time": np.array([0])}  # fmt: skip
-    return longs(b, m, s, [])
+    return longs(b, m, s, [])[:2]
 
 
 UP = [110.0] * 4

@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 from src.stats import (
+    block_t,
     bootstrap_difference,
     bootstrap_slope,
     bootstrap_test,
@@ -12,6 +13,7 @@ from src.stats import (
     psr,
     psr_z,
     sharpe,
+    student_p,
     variance_ratio,
 )
 
@@ -134,3 +136,20 @@ def test_psr_z_matches_its_formula():
 
 def test_expected_max_matches_the_registered_deflations():
     assert [round(expected_max(n), 2) for n in (1, 2, 3)] == [0.0, 0.52, 0.85]
+
+
+def test_student_p_matches_the_tables():
+    for t, df, p in ((12.706, 1, 0.05), (2.045, 29, 0.05), (-3.659, 29, 0.001), (1.96, 1e5, 0.05)):
+        assert student_p(t, df) == pytest.approx(p, rel=0.01)
+
+
+def test_block_t_with_blocks_that_move_together():
+    rng, k = np.random.default_rng(0), 20
+    blocks = np.repeat(np.arange(12), k)
+    p, q = [], []
+    for _ in range(1000):
+        x, y = (np.repeat(rng.normal(size=12), k) + rng.normal(size=12 * k) for _ in range(2))
+        p.append(block_t([(x, blocks)]))
+        q.append(block_t([(x + 1, blocks), (y, blocks)], (1, -1)))
+    assert np.mean(np.array(p) < 0.05) == pytest.approx(0.05, abs=0.02)
+    assert np.mean(np.array(q) < 0.05) > 0.4

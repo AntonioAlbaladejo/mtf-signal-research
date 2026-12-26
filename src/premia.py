@@ -208,10 +208,15 @@ def _raw() -> dict[str, pl.DataFrame]:
     return {n: parse(n, r) for n, r in indices.verified(ROOT / FROZEN[0], FROZEN[1]).items()}
 
 
+def rates(raw: dict[str, pl.DataFrame], curves: dict[str, pl.DataFrame]) -> dict:
+    """Currency -> its 3-month rate as a fraction, by the date it is known."""
+    yen = curves["EUDP3MJPY"].drop_nulls().select("date", rate=pl.col("value") / 100)
+    return {c: known(raw, names) for c, names in RATES.items()} | {"JPY": yen}
+
+
 def _load(raw: dict[str, pl.DataFrame], curves: dict[str, pl.DataFrame]) -> dict:
     """Every date. Unguarded: only load() and quality() call it."""
-    yen = curves["EUDP3MJPY"].drop_nulls().select("date", rate=pl.col("value") / 100)
-    rate = {c: known(raw, names) for c, names in RATES.items()} | {"JPY": yen}
+    rate = rates(raw, curves)
     out = {}
     for c, (name, per_dollar, start) in CURRENCIES.items():
         price = raw[name].drop_nulls()
@@ -235,7 +240,7 @@ def _load(raw: dict[str, pl.DataFrame], curves: dict[str, pl.DataFrame]) -> dict
     # from the start of the dollar's float: nothing else is held before
     out["SPX"] = indices._read(indices.US).select("date", excess="mkt_rf").drop_nulls()
     out["SPX"] = out["SPX"].filter(pl.col("date") >= date(1973, 3, 19))
-    out["NKY"] = financed(raw["NIKKEI225"], None, yen).select("date", "excess")
+    out["NKY"] = financed(raw["NIKKEI225"], None, rate["JPY"]).select("date", "excess")
     days = sessions(raw)
     for k, (a, b) in ENERGY.items():
         out[k] = rolled(raw[a], raw[b], expiries(k, days))
