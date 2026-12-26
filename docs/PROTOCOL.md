@@ -489,3 +489,48 @@ one cell with all the groups together. If that is not enough either, it cannot b
 **Validation before each run.** At least 200 maps without any effect, on random dates, levels or signs. At most 12 % of false alarms at 5 % in the worst cell. For all the cells
 together and for the share of maps with a discovery, the limit is 5 % plus 1.64 standard errors of a 5 % share with that number of maps: 7.5 % with 200 and 5.8 % with 2,000. A fixed 6 %, used until now, rejects a correct
 test one time in four with 200 maps. This applies from here on. It does not reopen H23.
+
+## 17. Classical figures and one discretionary play
+
+Written on 26 December 2026, **before any signal was counted.** These are the six definitions that §16 left open, and `src.figures` holds them. Shapes come from Lo, Mamaysky and Wang (2000), and what they do
+not say (when a figure is confirmed, and for how long it waits) from [Chang and Osler](https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr4.pdf) (1995, published in 1999). Where neither says anything, the usual practice of
+chartists is written down once. No alternative is tried. Longs are described; shorts are the mirror image.
+
+**Common to the five figures,** all on one timeframe:
+
+- **Points:** swings of 2 ATR(14), as in H2, used once they are confirmed. E1 to E5 are the last five in a row.
+- **Alike:** two prices are alike if they are at most 1 ATR apart. Lo, Mamaysky and Wang accept 1.5 % on each side of the mean, about half of a stock's daily range (§15). A percentage would mean something else in each market.
+- **Signal:** the first close beyond the line, once the last point is confirmed. The entry is the first price after it.
+- **Waiting time:** as long as the figure lasted, counted from its last point (Chang and Osler). A figure is dropped before if price reaches its stop, or if a bar closes beyond the opposite line where there is one.
+- **Stop:** a quarter of an ATR beyond the last low, or beyond the lowest one in `double`. **Objective:** the height of the figure, from the line where it breaks.
+- **Limit:** 60 bars. One signal per figure, bar and side: the one with the closest stop.
+
+| Figure | Shape, for a long | Line | Height |
+|---|---|---|---|
+| `head_shoulders` | E1, E3 and E5 are lows. E3 is the lowest. E1 is like E5, and E2 like E4 | Through E2 and E4 | From the head to the line |
+| `double` | Two consecutive lows that are alike, more than 22 bars apart. If the one before is also alike, it is a triple bottom, the same cell | The highest high between them | From the lowest low to the line |
+| `triangle` | Five swings with falling highs and rising lows | Through the last two highs, before the lines meet | Between E1 and E2 |
+| `wedge` | Four swings. Both lines fall, and the distance between them at the last swing is under 3/4 of that at the first | Through both highs, before the lines meet | The objective is the highest high of the wedge, where it starts |
+| `flag` | A pole of at least 3 ATR from the last swing low. Then four swings of 1 ATR, the first at the end of the pole. The upper line does not rise, the lines do not open (same 3/4), at most half of the pole is given back, and it breaks within 15 bars | Through both highs | The length of the pole |
+
+- **Flags use smaller swings** because practice wants them shorter than three weeks of daily bars, and four swings of 2 ATR seldom fit in 15 bars.
+- **Channels** have no cell of their own. A small one after a pole is a flag, and touches of the sides of a large one are `level channel` (§16).
+- Chang and Osler also ask for an earlier trend and for shoulders at similar distances in time. Lo, Mamaysky and Wang do not, and their shape is the one used.
+- **Kept as description, not as cells:** the slope of the neckline, whether a `double` has two or three lows, and how far along its triangle a break comes.
+
+**The play** (`play`) uses the daily and the 1h charts whatever the timeframe of the figures:
+
+1. **Impulse:** from the last confirmed daily swing low to the highest high since, at least 3 ATR(1d).
+2. **Base:** inside the impulse, a sideways stretch of at least 5 days that price left upwards, as in H17 (`src.levels.bases`).
+3. **Retracement:** its lowest low gives back between 1/3 and 2/3 of the impulse, reaches the ceiling of the base and does not lose its floor.
+4. **Slowdown:** from the top to that low, price moves at half the speed of the impulse or less.
+5. **Entry:** on 1h swings of 2 ATR, a high and then a higher low after that lowest low, and a close above that high.
+6. **Stop:** a quarter of an ATR(1d) below the floor of the base. **Objective:** the top of the impulse, at least twice the risk away. **Limit:** 60 days. One signal per impulse and base.
+
+**For all six:**
+
+- A stop closer than eight round trips is skipped, as in §16 (0.8 % in crypto).
+- **Indices:** a signal is dropped if a session of expiry lies between the first point of the figure and the limit of the trade, or next to either. The calendar is known beforehand. Paris and Hong Kong expire every month, so they will give few or none.
+- A signal whose limit falls after the end of the map's data is dropped.
+
+**Before registration** only counts, costs, power and examples cut at the signal are looked at. The detectors and the exit are validated on series that keep the size of every real minute and draw its sign at random (§15).
