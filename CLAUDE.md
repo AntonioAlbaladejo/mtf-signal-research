@@ -80,6 +80,8 @@ uv run python -m src.insiders quality                 # purchases by insiders by
 uv run python -m src.insiders bias                    # do days with a price differ? Shares not bought only, 20 s
 uv run python -m src.insiders costs                   # round trip by price and size, two methods
 uv run python -m src.insiders power                   # chance that the map finds the effect of each cell
+uv run python -m src.insider_map random               # H26 validation on random shares, logged, first, 1 min
+uv run python -m src.insider_map H26                  # H26, the map of purchases by insiders, logged, once
 uv run python -m src.liquidity metrics                # open interest and long/short ratios, top 10
 uv run python -m src.liquidity bookDepth              # resting volume within 1-5 % of price
 uv run python -m src.liquidity quality                # usable share and clock checks, no returns
@@ -195,6 +197,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/spacs.py` | Shares of blank-check companies below their cash, not registered: prices from fails to deliver, cash per share, sealed `load()`, costs and power |
 | `src/stocks.py` | Daily prices of US stocks, dead ones included, by company: splits, size, and the sealed `load()` |
 | `src/insiders.py` | Shares bought by their own insiders: which purchases count, controls, bias of the prices, costs and power |
+| `src/insider_map.py` | H26: shares bought by insiders against similar ones, its validation on random shares and the map |
 | `src/compare.py` | PAPER §3: the control's log against the backtest, evaluated once |
 | `src/stats.py` | Calendar-block bootstrap, FDR, Sharpe/Sortino/Calmar, PSR and DSR |
 | `src/registry.py` | Append-only `research/trials.jsonl`; hold-out access, once per family |
