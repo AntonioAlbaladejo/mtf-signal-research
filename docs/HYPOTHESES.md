@@ -1840,7 +1840,8 @@ read. The rule subtracted both the other days and the costs, which a strategy do
 
 ## H24: Map of a reversal system on three timeframes
 
-**Status:** pre-registered.
+**Status:** run once; no cell differs from chance and the system loses its costs (26 December 2026; [RESULTS.md](RESULTS.md)).
+The line is closed.
 
 **An exploratory map** (PROTOCOL §10), not a strategy: it adds nothing to the count of strategy trials. Its number of cells, 22, is reported
 next to any strategy built on it.

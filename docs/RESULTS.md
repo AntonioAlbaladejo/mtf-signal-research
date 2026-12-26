@@ -1284,6 +1284,87 @@ payment day after 2014 has been read.**
 
 ---
 
+## H24: a reversal system on three timeframes
+
+**Run:** 26 December 2026, clean tree. Validation `1f1c113`, map `cbe4b63`. This is a map, not a strategy, with 22 cells: the count of strategy trials stays at 9. Crypto from 2023 and the other
+markets from 2015 were not read.
+
+**Verdict: nothing in the system beats chance, and it loses its costs.** There is no discovery in the 22 cells; the smallest p-value is 0.10. Before costs the 3,481 `day` trades earn −0.006 R each, the
+same as random entries with the same daily idea, stop and exit. After costs they lose 0.10 R, or 0.08 R with the exit in parts. No group and exit gives the three answers, so no strategy is proposed
+and the line is closed.
+
+**The entry against random ones, and the money after costs,** in R (95 % interval). Neither the difference nor the p-value includes costs.
+
+| Group | Trades | Exit | Against random entries | p | Stable | After costs | Pays |
+|---|---|---|---|---|---|---|---|
+| `day` crypto | 782 | `whole` | +0.04 (−0.03 to +0.11) | 0.30 | yes | −0.03 (−0.09 to +0.04) | no |
+| | | `parts` | +0.06 (−0.02 to +0.14) | 0.20 | yes | −0.01 (−0.08 to +0.08) | no |
+| `day` currencies | 2,032 | `whole` | −0.03 (−0.07 to +0.01) | 0.10 | no | −0.11 (−0.15 to −0.08) | no |
+| | | `parts` | −0.01 (−0.05 to +0.03) | 0.54 | no | −0.10 (−0.14 to −0.06) | no |
+| `day` indices | 445 | `whole` | −0.02 (−0.09 to +0.06) | 0.66 | no | −0.10 (−0.18 to −0.02) | no |
+| | | `parts` | −0.01 (−0.11 to +0.08) | 0.77 | no | −0.09 (−0.18 to −0.00) | no |
+| `day` gold | 112 | `whole` | +0.10 (−0.06 to +0.28) | 0.24 | yes | −0.07 (−0.23 to +0.10) | no |
+| | | `parts` | +0.16 (−0.03 to +0.37) | 0.13 | no | −0.02 (−0.21 to +0.19) | no |
+| `day` silver | 110 | `whole` | −0.04 (−0.19 to +0.13) | 0.65 | no | −0.32 (−0.51 to −0.12) | no |
+| | | `parts` | −0.00 (−0.15 to +0.16) | 0.99 | no | −0.31 (−0.49 to −0.11) | no |
+| `swing` all | 48 | `whole` | +0.02 (−0.17 to +0.21) | 0.84 | no | −0.01 (−0.20 to +0.18) | no |
+| | | `parts` | +0.08 (−0.16 to +0.33) | 0.55 | yes | +0.06 (−0.17 to +0.30) | no |
+
+47 of the 3,576 signals have no result, because the price opened beyond a limit or the data end first.
+
+**Does the exit in parts improve on the plain one, trade by trade?** Not measurably. It adds between 0.01 and 0.08 R before costs in every group, always the same sign, and never more than chance allows.
+Over all `day` trades together it is +0.02 R, a figure without a registered test and far below the costs.
+
+| | crypto | currencies | indices | gold | silver | `swing` |
+|---|---|---|---|---|---|---|
+| `parts` less `whole` | +0.02 | +0.01 | +0.01 | +0.05 | +0.02 | +0.08 |
+| p | 0.22 | 0.25 | 0.69 | 0.27 | 0.71 | 0.24 |
+
+**Does any step add something?** No. All the steps use the same stop and objective, so only the moment differs. Pooled `day` markets, before costs.
+
+| Step | Entries | Over an entry at any moment, R | Over the step before, R (95 % interval) | p |
+|---|---|---|---|---|
+| `level`, a daily idea alive | 23,812 | −0.004 | −0.004 (−0.013 to +0.006) | 0.45 |
+| `turns`, change of structure in 1 hour | 8,133 | +0.008 | +0.012 (−0.007 to +0.031) | 0.24 |
+| `retraced`, retracement of 1/3 | 7,188 | +0.012 | +0.004 (−0.018 to +0.027) | 0.75 |
+| `signals`, turn in 5 minutes and pivots | 3,486 | −0.012 | −0.024 (−0.055 to +0.006) | 0.14 |
+
+- These are the most precise figures of the map. By the intervals no step adds more than about 0.03 R, and costs are 0.09 R on average.
+- Just before the filter of pivots the entries stand at −0.003 R, so neither the turn in 5 minutes nor the filter helps.
+- By group, `retraced` is slightly above zero in currencies and crypto (+0.03 and +0.04) and below it in indices (−0.06). These are 25 more comparisons without correction, their signs disagree, and none pays
+  the costs.
+
+**Against what users of such rules report.** `day`, after costs:
+
+| | Reported | `whole` | `parts` |
+|---|---|---|---|
+| Wins | 57 % | 61 % | 45 % |
+| Mean win, % of price | 1.19 | 0.71 | 1.10 |
+| Mean loss, % of price | 0.68 | 1.30 | 0.95 |
+| Mean trade, R | +0.57 | −0.10 | −0.08 |
+
+- **The wins are there, and they mean nothing.** Before costs `whole` wins 61.9 % of the time. With objectives this close and no edge at all, chance alone wins 62.5 %. To pay the costs it would have to be 67.8 %.
+- The difference is in the size: the mean loss is almost twice the mean win, and users report the opposite.
+- They report about 77 trades a year. Here there are about 170 a year in currencies and 260 in crypto, over all the symbols of each group.
+
+**Described only,** deciding nothing:
+
+- **Reward of 1.25 or more,** the least users say they accept: 292 `day` trades, 44 % of wins, −0.01 R after costs with `whole` (−0.16 to +0.14) and +0.04 with `parts` (−0.14 to +0.22). In crypto it is +0.14 and
+  +0.22 on 93 trades, all of it from 2022, and negative without the three best months. This is not a finding to pursue.
+- **Longs and shorts:** −0.09 and −0.11 R with `whole`.
+- **Years:** with `whole`, 2 of the 15 are above zero, both by less than 0.03 R. In currencies the last two, 2013 and 2014, are the worst.
+- **Without the three best months** every group is negative with both exits.
+- **Financing is small,** under 0.01 R in `day` and under 0.02 R in `swing`. Fees and spread are what matter.
+
+**What it does not say:**
+
+- **Gold and `swing` are not settled.** Their intervals still allow 0.2 R over random entries. There is no sign of it, only too few trades to exclude it. In crypto, currencies, indices and silver
+  the intervals of both exits stay below that.
+- **It is one definition of each step.** Traders describe the system without numbers, and someone who trades it by eye may see something that these rules do not. That is not testable here.
+- The variants of the same system (limit orders, wedges, entries in a gap, other timeframes) were not measured. They are not tried as a rescue.
+
+---
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The

@@ -1489,7 +1489,7 @@ random signs. The effect counts as found at z > 2.5. 2,000 histories per row.
 ## 18. A reversal system on three timeframes: signals, costs and power
 
 Measured on 26 December 2026 with `src.reversal`. The rule, the markets and the periods are in [PROTOCOL.md](PROTOCOL.md) §15.
-No return of a real signal has been computed.
+No return of a real signal had been computed when this was written. The map ran later the same day: H24 in [RESULTS.md](RESULTS.md).
 
 ### Signals and costs
 
@@ -1526,7 +1526,7 @@ Four histories per symbol keep the size of every minute and draw its sign at ran
 Intervals are at 95 %. Neither exit earns anything where nothing can be earned. A test also changes every later minute and requires the same signals.
 
 The random series give about as many signals as the real ones: 6,392 a history against 5,810 in `day`, and 91 against 79 in `swing`, both before
-the filter of the crypto universe. The pattern itself is therefore no sign of an order in prices. Whether what follows differs is still to be measured.
+the filter of the crypto universe. The pattern itself is therefore no sign of an order in prices. H24 measures whether what follows differs.
 
 ### Power
 
