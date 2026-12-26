@@ -1546,3 +1546,100 @@ The strict level divides 5 % among the twelve rows computed, the five groups of 
   and in currencies it would take nearly every trade.
 - With no gain at all, the test finds one in 5 to 8 % of the histories in the `day` groups, and in 9 % in `swing`. It is slightly generous, more so with few trades.
 - `swing` has too few signals to judge any group alone. It can only be read as a whole.
+
+## 19. The cells of the map of effects, and what cannot be known
+
+Computed on 26 December 2026 with `uv run python -m src.cells power`, after the rules of [PROTOCOL.md](PROTOCOL.md) §16 were committed. **No mean return of any cell was computed.**
+Returns enter through their size alone: their squares summed by date, common to the markets that share it, or the reaction of random levels. Power is that of a two-sided normal test at 0.05 / 40
+in prices and 0.05 / 12 in dates. `Smallest` is the effect found 80 % of the time. σ is the volatility of the same window known beforehand.
+
+### Closed list: cells that can be measured
+
+| Entry | Cell | Data | Events | Assumed | Smallest | Power |
+|---|---|---|---|---|---|---|
+| Prices | `level swing`, indices | Eight indices, 2011-2014 | 1,356 | 0.40 ATR(1h) | 0.23 | 100 % |
+| Prices | `level channel`, indices | The same | 1,556 | 0.44 ATR(1h) | 0.23 | 100 % |
+| Prices | `level swing`, metals | Gold and silver, 2010-2014 | 355 | 0.83 ATR(1h) | 0.51 | 100 % |
+| Prices | `level channel`, metals | The same | 620 | 0.90 ATR(1h) | 0.33 | 100 % |
+| Prices | `opening_gap` | Eight indices, 2011-2014 | 3,609 | 0.077 ATR(1d) | 0.049 | 99.9 % |
+| Dates | `hours_currencies` | EURUSD, GBPUSD, USDCHF, 2003-2014 | 8,990 | 0.086 σ | 0.063 | 99 % |
+
+- **Levels and gaps have no published size, so what is assumed is twice their cost.** That is a large effect, most of all in metals. Without a discovery, these cells would exclude a reaction worth
+  trading and not a small one. The 0.09 ATR of Osler (2000) would go unseen, as in H17.
+- **`hours_currencies` covers years of the published sample** (1997-2007), so a positive result would mostly repeat it. It also contains the hours before and after the European fixings, so the
+  fixings get no cell of their own.
+- **Exact prices of `opening_gap`.** The last price of a session is the first quoted from five minutes before its close, where the position also ends. The gap runs from there to the first quote of the
+  next session, and the entry is the first quote from five minutes later. The ATR is the one known the day before.
+
+### Cannot be known with the part of the data the map may read
+
+| Entry | Cell | Events | Years read | Assumed | Smallest | Power | Years needed |
+|---|---|---|---|---|---|---|---|
+| Dates | `half_hour`, all | 5,160 | 12 | 0.034 σ | 0.038 | 68 % | 15 |
+| Dates | `half_hour`, indices alone | 968 | 4 | 0.039 σ | 0.064 | 27 % | 11 |
+| Dates | `half_hour`, metals alone | 1,179 | 5 | 0.055 σ | 0.099 | 21 % | 16 |
+| Dates | `half_hour`, currencies alone | 3,013 | 12 | 0.025 σ | 0.046 | 20 % | 41 |
+| Dates | `month_end_bonds` | 643 | 18 | 0.170 σ | 0.197 | 63 % | 24 |
+| Dates | `carry`, currencies and bonds | 298 | 25 | Sharpe 0.57 | 0.74 | 49 % | 42 |
+| Dates | `turn` | 579 | 48 | 0.154 σ | 0.230 | 35 % | 107 |
+| Dates | `summer` | 48 | 48 | 7.3 points | 11.8 | 28 % | 125 |
+| Dates | `hours_gold` | 1,224 | 5 | 0.062 σ | 0.113 | 20 % | 16 |
+| Dates | `bitcoin_hours` | 1,036 | 3 | 0.061 σ | 0.124 | 15 % | 12 |
+| Dates | `positions` | 144 | 12 | Sharpe 0.4 | 1.07 | 7 % | 86 |
+| Dates | `night` | 6,895 | 4 | 0.019 σ | 0.075 | 3 % | 66 |
+| Prices | `pullback`, currencies | 758 | 12 | 0.2 R | 0.24 | 54 % | 18 |
+| Prices | `retest`, currencies | 239 | 12 | 0.2 R | 0.31 | 28 % | 29 |
+| Prices | `trap`, currencies | 270 | 12 | 0.2 R | 0.47 | 7 % | 65 |
+| Prices | `pullback`, indices | 198 | 4 | 0.2 R | 0.51 | 5 % | 26 |
+| Prices | `retest`, indices | 47 | 4 | 0.2 R | 0.69 | 2 % | 48 |
+| Prices | `trap`, indices | 93 | 4 | 0.2 R | 0.92 | 1 % | 84 |
+| Prices | `pullback`, `retest`, `trap`, metals | 36, 8, 5 | 5 | 0.2 R | 1.0 to 2.6 | under 1 % | over 100 |
+| Prices | `trend`, all | 3,414 | 24 | 0.077 σ | 0.138 | 17 % | 76 |
+| Prices | `trend`, currencies | 2,131 | 24 | 0.077 σ | 0.190 | 6 % | 144 |
+| Prices | `trend`, US stocks since 1926 | 570 | 48 | 0.077 σ | 0.254 | 2 % | over 500 |
+| Prices | `trend`, bonds, stocks and energy, each alone | 196 to 600 | 12 to 24 | 0.077 σ | 0.26 to 0.33 | 1 to 2 % | over 200 |
+| Prices | `low_close` | 1,347 | 4 | 0.094 σ | 0.190 | 11 % | 16 |
+| Prices | `weekend_gap`, metals | 151 | 5 | 0.197 σ | 0.786 | 1 % | 80 |
+
+- **None of these is run,** and none is counted as false. The years needed assume the same markets and the same noise.
+- **A position that is always held needs a Sharpe ratio of about 3.7 over the square root of the years.** That is 0.74 in 25 years and 1.07 in 12. No published premium of this kind reaches it in one class of
+  markets, which is why trend, carry and positions cannot be settled here.
+- **Three are close:** `half_hour`, `month_end_bonds` and `pullback` in currencies. The size assumed, the cut and the level were fixed first and stay. All the groups of `pullback` together would
+  reach about 71 %, taking the groups as independent.
+- `carry` is computed from its published Sharpe ratios, taking the two parts as independent, and from 25 years, although bonds start later. Its power is therefore an upper limit. So is that of `positions`.
+- `month_end_bonds` starts in November 1979, when the short rate of its source starts. Its noise and that of `turn` come from the middle of the month.
+- Setups assume a fair bet at the reward of each signal, and that trades of a group on the same side and day win or lose together.
+
+### Left out before computing anything
+
+| Idea | Reason |
+|---|---|
+| Levels, setups and figures in bonds and single stocks | One price a day in bonds. No free intraday history of single stocks that includes the delisted ones (§8) |
+| Oil by the minute | The source jumps between expiries without saying when (§8) |
+| Trend among sectors of the stock market | No data on disk. With the recalled Sharpe ratio of 0.3 to 0.5, 48 years are not enough for two thirds of it |
+| Currency fixings in Europe | The same hours as `hours_currencies` |
+| Reversal after the end of the month in currencies | About 4 bp, twelve times a year: far below the smallest effect visible |
+| Front-running the roll of commodity indices | The funds grew after 1997, where the map of daily data ends |
+| Days of the Federal Reserve | About 32 announcements in 2011-2014 |
+| Weekends of stock perpetuals | 27 weekends (§13) |
+| Unlocks of tokens; quarter-hour patterns in crypto | No free history of the calendar was found; far below the cost of a trade |
+| Volatility of bitcoin, and options elsewhere | Five years at most, or no free history |
+| Value: currencies, countries, metals | Always held, so the same limit as carry; for countries, only 27 usable years (§16). Metals have no accepted measure |
+| Funding of index, metal and stock perpetuals | It has its own line and less than two years of data |
+| Several signals together | It needs pieces that work first |
+
+### Places for figures and one discretionary play
+
+Independent bets needed to find 0.2 R at least 80 % of the time (`src.cells figures`). Signals of a group on the same side and day count as one. The reward is the distance to the objective over that to the stop.
+
+| Reward | Bets | A year in currencies (12) | Indices (4) | Metals (5) | Crypto (3) |
+|---|---|---|---|---|---|
+| 0.5 | 207 | 17 | 52 | 41 | 69 |
+| 1 | 414 | 34 | 104 | 83 | 138 |
+| 1.5 | 621 | 52 | 155 | 124 | 207 |
+| 2 | 828 | 69 | 207 | 166 | 276 |
+| 3 | 1,242 | 104 | 310 | 248 | 414 |
+
+- **Twenty-four places,** six definitions in four groups, inside the 40 of the entry. With the five above, 29 at most. The level stays at 0.05 / 40 even if fewer enter.
+- A play that asks for twice what it risks needs 828 separate bets. `pullback`, the closest thing measured, gave 700 in the currencies in twelve years. Such a play will probably be measurable only with every
+  group together, or not at all. Its counts decide.
