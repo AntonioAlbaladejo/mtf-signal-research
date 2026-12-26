@@ -112,6 +112,8 @@ uv run python -m src.cells power                      # map of effects: power of
 uv run python -m src.cells figures                    # events that a figure needs in each group
 uv run python -m src.figures quality                  # classical figures and one play: counts, costs and power, no returns, 1 min
 uv run python -m src.figures random 1h                # their exit on series without direction, logged, 2 min
+uv run python -m src.price_map random                 # H25 validation on 200 random maps, logged, first, 1 min
+uv run python -m src.price_map H25                    # H25, the map of levels, gaps and figures, logged, once, 1 min
 uv run python -m src.paper update                     # paper trading: today's observations
 uv run python -m src.paper status                     # the paper accounts, gaps and drawdown
 uv run python -m src.paper reference                  # the control's drawdown limits, logged
@@ -176,6 +178,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/reversal_map.py` | H24: that system against random entries with the same idea, each of its steps, financing, validation and the map |
 | `src/cells.py` | The cells of the map of effects in every market (PROTOCOL §16): data, assumed effect and power |
 | `src/figures.py` | Classical figures and one discretionary play (PROTOCOL §17): detectors, exit, counts, power and validation |
+| `src/price_map.py` | H25: levels, opening gaps and figures against comparable moments, its validation and the map |
 | `src/paper.py` | Paper trading of the random control book, and of H8 under observation, on live public prices |
 | `src/crowd.py` | Live record of the crowded-accounts signal of H18 and of when its data are published; no positions |
 | `src/sec.py` | Downloads from the SEC, with the contact it asks for read from outside the repository |

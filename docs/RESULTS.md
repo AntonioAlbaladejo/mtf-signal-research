@@ -1365,6 +1365,69 @@ Over all `day` trades together it is +0.02 R, a figure without a registered test
 
 ---
 
+## H25: map of prices
+
+**Run:** 26 December 2026, clean tree. Validation `aed36f8`, map `cfa33d4`. This is a map, not a strategy, with 11 cells: the count of strategy trials stays at 9. Crypto from 2023 and the other
+markets from 2015 were not read.
+
+**Verdict: nothing seen in any cell.** There is no discovery; the smallest p-value of the eleven is 0.25. Touching a level, opening with a gap or completing a classical figure is followed by what follows a comparable moment
+without them. No cell gives the three answers, so no strategy is proposed and nothing is retouched.
+
+**Every cell,** before costs, with its 95 % interval. A level is positive if price bounces, a gap if it closes, and a figure if it earns more than random entries.
+
+| Cell | Events | Difference | Interval | p | Stable | Cost | Plain mean less cost | Could a difference above the cost be hidden? |
+|---|---|---|---|---|---|---|---|---|
+| `level swing`, indices | 1,533 | +0.02 ATR(1h) | −0.09 to +0.14 | 0.68 | no | 0.19 | −0.18 | no |
+| `level channel`, indices | 1,523 | −0.04 ATR(1h) | −0.14 to +0.07 | 0.52 | no | 0.22 | −0.18 | no |
+| `level swing`, metals | 408 | −0.13 ATR(1h) | −0.43 to +0.17 | 0.37 | yes | 0.40 | −0.20 | yes |
+| `level channel`, metals | 637 | −0.08 ATR(1h) | −0.25 to +0.07 | 0.29 | no | 0.46 | −0.35 | no |
+| `opening_gap`, indices | 3,609 | +0.005 ATR(1d) | −0.018 to +0.029 | 0.66 | no | 0.039 | −0.033 | no |
+| `double`, currencies | 2,031 | −0.00 R | −0.04 to +0.03 | 0.94 | no | 0.03 | −0.04 | yes |
+| `head_shoulders`, currencies | 1,379 | −0.02 R | −0.07 to +0.04 | 0.53 | no | 0.05 | −0.07 | yes |
+| `triangle`, currencies | 1,748 | +0.01 R | −0.06 to +0.07 | 0.88 | no | 0.06 | −0.05 | yes |
+| `wedge`, currencies | 4,685 | −0.00 R | −0.04 to +0.04 | 0.97 | no | 0.06 | −0.07 | no |
+| `flag`, currencies | 3,353 | −0.02 R | −0.09 to +0.04 | 0.48 | no | 0.07 | −0.09 | yes |
+| `double`, crypto | 843 | +0.03 R | −0.02 to +0.08 | 0.25 | no | 0.02 | +0.01 | yes |
+
+The plain mean is that of the figure as traded, and of a level or a gap in the direction of its difference. The last column asks whether the interval, on either side of zero, reaches the cost of a round trip.
+
+**How firm is the no:**
+
+- **Figures in currencies: firm against what users of such rules expect.** They were assumed to earn 0.2 R, a third of what is reported, and the widest interval ends below half of that. Only
+  in `triangle` does the interval admit a gain above the cost, and by less than 0.02 R. In `double`, `head_shoulders` and `flag` it passes the cost on the losing side alone.
+- **Opening gaps in indices: firm.** Neither closing the gap nor following it covers the costs, even at the ends of the interval.
+- **Levels in indices: firm at the size of the costs.** A reaction of 0.1 ATR(1h) could exist and would not pay.
+- **Levels in metals: nearly so.** Only a break after a `swing` of 0.40 to 0.43 ATR(1h) stays inside the interval and above the cost. The mean is a third of that.
+- **`double` in crypto: not settled at the size of its costs.** 0.2 R is excluded, but costs are only 0.02 R, and the interval reaches 0.08. The mean, +0.03 R, is above the cost and cannot be told from chance (p = 0.25). Without its three best months
+  it is +0.003 R, and only 3 of its 5 complete half-years are positive. It is also the cell whose test was the most generous in the validation.
+
+**Described only,** deciding nothing. These are intervals without any correction for the number of comparisons.
+
+| Split fixed beforehand | Difference, R (95 % interval) | Signals |
+|---|---|---|
+| `head_shoulders`, neckline that slopes with the trade | −0.08 (−0.16 to −0.00) | 528 |
+| `head_shoulders`, neckline against it or flat | +0.02 (−0.05 to +0.10) | 851 |
+| `double` in currencies, two / three lows or highs | +0.02 (−0.03 to +0.07) / −0.02 (−0.06 to +0.03) | 810 / 1,221 |
+| `double` in crypto, two / three | +0.08 (+0.01 to +0.14) / −0.01 (−0.09 to +0.08) | 403 / 440 |
+| `triangle`, break before / after two thirds | −0.04 (−0.13 to +0.05) / +0.03 (−0.06 to +0.12) | 653 / 1,095 |
+
+- **Two of the eight intervals leave zero out by a little,** `double` with two lows in crypto and heads and shoulders whose neckline slopes with the trade. They were not cells, and the first is not repeated in currencies. They are not findings to pursue.
+- **Longs and shorts:** the only interval that leaves zero out is that of shorts at `channel` in metals, a break of −0.23 ATR(1h), half of its cost.
+- **Years:** no figure in currencies has the same sign in more than 2/3 of them.
+- **Balanced controls** (H17) change the level cells by at most 0.07 ATR(1h), always below the costs.
+
+**Signals lost:** 6 of the 13,202 signals of figures in currencies have no result, because the price opened beyond a limit. In crypto 102 of 945 have none, nearly all because the coin was in the universe too briefly to have 20 random entries.
+
+**What it does not say:**
+
+- **It is one definition of each figure.** Someone who draws them by eye may choose differently. That needs another test, with a person who decides without seeing what follows.
+- **The figures were judged in seven currencies until 2014,** and one of them in crypto. The other 14 combinations of a figure and a market have too few signals to be judged (DATA §20), and are neither confirmed nor rejected.
+- **A figure may still change how prices move without earning anything,** which is what Lo, Mamaysky and Wang report. Only the money was measured.
+
+**Still unknown, and published as such:** trend, H14 to H16 outside crypto, low closes, weekend gaps in metals and the discretionary play, for lack of power (DATA §19 and §20).
+
+---
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The

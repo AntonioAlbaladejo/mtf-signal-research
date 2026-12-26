@@ -1937,7 +1937,7 @@ entries before the filter of pivots.
 
 ## H25: Map of prices: levels, opening gaps and classical figures
 
-**Status:** registered, not run (26 December 2026).
+**Status:** run once; no cell differs from chance (26 December 2026; [RESULTS.md](RESULTS.md)). No strategy is proposed.
 
 **An exploratory map** (PROTOCOL §10 and §16), not a strategy: it adds nothing to the count of strategy trials. Its number of cells, 11, is reported next to any strategy built on it.
 

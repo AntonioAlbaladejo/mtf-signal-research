@@ -1571,6 +1571,9 @@ in prices and 0.05 / 12 in dates. `Smallest` is the effect found 80 % of the tim
 - **Exact prices of `opening_gap`.** The last price of a session is the first quoted from five minutes before its close, where the position also ends. The gap runs from there to the first quote of the
   next session, and the entry is the first quote from five minutes later. The ATR is the one known the day before.
 
+- **Updated the same day, before H25 was registered.** Returns that cross an expiry are now left out of the levels of indices too, as §16 asks. Events fall to 1,263 and 1,472, and the smallest effects
+  become 0.25 and 0.23. Both cells keep their power, and the table above is the one that chose them.
+
 ### Cannot be known with the part of the data the map may read
 
 | Entry | Cell | Events | Years read | Assumed | Smallest | Power | Years needed |
