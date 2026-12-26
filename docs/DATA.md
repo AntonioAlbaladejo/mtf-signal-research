@@ -1926,3 +1926,90 @@ between both, and no quote was available to settle it. Three quarters of the pur
 - **No, for what happens in one or a few days,** such as the reaction to results: the median company has a price on 44 to 61 % of the days in 2010-2016 and on 27 to 40 % since.
 - **No dividends.** Over a year they matter, and more so in closed-end funds. Those ideas need them from another source.
 - **Not to trade:** the files are published weeks later.
+
+## 23. Published effects in stocks after their publication: files, costs and power
+
+The rules are in PROTOCOL §21 and the code in `src.factors`. **No mean gain after a publication was computed or read here.** The means that do appear end before the signal starts to count.
+
+### Files
+
+A copy of 26 December 2026 in `data/factors/`, never overwritten and pinned by its SHA-256: 23 files of the French library. Seven are US portfolios by size and signal, twelve are the same for four signals in
+Europe, Japan and Asia Pacific without Japan, and four hold the return of each whole market. The licence does not allow redistribution.
+
+- **Complete.** No month is skipped or missing: the US from July 1963 to October 2026, the other regions from July 1990, or November 1990 in momentum.
+- **Few companies in some groups.** From 1994 to 2023, the smallest portfolio read has 2 companies in `issuance` (those that neither issue nor buy back), 5 in `momentum` and 8 in `value`. Outside the United States, 4 in Asia Pacific and 7 in Japan.
+- **Sealed by code, with tests.** `load()` gives the United States until December 2023 and refuses the rest. `noise()` takes away the mean of each signal before giving anything.
+- The library rebuilds its history, so another copy can differ in old dates.
+
+### Costs
+
+Turnover comes from Novy-Marx and Velikov ([working paper, Table 3](https://mysimon.rochester.edu/novy-marx/research/ToAatTC.pdf)). Funds of one signal on US stocks charge
+[0.20 % a year](https://www.justetf.com/en/etf-profile.html?isin=IE00BD1F4M44) and one on the S&P 500, [0.07 %](https://www.justetf.com/en/etf-profile.html?isin=IE00B5BMR087), so the fee adds 0.13 points.
+
+| Signal | Replaced each month | Buying the shares, a year | Through a fund, a year |
+|---|---|---|---|
+| `value` | 2.9 % | 0.09 % | 0.22 % |
+| `momentum` | 34.5 % | 1.08 % | 1.21 % |
+| `accruals` | 5.7 % | 0.18 % | 0.31 % |
+| `volatility` | 24.6 % | 0.77 % | 0.90 % |
+| `issuance` | 14.4 % | 0.45 % | 0.58 % |
+| `investment` | 6.4 % | 0.20 % | 0.33 % |
+| `profitability` | 2.0 % | 0.06 % | 0.19 % |
+| **`together`** | | 0.36 % | **0.49 %, 4.1 bp a month** |
+
+- **The fund decides.** It is the dearer one by construction, since it pays the same trading and its fee.
+- **Three things push the figure up.** That turnover is of tenths, not fifths; `issuance` was rebuilt monthly there and is rebuilt yearly in the library; and the trading of the control is taken as zero.
+- **One pushes it down.** 26 bp describes large companies in 2011-2016, and trading was dearer in the 1990s. Half of what that study charges to both sides, over 1963-2013 and with small companies, would be 11.6 bp a month with the fee. The
+  gain would hardly pay that. The answer is therefore about earning it today, not about having earned it then.
+- **Not every signal has a fund.** They exist for `value`, `momentum` and `volatility`. For `accruals` and `issuance` none was looked for.
+
+### Power
+
+`uv run python -m src.factors power`. Basis points a month, two-sided at 0.05 / 4. "In its study" is the mean gain in the library during the sample of each study.
+
+| Cell | Months | In its study | Assumed, two thirds | Error of the mean | Smallest seen 80 % of the time | Power | If 42 % remains |
+|---|---|---|---|---|---|---|---|
+| **`together`** | 360 | 22.7 | 15.1 | 4.35 | 14.5 | **84 %** | 38 % |
+| `momentum` | 360 | 55.1 | 36.7 | 16.5 | 55.0 | 39 % | 14 % |
+| `issuance` | 180 | 26.7 | 17.8 | 9.2 | 30.9 | 28 % | 10 % |
+| `accruals` | 324 | 13.3 | 8.9 | 6.4 | 21.4 | 13 % | 5 % |
+| `value` | 372 | 21.7 | 14.5 | 11.4 | 38.1 | 11 % | 4 % |
+| `investment` | 180 | 15.1 | 10.0 | 10.2 | 33.9 | 7 % | 3 % |
+| `profitability` | 120 | 13.4 | 8.9 | 8.9 | 29.9 | 7 % | 3 % |
+| `volatility` | 204 | -5.3 | -3.5 | 18.5 | 61.9 | 0 % | 0 % |
+
+**Only `together` is registered.** No signal can be judged alone.
+
+- **Fama and French (2008), large companies, July 1963 to 2005:** 41 bp for `momentum`, 20 for `accruals` and 26 for `issuance`, against 55, 13 and 27 here. They compare with companies of similar size and value, and over other years.
+  With their three figures, the power is 82 %. With the lower of both in each, 73 %.
+- **`volatility` gained less than the rest already in its study.** Calm companies are said to give more for their risk, not more in all, and the rule measures the plain gain. It takes away from the assumed effect and it stays: it was fixed before seeing this.
+- **It leans on `momentum` and `value`.** Without either, the power falls to 49 %. Until 1996 the book holds only those two. Without any other one, it stays between 80 and 86 %. From 2009 alone it would be 61 %.
+- **The error is the one of quarters.** By months it would be 4.1 and by whole years 4.5.
+
+**Chance of each answer of the map,** in 1,000 histories with the real noise, its sign drawn by quarters:
+
+| What remains | Found | Two thirds of years | Two thirds of signals | Pays | Beats the market | All |
+|---|---|---|---|---|---|---|
+| All of it | 100 % | 100 % | 99 % | 100 % | 99 % | 98 % |
+| Two thirds | 82 % | 99 % | 94 % | 100 % | 94 % | **76 %** |
+| 42 % | 38 % | 78 % | 79 % | 89 % | 80 % | **31 %** |
+| Nothing | 1 % | 5 % | 24 % | 18 % | 29 % | 1 % |
+
+- **If the published decline is right, the map will probably not see it.** "Nothing seen" would then not mean that nothing is left, and the largest effect that the interval admits has to be given.
+- **Against the market the noise is larger,** 7.0 bp instead of 4.35. That is why no significance was asked there: its power would be 37 %. These histories assume that large, medium and very large companies gain the same.
+
+### The strategy that would follow
+
+`uv run python -m src.factors strategy`. Four signals in three regions, 396 months, with every criterion of PROTOCOL §21 and as trial 10. The error is 2.9 bp a month over the groups and 4.5 over the market, and the cost, 5.7 bp.
+
+| Left of the gain in the studies | After costs, a month | Deflated Sharpe ratio | Two thirds of years | Drawdown | Every criterion |
+|---|---|---|---|---|---|
+| Two thirds | 9.4 bp | 65 % | 93 % | 87 % | **61 %** |
+| 42 % | 3.8 bp | 8 % | 31 % | 63 % | 7 % |
+| Two thirds of two thirds | 4.4 bp | 11 % | 41 % | 67 % | 10 % |
+| Nothing | -5.7 bp | 0 % | 0 % | 3 % | 0 % |
+
+- **It is less than the 78 to 94 % of a first estimate,** which looked only at the deflated ratio with 10 or 12 bp after costs, used weights that knew the whole period and an error of 2.5 bp.
+- **It needs about 62 % of the gain of the studies to reach a power of 50 %.** A strategy takes two thirds of what its map measures, so the map would have to find about 93 % of that gain, 21 bp a month. If two thirds are really left, that
+  happens by luck about one time in eleven. **The map can answer its question, but a strategy after it is unlikely.**
+- **Part of 1991-2023 comes before the publication** of `investment` (2009) and `profitability` (2014). A gain there shows that the effect existed in other countries, not that it can still be earned. That is why the months after the publication have their own criterion.

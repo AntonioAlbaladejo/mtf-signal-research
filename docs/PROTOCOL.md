@@ -733,3 +733,5 @@ same way. Weights by the inverse of the deviation of the months before each Janu
 
 **Those regions are the first hold-out of [INDICES.md](INDICES.md) §4,** opened once per family. What is read here is only the noise of differences between portfolios, with the mean taken away before anything else is computed. That goes beyond the structural reads
 allowed there, and is written down as an exception. The strategy would be the single opening of this family.
+
+**Outcome, 26 December 2026:** `together` has a power of 84 % and goes to registration, alone. The seven signals by themselves have between 0 and 39 % and are not run (DATA §23).

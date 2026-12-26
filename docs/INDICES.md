@@ -141,6 +141,9 @@ price chart is printed for any part, research included, until a registered test 
 **Validation and power** use synthetic data, or US research returns combined with random signals. They
 do not use the regions again.
 
+**Exception, 26 December 2026.** For the published effects in stocks, the noise of differences between
+portfolios of those regions was measured, with the mean taken away first (PROTOCOL §21, DATA §23).
+
 **Loader.** Research code reads through a loader that serves the research period only. Hold-out 1
 opens by naming the hypothesis. The access is logged, and a second one by the same family is refused.
 Index and crypto hold-outs are counted separately: opening one neither spends nor opens the other.
