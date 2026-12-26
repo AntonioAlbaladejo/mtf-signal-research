@@ -7,8 +7,8 @@
 
 Not registered and not run: its validation gave too many false alarms (RESULTS.md, H23).
 
-A single strategy, prepared as an exception to the rule of H22 (PROTOCOL §14). Its days and hours are
-those of `src.paydays`. Only the last two commands read what the price did on a payment day.
+A single strategy, prepared as an exception to the rule of H22 (PROTOCOL §14). Its days and hours
+are those of `src.paydays`. Only the last two commands read what the price did on a payment day.
 """
 
 import json
