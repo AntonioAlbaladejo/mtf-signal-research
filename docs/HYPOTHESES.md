@@ -2070,7 +2070,7 @@ If nothing is seen, the largest gain that the interval admits is published. No s
 
 ## H28: Groups of stocks repeat their best months in the years nobody measured
 
-**Status:** registered, not run (26 December 2026).
+**Status:** run once; the effect exists and does not pay its costs, and most of it is January (26 December 2026; [RESULTS.md](RESULTS.md)). No strategy follows.
 
 **An exploratory map** (PROTOCOL §10, §16 and §22) with a single cell, not a strategy: it adds nothing to the count of strategy trials.
 

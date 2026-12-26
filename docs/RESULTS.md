@@ -1527,6 +1527,56 @@ Its power would have been under the 7 % that DATA §23 gives for a gain of 9.5 b
 
 ---
 
+## H28: stocks that repeat by calendar month, in the years nobody measured
+
+**26 December 2026.** Registered in `6403c55`, validated at `688ef07` and run once at `6403c55`. This is a map (PROTOCOL §10 and §22) with one cell: 57 US portfolios, 1938-1962 and 2012-2023, 444 months.
+
+**Verdict: an effect that does not pay.** The six portfolios that did best in a calendar month during the 20 years before gained 28.3 bp more in that month than in the rest of the year. It holds in years that the study did not measure, so it was not an
+accident of the ones it did. It costs 38.7 bp a month to follow, and **most of it comes from January**.
+
+| Answer | Result | Required | |
+|---|---|---|---|
+| It exists | 28.3 bp a month, 95 % interval 11.6 to 44.0, p = 0.0014 | p < 0.0167 | Yes |
+| Stable by years | 26 of 37 | 25 | Yes |
+| Stable by periods | 33.3 bp in 1938-1962 and 17.9 in 2012-2023 | Both above 0 | Yes |
+| It is the month | Plain gain of 30.8 bp, against -0.4 for the best of the other months | Above | Yes |
+| It pays | 28.3 and 30.8 bp | 38.7 bp | **No** |
+
+It is 65 % of the 43.5 bp that the same rule gives in the years of the study, almost exactly the two thirds assumed.
+
+**Described, deciding nothing.** Seasonal gain in basis points a month, before costs:
+
+| | Gain | 95 % interval | p |
+|---|---|---|---|
+| **January** | **206.4** | 101.3 to 316.5 | 0.0006 |
+| **February to December** | **12.1** | -2.3 to 25.6 | 0.09 |
+| 1938-1962 | 33.3 | 11.0 to 51.8 | 0.002 |
+| **2012-2023** | **17.9** | -6.5 to 42.0 | 0.15 |
+| Without the 3 best months | 21.7 | 5.0 to 37.1 | 0.009 |
+| Without the size portfolios | 20.8 | 6.6 to 34.2 | 0.004 |
+| 1940s | 38.4 | 13.1 to 62.4 | 0.002 |
+| 1950s | 49.0 | 31.4 to 66.7 | 0.0001 |
+| 1960-1962 | 50.0 | Three years only | |
+| 2012-2019 | 14.7 | -13.7 to 47.0 | 0.30 |
+| 2020-2023 | 24.2 | -15.3 to 63.7 | 0.35 |
+
+The two years of the 1930s lost 95.6 bp a month. Two or three years are too few for an interval. Plain gains: 14.7 bp in 2012-2023 (-9.1 to 38.4), and 31.2 bp between the best of the month and the best of the other months (6.0 to 52.9, p = 0.011).
+
+- **January holds 61 % of the gain, in one month of twelve.** The other eleven alone cannot be told from zero. They are not the cell `no_january`, which had no power and was not run: here their control includes January. What is confirmed is therefore
+  mostly that some groups do well every January, long known for small companies. The rest may exist, smaller than these years can show.
+- **It is not only size.** Without the ten size portfolios, 20.8 bp remain. Small companies also sit inside the other families, so this does not rule them out as the cause.
+- **Three months of 444 hold a quarter of the gain,** and the rest still stands.
+- **Whether it is still alive cannot be known.** In 2012-2023 it has the right sign and less than half the cost, with an interval that includes zero. The two periods are too noisy to say that they differ.
+- **It fails its costs by a third,** with costs of today and in the average of both periods. In 1938-1962, when it was largest, trading was much dearer.
+
+**Checks.** The signal ends eleven months before each purchase, so neither the future nor a late order can explain it; a test changes everything after that date and gets the same signal. On calendars with their months shuffled, the test gives 4.1 % of
+false alarms. A separate calculation from the original files, sharing no code, gives the same 28.31 and 30.80 bp and 26 years. The portfolios include the companies that disappeared.
+
+**No strategy follows, and Europe, Japan and Asia Pacific stay sealed to this idea.** The rule asked for every answer in `tradable`, the cell of portfolios that are easy to buy. It was not run, because its power was 78 % and 80 % was required. Apart from
+the rule, replacing 80 % of a book every month needs a gain that these years do not show since 2012.
+
+---
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The

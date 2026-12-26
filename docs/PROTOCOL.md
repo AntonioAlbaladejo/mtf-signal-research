@@ -796,3 +796,6 @@ Industries alone are left out: the earlier look gave them 35 % of power.
 - **Described, deciding nothing:** without the three best months, without the size portfolios, by decade, the book of the other months, and the gain in 2012-2023 against its cost.
 
 **No strategy follows from this map by itself.** The clean years are spent on it. If `tradable` gives every answer, the next step is to compute the power of a test outside the United States, without opening those regions. If not, they stay closed to this idea.
+
+**Outcome, 26 December 2026:** `all` had 82 % of power, `tradable` 78 % and `no_january` 30 % (DATA §25), so only `all` was registered. The validation passed and the map ran once: an effect that does not pay ([RESULTS.md](RESULTS.md), H28).
+The regions outside the United States stay closed to this idea.
