@@ -73,6 +73,13 @@ uv run python -m src.sec check                        # is the contact for the S
 uv run python -m src.spacs download                   # SPAC prices and cash per share from the SEC, 40 min, it resumes
 uv run python -m src.spacs quality                    # coverage by year, signals and spreads, no gains
 uv run python -m src.spacs power                      # chance of meeting every criterion, 15 s
+uv run python -m src.stocks download                  # prices of US stocks, forms of insiders and share counts, 2 min
+uv run python -m src.stocks build                     # one table of prices with splits, 20 s
+uv run python -m src.stocks quality                   # coverage by year, splits and size, no returns
+uv run python -m src.insiders quality                 # purchases by insiders by year, with a price and controls, no gains
+uv run python -m src.insiders bias                    # do days with a price differ? Shares not bought only, 20 s
+uv run python -m src.insiders costs                   # round trip by price and size, two methods
+uv run python -m src.insiders power                   # chance that the map finds the effect of each cell
 uv run python -m src.liquidity metrics                # open interest and long/short ratios, top 10
 uv run python -m src.liquidity bookDepth              # resting volume within 1-5 % of price
 uv run python -m src.liquidity quality                # usable share and clock checks, no returns
@@ -186,6 +193,8 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/crowd.py` | Live record of the crowded-accounts signal of H18 and of when its data are published; no positions |
 | `src/sec.py` | Downloads from the SEC, with the contact it asks for read from outside the repository |
 | `src/spacs.py` | Shares of blank-check companies below their cash, not registered: prices from fails to deliver, cash per share, sealed `load()`, costs and power |
+| `src/stocks.py` | Daily prices of US stocks, dead ones included, by company: splits, size, and the sealed `load()` |
+| `src/insiders.py` | Shares bought by their own insiders: which purchases count, controls, bias of the prices, costs and power |
 | `src/compare.py` | PAPER §3: the control's log against the backtest, evaluated once |
 | `src/stats.py` | Calendar-block bootstrap, FDR, Sharpe/Sortino/Calmar, PSR and DSR |
 | `src/registry.py` | Append-only `research/trials.jsonl`; hold-out access, once per family |
