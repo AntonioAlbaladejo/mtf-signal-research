@@ -1716,3 +1716,86 @@ Four random histories per symbol, 101,788 trades with the exit of §17, before c
 
 The detectors and the exit do not create a gain. The real spread is a little below the assumed one because some trades end at their limit, so the power above is slightly low.
 This checks the exit, not the comparison with random entries, which has its own validation before the map runs (§16).
+
+## 21. Shares of blank-check companies below the cash held for them
+
+Preparation of one idea: buying a SPAC for less than its part of the trust and waiting for the cash. `src.spacs` holds the data, the costs and the power. Measured on
+26 December 2026. The rule, the assumed effect and the criteria are in [PROTOCOL.md](PROTOCOL.md) §19, committed before any price was compared with the cash. **What each purchase
+would have earned has not been computed,** and from 2024 only counts were read.
+
+### Sources
+
+All from the SEC, free and without an account.
+
+| Data | Source | What it gives |
+|---|---|---|
+| Prices | [Fails to deliver](https://www.sec.gov/data-research/sec-markets-data/fails-deliver-data), two files a month since July 2009 | The close of the day before, for every security with a fail that day, dead ones included |
+| Which companies | XBRL frames: trust against total assets at each quarter | 1,400 companies that held over 90 % of their assets in a trust of at least 10 million dollars, whatever they became later |
+| Cash per share | XBRL facts of each company, and the notes of its balance sheets for the figures split by class of share | Redeemable value over redeemable shares, or the stated redemption price, with its date of filing |
+| Listing and end | List of filings | Prospectus; closing of a merger (form 8-K, item 5.06); exit from the exchange |
+
+- **Dead companies are there.** Taking today's industry code or name would have left out those that merged.
+- **Prices and companies are joined by name,** cut at 30 characters and abbreviated in the price files. A security that fits two companies is left out, and so are units, warrants and rights.
+- **Prices with an error exist:** one that is 10 % away from two equal neighbours is dropped. Some remain.
+- **Where a filing gives both figures,** the redeemable value over the shares agrees with the stated price within one cent in 90 % of 2,671 balances, and within five in 96 %.
+
+### Coverage
+
+| Year | SPACs alive | With a price | And with cash per share | Days with a price | Bought by the rule |
+|---|---|---|---|---|---|
+| 2011 | 10 | 5 | 2 | 111 | 2 |
+| 2012 | 13 | 6 | 3 | 171 | 3 |
+| 2013 | 18 | 10 | 3 | 299 | 3 |
+| 2014 | 17 | 15 | 10 | 565 | 10 |
+| 2015 | 26 | 21 | 17 | 590 | 17 |
+| 2016 | 25 | 22 | 19 | 729 | 15 |
+| 2017 | 45 | 37 | 29 | 1,698 | 24 |
+| 2018 | 71 | 62 | 45 | 2,674 | 32 |
+| 2019 | 96 | 84 | 52 | 3,566 | 11 |
+| 2020 | 300 | 203 | 119 | 7,095 | 39 |
+| 2021 | 828 | 666 | 546 | 32,227 | 296 |
+| 2022 | 726 | 646 | 632 | 21,776 | 396 |
+| 2023 | 497 | 412 | 401 | 10,849 | 79 |
+| 2024 | 266 | 208 | not completed | 4,762 | sealed |
+| 2025 | 243 | 169 | not completed | 4,018 | sealed |
+| 2026 | 336 | 289 | not completed | 6,636 | sealed |
+
+"Bought by the rule" counts the companies with a signal in that year.
+
+- **The data are good enough.** 88 % of the companies have some price, half of the prices come two days or less after the previous one, and the cash is known on 72 % of the days before 2024.
+- **A price appears only on days with a fail,** which is not a random sample of days. The files are published weeks later, so they serve to study the past and not to trade.
+- **Before 2011 there is nothing to use:** small companies did not file structured balances.
+- **The chances come together.** 2021 and 2022 hold three quarters of the companies with a signal in each year. In 2023 the median price was above the last cash known, which does not count the interest earned since.
+
+### Costs
+
+Half of the spread, from the reversal of prices on consecutive days, is 3 to 4 cents a share until 2017 and 1 to 3 since, that is, 0.1 to 0.4 % of a share of 10 dollars. The rule never charges less than 2
+cents, plus half a cent of commission. Closes, not quotes, are behind this figure, and it is an estimate. What a broker charges for a redemption has not been checked.
+
+### Power
+
+As strategy number 10. `uv run python -m src.spacs power`: 1,000 histories per row, 147 months from 2011 to 2023, with 62 % of the capital in use on average.
+
+| Share of the difference that is kept | Costs | Gain over bills, a year | Noise, a year | Every criterion |
+|---|---|---|---|---|
+| **2/3, the assumption** | **as measured** | **1.1 %** | **6.4 %** | **3 %** |
+| all of it | as measured | 1.8 % | 6.4 % | 7 % |
+| all of it | none | 2.0 % | 6.4 % | 9 % |
+| 1/3 | as measured | 0.3 % | 6.4 % | 0.7 % |
+| 2/3 | double | 0.8 % | 6.4 % | 2 % |
+| none | as measured | -0.4 % | 6.4 % | 0 % |
+| 2/3, monthly moves cut at 5 % | as measured | 1.1 % | 2.1 % | 14 % |
+| all of it, monthly moves cut at 5 % | as measured | 1.8 % | 2.1 % | 33 % |
+| all of it, monthly moves cut at 5 % | none | 2.0 % | 2.1 % | 41 % |
+
+**No strategy was registered.** The rule fixed before these figures asked for 50 %. Not even the best case, with no costs, no late redemption and the large moves cut, gets there.
+
+- **The gain is small because the difference is.** The median signal is 2 to 5 % below the cash with about a year to wait, so 2 to 3 % a year in most years, and part of it goes in the company's taxes and the purchase.
+- **The cash is a floor at the end, not month by month.** Of 175 monthly moves over 5 %, 119 are rises, and 2020 is by far the noisiest year. Announcements of mergers are the likely cause, not checked. The simulation gives them a
+  random sign, which is harsh with an idea that gains from a rise. That is why the rows with the moves cut are published.
+- **Part of the large differences are not bargains.** 40 % of the prices more than 5 % below the cash fall in the last 45 days before the end of the SPAC. By then the time to ask for the cash may have passed: the share is already that of the merged company.
+
+### What this does not answer
+
+- Whether each purchase would have been paid in full. Redemption dates and amounts are in the text of the filings and were not read.
+- Judging each purchase by its redemption, instead of month by month, would have less noise. It would be another rule, designed after seeing these figures, and nearly all its cases come from one episode, 2021 and 2022, which count as few bets and not as hundreds.

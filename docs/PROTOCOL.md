@@ -649,3 +649,4 @@ DATA §21, read by `src.spacs`. Written before any price was compared with the c
   registered, and neither the thresholds nor the costs are changed.
 - **Sealed: from 1 January 2024.** After that date only structure is read: how many companies and days have a price. The signals, the noise
   and the costs use 2011 to 2023.
+- **Outcome, 26 December 2026: not registered.** The power is 3 %, and 41 % in the most favourable case examined (DATA §21).
