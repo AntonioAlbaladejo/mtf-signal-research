@@ -99,7 +99,7 @@ def test_no_study_nor_weight_reaches_the_months_that_count(library, monkeypatch)
     changed = real.with_columns(
         pl.when(later).then(9.0).otherwise(pl.col("groups")).alias("groups")
     )
-    monkeypatch.setattr(factors, "_differences", lambda region="us": changed)
+    monkeypatch.setattr(factors, "_differences", lambda region="us", sizes=None: changed)
     assert (factors.published(), factors.weights()) == before
 
 

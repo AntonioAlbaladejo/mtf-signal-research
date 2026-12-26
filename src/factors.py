@@ -35,6 +35,7 @@ SEALED = date(2024, 1, 1)
 START = date(1963, 7, 1)
 BOOK = date(1994, 1, 1)  # the first month with two published signals
 ABROAD = date(1991, 1, 1)
+SIZES = (3, 4, 5)  # the largest fifths of size
 
 
 class Signal(NamedTuple):
@@ -123,20 +124,22 @@ def _raws() -> dict[str, bytes]:
     return indices.verified(ROOT / FROZEN[0], FROZEN[1])
 
 
-def difference(portfolios: pl.DataFrame, market: pl.DataFrame, good: int) -> pl.DataFrame:
+def difference(
+    portfolios: pl.DataFrame, market: pl.DataFrame, good: int, sizes: tuple[int, ...] = SIZES
+) -> pl.DataFrame:
     """date, `groups`: the good group less all the groups of its size, and `market`: less the whole
-    market. Mean of the three largest fifths of size; null if any of their portfolios is missing."""
-    sizes = [[c for c in portfolios.columns if c.startswith(f"{s}_")] for s in (3, 4, 5)]
-    own = pl.sum_horizontal(*(pl.col(g[good]) for g in sizes), ignore_nulls=False) / 3
+    market. Mean of those fifths of size; null if any of their portfolios is missing."""
+    parts = [[c for c in portfolios.columns if c.startswith(f"{s}_")] for s in sizes]
+    own = pl.sum_horizontal(*(pl.col(g[good]) for g in parts), ignore_nulls=False) / len(parts)
     every = pl.sum_horizontal(
-        *(pl.sum_horizontal(g, ignore_nulls=False) / len(g) for g in sizes), ignore_nulls=False
-    ) / 3  # fmt: skip
+        *(pl.sum_horizontal(g, ignore_nulls=False) / len(g) for g in parts), ignore_nulls=False
+    ) / len(parts)  # fmt: skip
     return portfolios.join(market, on="date", how="left").select(
         "date", groups=own - every, market=own - pl.col("market")
     )
 
 
-def _differences(region: str = "us") -> pl.DataFrame:
+def _differences(region: str = "us", sizes: tuple[int, ...] = SIZES) -> pl.DataFrame:
     """date, signal, groups and market, sealed months included. Only guarded functions call it."""
     raws = _raws()
     market = parse(MARKETS[region], raws[MARKETS[region]])
@@ -144,17 +147,17 @@ def _differences(region: str = "us") -> pl.DataFrame:
     for s, x in SIGNALS.items():
         if region == "us" or x.abroad:
             name = x.file if region == "us" else f"{region}_25_Portfolios_ME_{x.abroad}"
-            d = difference(parse(name, raws[name]), market, x.good)
+            d = difference(parse(name, raws[name]), market, x.good, sizes)
             out.append(d.select("date", pl.lit(s).alias("signal"), "groups", "market"))
     return pl.concat(out).filter(pl.col("date") >= START)
 
 
-def load(region: str = "us", end: date = SEALED) -> pl.DataFrame:
+def load(region: str = "us", end: date = SEALED, sizes: tuple[int, ...] = SIZES) -> pl.DataFrame:
     """date, signal, groups and market of the United States before `end`. The other regions and
     everything from SEALED on are refused, whatever the caller asks for (PROTOCOL §21)."""
     if region != "us" or end > SEALED:
         raise PermissionError(f"sealed: every region but the United States, and from {SEALED} on")
-    return _differences().filter(pl.col("date") < end)
+    return _differences(sizes=sizes).filter(pl.col("date") < end)
 
 
 def noise(region: str = "us") -> pl.DataFrame:
@@ -227,15 +230,20 @@ def positive_years(x: np.ndarray, years: np.ndarray) -> bool:
     return sum(m > 0 for m in means) >= len(means) * 2 / 3
 
 
-def answers(x, m, w, cost, dates, seed: int = 0) -> dict[str, bool]:
+def test(book, dates: list[date], reps: int = 2000, seed: int = 0) -> dict:
+    """Two-sided bootstrap by months and by quarters: the one with the larger p-value."""
+    blocks = (dates, [quarter(d) for d in dates])
+    both = [bootstrap_test(book, b, "two-sided", reps, seed) for b in blocks]
+    return max(both, key=lambda t: (t["p"], t["ci_high"] - t["ci_low"]))
+
+
+def answers(x, m, w, cost, dates, seed: int = 0, reps: int = 2000) -> dict[str, bool]:
     """The answers of the map for the book (PROTOCOL §21), alone in its entry. `x` and `m` are the
     gains over the groups and over the market, `cost` that of each signal."""
     book, price = combine(x, w), combine(np.where(np.isnan(x), np.nan, cost), w).mean()
     years = np.array([d.year for d in dates])
-    blocks = (dates, [quarter(d) for d in dates])
-    p = max(bootstrap_test(book, b, "two-sided", 2000, seed)["p"] for b in blocks)
     return {
-        "found": p < LEVEL and book.mean() > 0,
+        "found": test(book, dates, reps, seed)["p"] < LEVEL and book.mean() > 0,
         "years": positive_years(book, years),
         "signals": (np.nanmean(x, axis=0) > 0).sum() >= x.shape[1] * 2 / 3,
         "pays": book.mean() > price,
