@@ -596,6 +596,18 @@ per step only if each has its own level or term.
 **Levels** are written as said, in full units (45 thousand is 45,000). A figure garbled by the transcript is corrected only if the same video makes it clear, never from memory. If not, the entry is `ambiguous`.
 A price area is written with both ends: a `touch` needs the near one, and a break the far one. A level that price has already passed at publication makes the entry void.
 
+**Levels named without a number** (added on 2026-12-26, with 130 videos read and no price opened). They were written down by name and mean the following:
+
+| As he says it | Level |
+|---|---|
+| A moving average of N days or weeks | The simple mean of the last N closes, in UTC days or in weeks that end on Sunday. It moves: each day uses the closes known when it starts |
+| The all-time high | The highest price before publication |
+| The high or the low of a year | That of the year up to publication |
+| The recent or previous low | The lowest price of the 91 days before publication |
+| A rise or a fall in per cent | From the first price after publication. From the highest price before it if he measures from the high or calls it a pullback |
+
+If the market has no public price for the asset, or not enough history for the average, the entry is counted and not scored.
+
 **Agreement.** Twenty videos of the sample, drawn at random with a fixed seed, are read again without seeing the first list. Two entries agree if they share the asset, the direction, the kind and the condition, their levels are
 within 2 % and their terms are the same. Agreement is twice the shared entries over the total of both lists. It is also given for asset and direction alone. If this second figure is under two thirds, the
 rules are not precise enough: they are rewritten and the videos are read again, before any price is opened.
