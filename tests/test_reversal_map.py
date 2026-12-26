@@ -74,6 +74,7 @@ def test_financing_by_leg(monkeypatch):
     due = pl.DataFrame({"symbol": "EURUSD", "time": nights, "rate": 0.0002, "markup": 0.0001})
     monkeypatch.setattr(M, "settlements", lambda: due)
     monkeypatch.setattr(M.markets, "round_trip", lambda m: 0.001)
+    monkeypatch.setattr(M, "crypto_costs", dict)
     trades = pl.DataFrame(
         {"symbol": "EURUSD", "direction": [1, -1], "risk": 0.01, "whole": 1.0, "parts": 1.0,
          "time": at(0, 0), "half_at": at(1, 1), "far_at": at(2, 2), "trail_at": at(5, 5)}
