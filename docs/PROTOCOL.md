@@ -745,3 +745,5 @@ each of two draws, with 2,000 resamples, and both have to pass:
 The reason for two limits is the lesson of H26: all the maps share one history, and with it one luck. It was measured before running, on 300 false histories where the sign of each quarter is random. A correct test rejects 4.8 % of the time with
 yearly groups, but between 2.1 and 8.9 % depending on the history, and it would fail a limit of 5.8 % in 27 % of them. With quarterly groups it would fail in 1 %. The number of combinations is not the problem: there are 151 choices of a group in each map,
 among 5 or 7.
+
+**Later that day:** the validation passed and the map ran once. Nothing was seen at the level required, so the strategy above is closed without being registered ([RESULTS.md](RESULTS.md), H27).

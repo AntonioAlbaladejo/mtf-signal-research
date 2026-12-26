@@ -1465,6 +1465,68 @@ evidence than a first one: the figures over the whole month already suggest that
 
 ---
 
+## H27: what is left of seven published effects in stocks
+
+**26 December 2026.** Registered in `e3b8ab0`, validated at `f24f7a1` and run once at `e3b8ab0`. This is a map (PROTOCOL §10 and §21) with one cell: US stocks, January 1994 to December 2023, 360 months.
+
+**Verdict: nothing seen, by the rule fixed beforehand.** The good groups of the signals already published gained 8.5 bp a month more than all the shares of their size. The p-value is 0.049 and 0.0125 was required, and the gain was positive in 19 years of 30,
+one fewer than required. **It does not show that nothing is left:** the interval goes from almost zero to 17.2 bp.
+
+| Answer | Result | Required | |
+|---|---|---|---|
+| It exists | 8.5 bp a month, 95 % interval 0.3 to 17.2, p = 0.049 | p < 0.0125 | **No** |
+| Stable by years | 19 of 30 | 20 | **No** |
+| Stable by signals | 6 of 7 | 5 | Yes |
+| It pays | 8.5 bp | 4.1 bp | Yes |
+| It beats the whole market | 14.9 bp before costs, 10.8 after | Above 0 | Yes |
+
+**How much was lost.** During the samples of their studies these groups gained 22.7 bp. What was measured later is 37 % of that, close to the 42 % that McLean and Pontiff find. The test had 38 % of power for an effect of that size, so this outcome was the likely one if they are right.
+Two thirds of the published gain, 15.1 bp, is still inside the interval.
+
+**After costs, 4.4 bp a month remain, 0.5 % a year.** With what trading cost in the past, 11.6 bp a month, the gain would not have paid.
+
+**Described, deciding nothing.** Basis points a month, before costs:
+
+| | Gain | 95 % interval | p |
+|---|---|---|---|
+| Without the 3 best months | 5.7 | -2.1 to 13.6 | 0.16 |
+| **Before 2009** | **14.2** | 0.6 to 29.4 | 0.054 |
+| **From 2009** | **2.8** | -6.3 to 11.9 | 0.55 |
+| The largest fifth of companies alone | 7.7 | -6.4 to 21.8 | 0.28 |
+| Without the two signals rebuilt every month | 5.9 | -3.1 to 15.1 | 0.20 |
+| Against the whole market | 14.9 | 1.1 to 28.5 | 0.034 |
+| Without `value` | 9.4 | -3.1 to 22.8 | 0.16 |
+| Without `momentum` | 6.4 | -2.1 to 15.1 | 0.14 |
+| Without `accruals` | 13.0 | 2.4 to 23.7 | 0.016 |
+| Without `volatility` | 8.2 | -0.3 to 17.3 | 0.066 |
+| Without `issuance` | 7.9 | -0.4 to 16.6 | 0.069 |
+| Without `investment` | 7.8 | -0.6 to 16.7 | 0.077 |
+| Without `profitability` | 8.0 | -0.7 to 17.0 | 0.078 |
+
+- **Three months of 360 hold a third of the gain.**
+- **Since 2009 the gain does not cover its costs,** although all seven signals count by 2014. The two halves are too noisy to say that they differ.
+- **Against the market the figure is larger** because it also includes the difference in size: three fifths in equal parts against a market where the largest companies weigh most.
+- `accruals` takes away more than any other. It is not removed: with thirteen variants in the table, one with a p-value of 0.016 is not evidence, and it would not pass 0.0125 either.
+
+**Each signal alone, without power to judge it** (DATA §23). Every interval includes zero:
+
+| | Gain | 95 % interval |
+|---|---|---|
+| `value` | 3.6 | -19.5 to 26.5 |
+| `momentum` | 13.1 | -19.4 to 45.7 |
+| `accruals` | 3.2 | -9.3 to 15.7 |
+| `volatility` | -0.4 | -36.8 to 37.1 |
+| `issuance` | 8.1 | -9.8 to 26.3 |
+| `investment` | 7.2 | -12.2 to 28.1 |
+| `profitability` | 13.3 | -4.3 to 30.6 |
+
+**Checks.** On random groups the test gives 4.5 and 5.6 % of false alarms, under its limits (HYPOTHESES, H27). A separate calculation from the original files, sharing no code, gives the same 8.48 bp and 19 years. A delay of one month could not be tested: the library does not say which companies are in each group.
+
+**The strategy outside the United States is closed without being registered,** and those regions and everything from 2024 stay sealed. The rule asked for every answer. Apart from the rule, two thirds of 8.5 bp are 5.7, exactly what it was expected to cost there.
+Its power would have been under the 7 % that DATA §23 gives for a gain of 9.5 bp.
+
+---
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The

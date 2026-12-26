@@ -2016,7 +2016,7 @@ neckline, two lows against three, and triangles that break before or after two t
 
 ## H27: Something is left of seven published effects in stocks
 
-**Status:** registered on 26 December 2026, not run.
+**Status:** run once; nothing seen at the level required, and not stable (26 December 2026; [RESULTS.md](RESULTS.md)). No strategy follows.
 
 **An exploratory map** (PROTOCOL §10, §16 and §21) with a single cell, not a strategy: it adds nothing to the count of strategy trials.
 
