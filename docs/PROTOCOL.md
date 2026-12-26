@@ -34,7 +34,7 @@ these rules:** §12 adds the rules for currency positions held once a week after
 2026-12-25, before any strategy on low closes was registered and before its power was computed with
 these rules:** §13 adds the rules for stock indices bought at a low close and held for one night. **Amended
 2026-12-26, before the power of any of its cells was computed:** §16 adds the rules of a map of effects in every market and the
-limits of its validation.
+limits of its validation. §17 to §22 add the rules of later maps and strategies, each before its power was computed.
 
 ---
 
@@ -747,3 +747,52 @@ yearly groups, but between 2.1 and 8.9 % depending on the history, and it would 
 among 5 or 7.
 
 **Later that day:** the validation passed and the map ran once. Nothing was seen at the level required, so the strategy above is closed without being registered ([RESULTS.md](RESULTS.md), H27).
+
+## 22. Groups of stocks that rise in the same month every year
+
+[Keloharju, Linnainmaa and Nyberg](https://www.aqr.com/-/media/AQR/Documents/AQR-Insight-Award/2015/AllSeasons20141219pdf.pdf) find that portfolios of US stocks repeat: those that did best in a calendar month during 20 years do best again in that month.
+They measured July 1963 to 2011. The question is whether it holds **in the years they did not measure**, before and after. It is a map (§10), not a strategy. **Written on 26 December 2026, before the power or any mean gain of these
+portfolios was computed.** An earlier look measured only their noise and their turnover.
+
+- **Data.** 57 US portfolios of the French library, monthly and weighted by market value: 17 industries, and tenths by size, value (book over price), dividend yield and return of the last year without the last month (`momentum`). The study had 58, with
+  one of companies without dividends. The licence does not allow redistribution, so no file and no series is published.
+- **What is read.** Gains of 1938-1962 and 2012-2023, 37 complete years. The first year is the first one in which every portfolio has ten earlier values of each month. The years of the study serve only as past for the signal and to fix the assumed effect.
+  From January 2024, and everything outside the United States, stays sealed by code. This goes past the cut of §16 for US stocks (1974). It is another family with another question, only differences between portfolios are read, and the level of
+  the market is never printed.
+- **Relative return:** that of a portfolio less the mean of all those in its cell, in the same month.
+- **Signal:** the mean relative return of a portfolio in the same calendar month of the 20 years before, or of as many as there are, ten at least. It is known a year ahead, so a delay in trading changes nothing.
+- **Book:** each month, the six portfolios with the highest signal, in equal parts. Nothing is sold short.
+- **Plain gain:** the relative return of the book.
+- **Seasonal gain, the one that is tested:** the plain gain less what those same six portfolios gained, on average, in the other months **of the same year**. A portfolio that is good in every month then adds nothing. It is the control of §16 for dates.
+  If the effect is real, the other months lack it, which inflates the figure by a tenth at most.
+
+| Cell | Portfolios | Months | Published, between the best six and the worst six |
+|---|---|---|---|
+| `all` | 57 | All | 130 bp a month |
+| `no_january` | 57 | February to December, in the control as well | 90 bp |
+| `tradable` | 44: without `momentum` or the three tenths of smallest size | All | None |
+
+Industries alone are left out: the earlier look gave them 35 % of power.
+
+- **Assumed effect:** the smallest figure available decides.
+  1. Two thirds (§16) of half of the published figure: 43 bp in `all` and 30 in `no_january`. **That buying the best gives half of the difference is an assumption.** The study does not separate the two sides.
+  2. Two thirds of the seasonal gain of the cell in July 1963 to 2011, the years of the study, measured here with this same rule.
+  3. In `tradable`, which has no published figure, twice its cost (§16) in place of the first.
+- **Power:** the share of the time that a cell finds that effect at 0.05 / 3, two-sided. A cell is registered with 80 % or more. If `all` does not reach it, the idea is closed. Nothing above changes afterwards to make a cell enter.
+- **Test, two-sided, the larger p-value of two:**
+  - bootstrap of the seasonal gain by whole years, 10,000 resamples;
+  - **shuffled calendars:** the months of each year change places at random, the same for all the portfolios, and signal, book and gain are computed again, 10,000 times. Everything else in the data stays. In `no_january`, January does not move.
+
+  Benjamini-Hochberg at 0.05 over the registered cells. The error used for the power is the larger of the two methods. For the bootstrap it is the mean over shuffled calendars, so that the real gains are not read.
+- **Answers,** all of them needed:
+  1. **It exists:** a discovery with a positive gain.
+  2. **It is stable:** a positive seasonal gain in two thirds of the years (25 of 37), in 1938-1962 and in 2012-2023.
+  3. **It is the month:** the plain gain is above that of a book chosen with the other months of the same 20 years, leaving out the last eleven months as in the study. No significance is asked.
+  4. **It pays:** the seasonal gain and the plain gain are both above the cost.
+- **Costs.** The share of the book replaced each month, measured, times the round trip of what is bought, plus the fee of §21. Round trips are the highest of each range in DATA §22: 270 bp in the smallest tenth, 115 in the second, 85 in the third and
+  26 in the rest. A `momentum` portfolio also replaces 34.5 % of its shares every month inside. The control is taken as free. These are costs of today; those of 1938-1962 were far higher, so the answer is about earning it now.
+- **Validation,** before registration: 2,000 shuffled calendars go through the whole test, each against others drawn apart. At most 5.8 % may have p below 0.05 in any cell, and at most 5.8 % any discovery (§16). The bootstrap alone may reach 12 %. If it
+  fails, it stops.
+- **Described, deciding nothing:** without the three best months, without the size portfolios, by decade, the book of the other months, and the gain in 2012-2023 against its cost.
+
+**No strategy follows from this map by itself.** The clean years are spent on it. If `tradable` gives every answer, the next step is to compute the power of a test outside the United States, without opening those regions. If not, they stay closed to this idea.
