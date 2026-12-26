@@ -89,6 +89,11 @@ uv run python -m src.factors power                    # chance that the map find
 uv run python -m src.factors strategy                 # chance that a strategy abroad meets every criterion, 20 s
 uv run python -m src.factor_map random                # H27 validation on random groups, logged, first, 1 min
 uv run python -m src.factor_map H27                   # H27, the map of published stock effects, logged, once
+uv run python -m src.seasons download                 # portfolios of the French library by month, a dated copy
+uv run python -m src.seasons quality                  # coverage and companies of those files, no returns
+uv run python -m src.seasons power                    # costs, assumed effect and power of each cell, 20 s
+uv run python -m src.seasons random                   # H28 validation on shuffled calendars, logged, first, 20 s
+uv run python -m src.seasons H28                      # H28, stocks that repeat by calendar month, logged, once
 uv run python -m src.liquidity metrics                # open interest and long/short ratios, top 10
 uv run python -m src.liquidity bookDepth              # resting volume within 1-5 % of price
 uv run python -m src.liquidity quality                # usable share and clock checks, no returns
@@ -207,13 +212,14 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/insider_map.py` | H26: shares bought by insiders against similar ones, its validation on random shares and the map; not run |
 | `src/factors.py` | Seven published effects in stocks after their publication: sealed `load()`, `noise()` without means, costs and power |
 | `src/factor_map.py` | H27: those effects together against all the shares of their size, its validation on random groups and the map |
+| `src/seasons.py` | H28: portfolios of stocks that repeat by calendar month, in the years its study did not measure: sealed `load()`, costs, power, validation on shuffled calendars and the map |
 | `src/compare.py` | PAPER §3: the control's log against the backtest, evaluated once |
 | `src/stats.py` | Calendar-block bootstrap, FDR, Sharpe/Sortino/Calmar, PSR and DSR |
 | `src/registry.py` | Append-only `research/trials.jsonl`; hold-out access, once per family |
 | `tests/` | pytest; `tests/causality.py` holds the future-invariance check every feature needs |
 
 `data/` is generated and never committed. `data/paper/`, `data/indices/`, `data/flows/`, `data/bonds/`,
-`data/premia/`, `data/weekend/`, `data/countries/`, `data/paydays/` and `data/factors/` are the exception to the first half: they record what each run or download saw and cannot be regenerated, so
+`data/premia/`, `data/weekend/`, `data/countries/`, `data/paydays/`, `data/factors/` and `data/seasons/` are the exception to the first half: they record what each run or download saw and cannot be regenerated, so
 never delete or edit them.
 
 ## Non-negotiable research rules

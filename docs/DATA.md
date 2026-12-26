@@ -2034,3 +2034,48 @@ Being free for non-commercial use is not enough, because the restrictions of the
 
 **What would reopen it:** a written permission that covers a bulk download since 2009, its storage, and research on trading rules whose aggregate results are published. The same files from another site would not solve it
 unless that site has the right to pass them on.
+
+## 25. Portfolios that repeat by calendar month: files, costs and power
+
+The rules are in PROTOCOL §22 and the code in `src.seasons`. **No gain of 1938-1962 or 2012-2023 was read here:** the power comes from calendars whose months were shuffled. The means that do appear belong to the years of the study.
+
+### Files
+
+A copy of 26 December 2026 in `data/seasons/`, never overwritten and pinned by its SHA-256: five files of the French library. The licence does not allow redistribution. No month is skipped or missing from the first one until 2026.
+The smallest portfolio in the clean years has 12 companies, in industries. `load()` stops in December 2023.
+
+| Portfolios | From |
+|---|---|
+| 17 industries; tenths by size and by value | July 1926 |
+| Tenths by return of the last year (`momentum`) | January 1927 |
+| Tenths by dividend yield | July 1927 |
+
+### Does the code measure what the study measured?
+
+Best less worst in the years of the study, July 1963 to 2011, in basis points a month:
+
+| Set | Here | Published | Without January, here | Published |
+|---|---|---|---|---|
+| Industries | 71 (t = 3.79) | 70 (t = 3.79) | 60 | 59 |
+| Size | 73 | 135 | 34 | 73 |
+| Value | 36 | 47 | 9 | 23 |
+| `momentum` | 122 | 183 | 122 | 182 |
+| All together | **86** (t = 6.8) | **130** (t = 8.65) | 66 | 90 |
+
+**The industries give the same figure and the same t-value, so the calculation is the same.** The sorted portfolios differ more between them in the study. The likely reason, not checked, is where the tenths are cut: the library uses only the companies
+of the New York exchange, which leaves fewer tiny ones in a tenth of their own. Adding the portfolio of companies without dividends changes nothing (82). For what these portfolios can show, the published figure is too high, and the rule takes the smaller one.
+
+### Costs and power
+
+`uv run python -m src.seasons power`. Basis points a month, two-sided at 0.05 / 3.
+
+| Cell | Replaced each month | Cost | Seasonal gain in the study | Assumed | Error | Smallest seen 80 % of the time | Power |
+|---|---|---|---|---|---|---|---|
+| **`all`** | 81 % | 38.7 | 43.5 | 29.0 | 8.8 | 28.4 | **82 %** |
+| `tradable` | 79 % | 21.5 | 33.0 | 22.0 | 7.0 | 22.5 | 78 % |
+| `no_january` | 80 % | 34.9 | 24.9 | 16.6 | 8.8 | 28.5 | 30 % |
+
+- **Only `all` is registered.** `tradable` misses by two points and the rule is not moved. With the figures planned at first, 43 and 30 bp, `all` would have had 99 % and `no_january` about 85 %, but the library does not support them.
+- **In `all`, the assumed effect does not pay its cost.** The map can say whether the effect exists. Earning it with these 57 portfolios would take more than what the study's own years gave after losing a tenth.
+- **If only half of the gain of the study is left,** the power of `all` is 53 %.
+- The error of shuffled calendars and the one of whole years agree (8.8 and 8.5).
