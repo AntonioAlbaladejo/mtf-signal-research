@@ -65,6 +65,10 @@ uv run python -m src.paydays costs                    # cost of a payment day, a
 uv run python -m src.paydays power                    # chance that the map finds the effect
 uv run python -m src.payday_map random                # H22 validation on random dates, logged, first, 30 s
 uv run python -m src.payday_map H22                   # H22, the map of payment days in 2003-2014, logged, once
+uv run python -m src.payday_strategy power            # chance that H23 meets every criterion, 20 s
+uv run python -m src.payday_strategy random           # H23 validation on random dates, logged, first: it failed, do not repeat it
+uv run python -m src.payday_strategy H23              # H23, the strategy of payment days, once: not registered, blocked
+uv run python -m src.payday_strategy holdout          # H23 on its sealed period, once, only if it passed
 uv run python -m src.sec check                        # is the contact for the SEC accepted? One request
 uv run python -m src.liquidity metrics                # open interest and long/short ratios, top 10
 uv run python -m src.liquidity bookDepth              # resting volume within 1-5 % of price
@@ -140,6 +144,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/countries.py` | Annual stock and bond returns of 16 countries since 1870: ingestion, sealed `load()`, and the check of what each figure measures |
 | `src/paydays.py` | Japanese payment days in USDJPY: calendar, `load()` that hides what happened on them, costs and power of the map |
 | `src/payday_map.py` | H22: payment days against the other days, its validation on random dates, the map and the rule for a strategy |
+| `src/payday_strategy.py` | H23: the strategy of payment days, its criteria, power, validation and guarded runs; not run |
 | `src/liquidity.py` | Order-book depth and open interest: ingestion, broken-book filter, `load()` and `attach()` |
 | `src/bars.py` | Multi-timeframe bars from 1m, and `asof()`, the only way to join timeframes |
 | `src/indicators.py` | Causal EMA, Wilder average, ATR, RSI with warm-up |

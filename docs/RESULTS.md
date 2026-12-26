@@ -1245,6 +1245,45 @@ The years 2015-2023 have not been read, so a test on them would still be honest.
 
 ---
 
+## H23: a strategy on Japanese payment days, prepared and not run
+
+**26 December 2026.** Validation at `ea21295`. As the exception of [PROTOCOL.md](PROTOCOL.md) §14, one strategy would have been tested on 2015 to February 2023: on payment days, long
+USDJPY from 3:00 in Tokyo (8:00 on Mondays) to 9:55, and short until 12:00.
+
+**Status: stopped before registration.** Its validation had to give at most 6 % of false alarms, and two of its three tests gave more. The strategy count stays at 9, and **no price of a
+payment day after 2014 has been read.**
+
+| Test, 2,000 histories without any effect | False alarms | Limit | |
+|---|---|---|---|
+| Against the other days, on random dates | 5.05 % | 6 % | Passes |
+| Sharpe ratio against zero, before deflation | 6.45 % | 6 % | **Fails** |
+| Bootstrap of the mean by months, against zero | 6.45 % | 6 % | **Fails** |
+
+**Why it failed: mostly the draw, not the tests.** Afterwards the rate was measured with many more histories (`H23.calibration` in the registry).
+
+| Histories | Sharpe ratio | Bootstrap |
+|---|---|---|
+| 40,000, dates and sides from independent generators | 5.3 % | 5.1 % |
+| 16,000, both from one seed, as in the validation | 5.4 % | 5.3 % |
+
+- **The validation had a defect:** it drew dates and sides from the same seed. It is corrected, and the second row shows that it does not explain the failure.
+- With 2,000 histories the rate has an error of 0.5 points, so a sound test also exceeds 6 % now and then.
+- **The failure stands all the same.** The limit was fixed beforehand, and this second measurement was made because the first one failed. Accepting it would be another exception, on top of
+  the one already made, and it has to be decided as such.
+
+**Power,** if it were run: the chance of meeting the eight criteria at once, with 1,000 histories built from the noise of the other days. Gains are before costs, which average 2.34 bp.
+
+| Assumed gain of payment days · of other days, bp | All criteria | Sharpe ratio, z over 3.22 | Beats the other days |
+|---|---|---|---|
+| 7.3 · 2.1, two thirds of H22 | **83 %** | 84 % | 98 % |
+| The same, with 10 % more noise | 73 % | 74 % | 95 % |
+| 5.2 · 0, the other days no longer rise | **26 %** | 26 % | 98 % |
+| 7.4 · 0, the published effect | 86 % | 87 % | 100 % |
+| 7.3 · 7.3, payment days are like any other | 3 % | 84 % | 3 % |
+| None | 0 % | 0 % | 3 % |
+
+---
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The
