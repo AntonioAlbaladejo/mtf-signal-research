@@ -684,3 +684,52 @@ declaration is public. It is a map (§10), not a strategy. `src.stocks` holds th
   it is sealed:** `load()` refuses. After each cut only counts are read.
 - **Outcome, 26 December 2026:** the two cells of 91 days have a power of 95 % (`any`) and 86 % (`together`) and go to registration. Those of 30 days have 72 % and 28 % and are not run (DATA §22).
 - **Later that day:** the validation on random shares failed, with 9.5 % of false alarms against a limit of 7.5 %. The map was neither registered nor run ([RESULTS.md](RESULTS.md), H26).
+
+## 21. Published effects in stocks, after their publication
+
+Seven signals are said to separate shares that do well from shares that do badly. The question is whether anything is left of them **after they were published**, for someone who only buys the good group. It is a map (§10),
+not a strategy. `src.factors` holds the data, the costs and the power. **Written on 26 December 2026, before the power, the costs of the book or any mean of these portfolios was computed.** An earlier look
+measured only their noise, without mean or sign, up to 2023.
+
+- **Data.** Monthly portfolios by size and signal of the [French library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html), US stocks, weighted by market value, with the companies that disappeared. Its
+  licence does not allow redistribution, so neither the files nor any series from them is published.
+- **Gain of a signal in a month:** the return of the good group less the mean of all the groups of its size, averaged over the three largest fifths of size. Nothing is sold short.
+- **Each signal counts from the January after its publication:**
+
+| Signal | Good group | Published by | Sample of the study | Counts from |
+|---|---|---|---|---|
+| `value` | High book value over price | [Fama and French, June 1992](https://doi.org/10.2307/2329112) | July 1963 to 1990 | 1993 |
+| `momentum` | High return of the last year without the last month | [Jegadeesh and Titman, March 1993](https://doi.org/10.1111/j.1540-6261.1993.tb04702.x) | 1965 to 1989 | 1994 |
+| `accruals` | Profits that are cash | [Sloan, July 1996](https://doi.org/10.2308/tar-9608042309) | July 1963 to 1991 | 1997 |
+| `volatility` | Low variance of daily returns | [Ang and others, February 2006](https://doi.org/10.1111/j.1540-6261.2006.00836.x) | July 1963 to 2000 | 2007 |
+| `issuance` | Buys back its own shares | [Pontiff and Woodgate, April 2008](https://doi.org/10.1111/j.1540-6261.2008.01335.x) | 1970 to 2003 | 2009 |
+| `investment` | Low growth of assets | [Cooper, Gulen and Schill, August 2008](https://doi.org/10.1111/j.1540-6261.2008.01370.x) | July 1968 to June 2003 | 2009 |
+| `profitability` | High profit over book value | [Novy-Marx, April 2013](https://doi.org/10.1016/j.jfineco.2013.01.003) | July 1963 to 2010 | 2014 |
+
+  The definitions are those of the library, close to those of the studies but not equal. Its profitability is the one of Fama and French (2015), and its volatility is total, not idiosyncratic.
+- **Main cell, `together`:** the mean of the signals that count in each month, each weighted by the inverse of the deviation of its gain from July 1963 to the December before it starts to count. The weights never change afterwards. It starts in
+  January 1994, the first month with two signals.
+- **Other cells:** each signal alone, only if it has power. At most four cells in all, those with the most power, and the main one always goes first.
+- **Test:** two-sided bootstrap of the mean, by calendar months and by quarters; the larger p-value counts. Benjamini-Hochberg over the cells registered.
+- **Stability:** positive in two thirds of the complete years. In `together`, also in two thirds of the signals, each over its own months.
+- **Assumed effect:** two thirds (§16) of the mean gain of the signal in the library **during the sample of its own study**, which ends before the signal counts. The figures of large companies in Fama and French (2008) are given next to it as a check and
+  decide nothing. Power is also given with 42 %, since [McLean and Pontiff](https://doi.org/10.1111/jofi.12365) find 58 % less after publication.
+- **Costs.** There are two ways to own the good group, and the dearer one decides.
+  - *Buying the shares:* the monthly turnover of each side in [Novy-Marx and Velikov](https://doi.org/10.1093/rfs/hhv063) (Table 3) times 26 bp, the highest round trip of companies over 2 billion in DATA §22. The turnover of the control is taken as zero.
+  - *Buying a fund:* the same trading, which a fund also pays and its fee does not include, plus the fee of a fund of one signal over that of an ordinary one.
+- **It pays** if the gain is above that cost. **It must also beat the whole market:** three sizes in equal parts are not the market, so the mean of the good groups less the return of all US shares weighted by value, after
+  costs, has to be positive. No significance is asked there, because the difference in size adds noise that has nothing to do with the signals.
+- **Power decides.** A cell is registered if it finds the assumed effect at least 80 % of the time at 0.05 / 4, two-sided. If `together` does not, the idea is closed. Nothing above changes afterwards to make it enter.
+- **What is read.** The United States until December 2023. **From January 2024 it is sealed,** and so is everything outside the United States: Europe, Japan and Asia Pacific without Japan, kept for a strategy. The code refuses both.
+
+**The strategy that would follow,** fixed here only to know its power. Four signals exist outside the United States: `value`, `momentum`, `investment` and `profitability`. One book with the twelve pairs of region and signal, 1991-2023, built in the
+same way. Weights by the inverse of the deviation of the months before each January, and equal until there are 36. Costs with twice the round trip, since none was measured there. It has to meet all of these:
+
+- deflated Sharpe ratio above 0.95 as trial 10, and bootstrap p-value below 0.05, after costs;
+- positive in two thirds of the years, without each region, without each signal, without its three best months and with costs and a half;
+- positive over an ordinary fund of the same three regions;
+- positive in the months after the publication of each signal, because earlier ones cannot be earned any more;
+- a drawdown no larger than its deviation times the square root of its months.
+
+**Those regions are the first hold-out of [INDICES.md](INDICES.md) §4,** opened once per family. What is read here is only the noise of differences between portfolios, with the mean taken away before anything else is computed. That goes beyond the structural reads
+allowed there, and is written down as an exception. The strategy would be the single opening of this family.
