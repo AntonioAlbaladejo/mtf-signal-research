@@ -2011,5 +2011,5 @@ Turnover comes from Novy-Marx and Velikov ([working paper, Table 3](https://mysi
 
 - **It is less than the 78 to 94 % of a first estimate,** which looked only at the deflated ratio with 10 or 12 bp after costs, used weights that knew the whole period and an error of 2.5 bp.
 - **It needs about 62 % of the gain of the studies to reach a power of 50 %.** A strategy takes two thirds of what its map measures, so the map would have to find about 93 % of that gain, 21 bp a month. If two thirds are really left, that
-  happens by luck about one time in eleven. **The map can answer its question, but a strategy after it is unlikely.**
+  happens by luck about one time in twelve. **The map can answer its question, but a strategy after it is unlikely.**
 - **Part of 1991-2023 comes before the publication** of `investment` (2009) and `profitability` (2014). A gain there shows that the effect existed in other countries, not that it can still be earned. That is why the months after the publication have their own criterion.
