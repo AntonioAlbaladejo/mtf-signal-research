@@ -86,7 +86,9 @@ def panels(seeds: list[int | None], keep: bool = True) -> None:
     """Write the signals and steps of the real history (None) or of random ones."""
     months = pl.read_parquet(UNIVERSE).filter(pl.col("month").cast(pl.Date) < R.CRYPTO_END.date())
     symbols = markets.RESEARCH + months["symbol"].unique().sort().to_list()
-    with ProcessPoolExecutor(4, mp_context=get_context("spawn")) as pool:
+    # workers are replaced now and then, because their memory grows with every history
+    spawn = get_context("spawn")
+    with ProcessPoolExecutor(4, mp_context=spawn, max_tasks_per_child=400) as pool:
         for seed in seeds:
             if keep and path("steps", seed).exists():
                 continue
