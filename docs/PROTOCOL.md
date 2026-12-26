@@ -34,7 +34,7 @@ these rules:** §12 adds the rules for currency positions held once a week after
 2026-12-25, before any strategy on low closes was registered and before its power was computed with
 these rules:** §13 adds the rules for stock indices bought at a low close and held for one night. **Amended
 2026-12-26, before the power of any of its cells was computed:** §16 adds the rules of a map of effects in every market and the
-limits of its validation. §17 to §22 add the rules of later maps and strategies, each before its power was computed.
+limits of its validation. §17 to §23 add the rules of later maps and strategies, each before its power was computed.
 
 ---
 
@@ -799,3 +799,51 @@ Industries alone are left out: the earlier look gave them 35 % of power.
 
 **Outcome, 26 December 2026:** `all` had 82 % of power, `tradable` 78 % and `no_january` 30 % (DATA §25), so only `all` was registered. The validation passed and the map ran once: an effect that does not pay ([RESULTS.md](RESULTS.md), H28).
 The regions outside the United States stay closed to this idea.
+
+## 23. Volatility paid in advance against the volatility that follows
+
+An option is insurance against large moves. The question is whether the volatility that its buyer pays for one month is above the one that then happens, in gold, silver, oil, long US Treasury bonds and
+five large stocks. It is a map (§10), not a strategy. **Written on 26 December 2026, after looking at counts, dates of the files and made-up series, and before the final noise, the bias or the power of any cell was
+computed.** An earlier look had printed the noise of a rougher version of this measure, with a power between 67 and 86 % for an advantage of 7 %. It printed no mean.
+
+- **Data.** The volatility indices of Cboe for the nine options, one dated copy that is not redistributed, and the closes of the nine shares and funds in the files of fails to deliver (DATA §22).
+- **What is read.** Funds (GLD, SLV, USO, TLT) until the end of 2020, and stocks (AAPL, AMZN, GOOG, GS, IBM) until the end of 2016, the cut of §20. What comes later is not opened: the code drops it before any
+  calculation, and a test checks it. The copy of the indices reaches the day of the download, because Cboe serves whole files.
+- **A sale:** every session. Insured volatility is the close of the index that day. Realised volatility is that of the closes of the next 21 sessions, 252 a year, without taking away the mean. A change over several sessions
+  without a price is spread evenly over them. A sale needs a price in the five sessions up to its start and to its end, and in half of those between.
+- **Ratio:** realised variance over insured variance. **If the insurance is fairly priced its mean is one.** That is the null, and nothing is matched to other days: the price itself is the control.
+- **Advantage of a market:** `1 - sqrt(mean of the ratio)`, in parts of the insured volatility.
+  - The plain mean of 1 less realised over insured volatility is **positive with a fair price**, because a root is concave: 1 to 7 % on made-up series.
+  - Two corrections were compared on five kinds of made-up series whose price is fair by construction: volatility that changes slowly, at a usual pace and wildly, jumps in each market, and shocks to all of them once in
+    five years. A correction is accepted if what it leaves is under 0.5 % in every one. Assuming that the ratio is lognormal leaves up to 2.0 % and is rejected. The root after the mean leaves 0.2 % at most.
+  - It costs precision: one very bad month weighs more than in the plain mean. That is part of the question.
+
+| Cell | Markets | Weights |
+|---|---|---|
+| `commodities` | GLD, SLV, USO | Equal |
+| `bond` | TLT | |
+| `stocks` | AAPL, AMZN, GOOG, GS, IBM | Equal |
+| `all` | The three above | Equal by class |
+
+- **Error:** bootstrap of blocks of sessions, the same ones for every market, 4,000 resamples, everything computed again in each. The larger of blocks of 63 and of 252 sessions.
+- **Threshold.** The advantage over its error must exceed what a fair price exceeds with a chance of 0.05 / 4, on both sides, **in the worst of the five kinds of made-up series**, 2,000 of each with the same coverage as the data. A few years without a
+  shock look like an advantage, and the bootstrap cannot see the shock that did not come. It is never below the normal 2.50.
+- **Assumed advantage,** in the same unit: two thirds of the published figure (§16), from the mean realised and insured variances of each study.
+
+| Class | Published | Source | Assumed |
+|---|---|---|---|
+| Commodities | Oil 10.7 %, gold 12.2 %, silver 5.1 %; mean 9.3 % | [Prokopczuk, Symeonidis and Wese Simen](https://centaur.reading.ac.uk/70494/1/Variance%20risk%20in%20Commodity%20Markets%20MArch%202017.pdf), Table 1: 60 days, 1989-2011 | 6.2 % |
+| Bond | 16.1 %, 30-year futures | [Mueller, Vedolin and Yen](https://www.fmg.ac.uk/sites/default/files/publications/DP699.pdf), Table 1: one month, 1991-2010 | 10.7 % less the bias of the plain measure in TLT |
+| Stocks | 1.5 %, mean of 35 | [Carr and Wu](https://econwpa.ub.uni-muenchen.de/econ-wp/fin/papers/0409/0409015.pdf), Table 4: 30 days, 1996-2003 | 1.0 % |
+| `all` | | | The mean of the three |
+
+  The bond carries a deduction because that study adds up changes from 7:25 to 14:00 only, so its realised volatility lacks the night and its advantage is too large. By how much is not known. For the five stocks alone only AMZN and IBM
+  are in the study, 7.3 and 4.6 %. The mean of the 35 is used, because Cboe chose its five once they were already very large.
+- **Costs,** in parts of the insured volatility: selling a call and a put at the money and one month long, hedging every day at the close, and letting them expire. At the money the price of both is proportional to the volatility,
+  so a cost over that price is a cost in this unit.
+  - Half the effective spread of an option, 2.75 cents a share, and 4.05 with the quoted one ([Muravyev and Pearson](https://www.cxoadvisory.com/?p=26967), 37 stocks and 2 funds, 2003-2006, from a summary).
+  - A commission of 65 cents per contract of 100 shares ([Interactive Brokers](https://www.interactivebrokers.com/en/pricing/commissions-options.php)).
+  - Half a cent for each share traded in the hedge, whose number follows from the formula of Black and Scholes. The index adds up options far from the money, whose spreads are larger, so this is a **lower limit**.
+- **Answers,** all of them needed: it exists (over the threshold, with a positive sign); it is stable (positive in two thirds of the complete years, and of the markets in cells with several); it pays (above its cost).
+- **Power decides.** A cell is registered if it finds the assumed advantage at least 80 % of the time. If none does, the idea is closed, and the map is published as `cannot be known` with the years it would need. Nothing above
+  changes afterwards to make a cell enter.
