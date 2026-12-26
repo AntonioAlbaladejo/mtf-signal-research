@@ -1835,3 +1835,99 @@ that rule, decided on 25 December after the map had been seen, one strategy on p
 read. The rule subtracted both the other days and the costs, which a strategy does not pay twice. The terms are in [PROTOCOL.md](PROTOCOL.md) §14. It is no precedent.
 
 **Same day, later:** that strategy, H23, was not registered. Its validation on random dates gave 6.45 % of false alarms, over the limit of 6 % ([RESULTS.md](RESULTS.md)).
+
+---
+
+## H24: Map of a reversal system on three timeframes
+
+**Status:** pre-registered.
+
+**An exploratory map** (PROTOCOL §10), not a strategy: it adds nothing to the count of strategy trials. Its number of cells, 22, is reported
+next to any strategy built on it.
+
+**Question:** the system of PROTOCOL §15 buys at a daily level, after a change of structure in 1 hour, a retracement, and a turn in 5 minutes. Does
+its entry do better than a random one with the same daily idea, stop and exit? Does it make money after costs? Which of its steps adds something?
+
+**Evidence for:** Osler (2000) finds that intraday trends in currencies are interrupted at published support and resistance levels more often than at arbitrary ones. **Evidence against:** in
+this project H2, H14 to H16 and H17 found nothing at levels or in pullbacks that pays its costs, and the pattern appears about as often in series without
+direction (DATA §18). The prior expectation is that no cell passes.
+
+**Code:** `src/reversal_map.py` and `src/reversal.py` at commit `1f1c113`. If the text and that code disagree, the code is the rule.
+
+**Markets and periods:** those of PROTOCOL §15. Crypto until the end of 2022, the rest until the end of 2014. Everything later stays unread, and no hold-out is opened.
+
+**Units:** R, what the trade risks between the signal and its stop.
+
+**Random entries.** Each signal is compared with the mean of 40 entries in the same symbol and direction, evenly spaced over its period, all while a
+daily idea (points 1 to 5 of §15; weekly in `swing`) is alive. The stop and the objectives are at the same distance in ATR(14) of the large timeframe. The comparison is before costs, which both
+would pay.
+
+**Cells:**
+
+| Cells | Measure | Groups |
+|---|---|---|
+| 6, `whole_random` | Result with `whole` less that of its random entries | `day`: crypto, currencies, indices, gold, silver. `swing`: all together |
+| 6, `parts_random` | The same with `parts` | The same |
+| 6, `parts_whole` | `parts` less `whole` in the same trade, before costs | The same |
+| 4, steps | Each step less the one before it: `level`, `turns`, `retraced`, `signals` | `day`, all together |
+
+**The steps.** Every one is entered with the same stop, 0.38 daily ATR, and the same objective, 0.23, near the medians of the signals, so that only the moment differs.
+The mean of the entries at any moment (`free`) in the same symbol and direction is subtracted from all of them.
+
+- `free`: one moment in one day of every three, whatever the chart shows.
+- `level`: one moment in each day with an idea alive.
+- `turns`: the close of the hour that changes the structure while the idea is alive.
+- `retraced`: the first 5-minute close after a retracement of 1/3.
+- `signals`: the complete rule, with the turn in 5 minutes and the filter of pivots.
+
+**Null hypothesis,** in each cell: the mean difference is zero.
+
+**Test:** two-sided bootstrap of calendar months, all symbols together (10,000 resamples, seed 0). Benjamini-Hochberg controls the false discovery rate at 0.05 over the 22 cells.
+
+**Three separate answers** for each group and exit:
+
+1. **It differs:** the cell against random entries is a discovery and is positive.
+2. **It is stable:** that difference has the same sign in at least 2/3 of the years with 10 signals or more and of the symbols with 20 or more. In `swing`, in at
+   least three of the four quarters of its signals in order of time.
+3. **It pays:** the mean after costs is above zero, with its whole 95 % interval. This is not one more cell, because a rule without any edge loses its costs and that would be no discovery.
+
+**Costs:** fees, spread and slippage as in DATA §18; Binance's funding in crypto; and in the rest, every night at 17:00 in New York, the interest of the contract. It is the 3-month rate of
+the currency (the difference between both in a pair) plus 1 % a year in currencies and 1.5 % in indices and metals, on either side. The Hong Kong dollar uses the rate of the US dollar.
+
+**What follows.** Only a group and an exit with the three answers feed a strategy, which would be registered apart and tested on the years left unread. If none has them, the line is
+closed: no filter, exit, timeframe or market is changed to rescue it.
+
+**Validation, passed before this entry** (`H24.random` in the registry). 200 histories of every market keep the size of each minute and
+draw its sign at random, the same sign in all of them, and the whole map is run on each. The limits, 6 % of false alarms, 12 % in the worst cell and 6 % of maps with a discovery, are in the code of
+the commit above.
+
+| | Result | Limit |
+|---|---|---|
+| p < 0.05, all cells | 4.5 % | 6 % |
+| p < 0.05, worst cell | 6.5 % | 12 % |
+| Maps with a discovery | 5.0 % | 6 % |
+
+- The largest mean of a cell over the 200 histories is 0.007 R in `day` and 0.017 R in `swing`. Differences of that size mean nothing.
+- A rehearsal with 60 histories of another seed gave 5.8 %, 13.3 % and 5.0 %. The worst cell was over its limit, on 8 rejections in 60. With 200 histories that cell gives 6.0 %. The limits were
+  committed after that rehearsal and before the validation.
+
+**Power,** in % of the simulated histories, at the strictest threshold of the correction (0.05 / 22, two-sided), for the mean of `whole` as in DATA §18:
+
+| Gain | crypto | currencies | indices | gold | silver | `swing` |
+|---|---|---|---|---|---|---|
+| 0.1 R | 45 | 98 | 33 | 11 | 14 | 9 |
+| 0.2 R | 99 | 100 | 97 | 59 | 63 | 36 |
+| 0.3 R | 100 | 100 | 100 | 98 | 99 | 86 |
+
+Users of such rules report 0.57 R. All the cells see an effect of half that size. Gold, silver and `swing` would often miss one of 0.2 R, and without a discovery they do not rule it out.
+
+**Limits known in advance:**
+
+- The dividends of the indices are missing: a long looks worse than it is and a short better, by a few hundredths of R at most in trades of a day.
+- Random entries can fall on any day of the period, before or after the signal. This is a fair control, not something that could be traded.
+- Slippage beyond the price of a stop is included only when the minute opens beyond it.
+- The simulated power treats markets on the same day and side as one bet, and other days as independent.
+
+**Reported as well,** deciding nothing: wins, mean win and loss in % of price, and trades a year, next to what users report (57 % of wins, 1.19 % and 0.68 %, about 77 trades a year); the
+signals with a reward of 1.25 or more, the least those users say they accept; longs and shorts; every year; the result without the three best months; the steps in each group; and the
+entries before the filter of pivots.
