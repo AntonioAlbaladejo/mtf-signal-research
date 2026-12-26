@@ -70,7 +70,8 @@ def test_life_ends_with_the_merger():
         ("8-K", "2021-06-01", "2.01", "x"),
         ("424B4", "2021-01-15", "", "x"),
     ]
-    about = {"facts": {"AssetsHeldInTrustNoncurrent": trust}, "filings": filings}
+    facts = {"AssetsHeldInTrustNoncurrent": trust, "Assets": trust}
+    about = {"facts": facts, "filings": filings}
     assert life(about) == (date(2021, 1, 15), date(2022, 12, 20))
 
 

@@ -70,6 +70,9 @@ uv run python -m src.payday_strategy random           # H23 validation on random
 uv run python -m src.payday_strategy H23              # H23, the strategy of payment days, once: not registered, blocked
 uv run python -m src.payday_strategy holdout          # H23 on its sealed period, once, only if it passed
 uv run python -m src.sec check                        # is the contact for the SEC accepted? One request
+uv run python -m src.spacs download                   # SPAC prices and cash per share from the SEC, 40 min, it resumes
+uv run python -m src.spacs quality                    # coverage by year, signals and spreads, no gains
+uv run python -m src.spacs power                      # chance of meeting every criterion, 15 s
 uv run python -m src.liquidity metrics                # open interest and long/short ratios, top 10
 uv run python -m src.liquidity bookDepth              # resting volume within 1-5 % of price
 uv run python -m src.liquidity quality                # usable share and clock checks, no returns
@@ -182,6 +185,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/paper.py` | Paper trading of the random control book, and of H8 under observation, on live public prices |
 | `src/crowd.py` | Live record of the crowded-accounts signal of H18 and of when its data are published; no positions |
 | `src/sec.py` | Downloads from the SEC, with the contact it asks for read from outside the repository |
+| `src/spacs.py` | Shares of blank-check companies below their cash, not registered: prices from fails to deliver, cash per share, sealed `load()`, costs and power |
 | `src/compare.py` | PAPER §3: the control's log against the backtest, evaluated once |
 | `src/stats.py` | Calendar-block bootstrap, FDR, Sharpe/Sortino/Calmar, PSR and DSR |
 | `src/registry.py` | Append-only `research/trials.jsonl`; hold-out access, once per family |

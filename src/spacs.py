@@ -1,6 +1,6 @@
 """Shares of blank-check companies (SPACs) below the cash held for them (DATA §21).
 
-    uv run python -m src.spacs download    # fails to deliver, trusts and filings, 1 h; it resumes
+    uv run python -m src.spacs download    # fails to deliver, trusts, filings, 40 min; resumes
     uv run python -m src.spacs quality     # companies and days with a price by year, signals
     uv run python -m src.spacs power       # chance of meeting every criterion of PROTOCOL §19
 
@@ -117,21 +117,26 @@ def company(cik: int) -> None:
 def lines(page: bytes) -> str:
     """The text of a table of a filing, one cell after another, without its notes."""
     text = html.unescape(re.sub(r"\s*<[^>]+>\s*", "|", page.decode("utf8", "replace")))
-    return re.sub(r"[|\s]*\|[|\s]*", "|", text).split("|+ References")[0][:6000]
+    return (
+        re.sub(r"[|\s]*\|[|\s]*", "|", text)
+        .split("- Definition|")[0]
+        .split("|+ References")[0][:6000]
+    )
 
 
-def pages(path: Path) -> None:
-    """The notes of the balance sheets whose figures by class of share are not in the facts."""
+def pages(path: Path) -> bool:
+    """Done? The notes of the balances whose figures by class of share are not in the facts. Only
+    before SEALED: nothing later is compared with a price."""
     out = ROOT / "pages" / path.name
     about = json.loads(path.read_bytes())
     span = life(about)
     if out.exists() or span is None:
-        return
-    done = {accn for _, _, accn in cash(about["facts"], {})}
+        return True
+    backed = {accn for _, _, accn in cash(about["facts"], {})}
     found = {}
     for form, filed, _, accn in about["filings"]:
-        inside = str(span[0]) < filed <= str(span[1])
-        if form not in ("10-Q", "10-K", "10-K/A", "10-Q/A") or not inside or accn in done:
+        inside = str(span[0]) < filed <= min(str(span[1]), str(SEALED))
+        if form not in ("10-Q", "10-K") or not inside or accn in backed:
             continue
         for n in (3, 4):  # the page after the balance; an annual report may have one more before
             url = f"https://www.sec.gov/Archives/edgar/data/{path.stem}/{accn.replace('-', '')}"
@@ -139,12 +144,13 @@ def pages(path: Path) -> None:
                 text = lines(get(f"{url}/R{n}.htm"))
             except urllib.error.HTTPError as e:
                 if e.code != 404:
-                    raise
+                    return False  # the server is busy; the next run asks again
                 break
             if re.search("parenthetical", text[:400], re.I):
                 found[accn] = text
                 break
     save(out, json.dumps(found).encode())
+    return True
 
 
 def redeemable(text: str) -> dict[str, float]:
@@ -170,12 +176,13 @@ def download() -> None:
     fails()
     found = candidates()
     print("candidates", len(found), flush=True)
-    with ThreadPoolExecutor(6) as pool:  # they share the queue of src.sec, 5 requests a second
+    with ThreadPoolExecutor(12) as pool:  # they share the queue of src.sec, 5 requests a second
         for i, _ in enumerate(pool.map(company, found)):
             if i % 100 == 0:
                 print(i, flush=True)
-        for _ in pool.map(pages, sorted((ROOT / "companies").glob("*.json"))):
-            pass
+        paths = sorted((ROOT / "companies").glob("*.json"))
+        done = sum(pool.map(pages, paths))
+    print("notes missing", len(paths) - done, "(run it again if not 0)")
 
 
 VALUE = [
@@ -242,7 +249,15 @@ def life(about: dict) -> tuple[date, date] | None:
     """Listing and end as a SPAC. The listing is the last prospectus before the first balance with a
     trust. The end is the closing of a merger (item 5.06 of form 8-K, or 2.01 when the company never
     uses it), the exit from the exchange, or LIFE months."""
-    held = min((d for d, v in trusts(about["facts"]).items() if v >= LEAST), default="")
+    assets = {f["end"]: f["val"] for u in about["facts"].get("Assets", {}).values() for f in u}
+    held = min(
+        (
+            d
+            for d, v in trusts(about["facts"]).items()
+            if v >= LEAST and v > SHARE * assets.get(d, 9e99)
+        ),
+        default="",
+    )
     rows = [(f[1], f[0], f[2] or "") for f in about["filings"]]
     first = max((d for d, form, _ in rows if re.match("424B[1-4]", form) and d <= held), default="")
     if not first:
