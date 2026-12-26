@@ -367,9 +367,10 @@ numbers. Each gap below has one definition, taken from the usual practice or fro
 3. **Slowdown** (large). The body of a bar over its range, averaged over the last three bars, is below its average over the ten before them.
 4. **Not broken** (large). The zone is lost once a bar closes below it and the next one closes lower still.
 5. **Life of the idea.** Points 1 to 4 give a direction for the next three bars of the large timeframe. The entry has to come within them.
-6. **Change of structure** (middle). A close above both the last swing high and the EMA of 50. Here a swing is Williams' (1995) fractal: a high above those of
-   the two bars before and the two after, known when the second has closed.
-7. **Impulse** (middle). It runs from the lowest low since that swing high to the highest high reached, once two bars have closed after that one.
+6. **Change of structure** (middle). The structure turns up with a close above both the last swing high and the EMA of 50, and down with one below both the last
+   swing low and that average. It keeps its direction until it turns. Only a turn from down to up counts. Here a swing is Williams' (1995) fractal: a high above
+   those of the two bars before and the two after, known when the second has closed.
+7. **Impulse** (middle). It runs from the lowest low since the structure had turned down to the highest high reached, once two bars have closed after that one.
 8. **Retracement.** At least 1/3 of the impulse. Beyond 3/4 the idea is dropped.
 9. **Entry** (small). After the retracement, a bar closes above the EMA of 50 with the one before not above it, and the next bar closes higher still.
    The order is filled at the first price after that close. There is one entry per impulse.
@@ -384,6 +385,10 @@ numbers. Each gap below has one definition, taken from the usual practice or fro
 **Markets and periods.** Crypto, the point-in-time top 10, until 31 December 2022. The seven currencies, gold, silver and
 eight indices of [DATA.md](DATA.md) §8, until 31 December 2014. Everything later stays unread, to confirm whatever this map
 selects. Oil is left out: its series jumps between expiries without saying when (DATA §8).
+
+**Changed once, on the same day,** after looking at counts, costs and six examples cut at the signal, and before any return. Points 6 and 7 first took every close above
+the last swing high and the average, and measured the impulse from the lowest low since that swing. The examples showed that most of those breaks came when the
+middle timeframe had already turned, so they were continuations with a fragment of the impulse, and not the change of structure the rule describes.
 
 **Before registration** only counts, costs, power and examples cut at the signal are looked at. The detector and the exits are validated on
 series that keep the size of every real minute and draw its sign at random. Nothing can be predicted in them, so both exits must earn zero before costs.

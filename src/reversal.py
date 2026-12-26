@@ -35,7 +35,7 @@ SHALLOW, DEEP = 1 / 3, 0.75  # least and greatest retracement
 STOP, EXTENSION, MEAN = 0.618, 1.618, 50
 CAP = 20  # large bars after which a position is closed
 LIMIT_MS = {"day": CAP * 86_400_000, "swing": CAP * 7 * 86_400_000}
-FUNNEL = ["ideas", "breaks", "retraced", "crossed", "signals"]
+FUNNEL = ["ideas", "turns", "retraced", "crossed", "signals"]
 SEED, HISTORIES = 240, 4  # of the logged validation; random series per symbol
 CLAIMED = 0.57  # R per trade after costs that users of such a rule report
 EFFECTS = (0.0, 0.1, 0.2, 0.3, CLAIMED)
@@ -139,6 +139,22 @@ def last_fractal(high: np.ndarray) -> np.ndarray:
     return np.maximum.accumulate(out)
 
 
+def turns(m: dict) -> list[tuple[int, int]]:
+    """(bar at which the structure had turned down, bar at which it turns up) of each turn up."""
+    n = len(m["close"])
+    side = np.zeros(n, dtype=int)
+    for sign, x in ((1, m), (-1, mirrored(m))):
+        swing = last_fractal(x["high"])
+        side[(swing >= 0) & (x["close"] > x["high"][swing]) & (x["close"] > x["ema"])] = sign
+    out, state, since = [], 0, 0
+    for t in np.flatnonzero(side):
+        if side[t] != state:
+            if state == -1:
+                out.append((since, int(t)))
+            state, since = side[t], int(t)
+    return out
+
+
 def longs(b: dict, m: dict, s: dict, pivots: list[tuple]) -> tuple[list[tuple], np.ndarray]:
     """Long signals, (small bar, stop, end of the impulse, its start, end of the retracement,
     level, half-height), and how many impulses reached each step of FUNNEL."""
@@ -148,18 +164,16 @@ def longs(b: dict, m: dict, s: dict, pivots: list[tuple]) -> tuple[list[tuple], 
         a is not None and (i == 0 or alive[i - 1] is None) for i, a in enumerate(alive)
     )
     in_large = np.searchsorted(b["time"], s["time"], "right") - 1  # last large bar closed by then
-    fractal = last_fractal(m["high"])
-    turned = (fractal >= 0) & (m["close"] > m["high"][fractal]) & (m["close"] > m["ema"])
     out, free = [], 0
     high, low, close, mean = s["high"], s["low"], s["close"], s["ema"]
     before = np.r_[0, np.searchsorted(s["time"], m["time"], "right")]  # small bars up to a middle
-    for t in np.flatnonzero(turned & ~np.r_[False, turned[:-1]]):
+    for down, t in turns(m):
         now = np.searchsorted(b["time"], m["time"][t], "right") - 1
         first = before[t + 1]
         if now < 0 or alive[now] is None or first < free or first >= len(close):
             continue
-        count["breaks"] += 1
-        start = fractal[t] + int(np.argmin(m["low"][fractal[t] : t + 1]))
+        count["turns"] += 1
+        start = down + int(np.argmin(m["low"][down : t + 1]))
         inside = slice(before[start], before[start + 1])
         if inside.start == inside.stop:
             continue

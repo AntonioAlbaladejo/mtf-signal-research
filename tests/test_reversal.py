@@ -100,16 +100,25 @@ def test_fractals_are_known_two_bars_later():
     assert last_fractal(np.array([1.0, 5, 5, 3, 2])).tolist() == [-1] * 5  # a tie is no swing
 
 
+def test_only_the_first_break_after_a_fall_is_a_turn():
+    close = np.array([107.0, 106, 105, 106, 107, 104, 101, 100, 104, 108, 106, 105, 109, 110])
+    m = {"high": close, "low": close, "close": close, "ema": np.full(14, 104.5)}
+    assert R.turns(m) == [(5, 9)]  # the close at 109, above the high of 108, goes on with it
+    assert R.turns(R.mirrored(m)) == []  # it was not known to be up before its first fall
+
+
 def staged(monkeypatch, small: list[float], pivot: float = 50.0) -> tuple:
-    """An impulse from 100 to 110 on four middle bars, and `small` closes after it."""
+    """An impulse from 100.5 to 110 on the middle bars, and `small` closes after it."""
     monkeypatch.setattr(R, "ideas", lambda b, pivots: [(0, 100.0, 1.0)])
-    middle = [103.0, 104, 105, 103, 101, 100.5, 106, 110, 108, 107, 107, 107, 107, 107]
-    m = {"high": np.array(middle), "low": np.array(middle) - 0.5, "close": np.array(middle),
-         "ema": np.full(14, 104.5), "time": np.arange(1, 15) * HOUR}  # fmt: skip
+    # turns down at 104, below the low of 105, and up at 107.5, above the high of 107
+    middle = [107.0, 106, 105, 106, 107, 104, 101, 100.5, 104, 107.5, 110, 108, *[107.0] * 5]
+    n = len(middle)
+    m = {"high": np.array(middle), "low": np.array(middle), "close": np.array(middle),
+         "ema": np.full(n, 104.5), "time": np.arange(1, n + 1) * HOUR}  # fmt: skip
     rest = np.array(small, float)
     # one small bar per middle bar until the change of structure, then four
-    price = np.r_[middle[:7], rest]
-    time = np.r_[np.arange(1, 8) * HOUR, 7 * HOUR + np.arange(1, len(rest) + 1) * HOUR // 4]
+    price = np.r_[middle[:10], rest]
+    time = np.r_[np.arange(1, 11) * HOUR, 10 * HOUR + np.arange(1, len(rest) + 1) * HOUR // 4]
     s = {"high": price, "low": price, "close": price, "time": time,
          "ema": np.full(len(price), 107.0)}  # fmt: skip
     b = {"high": np.array([pivot]), "low": np.array([pivot]), "close": np.array([pivot]),
@@ -125,7 +134,7 @@ def test_entry_after_the_retracement_with_its_stop(monkeypatch):
     path = UP + [106.5] * 8 + [107.5, 107.8]
     (signal,), count = staged(monkeypatch, path)
     bar, stop, end, start, bottom, *_ = signal
-    assert (bar, end, start, bottom) == (7 + len(path) - 1, 110.0, 100.5, 106.5)
+    assert (bar, end, start, bottom) == (10 + len(path) - 1, 110.0, 100.5, 106.5)
     assert stop == pytest.approx(110 - 0.618 * 9.5)
     assert count.tolist() == [1, 1, 1, 1, 1]
     (signal,), _ = staged(monkeypatch, UP + [103.5] * 8 + [107.5, 107.8])
