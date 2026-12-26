@@ -2079,3 +2079,87 @@ of the New York exchange, so its smallest tenth is larger and less extreme. Addi
 - **In `all`, the assumed effect does not pay its cost.** The map can say whether the effect exists. Earning it with these 57 portfolios would take about nine tenths of what the years of the study gave.
 - **If only half of the gain of the study is left,** the power of `all` is 53 %.
 - The error of shuffled calendars and the one of whole years agree (8.8 and 8.5).
+
+## 26. Volatility paid in advance in options: files, bias, costs and power
+
+The rules are in PROTOCOL §23 and the code in `src.insurance`. **The map was not registered or run: no cell can find a realistic advantage.** No mean advantage, nor its sign, was computed or printed here. Only counts, noise, bias, costs and the worst month were.
+
+### Files
+
+- **Insured volatility:** nine indices of Cboe, daily, a copy of 26 December 2026 in `data/insurance/`, never overwritten and pinned by its SHA-256. The [terms of Cboe](https://www.cboe.com/terms/) allow one copy for personal, non-commercial use, so no series is
+  published. The files reach the day of the download, and `implied()` drops what comes after each cut.
+- **Prices:** closes in the files of fails to deliver of the SEC (§22). `build` does not open the files of 2021 on.
+
+| Market | Index | Sales from | Until | Years with sales | Sessions with a price | Longest gap, sessions |
+|---|---|---|---|---|---|---|
+| GLD | GVZ | September 2009 | November 2020 | 11.0 | 2,322 | 7 |
+| SLV | VXSLV | March 2011 | November 2020 | 8.1 | 2,113 | 12 |
+| USO | OVX | September 2009 | November 2020 | 11.1 | 2,616 | 9 |
+| TLT | VXTLT | June 2009 | November 2020 | 11.3 | 2,548 | 6 |
+| AAPL | VXAPL | January 2011 | November 2016 | 5.9 | 1,678 | 4 |
+| AMZN | VXAZN | January 2011 | November 2016 | 5.7 | 1,562 | 7 |
+| GOOG | VXGOG | January 2011 | November 2016 | 5.7 | 1,418 | 8 |
+| GS | VXGS | January 2011 | November 2016 | 5.7 | 1,422 | 6 |
+| IBM | VXIBM | January 2011 | November 2016 | 5.8 | 1,560 | 8 |
+
+- **The price in a file is the close of the session before.** Two checks agree. The splits of USO (29 April 2020) and GOOG (3 April 2014) appear in the file of the next day. And the size of a day's change goes with that of
+  the index, with a correlation of 0.27 to 0.62, only when the date is moved back one session. With no move or with two it is 0.24 at most.
+- **One defect:** AAPL split on 9 June 2014, but its files hold the old price for two more sessions. The code undoes the split where the file shows it.
+- **After undoing the splits,** changes over 20 % are left only in USO in March and April 2020 and in AMZN on 23 October 2009, after its results and before its index begins.
+- **Read by mistake:** the noise of the earlier look used the prices of the five stocks in 2017-2020, which §20 of PROTOCOL leaves unread. Only the error of the mean was printed. Those rows were deleted, and this code stops in 2016.
+
+### The bias, on made-up series with a fair price
+
+`uv run python -m src.insurance bias`, 2,000 histories of each kind with the coverage of the data. What each measure shows when there is nothing to find, cell `all`, in % of the insured volatility:
+
+| Series | Plain mean | Assuming a lognormal ratio | Root after the mean (used) | False alarms at 5 %, positive side only | Threshold |
+|---|---|---|---|---|---|
+| Usual pace | 2.4 | 0.0 | 0.0 | 4 % | 2.80 |
+| Slow | 1.5 | -0.1 | 0.0 | 4 % | 2.77 |
+| Wild | 7.3 | 0.5 | 0.1 | 5 % | 2.99 |
+| Jumps in each market | 5.0 | 0.9 | 0.1 | 5 % | 2.70 |
+| Shocks to all, once in five years | 5.4 | 2.2 | 0.4 | **20 %** | **6.78** |
+
+- **The plain mean would announce an advantage in 53 to 91 % of the histories without one.** In the data its bias is 5.0 % in TLT, 7.5 to 8.6 % in commodities and 4.0 to 7.4 % in stocks. That figure does not show the advantage: it stays
+  the same if every ratio is multiplied by a number.
+- **The correction holds in the five,** with 0.5 % left at most in any cell. The first runs, with 300 histories, had given 0.2 %.
+- **Shocks are the limit of these data.** Whoever sells insurance is paid for a disaster that may not come in eleven years, and even less in six. Fair insurance then looks expensive, and no correction can know it. That is why the
+  threshold of that kind of series is so high. How often shocks come and how large they are is an assumption, not a measure.
+
+### Costs, money and the worst month
+
+`uv run python -m src.insurance costs`. A call and a put at the money, one month, hedged every day. The money is for one contract of each, with the prices of the last sale read: 20 % of the value of the shares plus what
+was received for both ([margin manual of Cboe](https://cdn.cboe.com/resources/membership/Margin_Manual.pdf)). A broker may ask for more.
+
+| Market | Cost, % of the insured volatility | With the quoted spread | Money asked, dollars | Received, dollars | Worst month: realised over insured volatility |
+|---|---|---|---|---|---|
+| GLD | 2.0 | 2.6 | 4,161 | 771 | 4.2, from 27 March 2013 |
+| SLV | 8.0 | 10.2 | 624 | 190 | 3.6, from 14 February 2020 |
+| USO | 7.1 | 8.9 | 957 | 338 | 5.7, from 19 February 2020 |
+| TLT | 2.7 | 3.4 | 3,760 | 559 | 4.4, from 21 February 2020 |
+| AAPL | 0.8 | 1.0 | 2,756 | 526 | 2.5, from 29 July 2015 |
+| AMZN | 0.4 | 0.5 | 19,739 | 4,488 | 1.8, from 1 August 2011 |
+| GOOG | 0.3 | 0.3 | 18,168 | 2,935 | 2.9, from 22 June 2015 |
+| GS | 1.0 | 1.3 | 5,396 | 1,189 | 2.4, from 26 October 2016 |
+| IBM | 1.2 | 1.5 | 3,933 | 680 | 2.3, from 22 July 2011 |
+
+- **By cell:** commodities 5.7 %, bond 2.7 %, stocks 0.7 % and all together 3.0 %. It is a lower limit (PROTOCOL §23), and the spreads are of 2003-2006, from a summary of the study.
+- **What can be lost in a month:** with the volatility at `k` times the insured one, a hedged seller loses about `k - 1` times what was received. In the worst month of USO that is 4.7 times, over one and a half times the money asked
+  at the start. In TLT, 3.4 times, half of that money. Without the hedge the loss has no limit.
+
+### Power
+
+`uv run python -m src.insurance power`. In % of the insured volatility, two-sided at 0.05 / 4.
+
+| Cell | Years | Assumed | Error | Threshold | Power | Power with the normal threshold | Smallest seen 80 % of the time, normal threshold | Years needed, at least |
+|---|---|---|---|---|---|---|---|---|
+| `commodities` | 11.2 | 6.2 | 5.0 | 6.37 | 0 % | 10 % | 16.8 | 82 |
+| `bond` | 11.3 | 5.7 | 4.1 | 5.16 | 0 % | 13 % | 13.8 | 66 |
+| `stocks` | 5.9 | 1.0 | 2.8 | 6.73 | 0 % | 2 % | 9.3 | 510 |
+| `all` | 11.4 | 4.3 | 3.2 | 6.78 | 0 % | 13 % | 10.5 | 68 |
+
+- **It does not depend on the made-up shocks.** With the normal threshold, which ignores them, the best cell reaches 13 %. The years needed are those of that threshold.
+- **Nor on the assumed advantage.** With the normal threshold, the bond without its deduction (10.7 %) would have 54 %, and `all` with an advantage of 7 % would have 39 %, and with 10 %, 75 %.
+- **Nor on the correction.** The earlier look had promised 86 % for `all`, with an advantage of 7 % and an error of 2.0 %. That was the error of the plain mean, 1.8 % here. Taking the bias away leaves the noise of the very bad months, and the error rises to 3.2 %.
+  Even with the smaller error, the assumed 4.3 % would be found 44 % of the time.
+- **What this does not say:** that insurance is fairly priced. Eleven years are too few to know.

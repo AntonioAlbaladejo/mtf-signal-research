@@ -847,3 +847,6 @@ computed.** An earlier look had printed the noise of a rougher version of this m
 - **Answers,** all of them needed: it exists (over the threshold, with a positive sign); it is stable (positive in two thirds of the complete years, and of the markets in cells with several); it pays (above its cost).
 - **Power decides.** A cell is registered if it finds the assumed advantage at least 80 % of the time. If none does, the idea is closed, and the map is published as `cannot be known` with the years it would need. Nothing above
   changes afterwards to make a cell enter.
+
+**Outcome, 26 December 2026:** no cell reaches 80 % of power. With the threshold of the rules all four have 0 %, and with the normal one, 13 % at most (DATA §26). Nothing was registered or run, and the idea is closed. The four cells are published as
+`cannot be known`. With 2,000 made-up series of each kind, the root after the mean leaves 0.5 % at most, not the 0.2 % written above, and the lognormal correction up to 2.3 %. The choice does not change.

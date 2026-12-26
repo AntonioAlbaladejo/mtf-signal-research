@@ -94,6 +94,12 @@ uv run python -m src.seasons quality                  # coverage and companies o
 uv run python -m src.seasons power                    # costs, assumed effect and power of each cell, 20 s
 uv run python -m src.seasons random                   # H28 validation on shuffled calendars, logged, first, 20 s
 uv run python -m src.seasons H28                      # H28, stocks that repeat by calendar month, logged, once
+uv run python -m src.insurance download               # nine volatility indices of Cboe, a dated copy
+uv run python -m src.insurance build                  # closes of the nine funds and shares until the cut of each, 5 s
+uv run python -m src.insurance quality                # coverage, dates and splits, no gains
+uv run python -m src.insurance bias                   # corrections of the measure on series with a fair price, 1 min
+uv run python -m src.insurance costs                  # cost of a sale, money asked and worst month
+uv run python -m src.insurance power                  # noise, assumed advantage and power, 1 min: no cell has it
 uv run python -m src.liquidity metrics                # open interest and long/short ratios, top 10
 uv run python -m src.liquidity bookDepth              # resting volume within 1-5 % of price
 uv run python -m src.liquidity quality                # usable share and clock checks, no returns
@@ -213,13 +219,14 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/factors.py` | Seven published effects in stocks after their publication: sealed `load()`, `noise()` without means, costs and power |
 | `src/factor_map.py` | H27: those effects together against all the shares of their size, its validation on random groups and the map |
 | `src/seasons.py` | H28: portfolios of stocks that repeat by calendar month, in the years its study did not measure: sealed `load()`, costs, power, validation on shuffled calendars and the map |
+| `src/insurance.py` | Volatility paid in options against the one that follows, not registered: sealed prices and indices, correction of its bias, made-up fair series, costs and power |
 | `src/compare.py` | PAPER §3: the control's log against the backtest, evaluated once |
 | `src/stats.py` | Calendar-block bootstrap, FDR, Sharpe/Sortino/Calmar, PSR and DSR |
 | `src/registry.py` | Append-only `research/trials.jsonl`; hold-out access, once per family |
 | `tests/` | pytest; `tests/causality.py` holds the future-invariance check every feature needs |
 
 `data/` is generated and never committed. `data/paper/`, `data/indices/`, `data/flows/`, `data/bonds/`,
-`data/premia/`, `data/weekend/`, `data/countries/`, `data/paydays/`, `data/factors/` and `data/seasons/` are the exception to the first half: they record what each run or download saw and cannot be regenerated, so
+`data/premia/`, `data/weekend/`, `data/countries/`, `data/paydays/`, `data/factors/`, `data/seasons/` and `data/insurance/` are the exception to the first half: they record what each run or download saw and cannot be regenerated, so
 never delete or edit them.
 
 ## Non-negotiable research rules
