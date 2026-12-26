@@ -2011,3 +2011,57 @@ in H17. The shifts keep how events cluster in time and across markets.
 
 **Reported as well,** deciding nothing: longs and shorts, every year and market, the result without the three best months, touches with balanced controls (H17), and three splits fixed in PROTOCOL §17: the slope of the
 neckline, two lows against three, and triangles that break before or after two thirds of the way.
+
+---
+
+## H27: Something is left of seven published effects in stocks
+
+**Status:** registered on 26 December 2026, not run.
+
+**An exploratory map** (PROTOCOL §10, §16 and §21) with a single cell, not a strategy: it adds nothing to the count of strategy trials.
+
+**Question:** someone who since 1994 had bought only the good group of each signal, once it was published, would have earned more than with all the shares of the same size? Is that stable, and does it pay its costs?
+
+**Evidence for:** the seven studies of PROTOCOL §21. In the library, and during their own samples, the good groups gained 22.7 bp a month over the rest. **Evidence against:** McLean and Pontiff (2016) find 58 % less after publication, and
+Fama and French (2008) weaker effects in large companies. The prior expectation is a positive gain, smaller than the assumed one, which this test may well not see.
+
+**Code:** `src/factor_map.py` and `src/factors.py` at commit `f24f7a1`. If the text and that code disagree, the code is the rule.
+
+**Cell, `together`:** each month, the mean over the published signals of the return of the good group less the mean of all the groups of its size, in the three largest fifths of size. Weights by the inverse of the deviation before each signal counts.
+United States, January 1994 to December 2023, 360 months. From 2024 on, and everything outside the United States, stays sealed.
+
+**Null hypothesis:** that mean is zero.
+
+**Test:** two-sided bootstrap by calendar months and by quarters, 10,000 resamples, seed 0. The larger p-value counts, at 0.05 / 4: the level at which the power was computed, stricter than one cell needs.
+
+**Answers,** all of them needed:
+
+1. **It exists:** p-value below 0.0125, with a positive mean.
+2. **It is stable:** positive in 2/3 of the 30 years and in 2/3 of the signals (5 of 7), each over its own months.
+3. **It pays:** more than 4.1 bp a month, the cost of the dearer way of owning it (DATA §23).
+4. **It beats the whole market** after that cost. No significance is asked.
+
+**Validation, passed before this entry** (`H27.random` in the registry, commit `f24f7a1`; rules in PROTOCOL §21). Random groups without any mean, 2,000 maps for each draw:
+
+| | New group every quarter | New group every year |
+|---|---|---|
+| p < 0.05 | 4.5 % (limit 5.8 %) | 5.6 % (limit 12 %) |
+| p < 0.0125 | 1.35 % | 1.1 % |
+| Error from map to map | 4.27 bp | 4.42 bp |
+| Error that the test sees | 4.34 bp | 4.26 bp |
+
+**Power:** 84 % if two thirds of the gain of the studies remain (15.1 bp a month). With the error corrected by the yearly draw, 80 %. If 42 % remains, 38 %.
+
+**What follows.** With every answer, a strategy outside the United States is considered under the rules of PROTOCOL §21: a power of 50 % with two thirds of what is measured here. Without one of them, that strategy is closed.
+If nothing is seen, the largest gain that the interval admits is published. No signal, weight, size or date is changed to rescue it.
+
+**Described as well,** deciding nothing: without the three best months; without each signal; before and from 2009; the largest fifth of companies alone; the difference with the market; each signal alone, without power to judge it; and against
+11.6 bp a month, what trading cost in the past.
+
+**Limits known in advance:**
+
+- **A delay of one month cannot be tested.** The library gives the return of each group and not its companies, so a late purchase cannot be rebuilt. In its place, the result is given without `momentum` and `volatility`, the two that
+  are rebuilt every month. The others are rebuilt every June with accounts of the year before.
+- The weight of each signal changes with time: until 1996 there are only two, and the seven are together only from 2014.
+- The signals were chosen because they are famous. Their fame came from the years before those measured here, except for what later books and funds kept repeating.
+- The library rebuilds its history, and nobody could buy exactly these groups on those dates.
