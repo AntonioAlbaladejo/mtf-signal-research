@@ -5,7 +5,9 @@
     uv run python -m src.payday_strategy H23       # 2015 to February 2023, logged, once
     uv run python -m src.payday_strategy holdout   # the sealed period, once; only if H23 passed
 
-A single strategy, tested as an exception to the rule of H22 (PROTOCOL §14). Its days and hours are
+Not registered and not run: its validation gave too many false alarms (RESULTS.md, H23).
+
+A single strategy, prepared as an exception to the rule of H22 (PROTOCOL §14). Its days and hours are
 those of `src.paydays`. Only the last two commands read what the price did on a payment day.
 """
 
@@ -170,7 +172,8 @@ def validate(served: pl.DataFrame, histories: int = HISTORIES, seed: int = SEED)
     days they keep their gain; against zero, each takes a random side."""
     d, x = thinned(served)
     null = effects(d, random_days(d, x, REPS, seed + 1), ("both",))[:, 0]
-    part, rng, rows = measure(d, "both"), np.random.default_rng(seed), []
+    # its own stream: random_days() already draws from the plain seed
+    part, rng, rows = measure(d, "both"), np.random.default_rng([seed, 1]), []
     values, months = d["both"].to_numpy(), d["month"].to_numpy()
     for i, days in enumerate(random_days(d, x, histories, seed)):
         test, on = bootstrap(part, days, 2000, i)[0], days == 1
