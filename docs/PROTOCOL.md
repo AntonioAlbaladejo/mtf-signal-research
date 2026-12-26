@@ -613,3 +613,36 @@ within 2 % and their terms are the same. Agreement is twice the shared entries o
 rules are not precise enough: they are rewritten and the videos are read again, before any price is opened.
 
 **Freezing.** When the list is complete, its counts and its SHA-256 hash are committed here. Only then can the test be registered.
+
+## 19. Shares of blank-check companies below the cash held for them
+
+A blank-check company (SPAC) keeps about 10 dollars a share in Treasury bills until it buys a business or dissolves. Before either, and
+whenever it asks for more time, a shareholder can take that share of the cash instead. A share bought for less earns the difference
+if it is held until then. These rules replace §5, §6 and §7 where they differ, for this strategy only. The data are those of
+DATA §21, read by `src.spacs`. Written before any price was compared with the cash held.
+
+- **What is bought.** The ordinary share, not the unit, the warrant or the right, from the day after its first price until the merger closes, the company
+  leaves its exchange or the listing passes 36 months.
+- **Cash per share, as known on the day:** the last balance already filed with the SEC. It is the value of the shares that can be
+  redeemed divided by their number; failing that, from April 2021, the trust divided by those shares; failing that, the redemption price
+  stated in the filing. Figures outside 9.70 to 12.50 dollars are not used. Interest earned since that balance is not counted.
+- **Term:** 24 months from the listing, and never less than 6 months ahead. The real deadline of each company is in its text and is
+  not read.
+- **Signal, fixed before any figure:** the price is at least 0.5 % below that cash, and the difference divided by the term is at least 2 %
+  a year. The cash earns about the bill, so that is the excess over bills on paper.
+- **Book:** the positions of a month are the companies with a signal in it. A position stays until its term ends. Equal parts,
+  at most 5 % of the capital each, and the rest in bills. The unit is one month.
+- **Null:** the 3-month Treasury bill.
+- **Assumed effect:** two thirds of the difference, spread over the term, less 21 % of the bill rate for the taxes that a
+  company pays on its interest, less the cost of one purchase. The third that is lost stands for prices that are only noise and for
+  redemptions that come late. A rise on the announcement of a merger is not counted, nor is a fund that loses money.
+- **Cost of a purchase:** half of the spread, estimated from the reversal of prices on consecutive days (Roll) and never under 2 cents, plus half a
+  cent of commission. A redemption is taken as free, which is not checked.
+- **Noise:** the real monthly changes of the prices of those positions, less their mean, with one random sign per month common to every company.
+- **Every criterion must be met:** a Deflated Sharpe Ratio above 0.95 as strategy number 10 (z of 3.22) and a one-sided p below 0.05 in the
+  bootstrap by quarters, both over bills; at least 2/3 of the years with positions positive; a positive mean without the three best
+  months and without the best year; and a maximum drawdown of at most the standard deviation of a month times the square root of the number of months.
+- **Power decides.** With the assumed effect, a test with every criterion has to pass at least half of the time. If not, nothing is
+  registered, and neither the thresholds nor the costs are changed.
+- **Sealed: from 1 January 2024.** After that date only structure is read: how many companies and days have a price. The signals, the noise
+  and the costs use 2011 to 2023.
