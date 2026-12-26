@@ -459,7 +459,7 @@ definitions in four groups (crypto, currencies, indices, metals). If more qualif
 | `trend` | Sign of the excess return of the last 252 sessions, decided at the end of the month, held for the next one from a session later, at equal risk. Nineteen markets together, and each class apart | Sharpe ratio of 0.4 per market (§12 of DATA) | 0.27 per market |
 | `level` | `swing` and `channel` of H17, 4 bars of 1h, in indices and in metals | None | Twice the cost |
 | `pullback`, `retest`, `trap` | H14 to H16 as they were, in currencies, indices and metals | None | 0.2 R |
-| Figures and play | Closed later, from counts alone and before any registration | None | 0.2 R |
+| Figures and play | §17; the cells with power are in DATA §20 | None | 0.2 R |
 | `weekend_gap` | H21 as it was, in gold and silver | A third of the gap (§12) | A third |
 | `opening_gap` | Indices: from the last price of a session to the first of the next. If it is over a quarter of the ATR(14, 1d), against it, from 5 minutes after the opening to 5 before the close | None | Twice the cost |
 | `low_close` | §13 as it was, in indices | 17 bp a night over holding | 10 bp (§13) |

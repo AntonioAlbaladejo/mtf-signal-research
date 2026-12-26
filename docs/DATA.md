@@ -1630,6 +1630,8 @@ in prices and 0.05 / 12 in dates. `Smallest` is the effect found 80 % of the tim
 
 ### Places for figures and one discretionary play
 
+Six were taken: the counts are in §20.
+
 Independent bets needed to find 0.2 R at least 80 % of the time (`src.cells figures`). Signals of a group on the same side and day count as one. The reward is the distance to the objective over that to the stop.
 
 | Reward | Bets | A year in currencies (12) | Indices (4) | Metals (5) | Crypto (3) |
@@ -1643,3 +1645,71 @@ Independent bets needed to find 0.2 R at least 80 % of the time (`src.cells figu
 - **Twenty-four places,** six definitions in four groups, inside the 40 of the entry. With the five above, 29 at most. The level stays at 0.05 / 40 even if fewer enter.
 - A play that asks for twice what it risks needs 828 separate bets. `pullback`, the closest thing measured, gave 700 in the currencies in twelve years. Such a play will probably be measurable only with every
   group together, or not at all. Its counts decide.
+
+## 20. Classical figures and one discretionary play: signals and power
+
+Computed on 26 December 2026 with `uv run python -m src.figures quality`. The definitions are in [PROTOCOL.md](PROTOCOL.md) §17, committed before any count. **Nothing that happened after a signal was read.**
+
+### The timeframe
+
+§16 asked for 4h if at least 12 of the 24 cells had power there, and 1h if not. With 4h bars, two do: `double` and `wedge` in currencies. **All the figures use 1h bars.** The play has its own, the daily and the 1h.
+
+### Cells that enter the map of prices
+
+| Cell | Signals | Separate bets | Reward | Median cost | Smallest effect | Power |
+|---|---|---|---|---|---|---|
+| `double`, currencies | 2,031 | 1,679 | 0.76 | 0.03 R | 0.09 R | 100 % |
+| `head_shoulders`, currencies | 1,380 | 1,254 | 1.05 | 0.04 R | 0.12 R | 100 % |
+| `wedge`, currencies | 4,686 | 3,209 | 1.82 | 0.06 R | 0.12 R | 100 % |
+| `flag`, currencies | 3,356 | 2,495 | 2.97 | 0.07 R | 0.16 R | 96 % |
+| `double`, crypto | 945 | 560 | 0.76 | 0.02 R | 0.17 R | 94 % |
+| `triangle`, currencies | 1,749 | 1,433 | 2.03 | 0.06 R | 0.17 R | 92 % |
+
+With the five of §19, the map of prices has **eleven cells.** The level stays at 0.05 / 40. A separate bet joins the signals of a group on the same side and day. The reward is the median distance to the objective over that to the stop.
+
+### Cannot be known with the part of the data the map may read
+
+| Cell | Signals | Smallest effect | Power | Years needed |
+|---|---|---|---|---|
+| `double`, indices | 446 | 0.20 R | 79.6 % | 4.03, and there are 4 |
+| `wedge`, crypto | 2,783 | 0.21 R | 75 % | 3.2 |
+| `head_shoulders`, crypto | 698 | 0.22 R | 66 % | 3.8 |
+| `head_shoulders`, indices | 358 | 0.26 R | 46 % | 7 |
+| `double`, metals | 187 | 0.27 R | 43 % | 9 |
+| `wedge`, indices | 1,093 | 0.27 R | 40 % | 7 |
+| `triangle`, crypto | 1,186 | 0.28 R | 38 % | 6 |
+| `flag`, crypto | 2,394 | 0.28 R | 36 % | 6 |
+| `triangle`, indices | 352 | 0.39 R | 13 % | 15 |
+| `wedge`, metals | 225 | 0.41 R | 11 % | 21 |
+| `flag`, indices | 606 | 0.42 R | 10 % | 17 |
+| `head_shoulders`, metals | 94 | 0.42 R | 10 % | 22 |
+| `triangle`, metals | 115 | 0.58 R | 3 % | 41 |
+| `flag`, metals | 128 | 0.64 R | 3 % | 51 |
+| `play`, every market together | 37 | 1.36 R | under 1 % | over 500 |
+
+- **`double` in indices misses the 80 % by less than half a point,** and stays out. The bar was fixed first.
+- **The play cannot be judged with data.** Thirty signals come from currencies, six from crypto, one from metals and none from indices, where a limit of 60 days crosses an expiry almost always. Each condition is common alone; together
+  they are rare. 828 separate bets would be needed.
+
+### What the counts already show
+
+- **Figures appear as often where there is nothing to find.** Series with the sign of each minute drawn at random give 25,455 signals per history, and the real ones 24,849. Seeing a figure is no evidence of anything.
+- **They are different bets.** The largest overlap is between `head_shoulders` and `double`: 9 % of the former complete a `double` in the same bar. A head less than 1 ATR below its shoulders counts as both.
+- In currencies, 60 % of the heads and shoulders have a neckline that slopes against the trade, and 37 % of the triangles break before two thirds of the way to where their lines meet. 59 % of `double` have three lows or highs.
+- **Hong Kong and Paris** still give 79 and 257 signals in spite of expiring every month: figures and limits on 1h bars take days, not weeks.
+
+### Validation
+
+Four random histories per symbol, 101,788 trades with the exit of §17, before costs. Every mean has to be zero.
+
+| Figure | Trades | Mean R | 95 % interval | p | Spread | Spread assumed by the power |
+|---|---|---|---|---|---|---|
+| `head_shoulders` | 11,372 | 0.008 | -0.011 to 0.026 | 0.43 | 1.00 | 1.02 |
+| `double` | 15,258 | 0.011 | -0.003 to 0.023 | 0.11 | 0.78 | 0.87 |
+| `triangle` | 13,208 | -0.010 | -0.032 to 0.011 | 0.36 | 1.34 | 1.49 |
+| `wedge` | 39,741 | 0.008 | -0.005 to 0.021 | 0.24 | 1.32 | 1.38 |
+| `flag` | 22,009 | 0.017 | -0.008 to 0.042 | 0.16 | 1.68 | 1.80 |
+| `play` | 200 | -0.133 | -0.326 to 0.068 | 0.19 | 1.30 | 1.94 |
+
+The detectors and the exit do not create a gain. The real spread is a little below the assumed one because some trades end at their limit, so the power above is slightly low.
+This checks the exit, not the comparison with random entries, which has its own validation before the map runs (§16).
