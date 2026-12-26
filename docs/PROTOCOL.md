@@ -735,3 +735,13 @@ same way. Weights by the inverse of the deviation of the months before each Janu
 allowed there, and is written down as an exception. The strategy would be the single opening of this family.
 
 **Outcome, 26 December 2026:** `together` has a power of 84 % and goes to registration, alone. The seven signals by themselves have between 0 and 39 % and are not run (DATA §23).
+
+**Validation,** fixed on 26 December 2026 before it ran. The good group of each signal is replaced with one drawn at random, the same in the three sizes, after taking away the mean of each group so that no effect is left. 2,000 maps for
+each of two draws, with 2,000 resamples, and both have to pass:
+
+- **A new group every quarter:** at most 5.8 % of the maps with p below 0.05 (§16). With one cell, this is also the share of maps with a discovery.
+- **A new group every year, in July:** at most 12 %, the limit of §16 for the worst cell. It checks whether gains depend on each other beyond a quarter.
+
+The reason for two limits is the lesson of H26: all the maps share one history, and with it one luck. It was measured before running, on 300 false histories where the sign of each quarter is random. A correct test rejects 4.8 % of the time with
+yearly groups, but between 2.1 and 8.9 % depending on the history, and it would fail a limit of 5.8 % in 27 % of them. With quarterly groups it would fail in 1 %. The number of combinations is not the problem: there are 151 choices of a group in each map,
+among 5 or 7.
