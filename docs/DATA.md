@@ -2063,7 +2063,7 @@ Best less worst in the years of the study, July 1963 to 2011, in basis points a 
 | All together | **86** (t = 6.8) | **130** (t = 8.65) | 66 | 90 |
 
 **The industries give the same figure and the same t-value, so the calculation is the same.** The sorted portfolios differ more between them in the study. The likely reason, not checked, is where the tenths are cut: the library uses only the companies
-of the New York exchange, which leaves fewer tiny ones in a tenth of their own. Adding the portfolio of companies without dividends changes nothing (82). For what these portfolios can show, the published figure is too high, and the rule takes the smaller one.
+of the New York exchange, so its smallest tenth is larger and less extreme. Adding the portfolio of companies without dividends changes nothing (82). For what these portfolios can show, the published figure is too high, and the rule takes the smaller one.
 
 ### Costs and power
 
@@ -2076,6 +2076,6 @@ of the New York exchange, which leaves fewer tiny ones in a tenth of their own. 
 | `no_january` | 80 % | 34.9 | 24.9 | 16.6 | 8.8 | 28.5 | 30 % |
 
 - **Only `all` is registered.** `tradable` misses by two points and the rule is not moved. With the figures planned at first, 43 and 30 bp, `all` would have had 99 % and `no_january` about 85 %, but the library does not support them.
-- **In `all`, the assumed effect does not pay its cost.** The map can say whether the effect exists. Earning it with these 57 portfolios would take more than what the study's own years gave after losing a tenth.
+- **In `all`, the assumed effect does not pay its cost.** The map can say whether the effect exists. Earning it with these 57 portfolios would take about nine tenths of what the years of the study gave.
 - **If only half of the gain of the study is left,** the power of `all` is 53 %.
 - The error of shuffled calendars and the one of whole years agree (8.8 and 8.5).
