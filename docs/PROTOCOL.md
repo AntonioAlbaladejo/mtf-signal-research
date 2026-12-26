@@ -328,3 +328,20 @@ differ, for this strategy only. The data are those of [DATA.md](DATA.md) §8, th
   after a signal 10 more than that, in proportion to the volatility known beforehand.
 - **What was known when this was written:** a rough earlier calculation with five indices, fewer criteria and assumed costs, which gave 73 % at 13 bp and
   23 % at 10 bp with futures, and 24 % and 2 % with contracts for difference. The choice of futures is therefore not blind, and is argued above.
+
+## 14. An exception: one test of a strategy on Japanese payment days
+
+Decided on 25 December 2026 and written on 26 December, before any price of a payment day after 2014 was read.
+
+- **The rule that is set aside.** H22 fixed beforehand that a strategy would follow only if its power reached 50 % at two thirds of the effect measured in
+  2003-2014. It reached 25 %, and the line was closed. One strategy is tested all the same. Every other rule stays in force.
+- **Why.** That power subtracted what the dollar does on the other days and then subtracted the costs too. A strategy earns the whole move of a payment day and
+  pays its costs once. The effect over the other days was 7.8 bp and the whole move 10.9 bp. With two thirds of the second, the same calculation gives 87 %.
+- **This was decided after seeing the map.** The flaw in the rule was noticed because the result fell short of it. Had the map passed, nobody would have looked.
+  The verdict of H22 does not change, and any result of the strategy is reported next to this paragraph.
+- **What keeps the test honest.** The payment days from 2015 on have not been read. The hours, the calendar and the market are those of H22, without any change. The strategy
+  counts as trial number 10 of every market.
+- **What is asked in exchange.** Of the 10.9 bp, 3.1 were earned on any other day. The strategy must therefore also beat the other days of the same years, before
+  costs, and not only zero after costs. If the other days no longer rise, the power falls back to about 25 %.
+- **It is no precedent.** It covers one strategy and one run. If it fails, the line is closed with no variants: no other hours, days, filters or currencies. A rule
+  that proves too strict in another line is corrected for the next line, not for the one whose result showed it.

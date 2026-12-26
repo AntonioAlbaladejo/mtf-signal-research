@@ -1829,3 +1829,7 @@ unlikely, but not one of half.
 months; the day before and the day after a payment day, each as if it paid; and the month ends that do not pay.
 
 **If the sign is the opposite,** the line is closed. It is not turned round.
+
+**Exception, added on 26 December 2026.** The entry above is unchanged and its verdict stands: the rule for a strategy was not met. As an exception to
+that rule, decided on 25 December after the map had been seen, one strategy on payment days will be registered and run once, on the years from 2015 that the map did not
+read. The rule subtracted both the other days and the costs, which a strategy does not pay twice. The terms are in [PROTOCOL.md](PROTOCOL.md) §14. It is no precedent.
