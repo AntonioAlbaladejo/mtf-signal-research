@@ -538,3 +538,66 @@ so the change does not make it enter the map (§16).
 - A signal whose limit falls after the end of the map's data is dropped.
 
 **Before registration** only counts, costs, power and examples cut at the signal are looked at. The detectors and the exit are validated on series that keep the size of every real minute and draw its sign at random (§15).
+
+## 18. The forecasts of a public market commentator
+
+**Question:** does a commentator who publishes technical analysis of crypto call the market better than the same bets placed on ordinary days? This section fixes how forecasts are written down. The test is registered apart,
+before any price is opened. The transcripts and the quotes stay private; only counts and aggregate results are published.
+
+**Sample.** About 300 videos on the market, from 2021 to March 2026: a random order within each year, drawn from the titles before anything was read. Videos with fewer than 15 technical words per 1,000, or without a
+transcript, are skipped and the next one takes their place. Four videos used to rehearse the method are out. Videos published from now on are written down in the same way before their terms end, and kept apart.
+
+**No price is opened until the list is complete.** Whoever reads may remember what the market did. So the literal quote decides, never what happened later, and a doubt about the direction is written as `ambiguous`.
+
+**What counts as a forecast.** A sentence about the future price of a named asset, with a direction, a level or a range, that he presents as what he expects. Each entry has the video, minute, literal quote, asset, kind,
+level, term, where the term comes from, and how sure he sounds.
+
+| Kind | It is right if |
+|---|---|
+| `up`, `down` | At the end of the term, price is above or below the first price after publication |
+| `touch` | Price trades at the level within the term |
+| `break_up`, `break_down` | A daily close (UTC) beyond the level within the term |
+| `hold_above`, `hold_below` | No daily close beyond the level within the term |
+| `range` | Every daily close of the term lies between both levels. If he gives none, they are the high and the low of the days before publication, as many as the term has |
+| `first` | Price trades at the first level before the second, within the term. If it trades at neither, it is wrong |
+| `ambiguous` | Never scored, only counted |
+
+**Terms.** His own if he gives a date or a number. Otherwise the phrase fixes it:
+
+| Phrase | Term |
+|---|---|
+| Today, next hours | 1 day |
+| This week, next days | 7 days |
+| Next weeks, short term | 28 days |
+| Next months, medium term | 91 days |
+| Next years, long term | 365 days |
+| This month, this year, a named month | The end of it |
+| "Three or four weeks" | The longer one |
+| None | 28 days, marked `none` |
+
+A phrase counts if it goes with the forecast, even if it comes a few sentences away. The timeframe of a chart is not a term. Entries marked `none` are reported apart and are not part of the main question, because the term is ours.
+
+**Conditions.** "If it breaks X, it goes to Y" is one forecast with a condition: a daily close beyond X, unless he asks only for a touch. It has the same term to happen as the forecast, which starts at that close
+with a term of its own. If the condition is not met it is void: neither right nor wrong. When he gives both branches, both are written, each with its condition. A condition without a level that can be
+checked is `ambiguous`.
+
+**What is left out:**
+
+- Descriptions of the past, lessons and invented examples, and other people's opinions unless he adopts them.
+- Mere possibilities ("it could go up or down") with no preference, and levels to watch with nothing expected at them.
+- Plans for a trade ("I would buy here"), unless he also says what price will do.
+- "If it breaks, it is bullish", with no direction or level that follows for price.
+
+**One claim, one entry.** A direction and its objective are one forecast, the objective. A claim repeated in the same video is written once, with its most concrete quote. A path of several steps gives one entry
+per step only if each has its own level or term.
+
+**How sure:** `high` ("it will", "no doubt"), `medium` ("I think", "I expect", "most likely") or `low` ("I lean towards", "it might, and I prefer it").
+
+**Levels** are written as said, in full units (45 thousand is 45,000). A figure garbled by the transcript is corrected only if the same video makes it clear, never from memory. If not, the entry is `ambiguous`.
+A price area is written with both ends: a `touch` needs the near one, and a break the far one. A level that price has already passed at publication makes the entry void.
+
+**Agreement.** Twenty videos of the sample, drawn at random with a fixed seed, are read again without seeing the first list. Two entries agree if they share the asset, the direction, the kind and the condition, their levels are
+within 2 % and their terms are the same. Agreement is twice the shared entries over the total of both lists. It is also given for asset and direction alone. If this second figure is under two thirds, the
+rules are not precise enough: they are rewritten and the videos are read again, before any price is opened.
+
+**Freezing.** When the list is complete, its counts and its SHA-256 hash are committed here. Only then can the test be registered.
