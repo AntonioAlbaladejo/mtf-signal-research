@@ -41,6 +41,8 @@ def panel(monkeypatch):
     monkeypatch.setitem(p.SPAN, "currencies", (datetime(2003, 1, 6, tzinfo=UTC), timedelta(days=1),
                                                datetime(2003, 12, 2, tzinfo=UTC)))  # fmt: skip
     monkeypatch.setattr(p, "minutes", lambda _: m1)
+    for module in (p, figures):  # membership only filters crypto, and needs the universe on disk
+        monkeypatch.setattr(module, "member", lambda x: x)
     return m1
 
 
