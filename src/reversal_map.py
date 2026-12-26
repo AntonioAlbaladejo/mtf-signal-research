@@ -86,16 +86,15 @@ def panels(seeds: list[int | None], keep: bool = True) -> None:
     """Write the signals and steps of the real history (None) or of random ones."""
     months = pl.read_parquet(UNIVERSE).filter(pl.col("month").cast(pl.Date) < R.CRYPTO_END.date())
     symbols = markets.RESEARCH + months["symbol"].unique().sort().to_list()
-    # workers are replaced now and then, because their memory grows with every history
-    spawn = get_context("spawn")
-    with ProcessPoolExecutor(4, mp_context=spawn, max_tasks_per_child=400) as pool:
-        for seed in seeds:
-            if keep and path("steps", seed).exists():
-                continue
-            parts = zip(*pool.map(play, symbols, [seed] * len(symbols)), strict=True)
-            for name, p in zip(("signals", "steps"), parts, strict=True):
-                by_group = pl.col("symbol").map_elements(R.group, return_dtype=pl.String)
-                pl.concat(p).with_columns(group=by_group).write_parquet(path(name, seed))
+    todo = [s for s in seeds if not (keep and path("steps", s).exists())]
+    for start in range(0, len(todo), 10):
+        # new workers now and then, because their memory grows with every history
+        with ProcessPoolExecutor(4, mp_context=get_context("spawn")) as pool:
+            for seed in todo[start : start + 10]:
+                parts = zip(*pool.map(play, symbols, [seed] * len(symbols)), strict=True)
+                for name, p in zip(("signals", "steps"), parts, strict=True):
+                    by_group = pl.col("symbol").map_elements(R.group, return_dtype=pl.String)
+                    pl.concat(p).with_columns(group=by_group).write_parquet(path(name, seed))
 
 
 def path(name: str, seed: int | None):
