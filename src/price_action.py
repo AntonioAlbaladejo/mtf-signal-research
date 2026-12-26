@@ -243,7 +243,7 @@ def mirrored(b: dict) -> dict:
     return out
 
 
-def signals(ctx: pl.DataFrame) -> pl.DataFrame:
+def signals(ctx: pl.DataFrame, min_stop: float = MIN_STOP) -> pl.DataFrame:
     """Every signal of the three setups on the bars of `context`, one symbol at a time."""
     out = []
     for (symbol,), g in ctx.group_by("symbol", maintain_order=True):
@@ -263,7 +263,7 @@ def signals(ctx: pl.DataFrame) -> pl.DataFrame:
                     entry = x["close"][t]
                     risk = (entry - stop) / abs(entry)
                     reward = (objective - entry) / abs(entry)
-                    if risk < MIN_STOP or not reward >= MIN_REWARD[setup] * risk:
+                    if risk < min_stop or not reward >= MIN_REWARD[setup] * risk:
                         continue
                     low, high = sorted((direction * low, direction * high))
                     rows.append((setup, t, direction, risk, reward, origin, low, high,

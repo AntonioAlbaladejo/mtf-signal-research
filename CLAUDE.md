@@ -108,6 +108,8 @@ uv run python -m src.reversal random                  # its detector and exits o
 uv run python -m src.reversal power                   # chance of seeing an assumed gain, 1 min
 uv run python -m src.reversal_map random              # H24 validation on series without direction, logged, first, 1 h
 uv run python -m src.reversal_map H24                 # H24, the map of that system, logged, once, 1 min
+uv run python -m src.cells power                      # map of effects: power of each cell, no mean return, 20 s
+uv run python -m src.cells figures                    # events that a figure needs in each group
 uv run python -m src.paper update                     # paper trading: today's observations
 uv run python -m src.paper status                     # the paper accounts, gaps and drawdown
 uv run python -m src.paper reference                  # the control's drawdown limits, logged
@@ -170,6 +172,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/small_effects.py` | H20: pension rebalancing and the VIX premium in one book, its validation and runs |
 | `src/reversal.py` | A reversal system on three timeframes (PROTOCOL §15): detector, two exits, validation on series without direction, and power |
 | `src/reversal_map.py` | H24: that system against random entries with the same idea, each of its steps, financing, validation and the map |
+| `src/cells.py` | The cells of the map of effects in every market (PROTOCOL §16): data, assumed effect and power |
 | `src/paper.py` | Paper trading of the random control book, and of H8 under observation, on live public prices |
 | `src/crowd.py` | Live record of the crowded-accounts signal of H18 and of when its data are published; no positions |
 | `src/sec.py` | Downloads from the SEC, with the contact it asks for read from outside the repository |
