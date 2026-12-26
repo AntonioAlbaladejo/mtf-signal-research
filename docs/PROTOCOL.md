@@ -682,3 +682,4 @@ declaration is public. It is a map (§10), not a strategy. `src.stocks` holds th
 - **Power decides.** A cell is registered if it finds the assumed effect at least 80 % of the time at 0.05 / 4, two-sided. If none does, the idea is closed. Nothing above changes afterwards to make one enter.
 - **What is read.** The map: purchases from October 2009 and prices until the end of 2016. **2017 to 2023 is left for a strategy,** and `load()` does not give it unless asked. **From 1 January 2024
   it is sealed:** `load()` refuses. After each cut only counts are read.
+- **Outcome, 26 December 2026:** the two cells of 91 days have a power of 95 % (`any`) and 86 % (`together`) and go to registration. Those of 30 days have 72 % and 28 % and are not run (DATA §22).

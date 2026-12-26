@@ -1799,3 +1799,130 @@ As strategy number 10. `uv run python -m src.spacs power`: 1,000 histories per r
 
 - Whether each purchase would have been paid in full. Redemption dates and amounts are in the text of the filings and were not read.
 - Judging each purchase by its redemption, instead of month by month, would have less noise. It would be another rule, designed after seeing these figures, and nearly all its cases come from one episode, 2021 and 2022, which count as few bets and not as hundreds.
+
+## 22. Daily prices of US stocks, and the shares that insiders buy
+
+Preparation of one map: do the shares that officers and directors buy rise more than similar ones? The rules are in [PROTOCOL.md](PROTOCOL.md) §20, committed before the noise and the power of the purchases were
+computed. `src.stocks` holds the prices, `src.insiders` the rest. Measured on 26 December 2026. **No gain of the purchases has been computed, nor its sign.** From 2017 on only counts were read.
+
+### Sources
+
+All from the SEC, free and without an account.
+
+| Data | Source | What it gives |
+|---|---|---|
+| Prices | [Fails to deliver](https://www.sec.gov/data-research/sec-markets-data/fails-deliver-data) (§21), since July 2009 | The close of the session before, for each security with a fail that day, dead ones included |
+| Purchases | [Forms 3, 4 and 5 of insiders](https://www.sec.gov/data-research/sec-markets-data/insider-transactions-data-sets), one file a quarter | Who bought, when, how much, at what price, and the day of the form |
+| Company of each symbol | The same forms | Which company used a symbol, and when |
+| Size | XBRL frames: shares outstanding | One count a quarter, used 45 days after its date |
+
+- **The price is that of the session before the file.** The changes of SPY in these files have a correlation of 0.992 with those of the US market on that session, and of -0.05 one session earlier or later.
+- **Joined by CUSIP.** A security belongs to the company that used its symbol within half a year, if both names start alike. Funds without insiders, notes and warrants are left out this way. One class of share at
+  a time, and a new CUSIP takes over when the old one ends.
+- **Splits:** a jump in the price confirmed by the number of shares. Without that number, only an exact half, third or quarter from over 25 dollars, or a rise with a new CUSIP. Those of Apple, Coca-Cola,
+  Citigroup and Netflix are found. Before 2011 few companies stated their shares, so fewer are found: 21 in 2010, against 168 to 225 a year in 2011-2016. A split that is missed looks like a loss.
+- **Wild jumps remain:** 23,000 rises over 70 %, or falls as large, before 2017, of which 1,300 between prices of 2 dollars or more. Some are real and some are wrong quotes of shares that barely trade.
+
+### Coverage
+
+| Year | Companies | With a price each day | Days with a price, median company | With known size | Splits | Reverse splits |
+|---|---|---|---|---|---|---|
+| 2009, half | 6,766 | 3,446 | 87 of 127 | 7 % | 6 | 55 |
+| 2010 | 7,062 | 3,532 | 152 of 250 | 24 % | 21 | 149 |
+| 2011 | 6,897 | 3,307 | 144 | 66 % | 168 | 84 |
+| 2012 | 6,644 | 3,171 | 143 | 79 % | 174 | 86 |
+| 2013 | 6,612 | 2,934 | 129 | 78 % | 203 | 72 |
+| 2014 | 6,631 | 3,319 | 153 | 81 % | 217 | 74 |
+| 2015 | 6,545 | 3,311 | 153 | 82 % | 225 | 89 |
+| 2016 | 6,261 | 2,512 | 110 | 82 % | 181 | 120 |
+| 2017 | 6,121 | 2,043 | 89 | 81 % | 158 | 73 |
+| 2018 | 6,081 | 2,182 | 97 | 81 % | 135 | 62 |
+| 2019 | 5,933 | 1,796 | 76 | 79 % | 144 | 72 |
+| 2020 | 6,031 | 1,970 | 87 | 80 % | 191 | 82 |
+| 2021 | 6,970 | 2,385 | 93 | 78 % | 158 | 46 |
+| 2022 | 6,736 | 2,516 | 100 | 79 % | 154 | 96 |
+| 2023 | 6,485 | 2,353 | 98 | 80 % | 170 | 221 |
+| 2024 | 6,227 | 1,804 | 69 | 79 % | 224 | 175 |
+| 2025 | 6,238 | 1,783 | 67 | 80 % | 237 | 164 |
+| 2026, to November | 6,136 | 1,734 | 60 | 79 % | 183 | 400 |
+
+**Size before mid-2011 is mostly unknown:** small companies did not file structured reports. Those shares form a group of their own and are compared with each other by past gain and price only.
+
+Purchases that count, and those that can be used. "Priced" have a price within 10 days after the form, and "matched" have controls too:
+
+| Year | Forms | Companies | `any` | Priced | Matched | `together` | Priced | Matched |
+|---|---|---|---|---|---|---|---|---|
+| 2009, last quarter | | | | 656 | 573 | | 196 | 167 |
+| 2010 | 6,470 | 1,952 | 3,228 | 2,711 | 2,399 | 888 | 743 | 635 |
+| 2011 | 8,770 | 2,268 | 3,828 | 3,195 | 2,848 | 1,360 | 1,140 | 996 |
+| 2012 | 6,801 | 1,929 | 3,168 | 2,642 | 2,311 | 1,031 | 841 | 712 |
+| 2013 | 6,104 | 1,821 | 2,958 | 2,477 | 2,144 | 915 | 769 | 612 |
+| 2014 | 7,344 | 2,045 | 3,358 | 2,864 | 2,550 | 1,155 | 1,001 | 831 |
+| 2015 | 8,792 | 2,209 | 3,792 | 3,321 | 3,015 | 1,332 | 1,175 | 1,030 |
+| 2016 | 7,195 | 1,953 | 3,149 | 2,578 | 2,066 | 1,050 | 857 | 667 |
+
+From 2017 to 2023 there are 2,945 to 3,699 `any` a year, and 943 to 1,470 `together`. The last months of 2016 have no matched events because their term ends in 2017.
+
+- **How the terms end:** 97 % at a price within 14 days, in purchases and in the rest. 2.9 % of the purchases and 1.9 % of the rest end at an earlier price in one month, and 3.1 % and 3.0 % in three. At most 0.2 % have no price after the entry.
+- **The purchases are of smaller companies:** a median of 0.6 billion dollars against 1.4, and 15 dollars a share against 18. They have a price on 65 % of the days against 70 %.
+
+### Days with a price are not ordinary days
+
+Measured on the shares that no insider had bought in three months, 3.8 million prices, each against similar shares of the same day (gain of the last three months, price and size):
+
+| Share of the last three months with a price | Not bought | Bought | Next month | Next three months |
+|---|---|---|---|---|
+| Under 25 % | 2 % | 5 % | +70 bp | +176 bp |
+| 25 to 50 % | 13 % | 19 % | +40 bp | +95 bp |
+| 50 to 75 % | 46 % | 45 % | +10 bp | +33 bp |
+| 75 to 90 % | 30 % | 24 % | -8 bp | -18 bp |
+| Over 90 % | 9 % | 7 % | **-101 bp** | **-291 bp** |
+
+- **Shares that fail every day do badly afterwards.** They may be the ones that are hard to borrow and that many people sell short. That was not checked.
+- **It would have been taken for skill of the insiders.** They buy shares with fewer fails, and the first price after a purchase often comes after some days without one. Shares that nobody bought, weighted like the
+  purchases, gain 14 bp in one month and 33 bp in three over their first control. That is 40 % of the effect assumed for three months.
+- **The second control removes most of it.** 2.5 bp and 5.8 bp are left, with errors of 0.6 and 1.1. The map is judged against those figures.
+- **Exits that come late** move the mean of shares like those bought by -3.5 and -2.3 bp, against the effect and small.
+
+### Costs
+
+Round trip of the shares that insiders buy, by size, from two estimates that need only closes. The first looks at how many closes fall on round prices (effective tick, Holden 2009). It always gives a figure, and a
+steady one from year to year. The second looks at how much of a day's change is undone the next day (Roll), after taking away the change of shares of similar size. It is zero in several groups, and it also counts reversals that are not a spread.
+
+| Size | Round prices | Reversal | Round trip used |
+|---|---|---|---|
+| Under 100 million | 68 to 96 bp | 188 to 246 bp | 209 to 270 bp |
+| 100 to 500 million | 18 to 23 bp | 41 to 104 bp | 50 to 115 bp |
+| 0.5 to 2 billion | 7 to 9 bp | 0 to 80 bp | 12 to 85 bp |
+| Over 2 billion | 3 to 4 bp | 0 to 23 bp | 5 to 26 bp |
+
+Ranges over 2011-2016. The figure used is the larger one plus a cent a share of commission. Over the purchases, the mean is **69 bp** in `any` and **75 bp** in `together`. With round prices alone the spread is 20 and 22 bp. The real cost is probably
+between both, and no quote was available to settle it. Three quarters of the purchases are in groups that cost less than 100 bp, 28 bp on average.
+
+### Power
+
+`uv run python -m src.insiders power`. Two-sided, at 0.05 / 4, with the effect assumed in §20:
+
+| Cell | Purchases | Assumed | Error of the mean | Smallest seen 80 % of the time | Power | If all of the published effect remains | If half does |
+|---|---|---|---|---|---|---|---|
+| `any`, 1 month | 17,906 | 28 bp | 9.0 bp | 30 bp | 72 % | 98 % | 43 % |
+| **`any`, 3 months** | 17,615 | 84 bp | 20.0 bp | 67 bp | **95 %** | 100 % | 74 % |
+| `together`, 1 month | 5,650 | 28 bp | 14.4 bp | 48 bp | 28 % | 65 % | 15 % |
+| **`together`, 3 months** | 5,572 | 84 bp | 23.3 bp | 78 bp | **86 %** | 100 % | 58 % |
+
+**The two cells of three months are registered. Those of one month cannot be known** and are not run.
+
+- **Against the 81 % of a first estimate** for `any` at three months. Its error was 25 bp, and here it is 20. About 1 bp comes from the way of measuring it: the first estimate gave each month the same weight, and that
+  method gives 21 bp here. The rest comes from the changes in controls and events, not separated: the same session instead of the same half month, size as well, and one event per company until a month passes
+  without purchases, 17,615 instead of 27,673. The second control hardly matters for the error (20.7 without it), nor do the extreme gains (18.8 with moves cut at 50 %).
+- **`together` is the weaker of the two.** With the error by months of equal weight, 28 bp, its power would be about 70 %. The rule fixed quarters beforehand, so it enters, with that warning.
+- **Existing is not paying.** The assumed 84 bp in three months leave about 15 after the 69 of the round trip, and 9 in `together`. The map can well find an effect that does not pay.
+
+### What else these prices are good for
+
+- **Yes, for terms of a month or more against similar shares,** with the second control. Shares that issue or buy back stock can be studied from 2012, when the number of shares is known for 79 % of the
+  prices. Shares sold short to fund an issue may fail more often, so there the second control matters even more.
+- **Yes, with less data, for portfolios that are published each quarter,** as long as the term is a quarter.
+- **No, for what happens in one or a few days,** such as the reaction to results: the median company has a price on 44 to 61 % of the days in 2010-2016 and on 27 to 40 % since.
+- **No dividends.** Over a year they matter, and more so in closed-end funds. Those ideas need them from another source.
+- **Not to trade:** the files are published weeks later.
