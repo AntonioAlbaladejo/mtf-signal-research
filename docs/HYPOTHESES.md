@@ -2065,3 +2065,57 @@ If nothing is seen, the largest gain that the interval admits is published. No s
 - The weight of each signal changes with time: until 1996 there are only two, and the seven are together only from 2014.
 - The signals were chosen because they are famous. Their fame came from the years before those measured here, except for what later books and funds kept repeating.
 - The library rebuilds its history, and nobody could buy exactly these groups on those dates.
+
+---
+
+## H28: Groups of stocks repeat their best months in the years nobody measured
+
+**Status:** registered, not run (26 December 2026).
+
+**An exploratory map** (PROTOCOL §10, §16 and §22) with a single cell, not a strategy: it adds nothing to the count of strategy trials.
+
+**Question:** the US portfolios that did best in a calendar month during the 20 years before, do they do best again in that month, in 1938-1962 and in 2012-2023? Is that stable, and does it pay its costs?
+
+**Evidence for:** Keloharju, Linnainmaa and Nyberg, 130 bp a month between the best six and the worst six in July 1963 to 2011. With the library and the same years, 86 bp (DATA §25). **Evidence against:** no test after 2011 is known here, and published effects
+usually lose half or more. The prior expectation is that the effect exists, smaller than in the study, and that it does not pay.
+
+**Code:** `src/seasons.py` at commit `688ef07`. If the text and that code disagree, the code is the rule.
+
+**Cell, `all`:** 57 portfolios (17 industries, and tenths by size, value, dividend yield and return of the last year). Each month, the six with the highest mean relative return in that calendar month of the 20 years before. Seasonal gain: what they gain over
+the mean of the 57, less what those same six gained in the other eleven months of the year. 37 years, 444 months.
+
+**Null hypothesis:** the mean seasonal gain is zero.
+
+**Test:** two-sided, the larger p-value of a bootstrap by years and of 10,000 shuffled calendars, seed 0, **at 0.05 / 3**. PROTOCOL §22 allows 0.05 with a single cell; the level at which the power was computed is kept, which is stricter.
+
+**Answers,** all of them needed:
+
+1. **It exists:** p-value below 0.0167, with a positive gain.
+2. **It is stable:** a positive seasonal gain in 25 years of 37, in 1938-1962 and in 2012-2023.
+3. **It is the month:** the plain gain is above that of the six best by the other months.
+4. **It pays:** the seasonal gain and the plain gain are above 38.7 bp a month.
+
+**Validation, passed before this entry** (`H28.random` in the registry, commit `688ef07`). 2,000 shuffled calendars, without any season:
+
+| | Share | Limit |
+|---|---|---|
+| p < 0.05, the larger of both methods | 4.1 % | 5.8 % |
+| p < 0.05, bootstrap by years alone | 6.2 % | 12 % |
+| p < 0.0167 | 0.95 % | |
+
+**Power:** 82 % with two thirds of the gain in the years of the study (29.0 bp a month), and 53 % if half is left.
+
+**Not run, for lack of power:** `tradable` (78 %) and `no_january` (30 %).
+
+**What follows.** No strategy. The rule asks `tradable` for every answer before even computing the power of a test outside the United States, and `tradable` is not run, so those regions stay closed to this idea whatever comes out. If nothing is seen, the largest
+gain that the interval admits is published. No portfolio, window, number of picks or date is changed to rescue it.
+
+**Described as well,** deciding nothing: the plain gain, whole and in 2012-2023; the book of the other months and the difference; both periods; each decade; without the three best months; without the size portfolios; January and the other months apart.
+
+**Limits known in advance:**
+
+- **Existing is not paying.** The assumed effect is below the cost, so the likely best outcome is an effect that does not pay.
+- The signal of 2012-2023 is made of years that the study measured, and that of the study used years from 1944 on. Neither uses the gain of a clean year to choose anything in the rule.
+- The gain is over the mean of these 57 portfolios, not over the market. Four families sort the same companies, so the six picks are often close relatives.
+- Prices before 1963 are those of the New York exchange alone.
+- The library rebuilds its history, and nobody could buy exactly these portfolios on those dates.
