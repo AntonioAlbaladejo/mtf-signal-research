@@ -1932,3 +1932,82 @@ Users of such rules report 0.57 R. All the cells see an effect of half that size
 **Reported as well,** deciding nothing: wins, mean win and loss in % of price, and trades a year, next to what users report (57 % of wins, 1.19 % and 0.68 %, about 77 trades a year); the
 signals with a reward of 1.25 or more, the least those users say they accept; longs and shorts; every year; the result without the three best months; the steps in each group; and the
 entries before the filter of pivots.
+
+---
+
+## H25: Map of prices: levels, opening gaps and classical figures
+
+**Status:** registered, not run (26 December 2026).
+
+**An exploratory map** (PROTOCOL §10 and §16), not a strategy: it adds nothing to the count of strategy trials. Its number of cells, 11, is reported next to any strategy built on it.
+
+**Question:** in each cell, does price behave differently after the event than after a comparable moment, is the difference stable, and does it pay its costs?
+
+**Evidence for:** Chang and Osler (1999) find that heads and shoulders earn something in two of six currencies, and Lo, Mamaysky and Wang (2000) that figures change the distribution of the
+returns that follow in US stocks, without claiming a profit. **Evidence against:** H2, H14 to H17 and H24 found nothing in this project that pays its costs at levels, in setups or in a system of three timeframes, and
+these figures appear as often in series without direction (DATA §20). The prior expectation is that no cell gives the three answers.
+
+**Code:** `src/price_map.py`, `src/figures.py`, `src/level_map.py` and `src/cells.py` at commit `aed36f8`. If the text and that code disagree, the code is the rule.
+
+**Markets and periods:** the cut of PROTOCOL §16. Currencies 2003-2014, indices 2011-2014, gold and silver 2010-2014, crypto February 2020 to 2022. Everything later stays unread, and no hold-out is opened.
+
+**Cells,** closed in DATA §19 and §20 by their power:
+
+| Cells | Event | Measure | Control |
+|---|---|---|---|
+| `level swing` and `level channel`, in indices and in metals (4) | Touch of the level on 1h bars, as in H17 | Return of the next 4 hours, in ATR(1h). Positive is a bounce, negative a break | The control levels of H17 |
+| `opening_gap`, indices (1) | Opening more than 1/4 of the ATR(14, 1d) away from the last price of the session before | Return against the gap from 5 minutes after the opening to 5 before the close, in ATR(1d) | The sessions without such a gap of the same market and year, taken on the same side |
+| `double`, `head_shoulders`, `triangle`, `wedge` and `flag` in currencies, and `double` in crypto (6) | The figure of PROTOCOL §17 on 1h bars | Result in R with its stop, its objective and its limit of 60 bars | Random entries |
+
+**Random entries.** Each signal is compared with up to 200 entries in the same market and direction, with its stop and objective at the same fraction of the price and the same limit. They fall at the same hour, a whole number of
+weeks later (days in crypto), wrapping around at the end of the period. None is on a bar that has a signal of the same figure and side. In crypto they need the coin to be in the universe that month. A signal with fewer than 20 entries is dropped.
+
+**Null hypothesis,** in each cell: the mean difference is zero.
+
+**Test:** two-sided bootstrap of calendar months, all markets together (10,000 resamples, seed 0). Benjamini-Hochberg controls the false discovery rate at 0.05 over the 11 cells. The small bias that the
+validation measures in levels and gaps is subtracted.
+
+**Three separate answers:**
+
+1. **It differs:** the cell is a discovery, in either direction.
+2. **It is stable:** the same sign in at least 2/3 of the complete years, or half-years if fewer than six years are complete, and in 2/3 of the markets with 20 events or more.
+3. **It pays:** the difference and the plain mean of the events both exceed the mean cost of a round trip. Financing is not in the cost: over the 60 bars of the limit, the charge of 1 % a year is about 0.01 R at the usual stop in currencies, plus or minus the difference in interest.
+
+**What follows.** Only a cell with the three answers is tried to be broken (one market, one year, the three best months, volatility at the entry, a later entry) and, if it holds, proposed as a strategy on the years left unread. A cell that
+differs and does not pay is published as an effect without a strategy. No definition, exit, timeframe or market is changed to rescue a cell.
+
+**Validation, passed before this entry** (`H25.random` in the registry, commit `9d3392f`). In 200 maps the real events are replaced. All the figures move together by one of those shifts, and so do all the gaps, each keeping its own side; levels become one of their control levels, as
+in H17. The shifts keep how events cluster in time and across markets.
+
+| | Result | Limit |
+|---|---|---|
+| p < 0.05, all cells | 5.6 % | 7.5 % |
+| p < 0.05, worst cell (`double`, crypto) | 10.0 % | 12 % |
+| Maps with a discovery | 7.5 % | 7.5 % |
+
+- **It passes with nothing to spare.** The share of maps with a discovery is exactly at its limit, so the test may be slightly generous, and a discovery with a p-value near its threshold is weak.
+- `double` in crypto rejects most: its error across maps is 0.052 R and the bootstrap sees 0.039 R. Its random maps have half of the signals, because many coins were in the universe for a short time.
+- By construction, the random entries of a figure average zero in these maps, so they check the noise and not a bias of the figures. That a figure does not create a gain by itself was checked apart, on series without direction (DATA §20).
+
+**Power,** share of those maps in which the assumed effect (PROTOCOL §16) would be a discovery at the strictest threshold, 0.05 / 11:
+
+| Cell | Assumed effect | Power |
+|---|---|---|
+| `level swing` and `level channel`, indices | 0.39 and 0.44 ATR(1h), twice the cost | 100 % |
+| `level swing` and `level channel`, metals | 0.83 and 0.90 ATR(1h), twice the cost | 99 and 100 % |
+| `opening_gap` | 0.077 ATR(1d), twice the cost | 100 % |
+| The five figures in currencies | 0.2 R | 100 % |
+| `double`, crypto | 0.2 R | 97 % |
+
+**Not run, because it cannot be known** with this part of the data: trend, H14 to H16 outside crypto, low closes, weekend gaps in metals, the rest of the figures and the discretionary play (DATA §19 and §20).
+
+**Limits known in advance:**
+
+- Stops are a fraction of the price at the signal, so a random entry in a calmer or wilder week meets them at another pace. Without direction that changes the spread of the result and not its mean.
+- Random entries fall on both sides of the signal in time. This is a fair control, not something that could be traded.
+- For levels and gaps the assumed effect is large. Without a discovery, a small reaction is not excluded. The interval says how large it could be.
+- The dividends of the indices are missing, less than 0.01 ATR(1d) a day.
+- The indices and currencies move together, and the bootstrap of months accounts for it. Their number of events overstates the evidence.
+
+**Reported as well,** deciding nothing: longs and shorts, every year and market, the result without the three best months, touches with balanced controls (H17), and three splits fixed in PROTOCOL §17: the slope of the
+neckline, two lows against three, and triangles that break before or after two thirds of the way.
