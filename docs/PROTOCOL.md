@@ -520,12 +520,16 @@ chartists is written down once. No alternative is tried. Longs are described; sh
 
 **The play** (`play`) uses the daily and the 1h charts whatever the timeframe of the figures:
 
-1. **Impulse:** from the last confirmed daily swing low to the highest high since, at least 3 ATR(1d).
+1. **Impulse:** from a confirmed daily swing low, not lost since, to the highest high after it, at least 3 ATR(1d). If several lows fit all the points, the latest.
 2. **Base:** inside the impulse, a sideways stretch of at least 5 days that price left upwards, as in H17 (`src.levels.bases`).
 3. **Retracement:** its lowest low gives back between 1/3 and 2/3 of the impulse, reaches the ceiling of the base and does not lose its floor.
 4. **Slowdown:** from the top to that low, price moves at half the speed of the impulse or less.
 5. **Entry:** on 1h swings of 2 ATR, a high and then a higher low after that lowest low, and a close above that high.
 6. **Stop:** a quarter of an ATR(1d) below the floor of the base. **Objective:** the top of the impulse, at least twice the risk away. **Limit:** 60 days. One signal per impulse and base.
+
+**Changed once, on the same day,** after its counts and before any return. Point 1 took only the last confirmed daily low. The base usually leaves one of its own, and so does a slow retracement, so the
+impulse was measured from the middle of the move, and points 2 and 4 excluded what they describe. It gave one signal in every market together, and gives 37 now. Neither is near the 828 that its power needs,
+so the change does not make it enter the map (§16).
 
 **For all six:**
 

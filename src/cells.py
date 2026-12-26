@@ -314,12 +314,20 @@ def setups(market: str) -> pl.DataFrame:
 
 def in_r(x: pl.DataFrame, group: str, setup: str) -> dict:
     """Trades of one group on the same side and day win or lose together. Spread of a fair trade:
-    the square root of its reward, or 1.12 R for the two halves of `retest`."""
+    the square root of its reward, or 1.12 R for the two halves of `retest`. Twelve years for all
+    the groups together."""
     fair = pl.lit(1.25) if setup == "retest" else pl.col("objective") / pl.col("stop")
     x = x.with_columns(sd=fair.sqrt(), bet=pl.struct("direction", pl.col("time").dt.date()))
-    cost = pl.col("symbol").replace_strict(ROUND_TRIP) / pl.col("stop")
-    out = row("prices", f"{setup}, {group}", len(x), YEARS[group], R, error(x["sd"], x["bet"]), "R")
-    return out | {"bets": x["bet"].n_unique(), "cost": x.select(cost.median()).item()}
+    out = row(
+        "prices",
+        f"{setup}, {group}",
+        len(x),
+        YEARS.get(group, 12),
+        R,
+        error(x["sd"], x["bet"]),
+        "R",
+    )
+    return out | {"bets": x["bet"].n_unique(), "cost": x["cost"].median()}
 
 
 def reactions(market: str) -> pl.DataFrame:
@@ -341,7 +349,10 @@ def power() -> None:
         rows.append(
             row("prices", f"level {kind}, {g}", n, YEARS[g], 2 * x["cost"].mean(), se, "ATR(1h)")
         )
-    found = found.with_columns(group=pl.col("symbol").replace_strict(group))
+    found = found.with_columns(
+        group=pl.col("symbol").replace_strict(group),
+        cost=pl.col("symbol").replace_strict(ROUND_TRIP) / pl.col("stop"),
+    )
     for (setup, g), x in found.group_by("setup", "group", maintain_order=True):
         rows.append(in_r(x, g, setup))
     rows += [weekend_gap(), low_close(), *days(), *months(), *hours()]
