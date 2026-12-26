@@ -109,13 +109,15 @@ def calendar(start: date, end: date, closed: set[date]) -> pl.DataFrame:
     return pl.DataFrame({"day": days, "kind": kind}, schema={"day": pl.Date, "kind": pl.String})
 
 
-def prices(m1: pl.LazyFrame) -> pl.DataFrame:
+def prices(m1: pl.LazyFrame, delay: int = 0) -> pl.DataFrame:
     """Per Tokyo day, the first price quoted from each hour on, up to MAX_WAIT minutes later.
+
+    With a delay, every hour comes that many minutes later.
 
     The hours are known in advance, so the open of the minute that starts at the hour is tradable.
     """
     local = pl.col("open_time").dt.convert_time_zone(TOKYO)
-    past = {n: local.dt.hour().cast(pl.Int32) * 60 + local.dt.minute() - h * 60 - m
+    past = {n: local.dt.hour().cast(pl.Int32) * 60 + local.dt.minute() - h * 60 - m - delay
             for n, (h, m) in HOURS.items()}  # fmt: skip
     near = {n: p.is_between(0, MAX_WAIT - 1) for n, p in past.items()}
     return (
