@@ -202,43 +202,58 @@ def session(market: str) -> tuple[str, int, int]:
     return zone, start[0] * 60 + start[1], end[0] * 60 + end[1]
 
 
+def sessions(market: str, group: str) -> pl.DataFrame:
+    """Prices of each session: `first`, five minutes `in`, `half` an hour before the close, `out`
+    just before it, and the `out` of the session `before`, null across a false step."""
+    zone, opening, close = session(market)
+    at = {"first": opening, "in": opening + 5, "half": close - 30, "out": close - 5}
+    q = quotes(market, zone, at).with_columns(symbol=pl.lit(market), group=pl.lit(group))
+    false = pl.lit(False)
+    if group == "indices":  # nights that cross an expiry are false steps
+        step = q["day"].is_in(list(closes.expiries(market, q["day"].to_list())))
+        false = step | step.shift(1, fill_value=False)
+    return q.with_columns(before=pl.when(~false).then(pl.col("out").shift(1)))
+
+
+def openings(market: str, q: pl.DataFrame) -> pl.DataFrame:
+    """Every session of an index with a known night: the `side` against its opening gap, 0 if the
+    gap is small, and the return `r` of a long and the cost, in ATR(14, 1d) of the day before."""
+    _, _, d1 = markets.bars(markets.scan([market]).filter(pl.col("time") < MAP_END))
+    known = d1.sort("time").select(
+        day=pl.col("time").dt.convert_time_zone(session(market)[0]).dt.date().dt.offset_by("1d"),
+        unit=atr(14) / pl.col("close"),
+    )
+    over = (pl.col("first") / pl.col("before")).log()
+    return (
+        q.join_asof(known, on="day")
+        .select(
+            "symbol",
+            "day",
+            "unit",
+            side=pl.when(over.abs() > pl.col("unit") / 4).then(-over.sign()).otherwise(over * 0),
+            r=(pl.col("out") / pl.col("in")).log() / pl.col("unit"),
+            cost=markets.round_trip(market) / pl.col("unit"),
+        )
+        .drop_nulls()
+    )
+
+
 def days() -> list[dict]:
     """Cells that follow the session of each market: `half_hour`, `night` and `opening_gap`."""
     half, night, gap = [], [], []
     for group, names in GROUPS.items():
         for m in names:
-            zone, opening, close = session(m)
-            at = {"first": opening, "in": opening + 5, "half": close - 30, "out": close - 5}
-            q = quotes(m, zone, at).with_columns(symbol=pl.lit(m), group=pl.lit(group))
-            if group == "indices":  # nights that cross an expiry are false steps
-                steps = closes.expiries(m, q["day"].to_list())
-                step = q["day"].is_in(list(steps))
-                q = q.with_columns(false=step | step.shift(1, fill_value=False))
-            else:
-                q = q.with_columns(false=pl.lit(False))
-            q = q.with_columns(before=pl.when(~pl.col("false")).then(pl.col("out").shift(1)))
+            q = sessions(m, group)
             side = (pl.col("half") / pl.col("before")).log().sign()
-            half.append(
-                scaled(
-                    q.select(
-                        "symbol", "group", "day", r=side * (pl.col("out") / pl.col("half")).log()
-                    )
-                )
-            )
+            r = side * (pl.col("out") / pl.col("half")).log()
+            half.append(scaled(q.select("symbol", "group", "day", r=r)))
             if group != "indices":
                 continue
             over = (pl.col("first") / pl.col("before")).log()
             inside = (pl.col("out") / pl.col("first")).log()
             night.append(scaled(q.select("day", r=over - inside)))
-            _, _, d1 = markets.bars(markets.scan([m]).filter(pl.col("time") < MAP_END))
-            known = d1.sort("time").select(
-                day=pl.col("time").dt.convert_time_zone(zone).dt.date(),
-                unit=atr(14) / pl.col("close"),
-            )
-            j = q.join_asof(known.with_columns(pl.col("day").dt.offset_by("1d")), on="day")
-            r = -over.sign() * (pl.col("out") / pl.col("in")).log() / pl.col("unit")
-            j = j.filter(over.abs() > pl.col("unit") / 4).select("day", "unit", r=r).drop_nulls()
-            gap.append(j.with_columns(cost=2 * markets.round_trip(m) / pl.col("unit")))
+            j = openings(m, q).filter(pl.col("side") != 0)
+            gap.append(j.with_columns(pl.col("r") * pl.col("side"), pl.col("cost") * 2))
     out = []
     d = pl.concat(night)
     out.append(

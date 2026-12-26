@@ -14,13 +14,13 @@ others, so random levels show a small negative reaction. Its mean in `random` is
 
 import sys
 from concurrent.futures import ProcessPoolExecutor
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from multiprocessing import get_context
 
 import numpy as np
 import polars as pl
 
-from src import costs, levels, markets, registry
+from src import closes, costs, levels, markets, registry
 from src.events import OUT, same_sign
 from src.levels import DAY, TYPES
 from src.stats import block_bootstrap, bootstrap_test, fdr
@@ -36,6 +36,8 @@ KEPT = {
     ("currencies", 24): ["day", "week", "round", "swing", "range20", "channel"],
 }
 CELLS = [(group, kind, h) for (group, h), kinds in KEPT.items() for kind in kinds]
+# The cells of the map of prices (src.price_map), which are no part of H17
+LATER = [(group, kind, 4) for group in ("indices", "metals") for kind in ("swing", "channel")]
 Q = 0.05  # false discovery rate over all the cells
 REPS, DRAWN = 10_000, 200  # bootstrap resamples; random maps
 SEED = 170  # of the registered validation
@@ -49,7 +51,11 @@ EFFECTS = (0.0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.6, 0.8)  # planted, in ATR(1h)
 
 
 def sample(symbol: str) -> str:
-    return "currencies" if symbol in markets.CURRENCIES else "crypto"
+    if symbol not in markets.RESEARCH:
+        return "crypto"
+    if symbol in markets.CURRENCIES:
+        return "currencies"
+    return "indices" if symbol in closes.MARKETS else "metals"
 
 
 def crypto_costs() -> dict[str, float]:
@@ -70,6 +76,16 @@ def forward(x: dict, opens: np.ndarray, h: int) -> np.ndarray:
     unit = x["atr"][: n - h - 2] / x["close"][: n - h - 2]
     out[1 : n - h - 1] = (opens[h + 2 :] / opens[2 : n - h] - 1) / unit
     return out
+
+
+def crosses(days: np.ndarray, steps: set[date], h: int) -> np.ndarray:
+    """Whether an expiry of the contract, whose step in the price is false, lies between the day
+    before the entry that follows each bar and the day after its exit h bars later."""
+    at = np.array(sorted(steps), dtype="datetime64[D]")
+    last = len(days) - 1
+    begin = days[np.minimum(np.arange(len(days)) + 1, last)] - np.timedelta64(1, "D")
+    end = days[np.minimum(np.arange(len(days)) + h + 1, last)] + np.timedelta64(1, "D")
+    return np.searchsorted(at, begin) < np.searchsorted(at, end, "right")
 
 
 def first_exit(x: dict, t: int, level: float, side: int) -> float:
@@ -110,12 +126,18 @@ def prepare(symbol: str, seed: int | None = None) -> tuple:
     traded = h1["tradable"].to_numpy() if "tradable" in h1.columns else np.full(len(h1), True)
     opens = np.where(traded, h1["open"].cast(pl.Float64).to_numpy(), np.nan)
     months = h1["time"].dt.truncate("1mo").dt.date()
-    return x, found, real, [forward(x, opens, h) for h in HORIZONS], months
+    returns = [forward(x, opens, h) for h in HORIZONS]
+    if sample(symbol) == "indices":
+        steps = closes.expiries(symbol, h1["day"].unique().sort().to_list())
+        days = h1["time"].dt.date().to_numpy()
+        returns = [np.where(crosses(days, steps, h), np.nan, y)
+                   for h, y in zip(HORIZONS, returns, strict=True)]  # fmt: skip
+    return x, found, real, returns, months
 
 
 def wanted(symbol: str, found: pl.DataFrame) -> pl.DataFrame:
     """Only the types measured in this sample. Bases are always kept: they are also described."""
-    types = {t for s, t, _ in CELLS if s == sample(symbol)} | {"base"}
+    types = {t for s, t, _ in CELLS + LATER if s == sample(symbol)} | {"base"}
     return found.filter(pl.col("type").is_in(sorted(types)))
 
 
