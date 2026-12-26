@@ -345,3 +345,45 @@ Decided on 25 December 2026 and written on 26 December, before any price of a pa
   costs, and not only zero after costs. If the other days no longer rise, the power falls back to about 25 %.
 - **It is no precedent.** It covers one strategy and one run. If it fails, the line is closed with no variants: no other hours, days, filters or currencies. A rule
   that proves too strict in another line is corrected for the next line, not for the one whose result showed it.
+
+## 15. A reversal system on three timeframes
+
+A map (§10) of a complete rule: price turns at a level of the large timeframe, the middle one changes its structure, and
+the small one gives the entry after a retracement. H14 bought pullbacks within a trend. This rule trades the turn itself, so it is
+another question and not a variant. `src.reversal` holds the rule. Longs are described; shorts are the mirror image.
+
+**These definitions were written on 26 December 2026, before any signal was counted.** Traders describe such rules without
+numbers. Each gap below has one definition, taken from the usual practice or from the literature, and no alternatives are tried.
+
+| Style | Large | Middle | Small |
+|---|---|---|---|
+| `day` | 1 day | 1 hour | 5 minutes |
+| `swing` | 1 week | 1 day | 1 hour |
+
+1. **Zone** (large). A level is the price of a confirmed swing of 2 ATR(14), high or low, that has another within half an ATR, both within the last 250
+   bars. The zone reaches half an ATR to each side of the level. Two touches are the least that practice accepts, and a broken
+   resistance counts as support. Lo, Mamaysky and Wang (2000) accept two tops within 1.5 % of their mean, which is about half of a stock's daily range.
+2. **Arrival** (large). The close of three bars ago was above the zone, and one of the last three bars has entered it.
+3. **Slowdown** (large). The body of a bar over its range, averaged over the last three bars, is below its average over the ten before them.
+4. **Not broken** (large). The zone is lost once a bar closes below it and the next one closes lower still.
+5. **Life of the idea.** Points 1 to 4 give a direction for the next three bars of the large timeframe. The entry has to come within them.
+6. **Change of structure** (middle). A close above both the last swing high and the EMA of 50. Here a swing is Williams' (1995) fractal: a high above those of
+   the two bars before and the two after, known when the second has closed.
+7. **Impulse** (middle). It runs from the lowest low since that swing high to the highest high reached, once two bars have closed after that one.
+8. **Retracement.** At least 1/3 of the impulse. Beyond 3/4 the idea is dropped.
+9. **Entry** (small). After the retracement, a bar closes above the EMA of 50 with the one before not above it, and the next bar closes higher still.
+   The order is filled at the first price after that close. There is one entry per impulse.
+10. **Pivots.** There is no entry if a pivot of the previous large bar (P, R1 or R2 for a long) lies between the price and the end of the impulse.
+11. **Stop.** At 0.618 of the impulse if the retracement has not reached it, and at 0.75 if it has.
+12. **Two exits,** on the same entries:
+    - `whole`: everything at the end of the impulse.
+    - `parts`: half there; a quarter at 1.618 times the impulse, measured from the end of the retracement; and a quarter
+      at the first small bar that closes below its EMA of 50 after the first half was closed. The stop does not move.
+    - A position still open after 20 large bars is closed. This is only a technical limit.
+
+**Markets and periods.** Crypto, the point-in-time top 10, until 31 December 2022. The seven currencies, gold, silver and
+eight indices of [DATA.md](DATA.md) §8, until 31 December 2014. Everything later stays unread, to confirm whatever this map
+selects. Oil is left out: its series jumps between expiries without saying when (DATA §8).
+
+**Before registration** only counts, costs, power and examples cut at the signal are looked at. The detector and the exits are validated on
+series that keep the size of every real minute and draw its sign at random. Nothing can be predicted in them, so both exits must earn zero before costs.
