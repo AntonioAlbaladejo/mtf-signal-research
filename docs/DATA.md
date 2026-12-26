@@ -2013,3 +2013,24 @@ Turnover comes from Novy-Marx and Velikov ([working paper, Table 3](https://mysi
 - **It needs about 62 % of the gain of the studies to reach a power of 50 %.** A strategy takes two thirds of what its map measures, so the map would have to find about 93 % of that gain, 21 bp a month. If two thirds are really left, that
   happens by luck about one time in twelve. **The map can answer its question, but a strategy after it is unlikely.**
 - **Part of 1991-2023 comes before the publication** of `investment` (2009) and `profitability` (2014). A gain there shows that the effect existed in other countries, not that it can still be earned. That is why the months after the publication have their own criterion.
+
+## 24. Daily short sale volume: the terms of use do not allow this study
+
+The question was whether the shares with the fewest short sales gain more than similar ones. FINRA publishes, for each security and session since August 2009, the short and the total volume reported off the exchanges.
+**The study stopped before it began:** its rules, costs and power were not written or computed, and no gain was read. The terms were read on 26 December 2026.
+
+| Way to get the data | What it allows | Is it enough? |
+|---|---|---|
+| [Daily files](https://www.finra.org/finra-data/browse-catalog/short-sale-volume-data/daily-short-sale-volume-files) of the website | Free for non-commercial use, under the [terms of use](https://www.finra.org/terms-of-use) of 9 November 2023 | **No:** see below |
+| [Query API](https://developer.finra.org/docs) | Non-commercial use and derived data, under its [terms for equity data](https://developer.finra.org/specific-terms-equity-data) of 20 December 2022. It needs an account and a key | **No:** it holds only the last 12 months |
+| [Written permission](https://www.finra.org/contact-finra/permission-use-finra-copyrighted-material) | Whatever is agreed | Not requested |
+
+Being free for non-commercial use is not enough, because the restrictions of the website apply on top. Four of them describe this study:
+
+- **(d)** no database may be built from the website, unless other terms there allow it. The page of the files gives none.
+- **(e)** nothing may be copied in bulk or with tools that gather data. The map needs about 3,700 files.
+- **(m)** no part may be used to develop software, or with a model or process designed to predict trades for a portfolio.
+- **(o)** no use without written permission for that purpose.
+
+**What would reopen it:** a written permission that covers a bulk download since 2009, its storage, and research on trading rules whose aggregate results are published. The same files from another site would not solve it
+unless that site has the right to pass them on.
