@@ -650,3 +650,35 @@ DATA §21, read by `src.spacs`. Written before any price was compared with the c
 - **Sealed: from 1 January 2024.** After that date only structure is read: how many companies and days have a price. The signals, the noise
   and the costs use 2011 to 2023.
 - **Outcome, 26 December 2026: not registered.** The power is 3 %, and 41 % in the most favourable case examined (DATA §21).
+
+## 20. Shares bought by their own insiders
+
+Officers and directors must declare within two business days what they buy of their own company. The question is whether those shares rise more than similar ones after the
+declaration is public. It is a map (§10), not a strategy. `src.stocks` holds the prices, and `src.insiders` the purchases, the controls, the costs and the power. **Written on 26 December
+2026, after looking at counts, costs and shares that no insider bought, and before the noise, the gain or the power of the purchases was computed.**
+
+- **Purchase.** Form 4, not an amendment, with trades of code P (open market) that acquire shares outright, by an officer or a director. All of one form add up to 10,000 dollars or more, at
+  a mean price of 2 dollars or more, declared within three weekdays of the trade. The same trade declared by two people, such as a fund and its director, counts once.
+- **Four cells:** two signals by two terms, 30 and 91 days.
+  - `any`: the first purchase of a company after more than 30 days without one.
+  - `together`: the day on which a second person has bought within 30 days, after more than 30 days without that situation.
+- **Entry:** the first close at least one session after the day of the form, if there is one within 10 days. A form can arrive in the evening, after the close.
+- **Exit:** the first close at or after the end of the term, within 14 days. **A share without one is closed at its last price before the end of the term,** and with no price at
+  all after the entry it counts as no gain. A purchase by another company usually ends near that price; a failure can end lower, so the map also gives its result with a loss of
+  everything for shares that stop below 1 dollar.
+- **Gain:** without dividends, corrected for splits, and at most 100 %, for purchases and controls alike.
+- **First control:** the mean of the shares with a price on the same session and in the same fifth of the gain of the last three months, third of price and fifth of size, or without a known
+  size. None has had a purchase in the last 91 days. At least five are needed.
+- **Second control:** a price exists only on days with a fail to deliver. Shares that have one nearly every day do much worse later, and those that insiders buy have fewer. So the mean gain over the
+  first control of the other shares of that month with a price as often (five groups) and as recent (three groups) is also taken away.
+- **What the controls leave** in shares that nobody bought, weighted like the purchases, is 2.5 bp in one month and 5.8 bp in three (DATA §22). The null is that figure, not zero.
+- **Test:** two-sided bootstrap of the mean, by calendar months for 30 days and by quarters for 91, Benjamini-Hochberg over the cells registered. Stability as in §16, by years.
+- **Assumed effect:** two thirds of 42 bp a month, 28 bp in one month and 84 bp in three. Jeng, Metrick and Zeckhauser find 50 to 67 bp a month over six months in
+  [the revision of their paper that was read](https://rodneywhitecenter.wharton.upenn.edu/wp-content/uploads/2014/04/9919.pdf), and about 40 in the
+  [first one](https://www.nber.org/papers/w6913). A quarter comes in the first five days, before a follower can buy. Without it, their
+  300 bp in six months leave 39 a month. Their portfolio weights each purchase by its dollars and starts at the trade, in 1975-1996. Most of what is left comes in the first month, so 28 bp may be low for that term; it
+  is not raised.
+- **Costs:** the round trip of each group of price and size, the larger of two estimates of the spread, plus one cent a share of commission. An effect pays if it is above their mean over the purchases of the cell.
+- **Power decides.** A cell is registered if it finds the assumed effect at least 80 % of the time at 0.05 / 4, two-sided. If none does, the idea is closed. Nothing above changes afterwards to make one enter.
+- **What is read.** The map: purchases from October 2009 and prices until the end of 2016. **2017 to 2023 is left for a strategy,** and `load()` does not give it unless asked. **From 1 January 2024
+  it is sealed:** `load()` refuses. After each cut only counts are read.
