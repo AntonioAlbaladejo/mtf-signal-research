@@ -1428,6 +1428,43 @@ The plain mean is that of the figure as traded, and of a level or a gap in the d
 
 ---
 
+## H26: shares bought by their own insiders, prepared and not run
+
+**26 December 2026.** Validation at `1453324`. This is a map (PROTOCOL §10 and §20) with two cells, both at 91 days: any purchase by an officer or a director, and purchases by two people within 30 days.
+
+**Status: stopped before registration.** Its validation on random shares gave more false alarms than allowed. **No gain of a purchase has been computed, nor its sign,** and nothing from 2017 on was read. Nothing is
+known yet about whether these shares do better than others.
+
+**The validation.** In 200 maps, each purchase is replaced with a share that no insider bought, drawn from the same session and the same groups of both controls. The reference is the 5.8 bp that the controls leave (DATA §22).
+
+| | Result | Limit | |
+|---|---|---|---|
+| p < 0.05, both cells | 9.5 % | 7.5 % | **Fails** |
+| p < 0.05, worst cell (`together`) | 16.5 % | 12 % | **Fails** |
+| Maps with a discovery | 12.0 % | 7.5 % | **Fails** |
+
+| Cell | Purchases replaced | Mean of the maps | Error from map to map | Error that the test sees | p < 0.05 |
+|---|---|---|---|---|---|
+| `any` | 17,615 | 3.5 bp | 12.1 bp | 14.3 bp | 2.5 % |
+| `together` | 5,572 | **34.4 bp** | 21.9 bp | 26.2 bp | **16.5 %** |
+
+**Why it failed: `together` is off centre, and the draw cannot say if that is chance.** This was measured afterwards, on shares that nobody bought.
+
+- **The error by quarters is not the problem.** It is larger than the one seen from map to map in both cells.
+- **The 200 maps are not 200 independent samples.** Few shares meet every condition on the same session: 6 in the median, and only one for 14 % of the purchases. All the maps draw from those same few, so they share their luck.
+  In `together` those shares average 35.8 bp, with an error of 12.2.
+- **With more shares the excess is smaller.** In the same groups over the whole month, with about 85 shares for each purchase, `together` leaves 13.5 bp (error 6.3), and over all the sessions 7.7 (error 1.8). `any` leaves 10.5 (3.5) and 5.8 (1.1).
+- **A sound test would fail this validation about 17 % of the time,** by an approximation that includes the shared luck. An excess as large as that of `together` would still be rare, about one time in fifty.
+  A real bias of the controls on the dates when several insiders buy is not ruled out.
+
+**The failure stands.** The limits and the draw were fixed beforehand, and these figures were looked at because the validation had failed. Another draw would be an exception, and has to be decided as such. It would also be weaker
+evidence than a first one: the figures over the whole month already suggest that it would pass.
+
+**`together` was already the weaker cell** (DATA §22). Its error by quarters holds here, so its power stays at 86 %. What fails is its centre: an excess of 28 bp is a third of the assumed effect of 84.
+`any` alone would have met the limit of a cell. It is not run alone, because the limits were set for the map as a whole.
+
+---
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The
