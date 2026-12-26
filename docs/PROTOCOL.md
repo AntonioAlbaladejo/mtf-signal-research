@@ -32,7 +32,9 @@ computed:** §11 adds the rules for perpetuals on US stocks held while the stock
 2026-12-25, before any strategy on weekend gaps was registered and before its power was computed with
 these rules:** §12 adds the rules for currency positions held once a week after the reopening. **Amended
 2026-12-25, before any strategy on low closes was registered and before its power was computed with
-these rules:** §13 adds the rules for stock indices bought at a low close and held for one night.
+these rules:** §13 adds the rules for stock indices bought at a low close and held for one night. **Amended
+2026-12-26, before the power of any of its cells was computed:** §16 adds the rules of a map of effects in every market and the
+limits of its validation.
 
 ---
 
@@ -392,3 +394,98 @@ middle timeframe had already turned, so they were continuations with a fragment 
 
 **Before registration** only counts, costs, power and examples cut at the signal are looked at. The detector and the exits are validated on
 series that keep the size of every real minute and draw its sign at random. Nothing can be predicted in them, so both exits must earn zero before costs.
+
+## 16. A map of effects in every market
+
+Written on 26 December 2026, before the power of any cell was computed. Until now an idea was closed when it could not be confirmed as a strategy. This map asks
+less: does the effect exist, is it stable, does it pay its costs? It follows §10. Two entries are registered, each with its own correction: **prices** (trend, levels, setups,
+figures and gaps) and **dates** (hours, months, carry and positions). `src.cells` holds the list of cells, their data and their power.
+
+**What is read.** One cut for each kind of data, fixed here. Everything after it is left for the strategies, and no hold-out is opened.
+
+| Data | The map reads | Left unread by it | Share left |
+|---|---|---|---|
+| Currencies by the minute (DATA §8) | 2003-2014 | 2015 to February 2023 | 40 % |
+| Indices by the minute | 2011-2014 | The same | 67 % |
+| Gold and silver by the minute | 2010-2014 | The same | 62 % |
+| Crypto, point-in-time top 10 | 2020-2022 | 2023 to March 2026 | 52 % |
+| Daily currencies, bonds, stocks and energy (DATA §12) | March 1973 to 1997 | 1998 to February 2023 | 50 % |
+| US stocks (INDICES §2) | July 1926 to 1974 | 1975 to March 2026 | 51 % |
+
+The currencies are the exception to leaving at least half: H17, H22 and H24 have already read up to 2014, so an earlier cut would protect little.
+
+**What earlier work has read of those data.** "Unread by the map" is not the same as never read:
+
+| Test | Read |
+|---|---|
+| H17 | Moves of 4 and 24 hours after touching a level: crypto until March 2026, currencies until 2014 |
+| H1 to H8, H14 to H16, H18, H19 | Crypto before its hold-out. For crypto, the years after 2022 are unread only by the new definitions |
+| H20 | US stocks, the 10-year note and VIX futures, 1997 to February 2023, around rebalancing dates |
+| H21 | Currencies from Sunday to Monday, 2003 to February 2023 |
+| H22 | USDJPY from 3:00 to 12:00 in Tokyo, 2003-2014 |
+| H24 | A reversal system: crypto until 2022, and currencies, indices, gold and silver until 2014 |
+
+**One yardstick:**
+
+- **Effect:** the mean of the events less that of a comparable control, before costs, in units of volatility known beforehand and in basis points. Setups, figures and
+  plays are measured in R, what is risked between the entry and the stop, with one exit fixed in advance, against random entries in the same market and direction with the same stop,
+  objective and time limit. The exit is therefore on both sides, and what is measured is the entry.
+- **Control:** for levels, displaced levels (§5). For dates, the other days of the same year. For a position that is always held, the average position of the same market. For two opposite
+  positions on the same day, zero.
+- **Interval:** bootstrap by calendar months, all markets together, 10,000 resamples. Cells about dates also need the p-value of random dates, as in H22, and the larger one counts.
+- **Discovery:** two-sided, Benjamini-Hochberg at 0.05 over all the cells of the entry.
+- **Stability:** the same sign in at least 2/3 of the complete years, or of the half-years if there are fewer than six, and in 2/3 of the markets with 20 events or more.
+- **Costs:** the round trip of each market (DATA §8, §11, §12; Hyperliquid in crypto). It pays if the effect and the plain mean of the events are both larger.
+- **Answers:** `effect and pays`, `effect that does not pay`, `nothing seen` (always with the largest effect that the interval admits) or `cannot be known`.
+
+**Definitions.** One for each cell, taken from the literature or from code that already exists. No alternative is tried.
+
+**Power decides what is registered.** A cell enters if it would find a realistic effect at least 80 % of the time, at the strictest level of its entry: 0.05 / 40 in prices and 0.05 / 12 in
+dates, two-sided. Those numbers of cells are maximums, fixed now. A cell that does not reach it is not run. It is published as `cannot be known`, with the years it would need.
+Neither the size assumed, nor the cut, nor the definition is changed afterwards to make a cell enter.
+
+**How many cells fit.** With 40 cells the smallest effect that can be found is 5 % larger than with 20, and with 100, 12 % larger. The bar rises slowly; what each cell adds
+is another chance of a false discovery to explain. Prices have 40 places: 16 for trend, levels, setups and gaps, and **24 for classical figures and one discretionary play**, six
+definitions in four groups (crypto, currencies, indices, metals). If more qualify, those with the least power are left out.
+
+**Realistic effect,** by this order:
+
+1. Two thirds of the published figure, before costs.
+2. In setups, figures and plays, 0.2 R, a third of what users of such rules report (DATA §18).
+3. Without either, twice the cost of a round trip, as in H17.
+
+| Cell | Definition | Published | Assumed |
+|---|---|---|---|
+| `trend` | Sign of the excess return of the last 252 sessions, decided at the end of the month, held for the next one from a session later, at equal risk. Nineteen markets together, and each class apart | Sharpe ratio of 0.4 per market (§12 of DATA) | 0.27 per market |
+| `level` | `swing` and `channel` of H17, 4 bars of 1h, in indices and in metals | None | Twice the cost |
+| `pullback`, `retest`, `trap` | H14 to H16 as they were, in currencies, indices and metals | None | 0.2 R |
+| Figures and play | Closed later, from counts alone and before any registration | None | 0.2 R |
+| `weekend_gap` | H21 as it was, in gold and silver | A third of the gap (§12) | A third |
+| `opening_gap` | Indices: from the last price of a session to the first of the next. If it is over a quarter of the ATR(14, 1d), against it, from 5 minutes after the opening to 5 before the close | None | Twice the cost |
+| `low_close` | §13 as it was, in indices | 17 bp a night over holding | 10 bp (§13) |
+| `turn` | US stocks: last session of the month and first three of the next, against the other days | About 41 bp over any other four days (Lakonishok and Smidt, 1897-1986) | 27 bp |
+| `half_hour` | Sign of the return from the previous close to 30 minutes before the close, held until the close. Seventeen markets together | Sharpe ratio of 1.73 in indices, 1.42 in commodities, 0.87 in currencies ([Baltussen and others](https://www3.nd.edu/~zda/intramom.pdf), Table 6) | Two thirds |
+| `hours_currencies` | EURUSD, GBPUSD, USDCHF: against the European currency from 2:00 to 8:00 in New York, for it from 8:00 to 16:00 | 7.3, 6.5 and 7.3 bp a day, both parts (Breedon and Ranaldo) | Two thirds |
+| `hours_gold` | Against gold from 2:00 to 11:00 in New York, for it until 2:00 | 8.9 bp a day, 2013-2018 | 5.9 bp |
+| `month_end_bonds` | §11 of DATA: three sessions before the last of the month to the last, four countries | Sharpe ratio of 0.88 | 0.59 per country |
+| `carry` | Currencies and bonds, weights by rank as in DATA §12 | 0.68 and 0.52 | 0.45 and 0.35 |
+| `bitcoin_hours` | Bitcoin from 21:00 to 23:00 UTC | 33 % a year ([Quantpedia](https://quantpedia.com/are-there-seasonal-intraday-or-overnight-anomalies-in-bitcoin/), 2015-2022) | 6 bp a day |
+| `summer` | US stocks, November to April less May to October | 11 points a year (Bouman and Jacobsen, 1970-1998) | 7.3 points |
+| `night` | Indices, from close to opening less from opening to close | 1 to 2 bp a night (recalled, not checked) | 2 bp |
+| `positions` | Against the extreme positions of speculators in the weekly report of the CFTC | Contradictory | A Sharpe ratio of 0.4, generous |
+
+The turn of the month was recalled as 0.47 % against 0.06 %. What was checked is that those four days account for the whole gain of the index in 1897-1986, which agrees with it.
+
+**Two changes that the new markets force on H14 to H16,** and no more:
+
+- These data have no volume, and the zone of the impulse is where most volume traded. Each quoted minute counts as one unit instead, so it is where price spent most time.
+- Stops under 0.8 % were skipped because a round trip costs about 0.1 % in crypto. The same rule here is eight times the round trip of each market.
+
+**False steps of the indices.** Until 2018 the quotes jump at each expiry (DATA §8). An event whose window crosses one, by calendar (`src.closes.expiries`), is dropped.
+
+**Figures and play.** The counts choose one timeframe for all of them, 4h if at least half of the 24 cells have power there, and 1h if not. A definition without power in any group alone becomes
+one cell with all the groups together. If that is not enough either, it cannot be known.
+
+**Validation before each run.** At least 200 maps without any effect, on random dates, levels or signs. At most 12 % of false alarms at 5 % in the worst cell. For all the cells
+together and for the share of maps with a discovery, the limit is 5 % plus 1.64 standard errors of a 5 % share with that number of maps: 7.5 % with 200 and 5.8 % with 2,000. A fixed 6 %, used until now, rejects a correct
+test one time in four with 200 maps. This applies from here on. It does not reopen H23.
