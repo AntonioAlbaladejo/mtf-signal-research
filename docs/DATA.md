@@ -1485,3 +1485,64 @@ random signs. The effect counts as found at z > 2.5. 2,000 histories per row.
   effect of 7.4 bp that happens about 11 % of the time, and with two thirds of it, 0.1 %. Without any financing it would take 8.0 bp.
 - So the map can answer whether the effect exists. It will probably not lead to a strategy that this sample can confirm.
 - **The map is not independent of what is published.** Ito and Yamada found the pattern around 9:55 in 1999-2013, almost the same years.
+
+## 18. A reversal system on three timeframes: signals, costs and power
+
+Measured on 26 December 2026 with `src.reversal`. The rule, the markets and the periods are in [PROTOCOL.md](PROTOCOL.md) §15.
+No return of a real signal has been computed.
+
+### Signals and costs
+
+Cost, reward and power are in units of what a trade risks (R). The reward is the distance to the end of the impulse. `Break-even` is the share of wins
+that pays the costs if everything is closed there. Medians, except the counts.
+
+| Style | Group | Signals | A year | Risk, % of price | Reward | Cost | Break-even |
+|---|---|---|---|---|---|---|---|
+| `day` | crypto | 801 | 267 | 3.04 | 0.62 | 0.04 | 64 % |
+| `day` | currencies | 2,043 | 170 | 0.36 | 0.58 | 0.08 | 68 % |
+| `day` | indices | 450 | 113 | 0.67 | 0.56 | 0.07 | 69 % |
+| `day` | gold | 115 | 23 | 0.53 | 0.57 | 0.13 | 73 % |
+| `day` | silver | 111 | 22 | 1.08 | 0.65 | 0.25 | 76 % |
+| `swing` | crypto | 14 | 7 | 19.2 | 0.57 | 0.01 | 64 % |
+| `swing` | currencies | 33 | 4 | 1.67 | 0.34 | 0.02 | 76 % |
+| `swing` | indices, gold and silver | 9 | | | | | |
+
+- Years without any signal are not counted in `A year`.
+- **The end of the impulse is close.** Waiting for the small timeframe to turn uses up part of the way. Users of such rules report rewards of 1.25 to 1.6 and
+  57 % of wins. Here only 4 to 12 % of the `day` signals offer 1.25 or more, and 57 % of wins would lose money at the median reward.
+- **Not included in the cost:** financing or funding, and what a stop loses beyond its price. On random series half of the `day` trades last less than
+  22 hours, and one in ten more than six days. For a currency those six days cost about 0.05 R more.
+- The pivots of point 10 drop three entries in ten.
+
+### Validation on series without direction
+
+Four histories per symbol keep the size of every minute and draw its sign at random. Before costs:
+
+| Style | Trades | Wins | Wins expected by chance | `whole`, R | `parts`, R |
+|---|---|---|---|---|---|
+| `day` | 15,865 | 62.5 % | 62.6 % | −0.001 (−0.013 to 0.012) | 0.006 (−0.007 to 0.021) |
+| `swing` | 221 | 67.9 % | 66.8 % | 0.013 (−0.092 to 0.112) | −0.020 (−0.125 to 0.084) |
+
+Intervals are at 95 %. Neither exit earns anything where nothing can be earned. A test also changes every later minute and requires the same signals.
+
+The random series give about as many signals as the real ones: 6,392 a history against 5,810 in `day`, and 91 against 79 in `swing`, both before
+the filter of the crypto universe. The pattern itself is therefore no sign of an order in prices. Whether what follows differs is still to be measured.
+
+### Power
+
+Share of simulated histories in which the mean of `whole` after costs is above zero, one-sided. Trades of a group on the same side and day win or lose together.
+The strict level divides 5 % among the twelve rows computed, the five groups of each style and their totals.
+
+| Style | Group | 0.1 R at 5 % | 0.2 R at 5 % | 0.2 R, strict | 0.3 R, strict |
+|---|---|---|---|---|---|
+| `day` | crypto | 84 % | 100 % | 100 % | 100 % |
+| `day` | currencies | 100 % | 100 % | 100 % | 100 % |
+| `day` | indices | 77 % | 100 % | 98 % | 100 % |
+| `day` | gold | 46 % | 94 % | 73 % | 100 % |
+| `day` | silver | 45 % | 94 % | 74 % | 100 % |
+| `swing` | all | 38 % | 81 % | 50 % | 95 % |
+
+- **The gain users report, 0.57 R per trade after costs, cannot exist in most groups with `whole`.** Winning every trade would not reach it, because the reward is smaller. In crypto
+  and in currencies it would take nearly every trade.
+- With no gain at all, the test finds one in 5 to 8 % of the histories in the `day` groups, and in 9 % in `swing`. It is slightly generous, more so with few trades.
+- `swing` has too few signals to judge any group alone. It can only be read as a whole.
