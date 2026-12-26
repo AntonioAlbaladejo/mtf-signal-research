@@ -624,10 +624,13 @@ DATA §21, read by `src.spacs`. Written before any price was compared with the c
 - **What is bought.** The ordinary share, not the unit, the warrant or the right, from the day after its first price until the merger closes, the company
   leaves its exchange or the listing passes 36 months.
 - **Cash per share, as known on the day:** the last balance already filed with the SEC. It is the value of the shares that can be
-  redeemed divided by their number; failing that, from April 2021, the trust divided by those shares; failing that, the redemption price
+  redeemed divided by their number; failing that, from September 2021, the trust divided by those shares; failing that, the redemption price
   stated in the filing. Figures outside 9.70 to 12.50 dollars are not used. Interest earned since that balance is not counted.
 - **Term:** 24 months from the listing, and never less than 6 months ahead. The real deadline of each company is in its text and is
   not read.
+- **Two corrections after a first look at prices, both of fact:** the date above said April 2021, but companies counted every public share as redeemable only from
+  their balances of September 2021, and before that the division gives 11 dollars and more. And no figure may exceed 10.35 dollars at the listing, growing 6 % a year. Both remove
+  false signals.
 - **Signal, fixed before any figure:** the price is at least 0.5 % below that cash, and the difference divided by the term is at least 2 %
   a year. The cash earns about the bill, so that is the excess over bills on paper.
 - **Book:** the positions of a month are the companies with a signal in it. A position stays until its term ends. Equal parts,
