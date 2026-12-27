@@ -120,6 +120,11 @@ uv run python -m src.classes costs                    # spread of each class, th
 uv run python -m src.classes power                    # noise, assumed effect and power of each cell, no gains
 uv run python -m src.classes random                   # H30 validation on invented prices, logged, first, 1 min
 uv run python -m src.classes H30                      # H30, the cheap class of two, logged, once
+uv run python -m src.nations download                 # stock markets of twenty countries by month, a dated copy
+uv run python -m src.nations quality                  # coverage and the date of each ratio, no gains
+uv run python -m src.nations power                    # choosing countries: costs, noise and power, no gains
+uv run python -m src.nations random                   # H31 validation on random books, logged, first, 20 s
+uv run python -m src.nations H31                      # H31, countries by past gain and book value, logged, once
 uv run python -m src.liquidity metrics                # open interest and long/short ratios, top 10
 uv run python -m src.liquidity bookDepth              # resting volume within 1-5 % of price
 uv run python -m src.liquidity quality                # usable share and clock checks, no returns
@@ -243,13 +248,14 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/centuries.py` | H29: trend, momentum, value and carry before 1972 from finished portfolios: sealed `load()`, second source, costs, power, validation and the map |
 | `src/sectors.py` | Trend of each US stock sector against its average exposure, not registered: the rule, sealed `load()`, displaced positions, costs, power and validation |
 | `src/classes.py` | H30: two classes of shares of one company: the list, separations, sealed `load()`, quoted spreads, costs, power, validation and the map |
+| `src/nations.py` | H31: countries chosen every month by past gain and book value: sealed `load()`, costs, power, validation on random books and the map |
 | `src/compare.py` | PAPER §3: the control's log against the backtest, evaluated once |
 | `src/stats.py` | Calendar-block bootstrap, FDR, Sharpe/Sortino/Calmar, PSR and DSR |
 | `src/registry.py` | Append-only `research/trials.jsonl`; hold-out access, once per family |
 | `tests/` | pytest; `tests/causality.py` holds the future-invariance check every feature needs |
 
 `data/` is generated and never committed. `data/paper/`, `data/indices/`, `data/flows/`, `data/bonds/`,
-`data/premia/`, `data/weekend/`, `data/countries/`, `data/paydays/`, `data/factors/`, `data/seasons/`, `data/insurance/`, `data/centuries/` and `data/sectors/` are the exception to the first half: they record what each run or download saw and cannot be regenerated, so
+`data/premia/`, `data/weekend/`, `data/countries/`, `data/paydays/`, `data/factors/`, `data/seasons/`, `data/insurance/`, `data/centuries/`, `data/sectors/` and `data/nations/` are the exception to the first half: they record what each run or download saw and cannot be regenerated, so
 never delete or edit them.
 
 ## Non-negotiable research rules

@@ -34,7 +34,7 @@ these rules:** §12 adds the rules for currency positions held once a week after
 2026-12-25, before any strategy on low closes was registered and before its power was computed with
 these rules:** §13 adds the rules for stock indices bought at a low close and held for one night. **Amended
 2026-12-26, before the power of any of its cells was computed:** §16 adds the rules of a map of effects in every market and the
-limits of its validation. §17 to §27 add the rules of later maps and strategies, each before its power was computed.
+limits of its validation. §17 to §28 add the rules of later maps and strategies, each before its power was computed.
 
 ---
 
@@ -1160,3 +1160,5 @@ that of the funds held, less the mean fee of all the countries; without a figure
 **Described, deciding nothing:** each signal alone; in local currency; each half of the period; each year; only the countries with a fund; 1978 to July 2011.
 
 **What follows.** No strategy from this map alone: only 2021 onwards would be left to test it, five years. If it gives every answer, value and momentum in countries can enter a later study of a portfolio (§25). If not, the idea is closed without variants.
+
+**Outcome of the preparation, 27 December 2026.** `half` has a power of 86 % and goes to registration ([DATA.md](DATA.md) §30). The date of the ratios is confirmed: their change has a correlation of -0.93 with the market of the year before the label, and of 0.02 with that of the label. No gain was read, nor its sign, and nothing from 2021 on.

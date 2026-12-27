@@ -2462,3 +2462,62 @@ Changing the dear class for the cheap one: half the spread of each, plus half a 
 
 - **A split can show in one class sessions before the other.** Discovery, August 2014: two sessions. The rule took it for a gain of 25 %. Any later use of two prices of one company has to leave out the sessions around a split.
 - **There is no file on Columbus Day and Veterans Day,** when the market opens. 16 sessions of 2009-2016 are missing from the calendar of `src.classes`. The dates of the prices are right.
+
+## 30. Choosing countries every month: files, dates, costs and power
+
+The rules are in [PROTOCOL.md](PROTOCOL.md) §28, written before these figures. No gain of the rule, nor its sign, was read to make this section. Code: `src/nations.py`.
+
+### Files
+
+[International countries](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html) of the French library, copy of 27 December 2026 in `data/nations/`, which is neither published nor edited. One text file for each country. What is read of each: the monthly return of its whole market with dividends, in dollars and in local currency, and its yearly book value over price.
+
+- **Twenty countries,** without gaps or missing values. Fourteen start in January 1975; Canada in 1977, Austria in 1987, Finland and New Zealand in 1988, Denmark in 1989 and Ireland in 1991. All of them reach December 2020, where the code stops.
+- **Countries with both signals:** 15 to 20 in 1978-2011, and all 20 in each month of August 2011 to December 2020.
+- **The number of companies jumps in the first years,** most of all in 2008, when the coverage grows from about 90 to 980 in Germany and from 200 to 1,900 in the United Kingdom. The decisive months come later.
+- The United States is not in the file, nor is Portugal.
+
+**The files repeat their titles.** Each holds eight tables of returns, and `Value-Weight Dollar` heads four of them. A reader that does not stop at the end of a table takes the figures in local currency for dollars. The first draft did, and its power (93 %) is replaced by the one below. A test covers it.
+
+### The date of each ratio
+
+The [description of the library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/int_country_port_formed.html) says that the portfolios are formed at the end of December and followed for the next twelve months, but not which year labels the ratio. The files answer it. When a market rises, book value over price falls, so the change of the ratio must go against the market of the year that ends in its price.
+In 830 changes of one year, the correlation is **-0.93 with the market of the year before the label** and 0.02 with that of the label. The row of 2009 therefore holds the prices of December 2008. It is used from July 2009, six months later.
+
+### Costs
+
+Quoted spread for orders of 25,000 euros, in June 2026, on [Borsa Italiana](https://www.borsaitaliana.it/etf/statistiche/statistichedettaglio/statistichedettagliogiugno2026.pdf), and yearly fee by [justETF](https://www.justetf.com/en/how-to/invest-in-austria.html) in November 2026:
+
+| Country | Spread, bp | Fee, % | Country | Spread, bp | Fee, % |
+|---|---|---|---|---|---|
+| Australia | 8.5 | 0.50 | Austria | 20, assumed | 0.25 |
+| Canada | 9.0 | 0.33 | Belgium | 20, assumed | 0.50 |
+| France | 8.7 | 0.25 | Finland | 20, assumed | 0.18 |
+| Germany | 4.3 | 0.09 | Netherlands | 20, assumed | 0.30 |
+| Italy | 4.8 | 0.35 | Singapore | 20, assumed | 0.50 |
+| Japan | 9.3 | 0.12 | Spain | 20, assumed | 0.30 |
+| Switzerland | 4.3 | 0.30 | Hong Kong, Sweden | 20, assumed | 0.50, assumed |
+| United Kingdom | 7.1 | 0.07 | Denmark, Norway | 20, assumed | 0.50, assumed |
+
+- **Ireland and New Zealand: no European fund was found.** They stay in the map with 20 bp and 0.50 %, and the book without them is described.
+- Hong Kong and Sweden have a fund whose current fee was not checked. For Denmark and Norway neither the fund nor its fee was checked.
+- Some funds follow only the largest companies of their country, not its whole market. That difference is not measured.
+
+| Book, Aug 2011 - Dec 2020 | Replaced each month | Bought plus sold in a year | Trading, % a year | Fees over the reference | Cost, % a year |
+|---|---|---|---|---|---|
+| Past gain | 20 % | 5.1 times the money | 0.63 | 0.01 | 0.63 |
+| Book value | 1 % | 0.5 | 0.07 | -0.01 | 0.07 |
+| **Half and half** | 11 % | 2.8 | 0.35 | 0.00 | **0.35** |
+
+### Power
+
+Points a year over the same amount in every country, 113 months, 0.05 two-sided:
+
+| Book | Error, months | Error, exchanged countries | Assumed | Power | If half of the published is left | If 42 % is left | Seen 80 % of the time |
+|---|---|---|---|---|---|---|---|
+| Past gain | 1.37 | 0.91 | 3.07 | 61 % | 39 % | 29 % | 3.8 |
+| Book value | 1.22 | 0.95 | 1.87 | 33 % | 21 % | 16 % | 3.4 |
+| **Half and half** | 0.81 | 0.63 | 2.47 | **86 %** | 63 % | 49 % | **2.3** |
+
+- **Only half and half is registered.** The other two are described without a verdict, as the rules said beforehand.
+- **An effect cut in half would be missed more than one time in three.** "Nothing seen" would leave room for that.
+- The bootstrap by months has the larger error, so it decides: the real book concentrates its risk more than one with its countries exchanged.
