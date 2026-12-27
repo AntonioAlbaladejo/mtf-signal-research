@@ -87,8 +87,8 @@ def _number(text: str) -> float | None:
     return None if text.strip() in ("", ".", "-", "NA") else float(text)
 
 
-def _boe_sheet(book: zipfile.ZipFile) -> list[tuple[date, float | None]]:
-    """The 10-year column of the spot curve in one workbook."""
+def boe_curves(book: zipfile.ZipFile) -> list[tuple[date, dict[float, float]]]:
+    """The spot curve of each day in one workbook: maturity in years -> yield in percent."""
     index = book.read("xl/workbook.xml").decode()
     names = re.findall(r'<sheet name="([^"]+)"[^>]*r:id="([^"]+)"', index)
     (rid,) = [i for n, i in names if n.endswith("spot curve")]
@@ -97,17 +97,22 @@ def _boe_sheet(book: zipfile.ZipFile) -> list[tuple[date, float | None]]:
     xml = book.read("xl/" + re.search(r'Target="([^"]+)"', tag)[1]).decode()
     xml = re.sub(r'<c [^>]*t="s"[^>]*>.*?</c>', "", xml, flags=re.S)  # text
     cell = re.compile(r'<c r="([A-Z]+)\d+"[^>]*?(?:/>|>(.*?)</c>)', re.S)
-    column, out = None, []
+    years, out = None, []
     for row in re.findall(r"<row [^>]*?(?<!/)>(.*?)</row>", xml, re.S):
         cells = {c: re.search(r"<v>([^<]+)</v>", body or "") for c, body in cell.findall(row)}
         cells = {c: m[1] for c, m in cells.items() if m}
-        if column is None:  # the header row of maturities, in years
+        if years is None:  # the header row of maturities, in years
             if "B" in cells and float(cells["B"]) == 0.5:
-                (column,) = [c for c, v in cells.items() if c != "A" and float(v) == 10]
+                years = {c: float(v) for c, v in cells.items() if c != "A"}
         elif "A" in cells:
             day = date(1899, 12, 30) + timedelta(int(float(cells["A"])))
-            out.append((day, float(cells[column]) if column in cells else None))
+            out.append((day, {years[c]: float(v) for c, v in cells.items() if c in years}))
     return out
+
+
+def _boe_sheet(book: zipfile.ZipFile) -> list[tuple[date, float | None]]:
+    """The 10-year column of the spot curve in one workbook."""
+    return [(day, curve.get(10.0)) for day, curve in boe_curves(book)]
 
 
 def parse(name: str, raw: bytes) -> pl.DataFrame:
