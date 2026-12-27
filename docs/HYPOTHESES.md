@@ -2332,3 +2332,52 @@ The test is on the strict side. Without any direction the mean gain of a cell st
 - Being on the wrong side of a signal is measured against the other sectors; selling short is not costed.
 - In `high 252` the cases compared had gained 1.3 points less in the year, so part of the momentum is left in that comparison.
 - The library rebuilds its history, and nobody could buy exactly these portfolios on those dates.
+
+## H33: The shape of the last 60 closes says how a sector will do against the others
+
+**Status:** registered, not run.
+
+**An exploratory map** (PROTOCOL §10, §16 and §30) with two cells, not a strategy: it adds nothing to the count of strategy trials.
+
+**Question:** does a model that sees only the drawing of the last 60 closes of each sector of the US market, and learns only from earlier years, choose sectors that do better than the others in the next 20 sessions, in January 1937 to December 1999? Is that stable, is it more than momentum, and does it pay its costs?
+
+**Why it could:** a published study found that a network that looks at charts of single stocks earns money, mostly in the first week, and many people trade on what they see in a chart. Against it: anyone could see these drawings, most of what that study earned comes from small shares and short horizons, and H32 found one signal out of fourteen, worth just its cost, in these same sectors.
+
+**This is not a blind test.** The six rules were written before H32 was measured. What they left open was written after it (PROTOCOL §30). H32 says that sectors at their lowest close of 60 sessions do worse afterwards in these same years. The model sees that place in the window, so it could find the same thing again: a discovery here would not be independent of that one.
+
+**Code:** `src/drawing.py` at commit `d581c75`. If the text and that code disagree, the code is the rule.
+
+**Cells:** 49 and 12 sectors, each learning only from its own. The model, the learning, the book and the costs are those of PROTOCOL §30, without changes: every 20 sessions, the third of the sectors with the best score against every sector, 824 periods.
+
+**Null hypothesis,** in each cell: the mean gain of the book over all the sectors is the one that the same positions have on displaced dates, and is zero.
+
+**Test:** two-sided, 10,000 resamples, seed 0. The p-value is the largest of three: bootstrap by periods of 20 sessions, by three periods together, and books displaced by 13 periods or more. Benjamini-Hochberg at 0.05 over the two cells. The interval published is the wider of the two bootstraps.
+
+**Answers,** all of them needed:
+
+1. **It exists:** a discovery.
+2. **It is stable:** the same sign in two thirds of the 63 years.
+3. **It is not a mirage of stale prices:** the same book held from one more day later, without learning again, and the periods decided in 1963-1999 alone, keep the sign and at least half of the gain.
+4. **It is not only momentum:** the book of the score without the gains of the last 20, 60 and 250 sessions keeps the sign, with p below 0.05 in the same test.
+5. **It pays:** the gain, with its sign, is above what the book really trades times 13 bp. A negative effect never does.
+
+**Validation, passed before this entry** (`H33.random` in the registry, commit `7767375`). 2,000 maps with the real windows and the futures of other years:
+
+| | Worst book | Limit |
+|---|---|---|
+| p < 0.05, the largest of the three methods | 4.6 % | 5.8 % |
+| p < 0.05, bootstraps alone | 5.5 % | 12 % |
+| Any discovery in a map | 3.7 % of the maps | 5.8 % |
+
+**Power,** for a gain of just the cost: 88 % with 49 sectors (13.7 bp a period) and 82 % with 12 (14.3 bp). It is that of a discovery, not of every answer: such a gain would pass the fifth one half of the time.
+
+**What follows.** If a cell has every answer, the rule of one strategy is written and its power computed without gains before anything else. If none has them all, the idea is closed without variants: no other window, horizon, model, penalty, target or set of sectors. The largest gain that the interval admits is published.
+
+**Described as well,** deciding nothing: decades, without the three best years, without each sector, learning again each time, and costs of 1.5 times.
+
+**Limits known in advance:**
+
+- What the model earns is less than what a shape is worth. From planted shapes (DATA §32): one worth 35 bp is found at least 95 % of the time with 49 sectors, but with 12 a head and shoulders of that size only 55 %.
+- A shape that worked for only some decades, or that needs more than 60 sessions, or the high and low of the day, or volume, is outside of what this can rule out.
+- A sector is an average of companies. The drawing of a single share may work differently.
+- The cost is that of today's sector funds, which did not exist in most of these years, and the library rebuilds its history.
