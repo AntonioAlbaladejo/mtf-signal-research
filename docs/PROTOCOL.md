@@ -1417,3 +1417,10 @@ The sources do not agree: [another](https://jasonzweig.com/why-wait-three-days-t
 **What it cannot say.** Whether the effect is alive. A positive result says that it existed before anyone published it. If the cells fail, the idea is closed without other windows or markets.
 
 **Outcome of the preparation, 27 December 2026.** `cycle` has a power of 95 % and `before` of 87 %, so both go to registration ([DATA.md](DATA.md) §34). If the assumed effect is there, every answer would be met 72 % and 62 % of the time; stability is the hardest. No gain was read, nor its sign, and the validation has not been run.
+
+**What a strategy would need, written on 27 December 2026 after H35 and before its power was computed.** Bought from T-3 to T+3 with futures and out the other days, against holding the same amount every day. It could only be tested in what stays sealed: the United States since 2014, and Europe, Japan and Asia Pacific since 1990. Nothing of that is opened.
+
+- **Noise:** the months of 1980-2013 in the United States, without their mean, for every market and year. For the regions, a correlation of 0.6 between markets, and 0.3 as a favourable case. Both are assumptions.
+- **Gain:** two thirds and one third of the published 48 bp a month over average days. **The lower one decides,** because in the maps of this project what was left after a study was published was 41 % at most.
+- **Costs:** 2.8 bp a round trip in the United States and twice that abroad.
+- **Bar:** only the Deflated Sharpe Ratio, as strategy number 10 (a z of 3.22). The other criteria can only lower the chance. If this ceiling is below 50 %, no strategy is proposed.
