@@ -1356,3 +1356,5 @@ months and by whole years. If no cell reaches it, the idea is closed. Nothing ab
 **What follows.** No strategy from this map alone. One would need countries with futures on several maturities, the years from 2000 on, and its own power. If the cells fail, the idea is closed without other maturities, windows or countries.
 
 **Outcome of the preparation, 27 December 2026.** `half` has a power of 87 % and goes to registration. `carry` stays at 77 % and is not registered ([DATA.md](DATA.md) §33). The assumed effect of `half`, 465 bp a year, is below the cost of its time, 497, so the fifth answer would be met about 41 % of the time even if the effect is there. No gain was read, nor its sign, and nothing from 2000 on.
+
+**Outcome of the map, 27 December 2026.** H34 ([RESULTS.md](RESULTS.md)): 244 bp a year (-31 to 513), p = 0.080, against a cost of 497. No discovery and no strategy. The copy of the study is not good: carry in the United States has a Sharpe ratio of 0.25, under the 0.34 required. Closed without other maturities, windows or countries, and 2000 onwards stays unread for this idea.

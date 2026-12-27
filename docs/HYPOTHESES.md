@@ -2384,7 +2384,7 @@ The test is on the strict side. Without any direction the mean gain of a cell st
 
 ## H34: Inside one country, the maturities that pay most and did best beat the others
 
-**Status:** registered, not run.
+**Status:** run once; no discovery (27 December 2026; [RESULTS.md](RESULTS.md)). Closed without variants, and no strategy follows. Registered in `55f9964`, after its validation and before any gain was read.
 
 **An exploratory map** (PROTOCOL §10, §16 and §31) with one cell, not a strategy: it adds nothing to the count of strategy trials.
 

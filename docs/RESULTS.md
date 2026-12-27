@@ -1926,6 +1926,82 @@ Without the three best years neither cell covers its cost, and with 49 sectors t
 
 ---
 
+## H34: choosing maturities inside the government debt of each country
+
+**Outcome (27 December 2026): nothing is seen at the level required, and it would not have paid its costs.** The maturities that pay most and did best, against the others of the same country, earned **244 bp a year** before costs in the United Kingdom, Germany and Japan together, from October 1973 to December 1999. The interval goes from -31 to 513 and p is 0.080, with 0.025 required. Trading it cost 497 bp a year.
+Two of the five answers are met. Registered in `55f9964`, run once, `H34` in the registry.
+
+| Basis points a year, three countries at 5 % of volatility each | Gain | 95 % interval | p |
+|---|---|---|---|
+| **`half`, decides** | **244** | -31 to 513 | **0.080** (months 0.080, years 0.068) |
+| Carry alone, described | 466 | 125 to 828 | 0.009 |
+| Momentum alone, described | 22 | -313 to 343 | 0.90 |
+
+**How to read it.** It does not show that there is nothing. The assumed gain, 465 bp, is inside the interval, and the map only sees 80 % of the time a gain of about 430 or more. It does say that the gain hardly could have paid: the top of the interval is 513 and the cost 497.
+
+**Carry alone is not a discovery of this map.** Its p-value is below 0.025, but it had not been registered, because with 77 % of power it stayed under the 80 % fixed beforehand, and the rule is not changed after seeing the figure. It agrees with what was already published, and it does not pay either: 466 bp against a cost of 579.
+
+**Answers.**
+
+| Question | Answer | Figure |
+|---|---|---|
+| Does it exist? | No | p = 0.080 |
+| Is it stable? | No | Positive in 17 of 26 complete years, with 18 required. Positive in the three countries, with two required |
+| Does it hold a month later? | Yes | 162 bp, 66 % of the gain |
+| Is it more than a fixed position? | Yes, just | What changes earns 136 bp, 56 % of the gain; the average positions earn 108 |
+| Does it pay? | No | 244 bp against 497 |
+
+The two answers that are met compare parts of a gain that is itself not established. On their own, neither the gain a month later (p = 0.25) nor that of what changes (p = 0.32) can be told from zero.
+
+| Country | Gain, bp a year | 95 % interval | Sharpe ratio, before costs |
+|---|---|---|---|
+| United Kingdom | 50 | -147 to 242 | 0.12 |
+| Germany | 149 | -24 to 318 | 0.34 |
+| Japan | 84 | -72 to 240 | 0.24 |
+
+Each country counts over its own months, so the three do not add up to the total. The Sharpe ratio assumed was 0.47.
+
+**The rule is not a good copy of the study.** Carry in the United States, which decides nothing, has a Sharpe ratio of 0.25 until 1999, when 0.34 was required and 0.68 is published for 1971-2012. The years and the way of weighting are different, and this does not tell which of the two matters. So the result speaks of this rule, and less of the published one.
+
+### Trying to break it
+
+| | Gain, bp a year | 95 % interval |
+|---|---|---|
+| Without the United Kingdom | 208 | -4 to 419 |
+| Without Germany | 132 | -120 to 379 |
+| Without Japan | 185 | -59 to 420 |
+| **Without its three best years, 1981, 1989 and 1995** | **42** | -230 to 304 |
+| Without Japan before 1986 | 247 | -10 to 522 |
+| October 1973 to 1979 | 74 | -200 to 337 |
+| 1980s | 479 | -8 to 967 |
+| 1990s | 114 | -403 to 599 |
+| After costs | -254 | -536 to 45 |
+| After costs one and a half times higher | -502 | -818 to -177 |
+| After costs, at the prices of 2003 | 97 | -177 to 366 |
+
+- **It depends on three years of 26.** Without them hardly anything is left.
+- **It does not depend on one country,** nor on the first years of Japan.
+- **With the prices of 2003 it would leave 97 bp,** which cannot be told from zero.
+
+| Year | 1974 | 1975 | 1976 | 1977 | 1978 | 1979 | 1980 | 1981 | 1982 | 1983 | 1984 | 1985 | 1986 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Points | -0.3 | 4.4 | 2.6 | 4.4 | -1.9 | -4.2 | 6.0 | 11.0 | -5.7 | 2.3 | 3.5 | 5.4 | 5.3 |
+
+| Year | 1987 | 1988 | 1989 | 1990 | 1991 | 1992 | 1993 | 1994 | 1995 | 1996 | 1997 | 1998 | 1999 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Points | 8.3 | -7.8 | 19.7 | -3.6 | 5.2 | -7.6 | 6.4 | -15.6 | 23.5 | 0.4 | 4.7 | 1.8 | -3.9 |
+
+**Checks.**
+
+- **Validation:** 2,000 maps with random signs by year gave 5.2 % of p-values below 0.05 and 4.1 % of maps with a discovery, both with a limit of 5.8 %.
+- **A separate calculation** from the original files, without sharing code, trying one by one every corner of the weights and pricing Japanese bonds payment by payment, gives 243.9 bp for `half`, 466 for carry and 22 for momentum, the same three countries, 17 years of 26, and 162 a month later.
+
+**Limits.** The curves are smooth fits and not prices at which anyone could trade, and errors that last more than a month could have invented part of the gain (DATA §33). The costs of these years are estimates.
+
+**What follows.** The idea is closed without other maturities, windows or countries, and no strategy is written. From January 2000 on nothing was opened.
+
+---
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The

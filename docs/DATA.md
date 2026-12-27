@@ -2737,7 +2737,7 @@ Real curves taken as true, a next move worth nothing on average, and an independ
 
 ### Validation
 
-Written in `curves.validate` and not run. It belongs to the registered test and runs first.
+Run once on 27 December 2026, before the entry of H34, and passed (`H34.random` in the registry). In 2,000 maps with random signs by year, 5.4 % of the p-values of `carry` and 5.1 % of those of `half` are below 0.05, and 4.1 % of the maps have a discovery. The limits are 12 % for the worst cell, and 5.8 % for both cells and for the maps.
 
 ### Countries with several futures, and money
 
