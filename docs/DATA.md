@@ -2586,7 +2586,7 @@ Basis points for each signal, two-sided at 0.05 / 17. Assumed: 52 bp, twice the 
 
 - **Fourteen cells can be registered,** those in bold. The other three are `cannot be known`.
 - **The only cell with a published figure is out.** Its sectors move together, so its book is noisier than a third drawn at random, which was the first estimate. It would need 34 bp a month, more than the 30 that the study gives to that side. Its book trades 18 % of the money a month, 2.4 bp.
-- **The assumed effect is generous and comes from no study.** It is what a signal should earn to be worth trading. If one earned just what it costs, eight of the fourteen would still see it 80 % of the time or more, and `high 252` and `double` at 20 sessions one time in five. In those, "nothing seen" will leave room for effects of up to about 45 bp.
+- **The assumed effect is generous and comes from no study.** It is what a signal should earn to be worth trading. If one earned just what it costs, nine of the fourteen would still see it 80 % of the time or more, and `high 252` and `double` at 20 sessions one time in five. In those, "nothing seen" will leave room for effects of up to about 45 bp.
 - **Every answer but momentum:** share of 200 displaced sets of signals with 52 bp planted that are a discovery, stable, hold one day later and since 1963, and pay. The demands on years, sectors and dates cost little power. The answer on momentum is left out, and in the fourteen cells its own power is 93 % or more, at 0.05.
 
 ### Validation, ready and not run
