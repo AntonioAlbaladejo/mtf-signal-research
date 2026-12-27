@@ -1660,6 +1660,72 @@ disappeared can be checked: the file has finished portfolios, not prices.
 
 ---
 
+## H30: the cheap class of two
+
+**27 December 2026.** Registered in `fd8b741`, validated there and run once at `f9763b0`. This is a map (PROTOCOL §10 and §27) of two candidate cells, of which one had power. 439 cases in 20 companies with two classes of shares that receive the same, from July 2009 to December 2016. Nothing from 2017 on was opened.
+
+**Verdict: nothing is seen, and it would not pay.** After a separation of more than 2 %, the cheap class gained 14.4 basis points on the dear one in five sessions, with p = 0.18 against the 0.025 required, and below the 39 it costs to change one for the other. **This is not "there is nothing":** the map sees 34 bp or more 80 % of the time, and a smaller effect may exist.
+
+| Answer or check | Result | Met |
+|---|---|---|
+| It exists | 14.4 bp, 95 % interval -6.6 to 36.5 by months. p = 0.18 by months, 0.12 by companies, 0.09 with displaced signals; the largest counts | **No** |
+| It is stable | Positive in 6 years of 8, and in 14 of the 18 companies with five cases or more | Yes |
+| It pays | 14.4 bp against 39.2 | **No** |
+| Not from stale prices | One fresh session later: 11.0 bp (-19.0 to 41.4) | Yes |
+| Not from three companies | Without Discovery, Zillow and Under Armour: 2.6 bp (-19.4 to 24.8) | Yes, barely |
+
+**The largest gain is false.** In August 2014 the price of one class of Discovery shows a split two sessions before the other. The rule counts the limit, 25 %, as a gain. It was found after the run, and the registered figure is not changed. That one case of 439 gives 5.7 of the 14.4 bp.
+
+**Described only.** Basis points, 95 % interval by months. The column without the false case was computed after the run:
+
+| Cases | Number | Gain | Interval | Without the false case | Cost |
+|---|---|---|---|---|---|
+| All | 439 | 14.4 | -6.6 to 36.5 | 8.7 (-9.8 to 27.7) | 39.2 |
+| Companies with a quoted spread | 327 | 16.9 | -4.6 to 41.7 | 9.3 (-8.3 to 27.3) | 17.6 |
+| Companies without one | 112 | 6.9 | -51.7 to 65.4 | The same | 102 |
+| Both classes traded every day of 2013 | 314 | 18.4 | -4.1 to 44.1 | 10.4 (-8.2 to 28.8) | 15.9 |
+| Without the 3 best months | 412 | 1.6 | -15.4 to 17.8 | The same: it is in one of them | |
+| Only exits on time | 419 | 15.8 | -5.9 to 39.6 | | |
+| Without one company, lowest and highest | | 6.6 to 20.5 | | | |
+
+- **It does not cover the cost in the companies with a real quote either:** 16.9 bp against 17.6, and about half of it without the false case.
+- **By companies instead of months, two of these intervals leave zero out:** 3.0 to 37.3 with a quote, and 4.7 to 40.6 where both trade every day. They are two views among many, with few companies, and the largest p-value is the one that counts. They are written down and are not a finding.
+- **Three months give nearly all of it:** November 2009, August 2014 and September 2015.
+- **Which class moves cannot be told.** Against the mean of all the shares of the list, the cheap class rose -3.7 bp (-41.4 to 34.8) and the dear one fell 12.2 (-24.8 to 48.9), in the 437 cases where neither class has a split. Nothing suggests that whoever only buys would collect the gain. Against holding half of each class, holding only the cheap one earns half of the gain by construction, about 7 bp for each case.
+
+| Year | 2009 | 2010 | 2011 | 2012 | 2013 | 2014 | 2015 | 2016 |
+|---|---|---|---|---|---|---|---|---|
+| Cases | 6 | 92 | 78 | 19 | 16 | 41 | 94 | 93 |
+| Gain, bp | 132 | -2 | -25 | 2 | 40 | 77 | 26 | 14 |
+
+2014 is 17 bp without the false case.
+
+| Company | Cases | Gain, bp | Company | Cases | Gain, bp |
+|---|---|---|---|---|---|
+| Viacom | 54 | 9 | Central Garden | 13 | -1 |
+| HEICO | 48 | 5 | Rush | 13 | -19 |
+| Discovery | 47 | 79 (26 without the false case) | Brown-Forman | 12 | 47 |
+| 21st Century Fox | 44 | 3 | Under Armour | 12 | 56 |
+| SunPower | 35 | -57 | Alphabet | 8 | 11 |
+| Liberty Global | 33 | -1 | Lennar | 6 | 8 |
+| IDT | 27 | 19 | Liberty Media | 5 | 15 |
+| Molex | 21 | 7 | Liberty Broadband | 3 | 120 |
+| News Corp | 21 | 17 | Blackhawk | 2 | 27 |
+| Zillow | 20 | 50 | | | |
+| Comcast | 15 | 8 | | | |
+
+**The other cell, 20 sessions: `cannot be known`.** It had a power of 63 % and was not run. No gain of it was read.
+
+**Checks.**
+
+- **Validation:** on 1,000 maps with invented prices, p was below 0.05 in 0.8 % (5 sessions) and 0.1 % (20 sessions), with no discovery and a limit of 6.1 %. It passes, but far below the 5 % expected: asking for the largest of three p-values makes the test strict, and it may miss effects a little above 34 bp.
+- **A separate calculation** from the original files, sharing only the list of companies and the calendar, gives the same 439 cases and the same 14.4 bp.
+- **Sessions:** the SEC publishes no file on two days a year on which the market opens. The code does not count those 16 sessions, so a few cases last one more. Counting them, 13.5 bp.
+
+**What follows.** The idea is closed without variants: no other threshold, period or list. No strategy is prepared, and 2017-2023 stays unread for this idea. The spreads of 2013 remain useful to check costs of US stocks (DATA §29).
+
+---
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The

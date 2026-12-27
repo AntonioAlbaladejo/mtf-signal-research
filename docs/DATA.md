@@ -2457,3 +2457,8 @@ Changing the dear class for the cheap one: half the spread of each, plus half a 
 ### Validation, ready and not run
 
 `uv run python -m src.classes random` makes 1,000 maps with invented prices on the same pairs and days, in which nothing can be gained and one class does not trade on 30 % of the sessions. It takes about a minute, and is logged. The tests check on 40 smaller maps that it gives no discoveries, and that it finds an effect when the relation does return.
+
+**It passed, and the map was run once** on 27 December 2026 ([RESULTS.md](RESULTS.md), H30). Two faults of these files appeared then:
+
+- **A split can show in one class sessions before the other.** Discovery, August 2014: two sessions. The rule took it for a gain of 25 %. Any later use of two prices of one company has to leave out the sessions around a split.
+- **There is no file on Columbus Day and Veterans Day,** when the market opens. 16 sessions of 2009-2016 are missing from the calendar of `src.classes`. The dates of the prices are right.

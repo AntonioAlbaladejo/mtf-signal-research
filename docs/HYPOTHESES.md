@@ -2183,7 +2183,7 @@ gain that the interval admits is published. No portfolio, window, number of pick
 
 ## H30: The cheap class of two gains on the dear one
 
-**Status:** registered on 27 December 2026, before its validation and before any gain was read.
+**Status:** run once; no discovery (27 December 2026; [RESULTS.md](RESULTS.md)). Closed without variants, and no strategy follows. Registered in `fd8b741`, before its validation and before any gain was read.
 
 **An exploratory map** (PROTOCOL §10, §16 and §27) with one cell, not a strategy: it adds nothing to the count of strategy trials.
 

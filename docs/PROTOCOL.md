@@ -1106,3 +1106,5 @@ make it harder to enter. The final power is computed after publishing it. The po
 
 **Outcome of the preparation, 27 December 2026.** `5 sessions` has a power of 100 % and goes to registration. `20 sessions` has 63 % and **cannot be known**; it is not run. The assumed effect is high, 78 bp, because the cost of eight companies is an estimate that looks too large. What the map can really see is an effect of 34 bp, against a mean cost of 39
 ([DATA.md](DATA.md) §29). No gain was read, nor its sign, and nothing after 2016.
+
+**Outcome, 27 December 2026.** H30 ([RESULTS.md](RESULTS.md)): 14.4 bp, p = 0.18, below its cost. No discovery and no strategy. Closed without variants, and 2017 onwards stays unread for this idea.
