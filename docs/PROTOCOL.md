@@ -1202,8 +1202,13 @@ taken here as the six industries nearest to their high less the six farthest, of
 - **Gain:** that book less the same amount in every sector, by month. A sector without a price on a day counts as the mean of the rest.
 - **What decides: 1928-1962,** 420 months that the study did not use. July 1963 to 1999 only checks the copy and is no evidence. The copy is called good if it earns at least half of the published figure for this side, 15 bp a month. If not, it is said, and nothing changes.
 
-**Is it only momentum?** A sector at a high has already risen, and sectors that rose tend to go on rising. So there is a second comparison, against **the five sectors most alike in what they gained in the last 20, 60 and 252 sessions** and without the signal. Alike: the smallest distance, each gain divided by its dispersion among the sectors that day. Without the signal: the same condition not met in
-the sessions of the first rule above, today included; for `near`, not in the third. What difference in past gains is left is published, because at an extreme nobody may be alike.
+**Is it only momentum?** A sector at a high has already risen, and sectors that rose tend to go on rising. So there is a second comparison, against **the five cases most alike in what they had gained over the other sectors in the last 20, 60 and 252 sessions**.
+
+- **A case** is another sector on any session of the same year, on which the condition of the signal, on the same side, was not met in the sessions of the first rule above, that day included. Alike: the smallest distance, each gain divided by its dispersion among those cases. The gain of a case is also measured over the other sectors of its own days, so the days need not be the same.
+- **In `near`,** the same book built with the part of the closeness that the three past gains do not explain, by a regression among the sectors at the end of each month.
+- What difference in past gains is left is published.
+
+*Changed once, on the same day, after the counts and before the noise, the power or any gain.* The first version took the five sectors most alike on the same day. With 49 sectors nobody alike was left without the signal: those at a high of 252 sessions had gained 3.3 points more than the rest in the year, and 7.8 more than their supposed equals. It could not answer the question.
 
 **Assumed effect** (§16): in `near`, two thirds of half of the published figure, since only one of its two sides is bought: **20 bp a month**. In the rest, twice the cost: **52 bp**. In 5 sessions that is a lot to ask of a sector, so the power to see just the cost, 26 bp, is published too, and decides nothing.
 
@@ -1221,7 +1226,7 @@ the sessions of the first rule above, today included; for `near`, not in the thi
 1. **It exists:** a discovery. A negative one says that the chart is wrong, and the rest is then asked of that side.
 2. **It is stable:** the same sign in two thirds of the complete years and of the sectors with 20 signals or more.
 3. **It is not a mirage of stale prices:** before 1963 many shares did not trade every day, and that creates false continuity. Entering one more day later, it keeps the sign and at least half of the gain. In 1963-1999 alone, too. In `near`, whose years are all old, only the first is asked, and that caution goes with its result.
-4. **It is not only momentum:** in the second comparison it keeps the sign, with p below 0.05 in both bootstraps. It is one more condition on a discovery, so it is not corrected again. A cell with little power here can exist and still not be told apart from momentum.
+4. **It is not only momentum:** in the second comparison it keeps the sign, with p below 0.05 in the bootstraps by months, quarters and years, since the cases compared come from the whole year (in `near`, in the test of the cell). It is one more condition on a discovery, so it is not corrected again. A cell with little power here can exist and still not be told apart from momentum.
 5. **It pays the costs of today:** above **26 bp** for a round trip (§26). In `near`, above what is traded in a month times 13 bp.
 
 **Validation,** before registration, on the registered cells: 2,000 maps in which each session keeps or changes the side of its returns around their average, the same for every sector, as in §26. The detectors and the test run again. At most 5.8 % may have p below 0.05 in any cell, and at most 5.8 % of the maps any discovery. The bootstraps alone may reach 12 %. If it fails, it stops.
