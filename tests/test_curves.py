@@ -6,6 +6,8 @@ import pytest
 from src import curves
 from src.curves import AGED, NODES, Curve
 
+local = pytest.mark.skipif(not curves.ROOT.exists(), reason="needs the downloaded curves")
+
 
 def made(months: int = 90, par: bool = False, seed: int = 0) -> Curve:
     rng = np.random.default_rng(seed)
@@ -33,6 +35,7 @@ def test_positions_do_not_see_the_future(par):
             assert not np.allclose(x[cut + 2 :], after[name][cut + 2 :], equal_nan=True)
 
 
+@local
 def test_nothing_from_2000_on():
     for name, c in curves.load().items():
         assert c.month[-1] == 1999 * 12 + 11, name
@@ -40,6 +43,7 @@ def test_nothing_from_2000_on():
         assert np.isnan(curves.returns(c)[-1]).all()  # it would need January 2000
 
 
+@local
 def test_months_are_the_calendar_ones():
     data = curves.load()
     for name, c in data.items():
