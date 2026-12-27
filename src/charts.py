@@ -4,6 +4,7 @@
     uv run python -m src.charts power      # costs, noise and power of each cell, 1 min
     uv run python -m src.charts random     # validation on markets without direction, logged, first
     uv run python -m src.charts H32        # the map, logged, once
+    uv run python -m src.charts strategy   # chance that its strategy meets every criterion
 
 No gain of a signal, nor its sign, is computed for printing by the first two: noise comes from
 gains less their mean and from displaced signals.
@@ -534,6 +535,47 @@ def evaluate(p: Panel, twelve: Panel, cells=REGISTERED, reps: int = REPS) -> dic
     return out
 
 
+def kept(shift: int) -> tuple[Panel, np.ndarray, np.ndarray, np.ndarray]:
+    """The years kept for a strategy: positions of `low 60` against the others, and first and last
+    sessions of each. Positions and returns are never aligned, so no gain can come out of it."""
+    p = sectors._read(sectors.STRATEGY.sectors, sectors.SEALED)
+    side = signals(p.total)["low 60"].side
+    use = np.flatnonzero(years_of(p.dates) >= sectors.STRATEGY.first)
+    if not FAR <= shift <= len(use) - FAR:
+        raise ValueError("years kept for a strategy: positions must be displaced")
+    held, legs = np.zeros(side.shape), np.zeros(side.shape)
+    for t, j in zip(*np.nonzero(side), strict=True):
+        if t + LAG + 20 <= len(side):
+            held[t + LAG : t + LAG + 20, j] = side[t, j]
+            legs[[t + LAG, t + LAG + 19], j] += 1
+    held, legs = (np.roll(x[use], shift, axis=0) / side.shape[1] for x in (held, legs))
+    kept_years = p._replace(dates=p.dates[use], total=p.total[use], rf=p.rf[use])
+    return kept_years, relative(kept_years.total), held, legs
+
+
+def strategy(count: int = 300) -> None:
+    """Chance that the strategy of PROTOCOL §29 meets every criterion, on displaced positions."""
+    n = len(kept(FAR)[1])
+    shifts = np.random.default_rng(5).integers(FAR, n - FAR + 1, count)
+    p, gain, held, legs = kept(int(shifts[0]))
+    rows = []
+    for effect in (17.8e-4, 26.7e-4, 39.2e-4):
+        sims, sharpes = [], []
+        for i, k in enumerate(shifts - shifts[0]):
+            w, cost = np.roll(held, k, axis=0), np.roll(legs, k, axis=0) * COST / 2
+            plant = np.abs(w) * effect / 20
+            later = np.roll(w, 1, axis=0)
+            g = w * gain + plant
+            sims.append(sectors.criteria(g, later * gain + np.abs(later) * effect / 20, cost,
+                                         g.sum(axis=1), p.dates, i))  # fmt: skip
+            book = (g - cost).sum(axis=1)
+            sharpes.append(book.mean() / book.std() * 252**0.5)
+        rows.append({"effect_bp": effect * 1e4, "signals": int(round(legs.sum() * 12 / 2)),
+                     "net_a_year": (effect - COST) * legs.sum() / 2 / 24 * 100,
+                     "sharpe": float(np.mean(sharpes))} | factors.share_met(sims))  # fmt: skip
+    factors.show(rows)
+
+
 def h32() -> None:
     config = {"cells": REGISTERED, "candidates": len(CELLS) + 1, "copy": sectors.FROZEN,
               "end": sectors.MAP_END}  # fmt: skip
@@ -555,7 +597,7 @@ def h32() -> None:
         print(k, v)
 
 
-COMMANDS = {"quality": quality, "power": power, "random": h32, "H32": h32}
+COMMANDS = {"quality": quality, "power": power, "random": h32, "H32": h32, "strategy": strategy}
 
 if __name__ == "__main__":
     if len(sys.argv) != 2 or sys.argv[1] not in COMMANDS:

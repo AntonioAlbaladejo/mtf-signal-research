@@ -1235,6 +1235,14 @@ taken here as the six industries nearest to their high less the six farthest, of
 
 **A strategy** would be trial 10, on 2000-2023, with its rules, power and criteria written before reading anything there.
 
+**The strategy after H32,** written on 27 December 2026 with its result known, and before computing any power. One cell met every answer, `low 60` at 20 sessions, with 26.7 bp for each signal.
+
+- **Rule:** the 12 sectors, 2000-2023. After a `low 60`, a twelfth of the money is against that sector and for the other eleven, at equal parts, for 20 sessions from the second one after the signal. No other choice.
+- **Cost:** 26 bp for each signal, half on the first session and half on the last. It is the least it can be: it leaves out what the other side costs, a fund of the others or the loan of the shares.
+- **Assumed effect: two thirds of the map, 17.8 bp,** because the cell was the best of fourteen and the strategy uses other years. The power with the whole effect, 26.7 bp, and with the top of its interval, 39.2 bp, is published and decides nothing.
+- **Criteria:** those of the strategy of §26, with the drawdown of this book alone, which has no market in it.
+- **Noise:** real signals of 2000-2023 moved by 252 sessions or more, with the effect planted. No gain of the rule in those years can be computed by the code. **Below 50 % it is not registered.**
+
 **Outcome of the preparation, 27 December 2026: fourteen cells of seventeen have power** ([DATA.md](DATA.md) §31). Out: `low 252` at 20 sessions (73 %), `head_shoulders` at 20 (51 %) and `near` (24 %), the only one with a published figure. No gain was read.
 
 ## 30. A model that only sees the drawing of the price

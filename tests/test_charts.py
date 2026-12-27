@@ -233,3 +233,18 @@ def test_the_map_runs_once_and_only_after_its_validation(monkeypatch):
     monkeypatch.setattr(charts.registry, "records", lambda: [passed])
     with pytest.raises(SystemExit):
         charts.h32()
+
+
+def test_the_years_kept_only_come_with_displaced_positions(monkeypatch):
+    p = panel(market(13, 1500, 12), "1999-01-01")
+    monkeypatch.setattr(sectors, "_read", lambda n, end: p)
+    n = int((sectors.years_of(p.dates) >= 2000).sum())
+    for shift in (0, FAR - 1, n - FAR + 1, n):
+        with pytest.raises(ValueError):
+            charts.kept(shift)
+    q, gain, held, legs = charts.kept(FAR)
+    assert len(q.dates) == len(gain) == len(held) == n and (held <= 0).all()
+    t = np.flatnonzero(charts.signals(p.total)["low 60"].side[:, 0])
+    t = t[(t + LAG >= len(p.dates) - n) & (t + LAG + 20 <= len(p.dates))]
+    at = (t + LAG - (len(p.dates) - n) + FAR) % n
+    assert (held[at, 0] == -1 / 12).all() and (legs[at, 0] > 0).all()
