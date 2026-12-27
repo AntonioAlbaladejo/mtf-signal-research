@@ -2342,3 +2342,118 @@ The short rate was 3.1 % a year. The 23 % of the money that the rule keeps out o
 ### What prepared code is left
 
 `sectors.validate()` runs the validation of PROTOCOL §26. It is tested on made-up markets and was never run on these files. If there were a reason to come back, such as another country with daily sectors over many years, it would need new rules and data.
+
+## 29. Two classes of shares of the same company: pairs, costs and power
+
+The rules are in PROTOCOL §27 and the code in `src.classes`. **No gain of the cheap class was computed or printed, nor its sign.** Measured on 27 December 2026, with prices until the end of 2016. **One cell of two has the power required: 5 sessions.**
+
+### Sources
+
+All from the SEC, free and without an account.
+
+| Data | Source |
+|---|---|
+| Prices | Fails to deliver (§22): the close of the session before, only on days with a fail. A pair needs both |
+| Rights of each class | Annual reports, charters and registrations of each company |
+| Spreads and volume | [Spreads by individual security](https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security): every share and day of 2013, and no other year. **It is the first quoted spread of US stocks in this project,** and it can check the estimates of §22 |
+
+`src.stocks` keeps one class of each company, so `src.classes` reads the files again.
+
+### The list
+
+36 pairs are in. Every one was accepted because its documents say that both classes receive the same, before looking at how its separation moved later. Three needed a closer reading:
+
+- **Molson Coors** looked like a case of different dividends. Its articles have required equal ones since 2001.
+- **Wiley:** no text on the liquidation was read. Both dividends are the same in all the years of its reports, and one share of class B converts into one of class A.
+- **Tronox** has 103 sessions and was missed in the first list. It was added later, and gives no case.
+
+**One class converts into the other,** share for share, in what was read of Wiley, CBS, Molson Coors, Seneca Foods and Blackhawk (B when it is sold); in Berkshire, one A into 1,500 B. In McCormick, Molex, Under Armour and Alphabet, only after certain events. In Discovery, Liberty Broadband, Liberty Media and class D of Radio One, no. In the rest it was not checked one by one.
+
+| Out | Reason |
+|---|---|
+| Bel Fuse | Class B is paid at least 5 % more |
+| Constellation Brands, Donegal, Urstadt Biddle | Class A is paid at least 10 % more |
+| K-V Pharmaceutical, QAD | Class A is paid 20 % more |
+| Greif | 1.5 cents to class B for each cent to class A |
+| National Research | Class A receives a sixth of the dividend of class B |
+| Crawford, Moog, Bio-Rad | Class A can be paid more than class B |
+| Astronics | Common stock can be paid more than class B |
+| Advanta, Benihana, Forest City, Haverty, Kelly, Playboy, Watsco, First Citizens, Meredith, TriMetals | Fewer than 100 sessions with both prices |
+| LiLAC, and class B of Discovery and of Liberty Global | Second pair of a company that is already in |
+| QVC and Ventures of Liberty Interactive, Liberty Capital and Starz | They follow different parts of the company |
+| Vale, Petrobras, AmBev, America Movil, Telmex, Brasil Telecom, Shell and others | Depositary receipts, several of them preferred shares |
+| Arlington Asset and similar | The second security is a note |
+
+The candidates came from all the pairs of securities with the same first six characters of the CUSIP, whose symbol appears in the forms of insiders. A company without those forms would be missing.
+
+### Prices that move without a trade
+
+The rules ask for a session in which both prices changed. **That is not enough.** Of the 59 sessions of 2013 in which one of the two classes had no valid trade, 40 passed. The price in the file moved anyway, for a reason that was not found. So eleven companies with a class that went without trades on more than 10 % of the days are left out of the cases:
+Baldwin & Lyons, Farmer Mac, Gray Television, Hubbell, Liberty Interactive, McCormick, Molson Coors, Radio One, Reading, Seneca Foods and Wiley. In five of them it is over 50 % of the days.
+
+Eight companies with cases have no file of 2013, because their two classes were not listed together that year. For them there is only the fresh session. In IDT, 27 cases, it could matter. The other seven are larger.
+
+### Cases
+
+| | 5 sessions | 20 sessions |
+|---|---|---|
+| Cases | 439 | 208 |
+| Companies | 20 | 20 |
+| 2009 / 2010 / 2011 / 2012 | 6 / 92 / 78 / 19 | 2 / 40 / 34 / 11 |
+| 2013 / 2014 / 2015 / 2016 | 16 / 41 / 94 / 93 | 10 / 18 / 48 / 45 |
+| Median separation | 290 bp | 270 bp |
+| Closed at an earlier price, for lack of one | 20 | 22 |
+| With no later price, counted as zero | 5 | 1 |
+| Cases if the entry is one fresh session later | 354 | 192 |
+
+Viacom (54), HEICO (48), Discovery (47), 21st Century Fox (44), SunPower (35) and Liberty Global (33) have 59 % of the cases of 5 sessions. The other five pairs in use have no case: Berkshire never separates by 2 %, Blockbuster and Tronox are too cheap or too few, and CBS and Tecumseh hardly ever have 60 sessions in a year.
+
+### Costs
+
+Changing the dear class for the cheap one: half the spread of each, plus half a cent a share for each order.
+
+| | Cases of 5 sessions | Cost with the quoted spread | Cost with the larger estimate |
+|---|---|---|---|
+| Twelve companies with a quote | 327 | **18 bp** | 26 bp |
+| Eight without it | 112 | | 102 bp |
+| All, by the rules | 439 | **39 bp**, median 13 | 46 bp |
+
+- **From 7 to 8 bp** in Comcast, Liberty Global, Discovery and Fox; 11 in Viacom; 37 in HEICO; 59 in Rush.
+- **The 102 bp are doubtful.** They come from the reversal of the price from one day to the next, which gives 125 bp for class C of Under Armour and 140 for Zillow. Shares like those were quoted at 3 to 7 bp. That estimate also counts reversals that are not a spread, and it gives zero for many shares.
+- **The round prices fall short:** 3 to 7 bp where the quote is 15 to 50 (HEICO, Brown-Forman, the small classes of Viacom and Lennar), and they agree with it in the large shares. This also bears on §22: there the cost by round prices is probably too low and the one by reversal is not reliable.
+- **Whoever starts with neither class pays twice that:** a purchase and a sale.
+- **With little money** a minimum of one dollar an order adds 20 bp to a change of 1,000 dollars, 4 to one of 5,000 and 1 to one of 20,000.
+
+**Money that fits,** as 1 % of what the class that trades less moved in a median day of 2013:
+
+| Dollars | Companies |
+|---|---|
+| Under 5,000 | Rush, CBS, Brown-Forman |
+| 5,000 to 25,000 | Central Garden, Viacom, Lennar, HEICO, Molex |
+| 100,000 to 700,000 | Discovery, News Corp, Liberty Global, 21st Century Fox, Comcast, Berkshire |
+
+### Power
+
+`uv run python -m src.classes power`. Two-sided at 0.05 / 2, in bp. The error is the largest of the three.
+
+| Cell | By months | By companies | Displaced | Cost | Assumed, twice the cost | Smallest seen 80 % of the time | **Power** |
+|---|---|---|---|---|---|---|---|
+| **5 sessions** | 10.9 | 9.3 | 8.5 | 39 | 78 | 34 | **100 %** |
+| 20 sessions | 28.2 | 20.6 | 19.7 | 36 | 73 | 87 | **63 %** |
+
+**The 100 % says less than it seems,** because the assumed effect grows with a doubtful cost:
+
+| 5 sessions, if the cost were | Assumed | Power |
+|---|---|---|
+| The one of the rules | 78 bp | 100 % |
+| Only the companies with a quote, and only their cases | 35 bp | 77 % |
+| The median of the cases | 25 bp | 54 % |
+| By round prices | 23 bp | 43 % |
+
+- **How to read the result:** the map sees 34 bp or more, a ninth of the median separation. "Nothing seen" will mean less than about that, and not that the effect is zero. An effect of 20 to 30 bp would pay in the large companies and could be missed.
+- **Before the correction** of the rules, with the shares that barely trade, there were 536 and 266 cases, a cost of 62 and 63 bp, and a power of 100 and 97 %. The cell of 20 sessions entered only because of them.
+- **Published figure:** the text of Schultz and Shive could not be read. A secondary page speaks of 82 % of trades with a profit, which is not a size.
+
+### Validation, ready and not run
+
+`uv run python -m src.classes random` makes 1,000 maps with invented prices on the same pairs and days, in which nothing can be gained and one class does not trade on 30 % of the sessions. It takes about a minute, and is logged. The tests check on 40 smaller maps that it gives no discoveries, and that it finds an effect when the relation does return.

@@ -1066,7 +1066,7 @@ before the final noise, costs and power, and without computing the gain of the c
 Whether one class converts into the other is written down, and is not required. A pair is not cut at any date because of what happened later, such as an offer that pays one class more: a holder would not have known.
 
 *In:* 21st Century Fox (before, News Corporation), Alphabet, Baldwin & Lyons, Berkshire Hathaway, Blackhawk, Blockbuster, Brown-Forman, CBS, Central Garden, Comcast, Discovery, Farmer Mac, Gray Television, HEICO, Hubbell, IDT, Lennar, Liberty Broadband, Liberty Global, Liberty Interactive, Liberty Media, McCormick,
-Molex, Molson Coors, News Corp (new), Radio One, Reading, Rush, Seneca Foods, SunPower, Tecumseh, Under Armour, Viacom, Wiley, Zillow. *Out,* with the reason of each: DATA §29.
+Molex, Molson Coors, News Corp (new), Radio One, Reading, Rush, Seneca Foods, SunPower, Tecumseh, Tronox (added with the correction below), Under Armour, Viacom, Wiley, Zillow. *Out,* with the reason of each: DATA §29.
 
 **The rule, one version:**
 
@@ -1103,3 +1103,6 @@ The cost of a cell is the mean over its cases.
 **A correction before registering, 27 December 2026,** after a first table of costs and power, and without having read any gain. The fresh session does not do its work in shares that barely trade: of the 59 sessions of 2013 on which a class had no valid trade, 40 counted as fresh, because the price of the file can move without one. So **a pair is left out of the
 cases if one of its classes had no valid trade on more than 10 % of the days of 2013,** by the same file of the SEC. Pairs without that file stay under the rules above. With the first version both cells had the power required (100 and 97 %). This change takes away cases and lowers the mean cost, and with it the assumed effect: it can only
 make it harder to enter. The final power is computed after publishing it. The power with other measures of the cost is published next to it and decides nothing.
+
+**Outcome of the preparation, 27 December 2026.** `5 sessions` has a power of 100 % and goes to registration. `20 sessions` has 63 % and **cannot be known**; it is not run. The assumed effect is high, 78 bp, because the cost of eight companies is an estimate that looks too large. What the map can really see is an effect of 34 bp, against a mean cost of 39
+([DATA.md](DATA.md) §29). No gain was read, nor its sign, and nothing after 2016.
