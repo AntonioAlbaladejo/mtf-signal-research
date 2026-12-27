@@ -976,3 +976,73 @@ Each is then multiplied by its breadth. For ranks, the root of `(n - 1) / (N - 1
 
 **What decides,** fixed here: the whole book, normal costs, **the lower of the two cases.** With 50 % or more, the owner of the project is asked whether to register it, next to the table of capital. Below that, the line is closed and nothing is changed to rescue it. The small book, double costs, two costs per roll and
 half of the published effect are published too, and decide nothing. If only the first case reaches 50 %, that is said, and the line is closed all the same.
+
+## 26. Following the trend of each stock sector
+
+[Zarattini and Antonacci](https://concretumgroup.com/wp-content/uploads/2026/02/A-Century-of-Profitable-Industry-Trends.pdf) buy a sector of the US market when it breaks above its range of 20 days and sell it when it falls below its range of 40, from 1926 to 2024. The question is whether that
+earns more than **always holding the same average amount of each sector**. It is a map (§10), not a strategy. **Written on 27 December 2026, before the final noise, costs and power, and without computing any gain of the rule or its sign.** An earlier look measured only the noise, the exposure and the turnover of a similar rule.
+
+**This is not a blind test.** The authors chose the rule looking at 1926-2024 and published what it earned. What had been seen when this was written, all of it before costs: a Sharpe ratio of 1.39 against 0.63 of the market, and 1.37 without debt; every one of the 48 sectors positive; less profit in the last 30 years; 0.71 in 2005-2024,
+against 0.59 of an S&P 500 fund; and the months of its version with funds in 2005-2024. A positive map **confirms a published result** against a fairer reference and with a harder execution. It does not discover it.
+
+**The rule, one version, with no parameter tried:**
+
+- **Price** of a sector: its accumulated daily return with dividends. There is no high or low of the day.
+- **Upper band:** the lower of two, the highest close of 20 days, and the exponential average of 20 days plus 2 x 1.4 x the mean absolute daily change of the price over 20 days. The 1.4 is the authors' substitute for the missing range of the day.
+- **Lower band:** the higher of two, the lowest close of 40 days, and the average of 40 days less 2 x 1.4 x the mean absolute change over 40.
+- **In** when the close reaches the upper band of the day before. **Out** when the close falls below the stop, which starts at the lower band of the day of entry, follows it and never goes down. Nothing is sold short, and what is not invested earns the short rate.
+- **Size:** 1.5 % divided by the number of sectors and by the daily volatility of the sector over 14 days.
+- **Limit: 100 % of the money, with no debt.** The authors also publish 200 % as their main case. The limit of 100 % is the one that funds allow without borrowing, and its Sharpe ratio is almost the same.
+- **Small changes are not traded:** a position that stays open is resized only when its size is more than 10 % away from the target. It is the authors' own example, in their section on costs. They also say that it earned more in 2005-2024, so this choice is not neutral, but its reason is the number of orders.
+- **Execution, harder than theirs:** decided with the close of day *t* and traded at the close of *t + 1*. In the study the size "at the close of day *t*" seems to earn from *t + 1* on, that is, trading at the very price that gives the signal.
+- A sector needs 60 sessions of history before its first signal.
+
+**Data.** 49 and 12 sectors of the French library, daily, weighted by market value, since July 1926, and its short rate. The study used the version with 48. The licence does not allow redistribution, so no file and no series is published.
+
+**What is read.** The map stops in **December 1999**. **2000-2023 is kept for a strategy,** and there the code only returns gains of positions moved at random in time, to know the noise; exposure, turnover and costs do not need gains. **From January 2024 it is closed.** All of it by code, with tests.
+
+**Gain tested:** each day, the sum over the sectors of the position less its average over the period, times the return over the short rate. The reference is thus the average amount of each sector in the same period, always held.
+
+- **Which side does that favour?** Slightly the reference. Positions grow after rises, so the average already contains part of what rose. Over the whole period the effect should be close to zero, and it is measured on made-up markets. **With the average of the same year it would be large,** because a year that rises has a high average
+  exposure: the reference would know the year in advance. So the whole period decides, and the same year is described.
+- **What it does not separate:** being out in volatile years is part of the rule's size, not of its trend. Always holding each sector with the same size rule is described next to it.
+
+| Cell | Sectors | Years |
+|---|---|---|
+| `49` | 49 | 1927-1999 |
+| `12` | 12 | 1927-1999 |
+| `49 late` | 49 | 1963-1999 |
+| `12 late` | 12 | 1963-1999 |
+
+The late ones exist because of stale prices: before 1963 many shares did not trade every day. They repeat years of the first two, so they are not independent evidence.
+
+**Assumed effect: the smaller of two.**
+
+1. **Two thirds (§16) of what was published over this reference: 2.3 % a year.** The published advantage of 10.9 % (6.7 % without debt) is over a market position with the same beta, and does not answer this question. Table 4 of the study does: with no debt, a Sharpe ratio of 1.37 with a volatility of 9.2 % is 12.6 % a year over the short rate; 77 % of average
+   exposure to equal parts of all the sectors (0.70 with 17.0 %) is 9.2 %. The difference is 3.4 %.
+2. **A Sharpe ratio of 0.5** of the gain tested, with its volatility measured on displaced positions.
+
+**Power:** a cell is registered if it finds that effect at least 80 % of the time at 0.05 / 4, two-sided. The error is the larger of the two methods of the test, both on displaced positions. Nothing above changes afterwards to make a cell enter. If neither `49` nor `12` enters, the idea is closed.
+
+**Test, two-sided, the larger p-value of two:** bootstrap by calendar months, 10,000 resamples; and **displaced positions,** the whole table of positions moved by the same number of sessions in every sector, end to end, for every shift of 252 sessions or more in both directions. Benjamini-Hochberg at 0.05 over the four candidates, where those not registered count as p = 1.
+
+**Answers,** all of them needed:
+
+1. **It exists:** a discovery with a positive gain.
+2. **It is stable:** positive in two thirds of the years and of the sectors, and in 1963-1999.
+3. **It is not a mirage of stale prices:** trading one more day later (*t + 2*), the gain is still positive and keeps at least half.
+4. **It pays the costs of today:** the gain is above what is traded in a year times the cost of one side.
+
+- **Costs, of European funds on US sectors:** half the spread plus the commission. The spread is the average quoted for orders of 25,000 euros in June 2026 on [Borsa Italiana](https://www.borsaitaliana.it/etf/statistiche/statistichedettaglio/statistichedettagliogiugno2026.pdf) for the eleven funds of US sectors: 15.9 bp, from 9.3 to 22.2.
+  The [commission](https://www.interactivebrokers.ie/en/pricing/commissions-stocks-europe.php) is 5 bp, with a minimum of 1.25 euros per order. **One side: 13 bp.** The reference is taken as free. The yearly fee of the funds is paid by both sides alike and is published apart. No fund exists for most of the 49 sectors, so in those cells the answer is a guide.
+- **Validation,** before registration: 2,000 maps in which the direction of the market is made unpredictable, keeping its volatility and what sectors share. Each day keeps or changes the sign of its returns around their average, the same for every sector, and the rule, the reference and the test run again. At most 5.8 % may have p below 0.05 in any cell, and at most
+  5.8 % of the maps any discovery (§16). The bootstrap alone may reach 12 %. If it fails, it stops. Displaced positions are not used for this, because all of them share one history (§21).
+- **Described, deciding nothing:** decades; without the three best years; the reference of the same year; the same size with no signal; costs of 1.5 times.
+
+**The strategy that would follow,** fixed here to know its power: `12` in 2000-2023, because eleven sectors have a fund and 49 do not. Net gain over the same reference. It has to meet all of these:
+
+- deflated Sharpe ratio above 0.95 as trial 10, and bootstrap p-value by months below 0.05;
+- positive in two thirds of the years, in 2000-2011 and in 2012-2023, without each sector, without its three best months, with costs of 1.5 times and trading one more day later;
+- a drawdown of the whole book of 30 % at most.
+
+**Assumed effect for it: the smaller of the one of the map and 1.3 % a year,** which is the published 3.4 % times 4.0 / 10.9, the share of the published advantage that was left in 2005-2024. With less than 50 % of power it is not registered, whatever the map says. The power with the effect of the map is published too, and decides nothing.
