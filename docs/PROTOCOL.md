@@ -1424,3 +1424,5 @@ The sources do not agree: [another](https://jasonzweig.com/why-wait-three-days-t
 - **Gain:** two thirds and one third of the published 48 bp a month over average days. **The lower one decides,** because in the maps of this project what was left after a study was published was 41 % at most.
 - **Costs:** 2.8 bp a round trip in the United States and twice that abroad.
 - **Bar:** only the Deflated Sharpe Ratio, as strategy number 10 (a z of 3.22). The other criteria can only lower the chance. If this ceiling is below 50 %, no strategy is proposed.
+
+**Outcome, 27 December 2026.** H35 ran: `cycle` meets the four answers and `before` none ([RESULTS.md](RESULTS.md)). The strategy has a ceiling of 1 % to 2 % in the case that decides, with all that is sealed, and of 44 % in the most favourable one. No strategy is proposed and nothing sealed was opened.

@@ -2434,7 +2434,7 @@ The test is on the strict side. Without any direction the mean gain of a cell st
 
 ## H35: US stocks fall before the end of the month and recover around it, in the years nobody had measured whole
 
-**Status:** pre-registered on 27 December 2026, after its validation and before any gain was read.
+**Status:** run once (27 December 2026; [RESULTS.md](RESULTS.md)). `cycle` meets every answer and `before` none, so it confirms what was known. No strategy follows, for lack of power. Registered in `ef3d83b`, after its validation and before any gain was read.
 
 **An exploratory map** (PROTOCOL §10, §16 and §32) with two cells, not a strategy: it adds nothing to the count of strategy trials.
 

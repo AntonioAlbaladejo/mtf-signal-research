@@ -2002,6 +2002,94 @@ Each country counts over its own months, so the three do not add up to the total
 
 ---
 
+## H35: the payment cycle at the end of the month in US stocks
+
+**Outcome (27 December 2026): the whole cycle existed in 1927-1979; its new part, before the end of the month, is not seen.** From three sessions before the last one of the month to three after it, stocks earned **14.4 bp a day** more than in the five sessions before (`cycle`). It meets the four answers. From T-3 to T-1 alone (`before`) the difference is 6.3 bp and p is 0.067, and it meets none.
+Registered in `ef3d83b`, run once, `H35` in the registry.
+
+| Basis points a day | Difference | 95 % interval, by years | p | Assumed |
+|---|---|---|---|---|
+| **`cycle`:** T-3 to T+3 less T-8 to T-4 | **14.4** | 10.3 to 18.7 | **0.0001** | 9.6 |
+| **`before`:** T-3 to T-1 less T-8 to T-4 | **6.3** | 0.7 to 12.0 | **0.067** | 10.5 |
+
+The p-value is the largest of three methods. In `before` it is that of random dates; by whole years it would be 0.032, which is why its interval leaves out zero.
+
+| Question | `cycle` | `before` |
+|---|---|---|
+| Does it exist? | Yes | No, p = 0.067 |
+| Is it stable? | Yes: 48 of 53 years, 14.6 and 14.2 in the halves | No: 35 of 53 years, with 36 required; 4.1 and 8.3 |
+| Are both parts there? | Yes | No: T-3 to T-1 is not above the other days |
+| Does it pay a round trip of today, 3.1 bp? | Yes: 47.7 bp a month over average days | No: -3.9 |
+
+**It adds little to what was known,** as written beforehand for this case. That stocks rise in the last session of a month and the first ones of the next was already published for these years. The recovery before the end of the month, which was the new part, is not there:
+
+| Mean day, bp | T-8 to T-4 | T-3 to T-1 | T to T+3 | Other days | All |
+|---|---|---|---|---|---|
+| | -4.9 | 1.4 | 15.6 | 1.7 | 2.7 |
+
+- **The fall before is there, but it was not a cell.** T-8 to T-4 is 6.6 bp a day below the other days (3.1 to 10.0, p = 0.006, described). More than two thirds of the fall comes from one session, T-4. The other days are mostly from the first half of the month, already published as the better one.
+- **T-3 to T-1 is an ordinary time:** 0.4 bp a day below the other days (-5.8 to 5.0). `before` was positive only because of what it is compared with.
+- **It does not prove the reason.** Sales to meet payments would explain the fall, but the recovery comes with the new month and not before. And in most of these years a sale took another number of days to be paid.
+
+**The copy of the study is good:** in July 1995 to 2013, -19 bp in the fall and +76 in the rise, against -17 and +77 published.
+
+### Trying to break it
+
+| Basis points a day | `cycle` | 95 % interval | `before` | 95 % interval |
+|---|---|---|---|---|
+| Without its three best months (a) | 12.8 | 9.2 to 16.5 | 4.4 | -1.0 to 9.5 |
+| Without its three best years (b) | 12.2 | 8.7 to 15.7 | 3.5 | -1.4 to 8.1 |
+| Without 1929-1933 | 15.8 | 11.9 to 20.1 | 9.2 | 4.5 to 14.4 |
+| Every window one session earlier | 5.2 | 1.0 to 9.3 | -6.1 | -12.8 to 0.2 |
+| Every window one session later | 16.3 | 12.0 to 20.9 | 12.8 | 6.5 to 19.6 |
+| Months without Saturdays | 13.5 | 8.7 to 18.3 | 7.0 | 1.4 to 12.5 |
+| Months with Saturdays | 15.6 | 8.9 to 22.5 | 5.3 | -4.0 to 15.2 |
+| T on a Friday | 17.1 | 9.3 to 25.4 | 11.4 | 2.3 to 21.0 |
+| T on another day | 13.1 | 7.8 to 18.6 | 3.9 | -3.9 to 11.7 |
+| Windows moved with the time to deliver | 15.9 | 11.2 to 21.3 | 10.6 | 2.2 to 20.2 |
+| 1927-1929 | 1.8 | -13.6 to 12.0 | -15.7 | -54.2 to 14.6 |
+| 1930s | 16.8 | 2.5 to 31.9 | 2.2 | -16.6 to 23.4 |
+| 1940s | 14.2 | 7.9 to 20.9 | 8.2 | -0.5 to 18.0 |
+| 1950s | 15.3 | 8.2 to 23.8 | 9.8 | 3.7 to 17.9 |
+| 1960s | 16.0 | 9.4 to 23.6 | 9.4 | 0.8 to 18.5 |
+| 1970s | 13.3 | 4.7 to 22.1 | 8.3 | -0.6 to 18.2 |
+
+(a) September 1938, November 1937 and May 1970. (b) 1937, 1951 and 1962 for `cycle`; 1937, 1951 and 1970 for `before`.
+
+- **`cycle` does not break.** It does not depend on a few months, on the crash or on one decade. One session earlier it loses two thirds and stays positive: most of the gain comes from T-1 on.
+- **`before` depends on three years** and on where T is placed. Without 1929-1933 it looks better, but those years were not to be chosen after seeing them. The idea is not rescued that way.
+- **In units of the volatility before each month** `cycle` is 0.21 daily volatilities (0.15 to 0.26), so calm and nervous months agree.
+
+**Checks.**
+
+- **Validation:** 2,000 maps with random signs by year and 2,000 made-up markets gave 1.6 % and 3.3 % of maps with a discovery, with a limit of 5.8 %.
+- **A separate calculation** from the original file, without sharing code, gives the same: 14.38 and 6.26 bp, and 48 and 35 years.
+
+### Why it is not a strategy
+
+It says that the effect existed before its study, not that it is alive. Nobody could trade the whole market in one order in those years, and the commissions were far higher. A [work of 2025](https://ideas.repec.org/a/eee/finlet/v71y2025ics1544612324014909.html), read only as a summary, says that the turn of the month disappeared in 2001.
+
+It could only be tested in what stays sealed. This is the most that its chance of being confirmed could be, computed without opening any of it (`src.paycycle strategy`, rule in PROTOCOL §32). The true chance is lower, since only one of the criteria is counted:
+
+| Sealed data | Gain left | Net, bp a month | Sharpe ratio | Ceiling of the chance | With a favourable correlation |
+|---|---|---|---|---|---|
+| United States, 2014 to March 2026 | Two thirds | 29 | 0.40 | 4 % | |
+| | A third | 13 | 0.18 | 0 % | |
+| Europe, Japan and Asia Pacific, 1990-2026 | Two thirds | 26 | 0.43 | 25 % | 41 % |
+| | A third | 10 | 0.17 | 1 % | 2 % |
+| **All of it** | Two thirds | 27 | 0.43 | 27 % | 44 % |
+| | **A third, decides** | **11** | **0.17** | **1 %** | **2 %** |
+
+**None reaches the 50 % required, so no strategy is proposed.** The cost does not decide here: it is the noise of seven days of stocks each month.
+
+**As a piece of a book of several effects** it would add little. If the rest of the book had a Sharpe ratio of 0.7 and nothing in common with it, this piece would raise it to 0.72 with a third of the published gain and to 0.82 with two thirds. The book of PROTOCOL §25 has its pieces fixed, and this one is not added to it.
+
+**Limits.** Before 1963 many shares did not trade every day, so part of a move could show up a session late. The figures of these tables that are not in the two cells were not registered as tests.
+
+**What follows.** `before` is closed without other windows or markets. The years from 2014 and the other regions were not opened.
+
+---
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The
