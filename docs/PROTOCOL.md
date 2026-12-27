@@ -34,7 +34,7 @@ these rules:** §12 adds the rules for currency positions held once a week after
 2026-12-25, before any strategy on low closes was registered and before its power was computed with
 these rules:** §13 adds the rules for stock indices bought at a low close and held for one night. **Amended
 2026-12-26, before the power of any of its cells was computed:** §16 adds the rules of a map of effects in every market and the
-limits of its validation. §17 to §23 add the rules of later maps and strategies, each before its power was computed.
+limits of its validation. §17 to §24 add the rules of later maps and strategies, each before its power was computed.
 
 ---
 
@@ -850,3 +850,68 @@ computed.** An earlier look had printed the noise of a rougher version of this m
 
 **Outcome, 26 December 2026:** no cell reaches 80 % of power. With the threshold of the rules all four have 0 %, and with the normal one, 13 % at most (DATA §26). Nothing was registered or run, and the idea is closed. The four cells are published as
 `cannot be known`. With 2,000 made-up series of each kind, the root after the mean leaves 0.5 % at most, not the 0.2 % written above, and the lognormal correction up to 2.3 %. The choice does not change.
+
+## 24. Classical effects in the years before they were studied
+
+Trend, momentum, value, carry and return by calendar month were found in data that start between 1972 and 1985. The question is whether they were already there **before 1972**, in stock indices, bonds, commodities and currencies. It is a map (§10), not a strategy.
+**Written on 27 December 2026, before the final costs and power of any cell.** An earlier look computed the noise, the correlation between two sources and a first power of every cell, and printed no mean.
+
+**This is not a blind test.** The authors of the data have published what these portfolios earned in most of those years. What had been seen when these rules were written:
+
+- means of the whole history, 1800-2016, of trend and carry with all the classes together;
+- by accident, the row of stock indices in the table of the years outside the first studies (draft of January 2019, Table IV): all five signals positive and significant;
+- two sentences of the same draft: momentum in commodities and value in currencies are weak in those years. The commodities of the draft were spot prices, which the final data do not use.
+
+What the map adds is a stricter threshold, a second source, stability by decade and the costs of today. A positive result **confirms a published one**; it does not discover it.
+
+- **Data.** Monthly gains of finished portfolios by [Baltussen, Swinkels and van Vliet](https://doi.org/10.1016/j.jfineco.2021.06.030), 1800-2016, each scaled to a volatility near 10 % a year. The prices of each market are not in the file. A second source,
+  [Ilmanen, Israel, Lee, Moskowitz and Thapar](https://www.aqr.com/Insights/Datasets/Century-of-Factor-Premia-Monthly) (AQR), from 1926, serves only to compare.
+- **What is read.** Until December 1971. From January 1972 both files are closed by code, with a test. The one use of later years is the published Sharpe ratio behind the assumed effect. Currencies stop in 1939, before the fixed exchange rates.
+- **Candidate cells: 25,** five signals by four classes, and each signal with the classes together. The level is 0.05 / 25, two-sided, however many are registered. The sixth signal of the study, low beta, is left out.
+
+**What leaves before the power, because of its data:**
+
+- **Bonds, all five cells.** Before 1950 the two sources have nothing in common: correlations of 0.04 to 0.05 in 1927-1949 with the same definition of carry and almost the same of momentum, against 0.24 to 0.50 in 1950-1971. It is not two bad months: by ranks they are 0.11 to 0.15.
+  Two single months, September 1912 and January 1946, are 13 to 35 typical deviations wide, and the wider of the two carries 11 to 29 % of the variance of 1800-1971. Neither is extreme in the other source. Both take most of their old bonds from one vendor, which fills missing yields with old ones,
+  uses whatever maturity was nearest to ten years until 1960 and, before 1920, single bonds. 150 of the 172 years cannot be trusted, and the other 22 are too few.
+- **The classes together, as published,** contain those bonds, and currencies after 1939. `all` is built here instead: stock indices plus commodities, the two classes that a second source supports, over the root of two, from the first month in which both exist (1878).
+
+**What was found about the other doubts:**
+
+- **Averages of a month.** The final study says that old prices are often the mean of the highest and the lowest of a month. In a made-up price without any trend, monthly averages give a trend rule a Sharpe ratio of 0.19. Skipping the last month, as the study does in
+  trend and momentum, leaves about 0.02. In a rule that buys what fell, they take away about 0.1. So they do not inflate trend or momentum, and they work against value. Each signal is taken as it is.
+- **Spot prices of commodities.** None in the gains: the final study uses only futures, from the annual reports of the Chicago Board of Trade since 1877. Spot prices enter only the signal of value. AQR takes the same years from the same reports, so in commodities the
+  two sources check the calculation more than the prices.
+- **Calendar months.** The study warns that dividends and coupons of unknown date were placed at the end of quarters or years, which by itself makes some months repeat.
+
+**Assumed effect:** two thirds (§16) of the smaller of two published Sharpe ratios: Table II of the draft (1981-2011, the same years for all) and Table 2 of the final study (the years of each first study). It is turned into a gain with the volatility of the cell. A cell with no positive figure in both does not enter.
+
+| | Trend | Momentum | Value | Carry | Calendar month |
+|---|---|---|---|---|---|
+| Stock indices | 0.62 | 0.61 | 0.19 | 0.87 | 0.32 |
+| Commodities | 0.88 | 0.62 | 0.16 | 0.44 | 0.30 |
+| Currencies | 0.43 | 0.23 | 0.32 | 0.53 | none (0.00) |
+| `all` | | | | | |
+
+In `all` it is the sum of the first two rows over the root of `2 + 2r`, with `r` their correlation until 1971, and never above the published figure with four classes (1.04, 0.78, 0.40, 1.07 and 0.38).
+
+- **Error:** bootstrap of whole years of the mean monthly gain, with the mean taken away, 10,000 resamples.
+- **Power decides.** A cell is registered with 80 % or more. Nothing above changes afterwards to make a cell enter.
+
+**Answers,** all of them needed:
+
+1. **It exists:** bootstrap by whole years, Benjamini-Hochberg at 0.05 over the 25 candidates (those not registered count as p = 1), and a positive gain.
+2. **It is stable:** positive in two thirds of the complete decades, and in 1875-1971.
+3. **The source is reliable:** a monthly correlation of 0.3 or more with the same portfolio of AQR in 1927-1971, in 1927-1949 and in 1950-1971. For `all`, AQR's two classes are added at equal volatility. AQR has no trend and no calendar month, and no currencies before 1974: those cells are
+   `not confirmed`, which is not a yes. **The 0.3 was chosen after seeing these correlations.** Value in stock indices was known to fail (0.14 to 0.16) and carry to be close (0.30 to 0.43).
+4. **It would pay the costs of today:** a mean gain above the cost.
+
+- **Costs,** at 10 % of volatility: what is traded in a year times the one-way cost since 2003 of DATA §12 (6 bp in stock indices, 10 in commodities), plus one more cost for each roll, four and twelve a year, on all that is held. The size held and what is traded come from made-up
+  markets that follow the construction of the study: 14 indices with 18 % of volatility and 20 commodities with 28 %, monthly rebalancing, and correlations between markets of 0, 0.3 and 0.6, of which **the dearest counts**. For carry, and for value in indices, what is traded comes from
+  [Koijen, Moskowitz, Pedersen and Vrugt](https://research-api.cbs.dk/ws/files/57294842/lasse_heje_pedersen_et_al_carry_acceptedmanuscript.pdf), Table 9 (6.2, 3.6 and 0.9 times a year). Nobody could trade at these costs before 1972, so the answer is about today.
+- **Trend may be only holding what rises.** Without the prices of each market, the average position cannot be taken away. It can be bounded for 1927-1971 with the market series of AQR: the part of the Sharpe ratio of trend that comes from a constant position is at most its correlation with the market
+  times the ratio of the market, for which 0.4 is assumed, as in DATA §12. Before 1927 it cannot be known. The map publishes the gain of trend next to this warning.
+- **Validation,** before registration of the result: 2,000 maps in which each whole year keeps or changes its sign at random, the same for every cell. §16 gives the limits: at most 12 % of p-values below 0.05 in the worst cell, and 5.8 % over all the cells and of maps with a discovery. If it fails, it stops.
+- **Described, deciding nothing:** without the three best years, without the two world wars, since 1875, since 1920, and each decade.
+
+**No strategy follows from this map by itself.** Years from 1972 on stay closed for the portfolio that could be built with what holds.
