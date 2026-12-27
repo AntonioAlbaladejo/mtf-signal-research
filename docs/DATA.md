@@ -2654,3 +2654,104 @@ With the turnover of the real model. Basis points per period, and the level is 0
 - **That is the power for what the model earns, not for what the shape is worth.** For the model to earn its cost with 49 sectors, the planted shapes had to be worth between 15 and 21 bp. With 12, between 18 and 32.
 - **It is the chance of a discovery, not of every answer.** An effect of just the cost would pass the fifth answer half of the time.
 - **The penalty is seen.** The real model uses 10 in 56 of the 63 years with 49 sectors and 59 with 12, and 100 in the rest. That was printed to describe the model and was not compared with the shuffled maps, because it would hint at the result.
+
+## 33. Maturities inside the government debt of each country: files, costs and power
+
+The rules are in [PROTOCOL.md](PROTOCOL.md) §31, published before these figures. No gain of the rule, nor its sign, was read to make this section. Code: `src/curves.py`.
+
+### Files
+
+| Country | Source | From | Day | Quoted as | Terms |
+|---|---|---|---|---|---|
+| Germany | [Bundesbank](https://www.bundesbank.de/en/statistics/money-and-capital-markets/interest-rates-and-yields/term-structure-of-interest-rates), six parameters of its Svensson curve, by month (`BBSIS.M.I.ZST.B0` to `T2`) | 1972-09 | Last session of the month | Zero-coupon, annual, turned into continuous | Not found stated for these files; not redistributed |
+| United Kingdom | Bank of England, copy of §11 | 1979-01 | Last session | Zero-coupon, continuous, every half year | §11 |
+| Japan | Ministry of Finance, copy of §11 | 1974-09 | Last session | At par, semi-annual, every year; 10 years only from July 1986 | §11 |
+| United States, only to check the copy | Federal Reserve, copy of §11 | 1971-08 | Last session | Zero-coupon, continuous, by its parameters | §11 |
+
+The German copy is dated, in `data/curves/2026-12-27/`, and pinned by its SHA-256.
+
+- **The German month is its last session.** Its ten-year yield equals that of the last day of the daily file in the 29 months until 1999 in which both exist, but for rounding. Any other day of the month differs by up to 0.37 points.
+- **Its parameters are better than its yields,** which are rounded to 1 bp: at 9 years that is up to 4.5 bp of price. The parameters return every published yield within the rounding.
+- **The old German fits are poor.** In 36 of the 88 months of the 1970s a parameter sits at the limit of 30 that the fit allows, in 37 of the 1980s and in 12 of the 1990s. In those months the short end of the curve can take odd shapes.
+- **Interpolating:** on the German curve, whose exact yield is known, the cubic of the other two countries errs by 0.7 bp of price at 2 and 3 years, 6 at worst, and by 0.2 at most from 5 years on.
+- **Missing months.** Japan has no one-year yield, or lacks another short maturity, from May 1978 to July 1980, so it starts in August 1980. The deposits in pounds and yen skip March and April 1984, and take the rate of February. From its first usable month on, no country lacks one.
+
+| | Usable from | Months of gains | Months of the book, after 12 to measure its risk |
+|---|---|---|---|
+| United Kingdom | 1979-12 | 240 | 228 |
+| Germany | 1972-09 | 327 | 315 |
+| Japan | 1980-08 | 232 | 220 |
+
+**Corrections to the first draft:** Japan was read as zero-coupon; every position was financed at the one-year rate; the risk of each country used the whole sample; and the yields between maturities came from straight lines, which err by up to 19 bp of price. The draft gave 81 % of power to `carry` and 83 % to `half`.
+
+### Noise and power
+
+Three countries, September 1973 to November 1999, 315 months. Basis points a year for the sum of the three, each at 5 % of volatility:
+
+| Book | Correlation of its two signals | Error, months | Error, years | Sharpe ratio assumed per country | Assumed gain | Power | If it were 0.30 | Seen 80 % of the time from |
+|---|---|---|---|---|---|---|---|---|
+| `carry` | | 168 | 180 | 0.45 | 537 | **77 %** | 40 % | 0.46 |
+| **`half`** | 0.31 | 139 | 134 | 0.47 | 465 | **87 %** | 46 % | 0.43 |
+| Momentum, described | | 166 | 166 | 0.31 | 390 | 54 % | | 0.41 |
+| `carry`, a month late | | 164 | 158 | 0.45 | 534 | 84 % | | 0.43 |
+| `half`, a month late | | 141 | 125 | 0.46 | 456 | 84 % | | 0.44 |
+
+- **Only `half` can be registered.** `carry` stays at 77 %. With the error by months alone it would have 83 %, but the rule takes the larger of the two and does not change.
+- **The books of different countries hardly move together:** correlations of 0.01 to 0.24 in `half` and 0.09 to 0.21 in `carry`.
+- **Checked apart:** German carry from the rounded yields, with the best weights found by trying every corner, has the same weights in 96 % of the months, a correlation of 0.99 and a noise of 439 bp against 444.
+
+### Costs
+
+In units of the volatility of each book, so that they compare with the Sharpe ratio assumed:
+
+| | Bought and sold a year, times the money of the book | Held | Until 1992 | Since 1993 | Whole period | At the prices of 2003 |
+|---|---|---|---|---|---|---|
+| United Kingdom, `half` | 25 | 3.8 | 0.58 | 0.18 | 0.44 | 0.11 |
+| Germany, `half` | 22 | 4.7 | 0.52 | 0.23 | 0.44 | 0.11 |
+| Japan, `half` | 40 | 5.0 | 0.84 | 0.45 | 0.69 | 0.26 |
+| United Kingdom, `carry` | 21 | 4.7 | 0.54 | 0.14 | 0.39 | 0.10 |
+| Germany, `carry` | 21 | 5.6 | 0.46 | 0.22 | 0.40 | 0.10 |
+| Japan, `carry` | 50 | 8.0 | 0.90 | 0.42 | 0.72 | 0.26 |
+
+- **The assumed effect would not pay the costs of its time.** For the three countries, `half` costs 497 bp a year against an assumed gain of 465. Even if the effect is as large as assumed, answer 5 would be met about 41 % of the time. The likeliest good result of the map is `effect that does not pay`.
+- **At the prices of 2003 it would:** 146 bp. That matters for a later strategy and is described, but it does not change the answer.
+- **They are high on purpose:** the same basis points for a two-year bond as for a ten-year one, and four changes of contract a year.
+
+### Carry that a bad fit would invent
+
+Real curves taken as true, a next move worth nothing on average, and an independent error in every whole maturity. Sharpe ratio that appears in each country, as a range of the three:
+
+| Error, bp | Correlation with the month before | `carry` | `carry`, a month late | `half` | `half`, a month late |
+|---|---|---|---|---|---|
+| 1 | 0 | 0.03-0.04 | 0.00 | 0.02 | 0.00 |
+| 3 | 0 | 0.25-0.26 | -0.01 | 0.14-0.17 | 0.00 to -0.01 |
+| 3 | 0.5 | 0.16-0.18 | 0.07-0.08 | 0.07 | 0.02-0.03 |
+| 3 | 0.9 | 0.08-0.10 | 0.08-0.09 | 0.05-0.06 | 0.05 |
+| 5 | 0 | 0.50-0.56 | -0.01 | 0.29-0.38 | -0.01 |
+| 5 | 0.5 | 0.36-0.40 | 0.15-0.18 | 0.14-0.17 | 0.06-0.07 |
+| 5 | 0.9 | 0.21-0.25 | 0.18-0.22 | 0.12-0.15 | 0.11-0.13 |
+
+- **An error of 5 bp that lasts a month invents all the published carry,** and two thirds or more of what is assumed in `half`. The size of the real errors is not known here.
+- **Deciding a month late removes the errors that last little,** and answer 3 asks for half of the gain, so it also rejects those with a correlation of 0.5. **It does not catch the lasting ones,** but they invent less: up to 0.15 in `half`.
+- An error shared by neighbouring maturities would invent less than these independent ones.
+
+### Validation
+
+Written in `curves.validate` and not run. It belongs to the registered test and runs first.
+
+### Countries with several futures, and money
+
+[Eurex](https://www.eurex.com/ex-en/markets/int/long-term-interest-rates/fix/government-bonds/Euro-Bund-Futures-137298) lists contracts of 100,000 euros on German debt of 1.75-2.25, 4.5-5.5, 8.5-10.5 and 24-35 years, and on Italian debt of 2-3.25, 4.5-6 and 8.5-11. The United States has them at 2, 3, 5, 10 and more years, and Canada at 2, 5 and 10 (recalled, not checked). In the United Kingdom and
+Japan almost everything trades in one maturity (recalled, not checked), so **only one of the three countries of the map could be traded this way**.
+
+German carry with 2, 5 and 9 years, in whole contracts, for an account at 10 % of volatility shared with another country that moves apart:
+
+| Largest position, contracts | Error of whole contracts, share of the volatility | Account, euros |
+|---|---|---|
+| 1 | 64 % | 42,000 |
+| 3 | 25 % | 126,000 |
+| **4** | **11 %** | **168,000** |
+| 5 | 9 % | 210,000 |
+| 10 | 6 % | 421,000 |
+
+With the 20 % allowed in PROTOCOL §25, it asks for about **170,000 euros**.

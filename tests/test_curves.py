@@ -121,9 +121,9 @@ def test_costs_count_orders_and_changes_of_contract():
 
 def test_a_bad_fit_invents_carry_and_a_month_of_delay_removes_it():
     c = made(200)
-    assert curves.invented(c, 0, 0.0, 2) == (0, 0)
-    prompt, delayed = curves.invented(c, 5, 0.0, 30)
-    assert prompt > 0.1 and abs(delayed) < prompt / 4
+    assert not np.any(curves.invented(c, 0, 0.0, 2)["half"])
+    for prompt, delayed in curves.invented(c, 5, 0.0, 30).values():
+        assert prompt > 0.1 and abs(delayed) < prompt / 4
 
 
 def test_validation_accepts_noise_and_rejects_a_bad_test(monkeypatch):

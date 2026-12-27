@@ -347,8 +347,19 @@ def charged(country: str, month: np.ndarray, x: np.ndarray, year: int | None = N
 
 
 def costs() -> None:
-    rows = []
-    for country, c in load().items():
+    rows, data = [], load()
+    for name in CELLS:
+        for year in (None, 2003):
+            by = {}
+            for country in COUNTRIES:
+                c = data[country]
+                x = positions(c)[name]
+                paid = charged(country, c.month, x, year)
+                by[country] = (c.month, np.where(np.isfinite((x * returns(c)).sum(axis=1)),
+                                                 paid, np.nan))  # fmt: skip
+            print(name, "three countries, bp a year, prices of", year or "each period",
+                  round(together(by)[1].mean() * 12e4))  # fmt: skip
+    for country, c in data.items():
         r = returns(c)
         for name, x in positions(c).items():
             live = np.isfinite((x * r).sum(axis=1))
@@ -365,46 +376,47 @@ def costs() -> None:
     factors.show(rows)
 
 
-def invented(c: Curve, bp: float, keep: float, reps: int = 200, seed: int = 0) -> tuple:
-    """Sharpe ratios of carry when nothing is worth more than the short rate and the curve is badly
-    fitted: decided on time and a month late.
+def invented(c: Curve, bp: float, keep: float, reps: int = 100, seed: int = 0) -> dict:
+    """Sharpe ratio of each cell, decided on time and a month late, when nothing is worth more than
+    the short rate and the curve is badly fitted.
 
     Each real curve is the true one of its month, and its next move is worth nothing on average. An
     error of `bp` in each whole maturity, independent of its neighbours and with a correlation of
-    `keep` with the month before, is seen in the signal and in both prices.
+    `keep` with the month before, is seen in the signals and in both prices. Only what the error
+    adds to the gain is returned, never the gain itself.
     """
     rng, whole = np.random.default_rng(seed), np.arange(1.0, 11.0)
     # what an error at each whole maturity does to a yield between them
     mix = np.array([[between(whole, unit, x) for unit in np.eye(10)] for x in AGED])
     at = np.searchsorted(whole, NODES)
     years, r = duration(c), returns(c)
-    prompt, delayed = [], []
-    sd = np.nanstd((sized(np.array([neutral(s, d) for s, d in zip(carry(c), years, strict=True)]),
-                          r) * r).sum(axis=1), ddof=1)  # fmt: skip
+    clean = positions(c)
+    sd = {k: np.nanstd((clean[k] * r).sum(axis=1), ddof=1) for k in CELLS}
+    found = {k: [] for k in CELLS}
     for _ in range(reps):
         e = rng.normal(size=(len(r), 10)) * bp / 1e4
         for t in range(1, len(e)):
             e[t] = keep * e[t - 1] + (1 - keep**2) ** 0.5 * e[t]
-        seen = c._replace(now=c.now + e[:, at], aged=c.aged + e @ mix.T)
-        w = np.array([neutral(s, d) for s, d in zip(carry(seen), years, strict=True)])
-        x = sized(w, r)
+        x = positions(c._replace(now=c.now + e[:, at], aged=c.aged + e @ mix.T))
         false = np.full(r.shape, np.nan)
-        false[:-1] = years[:-1] * e[:-1, at] - years[:-1] * AGED / NODES * (e[1:] @ mix.T)
+        false[:-1] = years[:-1] * (e[:-1, at] - AGED / NODES * (e[1:] @ mix.T))
         false[~np.isfinite(r)] = np.nan
-        prompt.append(np.nanmean((x * false).sum(axis=1)))
-        delayed.append(np.nanmean((late(x) * false).sum(axis=1)))
-    return tuple(float(np.mean(v)) / sd * 12**0.5 for v in (prompt, delayed))
+        for k in CELLS:
+            found[k].append([np.nanmean((y * false).sum(axis=1)) for y in (x[k], late(x[k]))])
+    return {k: np.mean(v, axis=0) / sd[k] * 12**0.5 for k, v in found.items()}
 
 
 def fake() -> None:
     rows, data = [], load()
     for bp in (1, 3, 5):
         for keep in (0.0, 0.5, 0.9):
+            by = [invented(data[country], bp, keep) for country in COUNTRIES]
             row = {"error_bp": bp, "keeps": keep}
-            for country in COUNTRIES:
-                a, b = invented(data[country], bp, keep)
-                row |= {country: a, f"{country}_late": b}
+            for k in CELLS:
+                for i, when in enumerate(("", " late")):
+                    row[k + when] = "  ".join(f"{x[k][i]:.2f}" for x in by)
             rows.append(row)
+    print("Sharpe ratio invented in", *COUNTRIES)
     factors.show(rows)
 
 
@@ -440,7 +452,7 @@ def money() -> None:
     w, r = w[live], r[live]
     sd = (w * r).sum(axis=1).std() * 12**0.5
     rows = []
-    for contracts in (1, 2, 3, 5, 10, 20):
+    for contracts in (1, 2, 3, 4, 5, 10, 20):
         off = np.round(w * contracts) / contracts - w
         rows.append({
             "most_contracts": contracts, "vol_of_book": sd * 100,

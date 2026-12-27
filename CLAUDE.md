@@ -134,6 +134,12 @@ uv run python -m src.nations quality                  # coverage and the date of
 uv run python -m src.nations power                    # choosing countries: costs, noise and power, no gains
 uv run python -m src.nations random                   # H31 validation on random books, logged, first, 20 s
 uv run python -m src.nations H31                      # H31, countries by past gain and book value, logged, once
+uv run python -m src.curves download                  # German government curve by month, a dated copy
+uv run python -m src.curves quality                   # curves of three countries: months, gaps and interpolation, no gains
+uv run python -m src.curves fake                      # carry that errors of the fitted curves would invent, 25 s
+uv run python -m src.curves costs                     # yearly cost of choosing maturities, by period
+uv run python -m src.curves power                     # its noise and power by cell, no gains
+uv run python -m src.curves money                     # error of whole contracts by size of the account
 uv run python -m src.liquidity metrics                # open interest and long/short ratios, top 10
 uv run python -m src.liquidity bookDepth              # resting volume within 1-5 % of price
 uv run python -m src.liquidity quality                # usable share and clock checks, no returns
@@ -260,13 +266,14 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/drawing.py` | H33: a model that only sees the last 60 closes of a sector: windows, yearly learning from the past, planted shapes, validation on shuffled futures, costs and power |
 | `src/classes.py` | H30: two classes of shares of one company: the list, separations, sealed `load()`, quoted spreads, costs, power, validation and the map |
 | `src/nations.py` | H31: countries chosen every month by past gain and book value: sealed `load()`, costs, power, validation on random books and the map |
+| `src/curves.py` | Choosing maturities inside the debt of each country (PROTOCOL §31), not registered: curves by month, sealed `load()`, positions without duration, invented carry, costs, power, validation and money |
 | `src/compare.py` | PAPER §3: the control's log against the backtest, evaluated once |
 | `src/stats.py` | Calendar-block bootstrap, FDR, Sharpe/Sortino/Calmar, PSR and DSR |
 | `src/registry.py` | Append-only `research/trials.jsonl`; hold-out access, once per family |
 | `tests/` | pytest; `tests/causality.py` holds the future-invariance check every feature needs |
 
 `data/` is generated and never committed. `data/paper/`, `data/indices/`, `data/flows/`, `data/bonds/`,
-`data/premia/`, `data/weekend/`, `data/countries/`, `data/paydays/`, `data/factors/`, `data/seasons/`, `data/insurance/`, `data/centuries/`, `data/sectors/` and `data/nations/` are the exception to the first half: they record what each run or download saw and cannot be regenerated, so
+`data/premia/`, `data/weekend/`, `data/countries/`, `data/paydays/`, `data/factors/`, `data/seasons/`, `data/insurance/`, `data/centuries/`, `data/sectors/`, `data/nations/` and `data/curves/` are the exception to the first half: they record what each run or download saw and cannot be regenerated, so
 never delete or edit them.
 
 ## Non-negotiable research rules

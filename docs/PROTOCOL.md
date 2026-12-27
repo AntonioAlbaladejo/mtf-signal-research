@@ -1354,3 +1354,5 @@ months and by whole years. If no cell reaches it, the idea is closed. Nothing ab
 **Described, deciding nothing:** momentum alone, each country, each decade, without the three best years, without Japan before 1986, and with costs one and a half times higher.
 
 **What follows.** No strategy from this map alone. One would need countries with futures on several maturities, the years from 2000 on, and its own power. If the cells fail, the idea is closed without other maturities, windows or countries.
+
+**Outcome of the preparation, 27 December 2026.** `half` has a power of 87 % and goes to registration. `carry` stays at 77 % and is not registered ([DATA.md](DATA.md) §33). The assumed effect of `half`, 465 bp a year, is below the cost of its time, 497, so the fifth answer would be met about 41 % of the time even if the effect is there. No gain was read, nor its sign, and nothing from 2000 on.
