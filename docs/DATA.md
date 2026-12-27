@@ -2259,4 +2259,4 @@ The rule asks for 0.3 in the three windows.
 - **Costs are an upper guess within the made-up markets,** not a measure: the holdings of the study are not in the file. The cost of the energy futures is used for every commodity.
 - **Stock indices need the oldest years.** With two or three markets until the middle of the 19th century, momentum there is little more than one country against another.
 - **Memory longer than a year** would lower some figures. With blocks of ten years instead of one, trend in stock indices has 75 % and carry in `all` 69 %, and the other six 90 % or more. The rule fixed blocks of one year before this was seen, and it stays. The result of those two cells will need that caution.
-- **Validation is ready and has not been run** (`random`). On made-up series it gives the right share of false alarms.
+- **Validation passed and the map was run once** on 27 December 2026, after everything above was published ([RESULTS.md](RESULTS.md), H29).

@@ -2122,7 +2122,7 @@ gain that the interval admits is published. No portfolio, window, number of pick
 
 ## H29: The classical effects were already there before 1972
 
-**Status:** pre-registered on 27 December 2026, not run.
+**Status:** run once; the eight cells exist and are stable, five give every answer, and trend has no second source (27 December 2026; [RESULTS.md](RESULTS.md)). It confirms published results. No strategy follows from it alone.
 
 **An exploratory map** (PROTOCOL §10, §16 and §24) with eight cells, not a strategy: it adds nothing to the count of strategy trials.
 

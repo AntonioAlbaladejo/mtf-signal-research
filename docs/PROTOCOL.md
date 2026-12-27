@@ -918,3 +918,6 @@ In `all` it is the sum of the first two rows over the root of `2 + 2r`, with `r`
 
 **Outcome of the preparation, 27 December 2026:** eight cells have 80 % of power or more and can be registered (DATA §27): `trend`, `momentum` and `carry` in stock indices and in `all`, and `trend` and `momentum` in commodities. The three cells of trend cannot be confirmed by a second source, so they cannot
 give every answer. No gain was read. One correction to the text above: AQR starts in 1926, so it says nothing about September 1912; only January 1946 can be compared. That bonds leave does not depend on it.
+
+**Outcome, 27 December 2026:** validated, registered as H29 and run once. All eight cells exist and are stable; momentum and carry give every answer, and trend all but the source ([RESULTS.md](RESULTS.md)). What can enter the study of a portfolio is trend, momentum and carry. Value and the
+calendar month cannot, because nothing could be known about them.

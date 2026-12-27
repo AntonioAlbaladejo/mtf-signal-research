@@ -1577,6 +1577,89 @@ the rule, replacing 80 % of a book every month needs a gain that these years do 
 
 ---
 
+## H29: the classical effects before 1972
+
+**27 December 2026.** Registered in `fd2501f`, validated at `ad0fc5a` and run once at `fd2501f`. This is a map (PROTOCOL §10 and §24) of 25 candidate cells, of which eight had power. Monthly gains of finished portfolios, stock indices since 1800 and commodities since 1878, until December 1971. Later years stay closed.
+
+**Verdict: the eight cells exist and are stable, in years before their first studies.** Momentum and carry give the four answers. Trend gives three, because no second source has it. **This confirms published results; it discovers nothing,** and it was not a blind test: the authors had already published
+positive results for most of these years. **Nor does it say that any of them works today.**
+
+Gains in basis points a month, before costs. The p-value is 0.0001 in every cell, the smallest that 10,000 resamples can give.
+
+| Cell | Gain | 95 % interval | Sharpe ratio | Assumed | Complete decades above 0 | Second source | Gain, % a year | Cost today, % a year | All four |
+|---|---|---|---|---|---|---|---|---|---|
+| Trend, stock indices | 80.3 | 64.5 to 97.1 | 0.90 | 0.41 | 17 of 17 | **Not confirmed** | 9.6 | 0.9 | No |
+| **Momentum, stock indices** | 46.4 | 33.5 to 59.2 | 0.56 | 0.41 | 16 of 16 | Yes | 5.6 | 1.5 | **Yes** |
+| **Carry, stock indices** | 46.3 | 32.1 to 60.8 | 0.55 | 0.58 | 15 of 16 | Yes, just | 5.6 | 2.8 | **Yes** |
+| Trend, commodities | 41.5 | 21.2 to 62.5 | 0.52 | 0.59 | 8 of 9 | **Not confirmed** | 5.0 | 2.4 | No |
+| **Momentum, commodities** | 51.3 | 35.9 to 67.7 | 0.62 | 0.41 | 8 of 8 | Yes | 6.2 | 3.7 | **Yes** |
+| Trend, `all` | 98.7 | 76.4 to 122.1 | 1.16 | 0.69 | 9 of 9 | **Not confirmed** | 11.8 | 2.4 | No |
+| **Momentum, `all`** | 79.5 | 62.4 to 97.5 | 0.92 | 0.52 | 8 of 8 | Yes | 9.5 | 3.7 | **Yes** |
+| **Carry, `all`** | 47.8 | 29.8 to 66.5 | 0.57 | 0.62 | 6 of 7 | Yes | 5.7 | 4.9 | **Yes** |
+
+A decade counts as complete with its 120 months, and some portfolios miss a few. `all` is stock indices plus commodities over the root of two: the sum of other cells, not more evidence.
+
+**Trying to break them.** Basis points a month, with the 95 % interval:
+
+| Cell | Since 1875 | Since 1920 | Without the 3 best years | Without the world wars | Interval with blocks of ten years |
+|---|---|---|---|---|---|
+| Trend, stock indices | 97.6 (75.8 to 121.0) | 103.2 (68.5 to 141.2) | 73.5 (59.2 to 87.9) | 81.6 (64.6 to 99.2) | 62.8 to 100.5 |
+| Momentum, stock indices | 63.3 (46.2 to 80.7) | 59.6 (36.3 to 82.5) | 42.6 (29.8 to 55.0) | 43.7 (30.0 to 57.4) | 29.7 to 65.1 |
+| Carry, stock indices | 52.6 (32.2 to 73.4) | **29.7 (-0.2 to 60.1)** | 41.5 (27.9 to 54.9) | 47.9 (33.7 to 62.6) | 30.3 to 61.5 |
+| Trend, commodities | The same | 48.5 (19.3 to 76.9) | 33.4 (14.0 to 51.8) | 42.3 (20.5 to 64.0) | 25.6 to 59.1 |
+| Momentum, commodities | The same | 54.7 (35.7 to 76.0) | 43.9 (29.9 to 57.7) | 53.7 (36.7 to 70.7) | 35.5 to 69.3 |
+| Trend, `all` | The same | 107.3 (75.3 to 142.9) | 87.6 (68.2 to 107.3) | 102.8 (79.3 to 127.4) | 77.3 to 127.3 |
+| Momentum, `all` | The same | 80.8 (57.6 to 105.7) | 71.8 (56.4 to 87.2) | 78.9 (60.5 to 97.8) | 60.4 to 103.8 |
+| Carry, `all` | The same | 40.0 (13.7 to 67.1) | 39.7 (23.1 to 56.0) | 51.3 (32.2 to 71.5) | 25.7 to 70.1 |
+
+**By decade,** basis points a month. An asterisk marks a decade with missing months; 1878-1879 and 1970-1971 are two years.
+
+| | Trend, stocks | Momentum, stocks | Carry, stocks | Trend, commodities | Momentum, commodities | Trend, `all` | Momentum, `all` | Carry, `all` |
+|---|---|---|---|---|---|---|---|---|
+| 1800s | 60.8 | 18.7 | 44.6 |  |  |  |  |  |
+| 1810s | 40.7 | 1.9 | 9.6 |  |  |  |  |  |
+| 1820s | 22.3 | 0.6 | 39.9 |  |  |  |  |  |
+| 1830s | 62.2 | 18.5* | 14.6* |  |  |  |  |  |
+| 1840s | 116.7 | 39.8 | 50.1 |  |  |  |  |  |
+| 1850s | 75.3 | 17.3 | 52.8 |  |  |  |  |  |
+| 1860s | 22.0 | 25.4 | 70.2 |  |  |  |  |  |
+| 1870s | 80.7 | 126.8 | 42.6 | 53.1 | 68.0 | 108.7 | 142.4 | 61.9 |
+| 1880s | 100.2 | 30.2 | 88.6 | 15.7 | 20.3 | 81.9 | 35.7 | 60.1 |
+| 1890s | 74.0 | 34.5 | 48.2 | 30.9 | 82.3 | 74.2 | 82.6 | 53.5 |
+| 1900s | 105.6 | 95.7 | 104.0 | 81.9 | 46.6 | 132.6 | 100.6 | 79.5 |
+| 1910s | 84.5 | 79.0 | 75.4 | -1.0 | 35.3 | 59.1 | 80.8 | 32.9 |
+| 1920s | 113.5 | 61.7 | 40.9 | 32.7 | 30.4 | 103.4 | 65.2 | 25.6 |
+| 1930s | 100.7 | 15.6 | -39.7 | 29.6 | 54.8 | 92.1 | 49.8 | -23.9 |
+| 1940s | 53.9 | 47.3 | 14.5 | 46.6 | 11.8* | 71.1 | 40.9* | 33.3* |
+| 1950s | 193.9 | 115.6 | 41.5 | 84.6 | 93.2 | 196.9 | 147.6 | 62.0 |
+| 1960s | 63.9 | 43.4 | 84.8 | 44.9 | 59.6 | 76.9 | 72.8 | 123.6* |
+| 1970-1971 | 54.2 | 131.8 | 63.3 | 69.2 | 159.4 | 87.3 | 205.9 | 70.4 |
+
+- **Carry is the weakest.** In stock indices since 1920 its interval reaches zero (p = 0.053), and it lost 39.7 bp a month in the 1930s. In `all` it beats its cost by 0.9 points a year, and the lower end of its interval, 3.6 %, does not cover the 4.9 %. Since 1920 it earned 4.8 % and would not have covered it.
+- **"It would pay" compares averages.** Carry in `all` is the only cell whose interval includes its cost. Trend in commodities clears it by little (2.5 % against 2.4 % at the lower end). The costs come from made-up markets, and nobody could trade at them before 1972.
+- **Trend in stock indices has twice the ratio assumed,** and is above the smaller published one, 0.62. That is a reason for care. No second source has it, many old prices are averages of a month at which nobody could have traded, and slow markets repeat their moves. Skipping a month
+  removes the false trend of averages (DATA §27). A constant position in a rising market explains at most 0.07 of the ratio in 1927-1971, if the market earns 0.4; before that it is not known.
+- **The oldest half century is the least solid.** Momentum in stock indices earned 1 or 2 bp a month in the 1810s and 1820s, with two or three markets. From 1875 on it is stronger.
+- **Before 1926 nobody checks the source,** and in commodities both sources read the same reports.
+
+**The other 17 cells: `cannot be known`,** which is not "there is nothing". None was run, and no gain of theirs was read.
+
+| Cells | Reason |
+|---|---|
+| Bonds: trend, momentum, value, carry and calendar month | The two sources do not agree before 1950 |
+| Value: stock indices, commodities, currencies and `all` | Power of 1 to 8 % |
+| Calendar month: stock indices, commodities and `all` | Power of 14 to 38 % |
+| Carry: commodities (37 %) and currencies until 1939 (75 %) | Power |
+| Trend (55 %) and momentum (12 %): currencies until 1939 | Power |
+| Calendar month: currencies | No published figure to assume |
+
+**Checks.** On 2,000 maps with random signs by year, 5.2 % of p-values were below 0.05 and 1.8 % of the maps had a discovery. A separate calculation from the original file, sharing no code, gives the same eight gains, and the same intervals within 1 bp. Neither the use of future prices nor the markets that
+disappeared can be checked: the file has finished portfolios, not prices.
+
+**What follows.** Trend, momentum and carry pass to a study of the money, the costs and the power of a portfolio, trend with its source unconfirmed. Value and the calendar month do not. No strategy follows from this map alone, and whether these effects outlived their publication is another question, still not measured here.
+
+---
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The
