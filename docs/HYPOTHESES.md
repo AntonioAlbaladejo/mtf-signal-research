@@ -2480,3 +2480,59 @@ False alarms are well below 5 %, because the largest of three p-values decides: 
 **What follows.** If a cell meets every answer, that says that the effect existed, not that it is alive. The power of a strategy in the years and regions still sealed is then computed, without opening them, assuming two thirds and one third of the published figure. If `cycle` alone meets them, it adds little to what was known, and that is said. If neither does, the idea is closed without other windows or markets.
 
 **Described as well,** deciding nothing. By the code: the first days alone, T on a Friday, months with and without Saturdays, decades, the difference in units of volatility, windows moved with the time to deliver, and the copy of the study in 1995-2013, good if both figures are within 10 bp. Afterwards, to try to break it: without the three best months and the three best years, without 1929-1933, every window one session earlier and one later, the fall and the rise apart, and the main figure computed again from the original file without this code.
+
+---
+
+## H36: Japanese government bonds fall before their auctions and recover after them
+
+**Status:** registered, not run.
+
+**An exploratory map** (PROTOCOL §10, §16 and §33) with one cell, not a strategy: it adds nothing to the count of strategy trials.
+
+**Question:** from April 1989 to December 2020, did Japanese government bonds gain more in the five sessions after an auction of their maturity than in the five before it? Is that stable, are both the fall and the recovery there, and is it larger than what trading it costs?
+
+**Why it could:** dealers who must bid sell some days before to make room, and prices recover once the new debt is placed. It was published for the United States in 1980-2008. Against it: in Germany others found little or nothing, and from 2013 the Bank of Japan bought most of what was sold.
+
+**What had been seen:** the figures published for other countries, the calendar of auctions, and noise, costs and power without any mean. No gain around an auction, nor its sign, was read here before this entry. The end of the sample was chosen with the power of four ends in view.
+
+**Code:** `src/auctions.py` at commit `183472a`. If the text and that code disagree, the code is the rule.
+
+**Data and rule:** PROTOCOL §33, without changes. 1,058 auctions of 5, 10, 20 and 30 years, each with the yield of its maturity and the same weight.
+
+| Cell | Gain of | less gain of | Unit | Assumed | Power |
+|---|---|---|---|---|---|
+| `japan` | the five sessions after the auction | the five that end on its day | previous daily volatility times the square root of 10 | 0.12 | 93 % by the formula, 87 % through the whole test |
+
+**Null hypothesis:** the mean difference is zero.
+
+**Test:** two-sided at 0.05. The p-value is the largest of three methods, 10,000 times each, seed 0: bootstrap by months, bootstrap by whole years, and random dates that respect the time of the month. The interval published is that of whole years.
+
+**Answers,** all of them needed:
+
+1. **It exists:** p below 0.05 with a positive effect.
+2. **It is stable:** positive in two thirds of the 32 years, which is 22, and in both 1989-2004 and 2005-2020.
+3. **Both parts are there:** the mean day of the five before is below the other days, and the mean day of the five after is above them.
+4. **It pays:** the effect is larger than four orders per auction, 0.116 on average in the same unit.
+
+**Validation, passed before this entry** (`H36.random` in the registry, code `5bec1f0`). 2,000 maps of each kind:
+
+| | Random signs by year | Made-up markets | Limit |
+|---|---|---|---|
+| p < 0.05 | 2.4 % | 1.5 % | 5.8 % |
+| Mean effect | 0.0002 | -0.0034 | 0.005 either way |
+
+The largest of three p-values decides, so false alarms are below 5 %: the test is strict, not loose.
+
+**If the assumed effect is there,** every answer would be met 62 % of the time at most. The likeliest good outcome is an effect that does not pay. Failing only the second answer would not show that the effect is unstable.
+
+**What follows.** If every answer is met, that says that the effect existed, not that it is alive. A strategy is proposed only if the effect since 2010 is also clearly above its cost in those years: the lower end of its interval by years above the cost. If it exists and does not pay, the volatility from which it would pay is given, and whether it could be a piece of a book of several effects. If it does not exist, the idea is closed without other windows, maturities or countries.
+
+**Described as well,** deciding nothing. By the code: each maturity, decades, the periods of PROTOCOL §33, the day of the auction counted as after, random dates of the two years around, and German ten-year bonds. Afterwards, to try to break it:
+
+- without the three best months and the three best years, those with the largest sum of gains;
+- without each maturity;
+- without the auctions in the first five or the last five sessions of a month;
+- every window one session earlier and one later;
+- the fall and the recovery apart, against the other days;
+- since 2010, against the cost of those years;
+- the main figure computed again from the original files without this code.
