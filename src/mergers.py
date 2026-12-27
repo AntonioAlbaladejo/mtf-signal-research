@@ -44,6 +44,26 @@ BETA = 0.145
 RATES = {"assumed": 0.024 * 2 / 3, "a third": 0.024 / 3, "two thirds of the old": 0.04 * 2 / 3}
 FIRST = 400_000  # bytes read of each document
 
+# documents read one by one and found not to offer that cash for every share of the company:
+# buyers, part of the shares, payment in shares, new shares, a price that is not the offer
+WRONG = set(
+    """
+    0001615774-18-003381 0001193125-13-265771 0001193125-11-241027 0000064803-15-000029
+    0000950123-10-111556 0001193125-11-166771 0000902664-13-000085 0001193125-13-155216
+    0001193125-20-304075 0001193125-12-423563 0001193125-16-510930 0001104659-14-084686
+    0001437749-12-004391 0001047469-13-009421 0000743316-13-000046 0001104659-18-011110
+    0001140361-14-034624 0001193125-11-115603 0001157523-13-000054 0001193125-17-186204
+    0001193125-13-421802 0001178913-14-003225 0001193125-10-044136 0001193125-10-238166
+    0001193125-12-468906 0001193125-10-062480 0001193125-17-348194 0001193125-10-127271
+    0001104659-10-058116 0001193125-15-243295 0001193125-17-271289 0001193125-15-237430
+    0001144204-13-013986 0001193125-13-440296 0001104659-14-051333 0001193125-10-154991
+    0001299933-10-002593 0001193125-18-107761 0001104659-18-004779 0001193125-10-007851
+    0001213900-20-000994 0001144204-13-002776 0001193125-15-058446 0001193125-17-220188
+    0001193125-16-436189 0001104659-16-133782 0001213900-20-041096 0001193125-19-296164
+    """.split()
+)
+MISREAD = {1478950}  # its closing 8-K gives another figure: the last offer is used
+
 
 def index() -> pl.DataFrame:
     """Every filing of those forms in 2010-2020: form, cik, day and path."""
@@ -262,8 +282,11 @@ def bought(cik: int, day: date, last: date) -> tuple[date, str] | None:
         if f == "8-K" and closing and any(-10 <= (g - d).days <= 30 for g, _ in gone):
             return d, number
     if gone and not any("1.03" in i for _, _, i, _ in rows):
-        later = [d for d, f, _, _ in filings(cik) if f in ("10-K", "10-Q") and d > gone[0][0]]
-        if not later:
+        # those with bonds go on reporting, but leave the exchange and the register together
+        first = gone[0][0]
+        both = {f[:2] for d, f, _, _ in rows if f[:2] in ("25", "15") and (d - first).days <= 90}
+        later = any(f in ("10-K", "10-Q") and d > first for d, f, _, _ in filings(cik))
+        if len(both) == 2 or not later:
             return gone[0]
     return None
 
@@ -292,7 +315,7 @@ def ending(cik: int, day: date, price: float) -> tuple[str, date | None, float |
         return "broken", fell, None
     if done:
         text = plain(document(f"edgar/data/{cik}/{done[1]}.txt") or "")
-        paid = cash_price(text)
+        paid = None if cik in MISREAD or MIXED.search(text) else cash_price(text)
         return "bought", done[0], paid if paid and 0.7 < paid / price < 2 else None
     alive = [d for d, f, _, _ in filings(cik) if f in ("10-K", "10-Q") and (d - day).days >= 365]
     if alive:
@@ -313,7 +336,7 @@ def events(rows: pl.DataFrame) -> pl.DataFrame:
     ):
         free = START
         for form, day, path, price in g.select("form", "day", "path", "price").iter_rows():
-            if day < free:
+            if day < free or path.rsplit("/", 1)[1].removesuffix(".txt") in WRONG:
                 continue
             row = {"cik": cik, "form": form, "day": day, "path": path, "price": price}
             if blocked(cik):
@@ -365,6 +388,8 @@ def traded(px, day, price, how, known, paid, last) -> dict:
     else:
         after = in_units.filter(pl.col("session") > known) if known else in_units[:0]
         row = after[:1] if after.height else in_units[-1:]
+        if not row.height and how == "open":
+            return none
         if not row.height:
             how, end, value = "unknown", e["session"], e["price"]
         else:
