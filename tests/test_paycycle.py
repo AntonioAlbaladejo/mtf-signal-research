@@ -167,3 +167,20 @@ def test_the_map_needs_its_validation_and_runs_once(made, monkeypatch):
         monkeypatch.setattr(registry, "records", lambda rows=rows: rows)
         with pytest.raises(SystemExit):
             paycycle.main()
+
+
+def test_the_ceiling_of_a_strategy(made):
+    _, r, t, after, _ = made
+    # an average day gives nothing over holding, and a planted cycle gives its gain
+    assert paycycle.over_holding(np.ones(len(r)), t, after) == pytest.approx(0)
+    x = paycycle.over_holding(paycycle.planted(np.zeros(len(r)), t, 1), t, after)
+    # its days add 11 bp to the whole cycle, which holding earns too
+    assert x == pytest.approx(48e-4 - 7 * 11e-4 / (after - t))
+    one = paycycle.ceiling(30.8e-4, 0.02, (100, 0, 0), 0.6)
+    assert one["net_bp"] == pytest.approx(28)
+    assert one["sharpe"] == pytest.approx(0.14 * 12**0.5)
+    assert one["chance"] == pytest.approx(paycycle.N.cdf(1.4 - 3.22), abs=1e-3)
+    # markets that move as one add nothing but their cost; apart, they add
+    same = paycycle.ceiling(30.8e-4, 0.02, (0, 100, 0), 1)
+    assert same["net_bp"] == pytest.approx(25.2) and same["chance"] < one["chance"]
+    assert paycycle.ceiling(30.8e-4, 0.02, (0, 100, 0), 0)["chance"] > one["chance"]

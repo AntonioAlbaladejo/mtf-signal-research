@@ -4,6 +4,7 @@
     uv run python -m src.paycycle power     # noise, assumed effect and power of each cell, no gains
     uv run python -m src.paycycle random    # H35 validation on maps without effect, logged, first
     uv run python -m src.paycycle H35       # H35, the map, logged, once
+    uv run python -m src.paycycle strategy  # best chance of a strategy in the sealed years
 
 T is the last session of a month, and every window is counted in sessions from it.
 """
@@ -16,7 +17,7 @@ import polars as pl
 
 from src import indices, registry
 from src.cells import MIN_POWER, chance
-from src.stats import bootstrap_test, fdr
+from src.stats import N, bootstrap_test, expected_max, fdr
 
 # What each part serves, the end excluded. Nothing from 2014 on has a loader here.
 PARTS = {"map": (date(1926, 7, 1), date(1980, 1, 1)), "copy": (date(1980, 1, 1), date(2014, 1, 1))}
@@ -32,12 +33,17 @@ PROFILE = {(-8, -4): -37e-4 / 5, (-3, -1): 25e-4 / 3, (0, 3): (48 - 25) * 1e-4 /
 SHARE = 2 / 3  # of the published figure
 LEVEL = 0.05 / len(CELLS)
 COST = 3.1e-4  # round trip, DATA §15
+FUTURES = 2.8e-4  # the same with futures, for a strategy
 DELAYS = ((1968, 5), (1962, 4), (1953, 3), (1933, 2), (0, 1))  # from each year, sessions to deliver
 BACK = 21  # random dates: T moves back 0 to 20 sessions
 STRETCH = 63  # sessions of each piece of a made-up market
 REPS, MAPS = 10_000, 2_000
 LIMIT, LIMIT_WORST, DRIFT = 0.058, 0.12, 0.5e-4
 REGISTERED = ("cycle", "before")
+TRIAL = 10  # the next strategy
+# case -> months with the United States alone, with three other regions alone, and with the four
+SEALED = {"US 2014-2026": (147, 0, 0), "regions 1990-2026": (0, 428, 0), "all": (0, 281, 147)}
+ABROAD = 2  # times the cost of the United States (INDICES §5)
 
 
 def load(part: str = "map") -> pl.DataFrame:
@@ -258,6 +264,39 @@ def copy_of_study() -> dict:
             "good": bool(max(abs(fall + 17e-4), abs(rise - 77e-4)) <= 10e-4)}  # fmt: skip
 
 
+def over_holding(r: np.ndarray, t: np.ndarray, after: np.ndarray) -> np.ndarray:
+    """Gain of T-3 to T+3 at each T over as many average sessions of its cycle."""
+    return 7 * (mean_day(r, t, -3, 3) - mean_day(r, t, FALL[0], after - t - 9))
+
+
+def ceiling(gain: float, sd: float, months: tuple[int, int, int], together: float) -> dict:
+    """Chance of the Deflated Sharpe Ratio alone, a month at a time and markets at equal weight."""
+    books = ((1, 1), (3, ABROAD), (4, (1 + 3 * ABROAD) / 4))  # markets, times the cost
+    n = sum(months)
+    net = sum(k * (gain - FUTURES * c) for k, (_, c) in zip(months, books, strict=True)) / n
+    var = sum(k * (1 + (m - 1) * together) / m for k, (m, _) in zip(months, books, strict=True))
+    error = sd * var**0.5 / n
+    z = expected_max(TRIAL) + N.inv_cdf(0.95)
+    return {"net_bp": net * 1e4, "sharpe": net / (error * n**0.5) * 12**0.5,
+            "chance": N.cdf(net / error - z)}  # fmt: skip
+
+
+def strategy() -> None:
+    """Noise of 1980-2013 with the mean removed, for years and regions that stay sealed."""
+    d = load("copy")
+    t, after = month_ends(d["date"], 1980)
+    keep = t + FALL[0] >= 0
+    x = over_holding(d["r"].to_numpy(), t[keep], after[keep])
+    published = sum((b - a + 1) * v for (a, b), v in PROFILE.items() if a > FALL[0])
+    print(f"{len(x)} months, sd {x.std(ddof=1) * 1e4:.0f} bp; published {published * 1e4:.0f} bp")
+    for name, months in SEALED.items():
+        for share in (SHARE, 1 / 3):
+            for together in (0.6, 0.3):
+                out = ceiling(share * published, x.std(ddof=1), months, together)
+                print(f"{name}, {share:.2f} of the published, correlation {together}:",
+                      {k: round(v, 2) for k, v in out.items()})  # fmt: skip
+
+
 def main() -> None:
     dates, r, t, after, years = data()
     config = {"cells": REGISTERED, "level": LEVEL, "copy": indices.FROZEN, "cost": COST}
@@ -285,7 +324,8 @@ def main() -> None:
     print(out)
 
 
-COMMANDS = {"quality": quality, "power": power, "random": main, "H35": main}
+COMMANDS = {"quality": quality, "power": power, "random": main, "H35": main,
+            "strategy": strategy}  # fmt: skip
 
 if __name__ == "__main__":
     if len(sys.argv) != 2 or sys.argv[1] not in COMMANDS:

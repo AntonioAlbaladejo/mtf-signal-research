@@ -146,6 +146,7 @@ uv run python -m src.paycycle quality                 # payment cycle at the end
 uv run python -m src.paycycle power                   # its noise, power and chance of every answer, no gains, 1 min
 uv run python -m src.paycycle random                  # H35 validation on maps without effect, logged, first, 2 min
 uv run python -m src.paycycle H35                     # H35, the map of the payment cycle, logged, once
+uv run python -m src.paycycle strategy                # best chance of its strategy in the sealed years, unopened
 uv run python -m src.liquidity metrics                # open interest and long/short ratios, top 10
 uv run python -m src.liquidity bookDepth              # resting volume within 1-5 % of price
 uv run python -m src.liquidity quality                # usable share and clock checks, no returns
