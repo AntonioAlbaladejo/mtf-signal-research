@@ -2804,3 +2804,93 @@ of 1927-1979 were far higher.
 ### Does the link between one day and the next invent it?
 
 In these years the return of a day has a correlation of 0.11 with that of the day before. Such a link does not favour any date, but it could make the test too confident. The second half of the validation checks both things on made-up markets that keep it. The validation is written and tested on invented prices, **and has not been run on these files**.
+
+## 35. Auctions of Japanese government debt: lists, dates, costs and power
+
+The rules are in [PROTOCOL.md](PROTOCOL.md) §33, published before these figures, and the code in `src.auctions`. **No gain around any auction was computed or printed, nor its sign.** Noise is measured without the mean. The cell has the power required and goes to registration.
+
+### Files
+
+`uv run python -m src.auctions download`, a dated copy of 27 December 2026 in `data/auctions/`.
+
+| File | Source | From | Conditions |
+|---|---|---|---|
+| `japan` | [Ministry of Finance](https://www.mof.go.jp/english/policy/jgbs/auction/past_auction_results/index.html), results of every auction by maturity | 1977 | [Public Data License 1.0](https://www.mof.go.jp/english/notice.htm): reuse with the source named |
+| `germany` | [Finance Agency](https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-results), results since 1999 | 1999 | [May be saved, passed on and duplicated](https://www.deutsche-finanzagentur.de/en/imprint) unaltered, naming the source |
+
+- **Only the dates are read.** The lists also give the price and yield of each auction, which would say something about the answer. The code never returns them.
+- The Ministry has another list, of auctions that add to old issues to improve their liquidity. They are not counted.
+- Yields by maturity are those of the frozen copy of §11, file `mof`: 5, 10 and 20 years since before 1989, 30 years since 2 September 1999. They are those of a smooth curve, not of the bond that is sold.
+
+### Dates
+
+`uv run python -m src.auctions quality`.
+
+| | Auctions used | First | Session of the month, quartiles | Window with the end of a month inside |
+|---|---|---|---|---|
+| 5 years | 251 | February 2000 | 6, 8, 10 | 14 % |
+| 10 years | 381 | April 1989 | 1, 2, 15 | 82 % |
+| 20 years | 269 | May 1989 | 9, 12, 14 | 25 % |
+| 30 years | 157 | February 2000 | 4, 6, 8 | 32 % |
+| **All** | **1,058** | | | |
+
+- No date is repeated within a maturity, no auction failed, and all of them fell on a day with a yield. The first one of 30 years, on the day its yield starts, is the only one dropped. No yield is missing inside a series.
+- **Most are recent:** 160 before April 1999, when the calendar became public, and 898 since then.
+- **Windows of one maturity never overlap; those of different maturities often do.** Of the 8,432 sessions since the start of the data, 3,247 have one window open, 2,333 have two, 797 have three and 69 have four. Real auctions are therefore fewer independent cases than their number.
+- **Ten-year auctions do sit at the turn of the month,** which is why the random dates respect the time of the month.
+- Germany: 268 auctions of ten-year bonds used, three on days without a yield. There 57 windows overlap with the next one of the same maturity.
+
+### Noise and power
+
+`uv run python -m src.auctions power`. In units of the noise of ten sessions, two-sided at 0.05. The largest error decides.
+
+| | Auctions | Error by months | By whole years | By random dates | Power with 0.12 | With 0.09 | With 0.06 |
+|---|---|---|---|---|---|---|---|
+| **`japan`** | 1,058 | 0.033 | 0.034 | 0.035 | **93 %** | 73 % | 40 % |
+| Since April 1999 | 898 | 0.035 | 0.030 | 0.037 | 90 % | 67 % | 36 % |
+| Before April 1999 | 160 | 0.090 | 0.117 | 0.093 | 18 % | 12 % | 7 % |
+| Since April 2013 | 371 | 0.050 | 0.028 | 0.058 | 54 % | 34 % | 18 % |
+| Since September 2016 | 204 | 0.056 | 0.041 | 0.073 | 38 % | 24 % | 13 % |
+| 5 years | 251 | 0.069 | 0.066 | 0.070 | 40 % | 25 % | 13 % |
+| 10 years | 381 | 0.057 | 0.058 | 0.057 | 54 % | 34 % | 18 % |
+| 20 years | 269 | 0.063 | 0.073 | 0.068 | 37 % | 23 % | 13 % |
+| 30 years | 157 | 0.098 | 0.108 | 0.096 | 20 % | 13 % | 8 % |
+| Germany, 10 years | 268 | 0.065 | 0.074 | 0.065 | 37 % | 23 % | 12 % |
+
+- **Only the whole sample can decide.** No maturity or period has the power to say anything alone, and few years make the error by years unreliable in the short ones.
+- **The shared noise is counted once.** A daily book that adds every position of each day gives an error of 0.029, below the three used.
+- **Random dates keep 19 % of a true effect,** and would keep 37 % if they followed the two years around.
+- **Checked apart** from the original files, without any of this code: the same 1,058 auctions and errors of 0.033, 0.034 and 0.035.
+
+**The whole test on made-up markets,** 2,000 of each, with the effect planted at the real dates:
+
+| Effect planted | It exists | Stable | Both parts | Pays | **All** |
+|---|---|---|---|---|---|
+| 0.12, two thirds | **87 %** | 80 % | 96 % | 67 % | 62 % |
+| 0.09, half | 60 % | 57 % | 89 % | 28 % | 25 % |
+| 0.06, a third | 24 % | 29 % | 71 % | 8 % | 7 % |
+
+The rule asked for 80 % in both calculations, and they give 93 % and 87 %.
+
+### Costs
+
+Four orders per auction, 1.5 bp each in a ten-year bond (§11), in proportion to the duration.
+
+| | Noise of ten sessions, bp | Cost, bp | Cost in units of noise |
+|---|---|---|---|
+| 5 years | 29 | 3.1 | 0.15 |
+| 10 years | 78 | 6.0 | 0.10 |
+| 20 years | 118 | 10.7 | 0.11 |
+| 30 years | 162 | 15.1 | 0.11 |
+| 1990-1999 | 116 | 6.9 | 0.07 |
+| 2000-2009 | 91 | 7.1 | 0.09 |
+| 2010-2019 | 79 | 8.7 | 0.15 |
+| **All** | 89 | 7.8 | **0.116** |
+
+- **The cost takes the whole of the assumed effect,** 0.12, and in 2010-2019 more than all of it. The likeliest good result is `effect that does not pay`. The 67 % of the table above is generous: made-up markets mix calm and nervous years, and in the real ones most auctions fall in the calm years. With the real cost it is a coin toss.
+- **It is also a low cost.** It is that of the ten-year future. The bonds themselves cost several times more (§11), and whether the other maturities had a liquid future was not checked.
+- Netting positions that overlap would save something. It is not counted.
+
+### Validation
+
+Written and tested on invented yields, **and not run on these files**. It goes first in the next step, before the entry of the map.

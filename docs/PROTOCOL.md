@@ -1492,3 +1492,5 @@ It does not change the cell, which asks whether prices moved. It limits the read
 Limits of §16, for each kind: at most 5.8 % of p-values below 0.05, and a mean effect within 0.005 of zero. If it fails, it stops.
 
 **Left out:** the United Kingdom, whose site answers automatic downloads with a captcha. **What it cannot say:** whether the effect is alive after 2020. If the cell fails, the idea is closed without other windows, maturities or countries.
+
+**Outcome of the preparation, 27 December 2026.** `japan` has a power of 93 % by the formula and 87 % through the whole test, so it goes to registration ([DATA.md](DATA.md) §35). If the assumed effect is there, every answer would be met 62 % of the time at most, because costs are as large as the effect. No gain was read, nor its sign, and the validation has not been run.
