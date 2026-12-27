@@ -1426,3 +1426,69 @@ The sources do not agree: [another](https://jasonzweig.com/why-wait-three-days-t
 - **Bar:** only the Deflated Sharpe Ratio, as strategy number 10 (a z of 3.22). The other criteria can only lower the chance. If this ceiling is below 50 %, no strategy is proposed.
 
 **Outcome, 27 December 2026.** H35 ran: `cycle` meets the four answers and `before` none ([RESULTS.md](RESULTS.md)). The strategy has a ceiling of 1 % to 2 % in the case that decides, with all that is sealed, and of 44 % in the most favourable one. No strategy is proposed and nothing sealed was opened.
+
+## 33. Auctions of Japanese government debt
+
+The state says in advance when it will sell debt. The dealers who must bid may sell some days before to make room, which would push prices down, and prices would recover once the new debt is placed. The question is whether **Japanese government bonds fall in the days before each auction and recover after it**. It is a map (§10), not a strategy.
+**Written on 27 December 2026, before the final noise, costs and power, and without computing any gain around an auction or its sign.**
+
+**What had been seen when this was written:**
+
+- [Lou, Yan and Zhang](https://www.fmg.ac.uk/sites/default/files/publications/DP684.pdf) (2013): in the United States, January 1980 to June 2008, the gain of the five days after an auction less that of the five days before is 8.9 bp in the two-year note (332 auctions), 22.5 in the five-year (210) and 23.8 in the ten-year (132, t = 1.78, weak).
+- Beetsma and others: little or nothing in Germany, more in Italy. A short search found no study of Japan, which does not prove that there is none.
+- A draft of the noise, with the mean removed, for **four possible ends of the sample** (2015, 2017, 2020 and 2022). December 2020 was chosen with their power in view, 80 %, 88 %, 94 % and 93 %. No gain was seen.
+- The calendar of auctions, and the share of the effect that random dates would still contain, which uses dates only.
+
+**What it reads that others left closed.** The cut of §16 for bonds is 1997, and §31 closed the Japanese curve from January 2000. Both are passed here, for another question. It also reads days at the end of the month that the study of §11 of DATA.md left unread in Japan. Whoever comes back to those ideas has to count this reading. **From January 2021 everything is closed,** by code and with a test.
+
+**Data.** Dates of the auctions from the list of the Ministry of Finance, and its daily yields by maturity, taken at 15:00 (files and conditions in DATA §35). Only the dates of the list are used, never its prices.
+
+**One cell, `japan`.** Auctions of bonds of 5, 10, 20 and 30 years, April 1989 to December 2020, each with the yield of its own maturity and the same weight.
+
+- **Daily gain:** a bond bought at par at the yield of a session and valued at that of the next. Interest and financing are left out: they are nearly the same on both sides of the difference.
+- **Gain of an auction:** the five sessions after it less the five before. The day of the auction counts as before, as in the study.
+- **Unit:** divided by the standard deviation of the daily gain in the 63 sessions that end before the first of the ten, times the square root of 10. An auction without that history, without a yield on its day, or whose window leaves the data is dropped and counted.
+- **Assumed effect: 0.12.** In that unit the published figures are 8.89 / 16.24, 22.54 / 34.48 and 23.84 / 49.75, each over the square root of 10: 0.17, 0.21 and 0.15, with a mean of 0.18. Two thirds are 0.12 (§16). The power with a half, 0.09, and a third, 0.06, is published too and decides nothing.
+- **Level:** 0.05, two-sided, for a single cell.
+
+**Test,** the largest p-value of three:
+
+- bootstrap by months, 10,000 resamples, all maturities together;
+- bootstrap by whole years, the same;
+- **random dates that respect the time of the month:** each auction moves to a random month of its own year, at the session of the month of another auction of the same maturity, drawn from the whole sample, 10,000 times.
+
+Windows of different maturities overlap, and the days after one auction may be the days before another. Both bootstraps move together everything that happens in a month or in a year, so the shared noise is not counted twice. As a check, the error is also computed from a single daily book that adds all the positions of each day.
+
+**Random dates contain part of the effect.** Auctions are monthly, so a random date often falls near a real one: a fifth of a true effect stays in them, by the calendar alone. Drawing the session from auctions of the two years around would follow the habits of each period better, but would leave two fifths. It is described and decides nothing.
+
+**Power decides (§16).** The cell is registered only if **both** reach 80 % with the assumed effect: the usual formula with the largest of the three errors, and the share of 2,000 made-up markets in which the whole test finds it. The second includes what random dates take away. The effect is planted in each maturity around its own auctions, half as a fall and half as a recovery. If either falls short, the idea is closed as `cannot be known`.
+
+**Answers,** all of them needed:
+
+1. **It exists:** p below 0.05 with a positive effect.
+2. **It is stable:** positive in two thirds of the 32 years, in 1989-2004 and in 2005-2020.
+3. **Both parts are there:** the mean day of the five before is below the other days, and the mean day of the five after is above them. The other days are those of the same maturity and year outside every window of that maturity, in units of their own previous volatility. No significance is asked.
+4. **It pays:** the effect is larger than four orders per auction (sell, buy twice as much, sell), each of 1.5 bp in a ten-year bond (DATA §11) and in proportion to the duration in the others, in the same unit. The draft already says that since 2010 this cost is larger than the assumed effect.
+
+**Were the dates known five sessions before?** Not shown before April 1999:
+
+| Auctions | Announced | Source |
+|---|---|---|
+| Until March 1999 | No regular public calendar found. Whether dealers knew the date five sessions before is not known | [History of the Ministry of Finance, 1989-2000](https://www.mof.go.jp/pri/publication/policy_history/series/h1-12/5_1.pdf) |
+| April 1999 to December 2001 | Every quarter, one week before the ten-year auction of its last month, dates and amounts of the next quarter | The same, volume on government debt, chapters 1 and 5 |
+| Since January 2002 | Always the next three months; announced since October 2001 | The same, and the [debt report of 2026](https://www.mof.go.jp/english/policy/jgbs/publication/debt_management_report/2026/esaimu2026-3-1.pdf) |
+
+It does not change the cell, which asks whether prices moved. It limits the reading: before April 1999 nobody can be said to have been able to trade on it, and the cause, making room for a known sale, is less clear.
+
+**When the result was known.** Ten-year auctions gave it the next morning until March 1991 and at 16:30 from April 1991. It came at 14:30 from April 1993, 14:00 from April 2000, 13:30 from May 2001 and 13:00 from May 2002. The yield is that of 15:00. So since 1993 the day of the auction already holds some of the recovery, and counting it as before can only hide part of the effect.
+
+**Described, deciding nothing:** each maturity; decades; since April 1999, with a public calendar; before and after April 2013 (large purchases by the Bank of Japan) and September 2016 (ten-year yield fixed by it); the day of the auction counted as after, that is, five sessions from it against the five before; random dates of the two years around; and German ten-year bonds, 1999-2020, already studied by others.
+
+**Validation,** before registration, 2,000 maps of each kind through the whole test:
+
+- **random signs:** the real auctions without their mean, with a random sign by year;
+- **made-up markets:** stretches of 63 real sessions, all the maturities together, laid at random on the real calendar, before and after September 1999 apart, when the 30-year yield starts.
+
+Limits of §16, for each kind: at most 5.8 % of p-values below 0.05, and a mean effect within 0.005 of zero. If it fails, it stops.
+
+**Left out:** the United Kingdom, whose site answers automatic downloads with a captcha. **What it cannot say:** whether the effect is alive after 2020. If the cell fails, the idea is closed without other windows, maturities or countries.
