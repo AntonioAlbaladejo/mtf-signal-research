@@ -1,4 +1,4 @@
-"""Two classes of shares of one company that receive the same from it (PROTOCOL §27, DATA §29).
+"""H30: two classes of shares of one company that receive the same from it (PROTOCOL §27, DATA §29).
 
     uv run python -m src.classes download    # spreads quoted in 2013, from the SEC
     uv run python -m src.classes build       # prices of both classes of each company, 20 s
@@ -6,9 +6,10 @@
     uv run python -m src.classes costs       # spread of each class, three ways, and money that fits
     uv run python -m src.classes power       # noise, assumed effect and power of each cell
     uv run python -m src.classes random      # validation on invented prices, logged, first
+    uv run python -m src.classes H30         # the map, logged, once
 
-No command prints the gain of the cheap class, nor its sign. The noise is measured around a mean
-that is never shown.
+Only H30 prints the gain of the cheap class, or its sign. In the others the noise is measured around
+a mean that is never shown.
 """
 
 import math
@@ -76,6 +77,7 @@ PAIRS = {
     "Zillow": (("98954M101",), ("98954M200",), None, None),
 }
 HOLDS = (5, 20)
+REGISTERED = 5  # the cell with power; the other one counts as p = 1
 WINDOW, SPAN = 60, 365  # sessions with both prices in the median, and days they may take
 LEAST, MOST = 0.02, 0.25  # separation of a signal; the second is also the largest gain counted
 CHEAPEST = 2.0
@@ -207,7 +209,7 @@ def cell(book: dict[str, Pair], hold: int, delay: int = 0) -> tuple[pl.DataFrame
             rows.append(pl.DataFrame({
                 "company": name, "session": p.day[e], "d": -side * moves[e],
                 "gap": np.abs(p.gap[e]), "a": p.a[e], "b": p.b[e],
-                "on_time": p.t[exits[e]] >= p.t[e] + hold, "none": exits[e] == e,
+                "on_time": p.t[exits[e]] >= p.t[e] + hold, "none": exits[e] == e, "side": side,
             }))  # fmt: skip
             parts.append((e, side, moves))
     table = pl.concat(rows).with_columns(pl.col("session").cast(pl.Int32).cast(pl.Date))
@@ -346,6 +348,100 @@ def random() -> None:
     print(out)
 
 
+def legs(d: pl.DataFrame, prices: pl.DataFrame, book: dict[str, Pair]) -> pl.DataFrame:
+    """The gain of each case split in two: what the cheap class rises and what the dear one falls,
+    each against the mean move of all the shares of the list in the same sessions. A class that
+    moves more than MOST, as in a split of both, has no value."""
+    every = prices["session"].unique().sort().to_frame().with_row_index("t")
+    x = prices.join(every, on="session").sort("company", "leg", "t")
+    x = x.with_columns(
+        near=pl.col("t").cast(pl.Int64).diff().over("company", "leg") == 1,
+        move=pl.col("price").log().diff().over("company", "leg").clip(-0.1, 0.1),
+    )
+    daily = every.join(x.filter("near").group_by("t").agg("move"), on="t", how="left").sort("t")
+    index = np.cumsum(daily["move"].list.mean().fill_null(0).to_numpy())
+    rows = []
+    for name, day, side in d.select("company", "session", "side").iter_rows():
+        p = book[name]
+        e = np.searchsorted(p.day, (day - date(1970, 1, 1)).days)
+        out = p.exits(REGISTERED)[e]
+        market = index[p.t[out]] - index[p.t[e]]
+        a, b = (math.log(v[out] / v[e]) - market for v in (p.a, p.b))
+        cheap, dear = (b, a) if side > 0 else (a, b)
+        ok = max(abs(a), abs(b)) <= MOST
+        rows.append((cheap, -dear) if ok else (None, None))
+    return d.hstack(pl.DataFrame(rows, schema=["cheap", "dear"], orient="row"))
+
+
+def evaluate(prices: pl.DataFrame, book: dict[str, Pair], reps: int = 10_000) -> dict:
+    """The test, the answers and checks of §27 for the registered cell, and what is described."""
+    d, parts = cell(book, REGISTERED)
+    later = cell(book, REGISTERED, 1)[0]
+    out, paid = test(d, parts, reps), cost(d, spreads(prices))
+    by = {k: d.group_by(v).agg(n=pl.len(), mean=pl.col("d").mean(), sum=pl.col("d").sum()).sort(k)
+          for k, v in (("year", pl.col("session").dt.year().alias("year")),
+                       ("company", "company"))}  # fmt: skip
+    often = by["company"].filter(pl.col("n") >= 5)
+    top = by["company"].sort("sum", descending=True)["company"][:3].to_list()
+    rest = d.filter(~pl.col("company").is_in(top))
+    answers = {
+        "found": fdr([out["p"], 1.0])[0] and out["mean"] > 0,
+        "stable": bool(min((t["mean"] > 0).mean() for t in (by["year"], often)) >= 2 / 3),
+        "pays": out["mean"] > paid.mean(),
+        "not_stale": later["d"].mean() > 0,
+        "not_three": rest["d"].mean() > 0,
+    }
+    symbols = quotes()
+    names = {
+        k: {k for k, v in PAIRS.items() if set(v[2:]) <= set(s["symbol"])}
+        for k, s in (("quoted", symbols), ("daily", symbols.filter(pl.col("untraded") == 0)))
+    }
+    quoted, daily = (pl.col("company").is_in(list(names[k])) for k in ("quoted", "daily"))
+    months = d.group_by("month").agg(pl.col("d").sum()).sort("d", descending=True)["month"][:3]
+    d = legs(d, prices, book).with_columns(paid=paid)
+    split = d.drop_nulls("cheap")
+    views = {
+        "all": d, "one fresh session later": later, "without the first three companies": rest,
+        "companies with a quote": d.filter(quoted), "companies without it": d.filter(~quoted),
+        "both classes trade every day": d.filter(daily),
+        "without the 3 best months": d.filter(~pl.col("month").is_in(months.to_list())),
+        "with an exit on time": d.filter("on_time"),
+        "the cheap class rises": split.with_columns(d="cheap"),
+        "the dear class falls": split.with_columns(d="dear"),
+    }  # fmt: skip
+    without = [d.filter(pl.col("company") != k)["d"].mean() for k in by["company"]["company"]]
+    return out | {
+        "cases": d.height, "cost": paid.mean(), "answers": answers, "all": all(answers.values()),
+        "cost_quoted": d.filter(quoted)["paid"].mean(), "first_three": top,
+        "best_months": [str(m) for m in months],
+        "without_one_company": [min(without), max(without)],
+        "years": by["year"].rows(), "companies": by["company"].rows(),
+        "described": {
+            k: {b: bootstrap_test(v["d"], v[b], "two-sided", reps) for b in ("month", "company")}
+            for k, v in views.items()
+        },
+    }  # fmt: skip
+
+
+def h30() -> None:
+    """The map. It needs its validation, and runs once."""
+    records = registry.records()
+    last = [r["results"] for r in records if r["hypothesis"] == "H30.random"]
+    if not last or not last[-1]["passed"]:
+        raise SystemExit("the validation on invented prices did not pass")
+    if any(r["hypothesis"] == "H30" for r in records):
+        raise SystemExit("H30 has already run")
+    out = evaluate(*market())
+    registry.log("map", "H30", {"hold": REGISTERED, "end": MAP_END, "reps": 10_000}, out)
+    for k, v in out.items():
+        if k != "described":
+            print(k, v)
+    for k, v in out["described"].items():
+        for b, t in v.items():
+            bp = [f"{1e4 * t[x]:7.1f}" for x in ("effect", "ci_low", "ci_high")]
+            print(f"{k:36}{b:8}", *bp, f"p {t['p']:.4f} n {t['n']}")
+
+
 def quality() -> None:
     (prices, book), out = market(), []
     cells = {h: cell(book, h)[0] for h in HOLDS}
@@ -398,4 +494,4 @@ def power() -> None:
 
 if __name__ == "__main__":
     {"download": lambda: spacs.fetch(QUOTES, SPREADS), "build": build, "quality": quality,
-     "costs": costs, "power": power, "random": random}[sys.argv[1]]()  # fmt: skip
+     "costs": costs, "power": power, "random": random, "H30": h30}[sys.argv[1]]()  # fmt: skip

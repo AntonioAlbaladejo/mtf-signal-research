@@ -119,6 +119,7 @@ uv run python -m src.classes quality                  # sessions and cases by co
 uv run python -m src.classes costs                    # spread of each class, three ways, and money that fits
 uv run python -m src.classes power                    # noise, assumed effect and power of each cell, no gains
 uv run python -m src.classes random                   # H30 validation on invented prices, logged, first, 1 min
+uv run python -m src.classes H30                      # H30, the cheap class of two, logged, once
 uv run python -m src.liquidity metrics                # open interest and long/short ratios, top 10
 uv run python -m src.liquidity bookDepth              # resting volume within 1-5 % of price
 uv run python -m src.liquidity quality                # usable share and clock checks, no returns
@@ -241,7 +242,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/insurance.py` | Volatility paid in options against the one that follows, not registered: sealed prices and indices, correction of its bias, made-up fair series, costs and power |
 | `src/centuries.py` | H29: trend, momentum, value and carry before 1972 from finished portfolios: sealed `load()`, second source, costs, power, validation and the map |
 | `src/sectors.py` | Trend of each US stock sector against its average exposure, not registered: the rule, sealed `load()`, displaced positions, costs, power and validation |
-| `src/classes.py` | Two classes of shares of one company: the list, separations, sealed `load()`, quoted spreads, costs, power and validation |
+| `src/classes.py` | H30: two classes of shares of one company: the list, separations, sealed `load()`, quoted spreads, costs, power, validation and the map |
 | `src/compare.py` | PAPER §3: the control's log against the backtest, evaluated once |
 | `src/stats.py` | Calendar-block bootstrap, FDR, Sharpe/Sortino/Calmar, PSR and DSR |
 | `src/registry.py` | Append-only `research/trials.jsonl`; hold-out access, once per family |

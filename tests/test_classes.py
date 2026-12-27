@@ -155,3 +155,43 @@ def test_the_error_does_not_show_the_mean():
     moved = d.with_columns(pl.col("d") + 0.05)
     a, b = classes.errors(d, parts, 500), classes.errors(moved, parts, 500)
     assert a["months"] == pytest.approx(b["months"]) and a["displaced"] == b["displaced"]
+
+
+def test_the_two_legs_add_up_to_the_gain():
+    prices = book_of()
+    book = pairs(prices)
+    d = classes.legs(cell(book, classes.REGISTERED)[0], prices, book).drop_nulls("cheap")
+    assert d.height > 50
+    np.testing.assert_allclose(d["cheap"] + d["dear"], d["d"], atol=1e-12)
+
+
+def test_the_map_answers_yes_with_a_return_and_no_without_it(monkeypatch):
+    prices = book_of()
+    names = [s for k in list(PAIRS)[:12] for s in PAIRS[k][2:] if s]
+    table = pl.DataFrame({"symbol": names, "quoted": 1e-4, "volume": 1e6, "untraded": 0.0})
+    monkeypatch.setattr(classes, "quotes", lambda: table)
+    # without a quote the cost is an estimate from the prices, which here have returns of their own
+    monkeypatch.setattr(classes, "spreads", lambda _: pl.DataFrame(
+        {"company": list(PAIRS), "spread": 1e-4}))  # fmt: skip
+
+    def run(back):
+        return classes.evaluate(
+            prices, made_up(pairs(prices), prices, np.random.default_rng(3), back), 500
+        )
+
+    yes, no = run(0.1), run(0.0)
+    assert yes["all"] and all(isinstance(v, bool) for v in yes["answers"].values())
+    assert not no["answers"]["found"] and not no["all"]
+    assert yes["described"]["all"]["month"]["effect"] == pytest.approx(yes["mean"])
+
+
+@pytest.mark.parametrize(
+    "past",
+    [[], [("H30.random", {"passed": False})], [("H30.random", {"passed": True}), ("H30", {})]],
+)
+def test_h30_needs_its_validation_and_runs_once(past, monkeypatch):
+    past = [{"hypothesis": h, "results": r} for h, r in past]
+    monkeypatch.setattr(classes.registry, "records", lambda: past)
+    monkeypatch.setattr(classes, "market", lambda: pytest.fail("it read the prices"))
+    with pytest.raises(SystemExit):
+        classes.h30()
