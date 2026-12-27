@@ -119,8 +119,8 @@ uv run python -m src.charts random                    # H32 validation on market
 uv run python -m src.charts H32                       # H32, the map of chart signals, logged, once
 uv run python -m src.charts strategy                  # chance that its strategy meets every criterion: none, 10 s
 uv run python -m src.drawing learn                    # model that only sees the drawing: what it can learn from planted shapes, 75 s
-uv run python -m src.drawing random                   # its validation on shuffled futures, logged, first, 2 min
-uv run python -m src.drawing power                    # its costs, noise and power by cell, no gains, 15 s
+uv run python -m src.drawing random                   # its validation on shuffled futures, logged, first, 1 min
+uv run python -m src.drawing power                    # its costs, noise and power by cell, no gains, 35 s
 uv run python -m src.classes download                 # quoted spreads of every US share in 2013, from the SEC
 uv run python -m src.classes build                    # prices of both classes of 36 companies, 5 s
 uv run python -m src.classes quality                  # sessions and cases by company, no gains

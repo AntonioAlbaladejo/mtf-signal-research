@@ -1296,3 +1296,5 @@ Written on 27 December 2026, after measuring what the model learns from planted 
 **Validation,** before registration, on both cells: 2,000 maps in which the windows are the real ones and each block of about a year of sessions receives the future of another one, all sectors together. No block keeps its own, so every window is at least 250 sessions away from the future it gets. The model learns again in each. Limits of §16: at most 5.8 % with p below 0.05 in either cell, with momentum or without it, at most 5.8 % of the maps with a discovery, and at most 12 % for the bootstraps alone. If it fails, it stops.
 
 **Described, deciding nothing:** decades, the result without its three best years and without each sector, costs of 1.5 times, and the penalties chosen.
+
+**Outcome of the preparation, 27 December 2026: the validation passed and both cells have power,** 88 % with 49 sectors and 82 % with 12 ([DATA.md](DATA.md) §32). No gain was read.

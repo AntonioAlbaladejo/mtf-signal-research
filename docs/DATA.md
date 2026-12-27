@@ -2594,3 +2594,63 @@ Basis points for each signal, two-sided at 0.05 / 17. Assumed: 52 bp, twice the 
 Run once on 27 December 2026, and passed (`H32.random` in the registry). `charts.validate` draws 2,000 markets in which each session keeps or changes side, in logarithms, and repeats detectors and test. It takes about 35 minutes with four workers. In logarithms because the mirror image of a rise of 112 % is a price below zero: the first draft had that mistake, and a warning showed it before any run.
 
 A test that changes the prices after a date and asks for the same signals before it found another mistake: the first session took the last price of the file as the day before. It moved signals only around the 252nd session. The figures above are later than both corrections.
+
+## 32. A model that only sees the drawing of the price: what it can learn, costs and power
+
+The rules are in [PROTOCOL.md](PROTOCOL.md) §30. No gain of the real model, nor its sign, was read to make this section. Code: `src/drawing.py`. The files are those of §28, until December 1999: 824 periods of 20 sessions from January 1937.
+
+### What it is able to learn
+
+A model that finds nothing says something only if it would have found what there was. So four shapes were planted: the real windows, the futures of other years (as in the validation below), and on top of them a gain for the sectors whose window has that shape. 60 maps each. Basis points per period over all the sectors:
+
+| Shape | Earned by who knows the shape | Model, 49 sectors | Found | Model, 12 sectors | Found |
+|---|---|---|---|---|---|
+| Place of the last close within its range | 17 | 14.0 | 87 % | 13.0 | 67 % |
+| | 35 | 31.2 | 100 % | 29.7 | 100 % |
+| | 70 | 63.2 | 100 % | 60.3 | 100 % |
+| Turn at the middle of the window, up or down | 17 | 10.1 | 57 % | 9.8 | 40 % |
+| | 35 | 27.7 | 100 % | 27.5 | 100 % |
+| | 70 | 60.4 | 100 % | 60.3 | 100 % |
+| Double bottom | 17 | 15.6 | 97 % | 13.2 | 73 % |
+| | 35 | 33.3 | 100 % | 29.3 | 100 % |
+| | 70 | 66.4 | 100 % | 60.2 | 100 % |
+| Inverted head and shoulders | 17 | 11.1 | 65 % | 6.9 | 12 % |
+| | 35 | 24.0 | 95 % | 15.5 | 55 % |
+| | 70 | 47.7 | 100 % | 33.2 | 75 % |
+
+Found: p below 0.05 / 2 in the test of the map. The model's means have an error of 0.4 to 1.7 bp.
+
+- **With 49 sectors it learns most of what there is.** A shape worth 35 bp, about two and a half times what the book costs, is found at least 95 % of the time.
+- **With 12 it is weak for complicated figures:** a head and shoulders worth 35 bp is found one time in two, and one worth 70, three in four. "Nothing seen" there will not rule those out.
+- **It is a favourable exam.** The planted shape says the same from 1926 to 1999. One that worked for only some decades, or that takes longer than 60 sessions to draw, would be harder to find or invisible.
+- In the tests, on prices made day by day in which a sector low in its window rises later, the model also finds it, and finds nothing when there is nothing.
+
+### Validation
+
+Run once on 27 December 2026, and passed (`H33.random` in the registry). 2,000 maps in which the windows are real and each block of about a year receives the future of another one. The model learns again in each, which takes one minute.
+
+| Book | p below 0.05 | Bootstraps alone | Mean gain, bp | Deviation between maps, bp |
+|---|---|---|---|---|
+| 49 sectors | 3.6 % | 5.1 % | -0.22 | 3.8 |
+| 49, without momentum | 2.6 % | 3.6 % | -0.25 | 3.6 |
+| 12 sectors | 4.6 % | 5.5 % | 0.04 | 4.6 |
+| 12, without momentum | 4.2 % | 4.8 % | -0.19 | 4.4 |
+| Limit | 5.8 % | 12 % | | |
+
+Some discovery in 3.7 % of the maps (limit, 5.8 %). With 49 sectors the mean is about 0.2 bp below zero, more than its error of 0.09. It is one sixtieth of the cost and goes against finding a gain.
+
+### Costs and power
+
+With the turnover of the real model. Basis points per period, and the level is 0.05 / 2, or 0.05 for the books without momentum:
+
+| Book | Bought and sold, share of the money | Cost | Error, periods | Error, displaced | Seen 80 % of the time | Power for just the cost |
+|---|---|---|---|---|---|---|
+| **49 sectors** | 106 % | 13.7 | 4.0 | 3.5 | 12.3 | **88 %** |
+| 49, without momentum | 118 % | 15.2 | 3.2 | 3.1 | 8.9 | 100 % |
+| **12 sectors** | 110 % | 14.3 | 4.5 | 4.5 | 14.0 | **82 %** |
+| 12, without momentum | 126 % | 16.3 | 3.7 | 3.9 | 10.8 | 99 % |
+
+- **Both cells can be registered.** It is less power than the first estimate, over 98 %, because the sectors that the model chooses look alike and move together more than sectors drawn at random, and because the book trades less, so the effect asked for is smaller.
+- **That is the power for what the model earns, not for what the shape is worth.** For the model to earn its cost with 49 sectors, the planted shapes had to be worth between 15 and 21 bp. With 12, between 18 and 32.
+- **It is the chance of a discovery, not of every answer.** An effect of just the cost would pass the fifth answer half of the time.
+- **The penalty is seen.** The real model uses 10 in 56 of the 63 years with 49 sectors and 59 with 12, and 100 in the rest. That was printed to describe the model and was not compared with the shuffled maps, because it would hint at the result.

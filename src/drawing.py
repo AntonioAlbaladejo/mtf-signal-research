@@ -1,6 +1,6 @@
 """A model that only sees the last 60 closes of a stock sector (PROTOCOL §30, DATA §32).
 
-    uv run python -m src.drawing learn     # what it finds when a shape does say something, 5 min
+    uv run python -m src.drawing learn     # what it finds when a shape does say something, 75 s
     uv run python -m src.drawing random    # validation on shuffled futures, logged, first
     uv run python -m src.drawing power     # turnover, costs, noise and power of the real model
 
