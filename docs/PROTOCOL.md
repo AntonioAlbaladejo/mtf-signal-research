@@ -1300,3 +1300,57 @@ Written on 27 December 2026, after measuring what the model learns from planted 
 **Outcome of the preparation, 27 December 2026: the validation passed and both cells have power,** 88 % with 49 sectors and 82 % with 12 ([DATA.md](DATA.md) §32). No gain was read.
 
 **Outcome of the map, 27 December 2026: both cells are discoveries, and neither is more than momentum** ([RESULTS.md](RESULTS.md), H33). The model earns 15.0 and 17.2 bp a period, and 5.2 and 4.0 without the past gains, with p of 0.10 and 0.29. The idea is closed and no strategy follows.
+
+## 31. Choosing maturities inside the government debt of each country
+
+Pension funds, insurers and banks need bonds of given maturities and may pay too much for them. Whoever does not need them could buy one maturity and sell another with the same exposure to interest rates, so that it is not a bet on whether rates rise or fall. The question is whether, inside one country, **the maturities that pay most if
+nothing changes (carry), and those that did best in the last year (momentum), earn more than the others**. It is a map (§10), not a strategy. **Written on 27 December 2026, before the final noise, costs and power, and without computing any gain of the rule or its sign.** An earlier draft measured only noise and chose the two cells by their power.
+
+**This is not a blind test.** What had been seen when this was written:
+
+- [Koijen, Moskowitz, Pedersen and Vrugt](https://research-api.cbs.dk/ws/files/57294842/lasse_heje_pedersen_et_al_carry_acceptedmanuscript.pdf): carry between maturities in the United States, a Sharpe ratio of 0.68 before costs, 1971-2012.
+- Durham (Federal Reserve Bank of New York): momentum between maturities, 0.46 on average in the United States, 1985-2013. It is not found in the United Kingdom, and in Japan it is weak and irregular.
+- Brooks and Moskowitz use the same curves, 1971-2016, to compare countries with one another. Here the comparison is inside each country.
+
+**It does not reopen the ideas on bonds of §11 and §12 of DATA.md.** Those bought or sold the ten-year bond of each country, at month ends or by trend and carry. Here the ten-year bond has no part, and no position gains if all the rates of a country move alike.
+
+**Data.** Curves of government yields at the last session of each month: the United Kingdom (Bank of England, 1979), Germany (Bundesbank, September 1972) and Japan (Ministry of Finance, September 1974). A curve may be at most 5 days older than the end of its month. Files and conditions are in DATA §33.
+
+- **Short rate:** three months. Deposits in pounds and yen at the end of the month (from late 1979), and the interbank average of the month in Germany, known when it ends. A country has no months before its short rate. A rate that is missing is the last one known, for two months at most.
+- **Japan is quoted at par,** as bonds with coupons. Its gain is that of a bond bought at par and sold a month later, not that of a zero-coupon bond.
+- **Interpolation.** A bond of 5 years has 4 years and 11 months a month later. The Bundesbank publishes the parameters of its curve, which give that yield exactly. In the other two it is a cubic through the four nearest published maturities. A straight line would invent up to 19 bp of price in a month.
+
+**What is read.** Until December 1999. **From January 2000 it is closed,** by code and with a test. The United States (Federal Reserve, August 1971 to 1999) only checks that carry is a good copy of the published one: it is called good with a Sharpe ratio of 0.34 or more, half of the published figure. If not, it is said next to the result, and nothing changes.
+
+**The rule, one version, with no parameter tried:**
+
+- **Maturities:** 2, 3, 5, 7 and 9 years.
+- **Carry:** what each one earns over the short rate in the next month if the curve stays as it is.
+- **Momentum:** its mean monthly gain in the last twelve months without the last of them.
+- **Weights:** those that add up the most signal, with each weight between -1 and 1 and no duration in all.
+- **Size:** each country at 5 % of volatility a year, by what the positions of today would have done in the previous 36 months, 12 at least.
+- **Countries:** the sum of those present in the month. One that enters adds its risk and does not take it from the others.
+- **Moment:** decided at the end of a month and held for the next one, at the prices of the same curve, because Germany has no other in the month. Answer 3 covers this.
+
+**Two cells can be registered:** `carry`, and `half`, the mean of the positions of carry and momentum. Momentum alone is described without a verdict.
+
+**Assumed effect,** two thirds of what is published (§16): a Sharpe ratio per country of 0.45 in carry and 0.31 in momentum. In `half`, 0.76 over the root of `2 + 2r`, with `r` the measured correlation of both. A cell is registered if it finds it at least 80 % of the time at 0.05 / 2, two-sided. The error is the larger of two bootstraps, by
+months and by whole years. If no cell reaches it, the idea is closed. Nothing above changes afterwards to make one enter.
+
+**Test, two-sided, the larger p-value of two:** bootstrap by months and by whole years, 10,000 times each, seed 0.
+
+**Answers,** all of them needed:
+
+1. **It exists:** p of 0.025 or less, with a positive gain.
+2. **It is stable:** positive in two thirds of the complete years and in two of the three countries.
+3. **It holds when decided a month later:** the same sign and at least half of the gain. These curves are smooth fits. If a maturity looks high by mistake and is corrected in the next month, carry earns something that nobody could have collected.
+4. **It is more than a fixed position.** The gain is split in two: that of the average positions of each country, always held, and that of what changes around them. The part that changes is positive and at least half of the total. Both are published.
+5. **It pays its costs:** the gain is above the cost of each period. One side is the larger of the two tables of DATA §11 and §12 for that year (6 bp until 1992, about 2 bp later). It pays for what changes hands and for four changes of contract a year on all that is held. The cost at the prices of 2003 is described.
+
+**Validation,** before the run: 2,000 maps in which each whole year keeps or changes its sign at random, the same for both cells. The limits are those of §16: at most 12 % of p-values below 0.05 in the worst cell, and 5.8 % over both cells and of maps with a discovery. If it fails, it stops.
+
+**A second check, on invented curves:** each real curve is taken as true, its next move is worth nothing on average, and an error is added to every maturity. The carry that appears is false. It is published for errors of 1, 3 and 5 bp, gone in a month or lasting, decided on time and a month late.
+
+**Described, deciding nothing:** momentum alone, each country, each decade, without the three best years, without Japan before 1986, and with costs one and a half times higher.
+
+**What follows.** No strategy from this map alone. One would need countries with futures on several maturities, the years from 2000 on, and its own power. If the cells fail, the idea is closed without other maturities, windows or countries.
