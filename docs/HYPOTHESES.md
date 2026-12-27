@@ -2268,3 +2268,67 @@ each against the mean of all the shares of the list. **Whoever only buys does no
 - The United States is not in the file, so neither the book nor the reference holds it.
 - Ireland and New Zealand have no European fund that was found, and twelve countries have an assumed spread.
 - The file gives the market of each country, which a fund does not follow exactly, and the library rebuilds its history.
+
+## H32: Chart signals on daily closes say how a sector will do against the others
+
+**Status:** pre-registered (27 December 2026).
+
+**An exploratory map** (PROTOCOL §10, §16 and §29) with fourteen cells, not a strategy: it adds nothing to the count of strategy trials.
+
+**Question:** when one of 49 sectors of the US market makes a new high or low, crosses its 200-day average or completes a classical figure, does it do better or worse than the other sectors in the next 5 and 20 sessions, in July 1926 to December 1999? Is that stable, is it more than momentum, and does it pay its costs?
+
+**Why it could:** many people watch these signals and act on them, and prices may take days to absorb news. Against it: anyone could see them, H17 and H25 found nothing that pays after levels and figures in other markets, and prices of old shares that did not trade every day create false continuity.
+
+**This is not a blind test.** A published study says that buying sectors at their highs earned money in these same years (PROTOCOL §29). The high of 60 sessions is the closest cell to it.
+
+**Code:** `src/charts.py` at commit `498e12e`. If the text and that code disagree, the code is the rule.
+
+**Cells:** the signals of PROTOCOL §29, without changes, traded at the next close.
+
+| Signal | Side | Sessions |
+|---|---|---|
+| `high 252`, first close above those of a year | For | 5 and 20 |
+| `low 252`, first close below those of a year | Against | 5 |
+| `high 60` and `low 60`, the same with 60 sessions | For, against | 5 and 20 |
+| `average up` and `average down`, crossing the average of 200 | For, against | 5 and 20 |
+| `double`, double or triple bottom or top | That of the figure | 5 and 20 |
+| `head_shoulders`, in both directions | That of the figure | 5 |
+
+**Null hypothesis,** in each cell: the mean gain of the signals over the other sectors, times the side, is the one that the same signals have on displaced dates, and is zero.
+
+**Test:** two-sided, 10,000 resamples, seed 0. The p-value is the largest of three: bootstrap by calendar months, by quarters, and signals displaced by 252 sessions or more. Benjamini-Hochberg at 0.05 over seventeen candidates; the three not registered count as p = 1.
+
+**Answers,** all of them needed, on the side that the cell shows:
+
+1. **It exists:** a discovery.
+2. **It is stable:** the same sign in two thirds of the complete years and of the sectors with 20 signals or more.
+3. **It is not a mirage of stale prices:** one more day later, and in 1963-1999 alone, it keeps the sign and at least half of the gain.
+4. **It is not only momentum:** against the five cases most alike in past gains, it keeps the sign with p below 0.05 by months, quarters and years.
+5. **It pays:** above 26 bp for a round trip.
+
+**Validation, passed before this entry** (`H32.random` in the registry, commit `498e12e`). 2,000 markets whose sessions keep or change side at random:
+
+| | Worst cell | Limit |
+|---|---|---|
+| p < 0.05, the largest of the three methods | 4.9 % | 5.8 % |
+| p < 0.05, bootstraps alone | 5.7 % | 12 % |
+| Any discovery in a map | 0.9 % of the maps | 5.8 % |
+
+The test is on the strict side. Without any direction the mean gain of a cell strays from zero by 1.4 bp at most.
+
+**Power,** with 52 bp assumed, twice the cost: from 90 % to 100 %. That figure comes from no study. With just the cost, 26 bp, nine of the fourteen still have 80 % or more, and `high 252` and `double` at 20 sessions about 20 % (DATA §31).
+
+**Not run, for lack of power:** `low 252` at 20 sessions (73 %), `head_shoulders` at 20 (51 %) and `near` (24 %).
+
+**What follows.** A cell with every answer can feed one strategy, trial 10, on 2000-2023, which no map has read. Its power with 12 sectors and all the criteria is computed first, without gains, and it goes on only from 50 %. If no cell has them all, the idea is closed without variants: no other window, horizon, figure or set of sectors. If nothing is seen, the largest gain that the interval admits is published.
+
+**Described as well,** deciding nothing: decades, each side of the figures, without the three best years, without each sector, with 12 sectors instead of 49, with costs of 1.5 times, and without paper and business services, whose prices jump in 1929-1935.
+
+**Limits known in advance:**
+
+- Closes only: no candles, and no high or low of the day. Levels and figures are those of closes with dividends.
+- A sector is an average of companies. A signal on a single share may work differently.
+- The cost is that of today's sector funds, which did not exist in most of these years.
+- Being on the wrong side of a signal is measured against the other sectors; selling short is not costed.
+- In `high 252` the cases compared had gained 1.3 points less in the year, so part of the momentum is left in that comparison.
+- The library rebuilds its history, and nobody could buy exactly these portfolios on those dates.
