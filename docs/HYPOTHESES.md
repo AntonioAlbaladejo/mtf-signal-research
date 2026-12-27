@@ -2180,3 +2180,48 @@ gain that the interval admits is published. No portfolio, window, number of pick
 - Until the middle of the 19th century there are two or three stock markets.
 - Old prices are often averages of the month. In carry their effect was not measured.
 - The authors work for a manager that sells funds built on these effects.
+
+## H30: The cheap class of two gains on the dear one
+
+**Status:** registered on 27 December 2026, before its validation and before any gain was read.
+
+**An exploratory map** (PROTOCOL §10, §16 and §27) with one cell, not a strategy: it adds nothing to the count of strategy trials.
+
+**Question:** some companies have two classes of ordinary shares that receive the same from the company. When their prices separate by more than 2 % from their usual relation, does the cheap one gain on the dear one in the next five sessions?
+
+**Why it could:** both receive the same money, so a separation comes from who had to buy or sell one of them. Whoever holds the dear one and does not look at the other pays for it. Against it: many funds watch these pairs, and what is left may be no more than the cost.
+
+**This is not a blind test.** Schultz and Shive report profits after costs in 1993-2006. The years read here, July 2009 to December 2016, are later.
+
+**Code:** `src/classes.py` at commit `255bd6d`. If the text and that code disagree, the code is the rule.
+
+**Data and rule:** PROTOCOL §27, without changes. 25 companies, of which 20 have cases: 439 in all, in 79 months. A signal is a separation of more than 2 % and at most 25 % from the median of the 60 sessions before. The entry is the next session on which both prices are new, and the exit, five sessions of the market later.
+
+**Null hypothesis:** the mean change of the relation between both prices, in favour of the cheap class, is zero.
+
+**Test:** two-sided. The p-value is the largest of three: bootstrap by calendar months, bootstrap by companies, and signals displaced along the sessions of each pair, 10,000 times each, seed 0. Benjamini-Hochberg at 0.05 over the two candidate cells. The one of 20 sessions is not run for lack of power (63 %) and counts as p = 1, so this one needs p of 0.025 or less.
+
+**Answers and checks,** all of them needed:
+
+1. **It exists:** a discovery, with a positive gain.
+2. **It is stable:** positive in two thirds of the years, and of the companies with five cases or more.
+3. **It pays:** the mean gain is above the mean cost of changing one class for the other, 39 bp.
+4. **It does not come from stale prices:** positive with the entry one fresh session later.
+5. **It does not come from three companies:** positive without the three that add most.
+
+**Power:** 100 % for the assumed effect, 78 bp, twice the cost. That figure is high because the cost of eight companies is a doubtful estimate. **What the map sees 80 % of the time is 34 bp or more.** If nothing is seen, a smaller effect remains possible, and it could pay in the large companies.
+
+**Validation, after this entry and before the run:** 1,000 maps with invented prices in which nothing can be gained, by `python -m src.classes random`. At most 6.1 % may have p below 0.05 in each cell, the one of 20 sessions included, and at most 6.1 % any discovery. If it fails, H30 is not run and the validation is not repeated.
+
+**Described as well,** deciding nothing: only the pairs of which both classes traded every day of 2013; the twelve companies with a quoted spread against their own cost, 18 bp; the companies without one; without each company in turn; without the three best months; only the exits on time; and how much of the gain is the cheap class rising and how much the dear one falling,
+each against the mean of all the shares of the list. **Whoever only buys does not collect the second part.**
+
+**What follows.** At most, an effect that is real, not a strategy. Only if every answer and check is met, a strategy that only buys is studied for 2017-2023, against holding half of each class. Its money, taxes and power are written before registering it. If not, the idea is closed without variants. From 2017 on nothing is opened here.
+
+**Limits known in advance:**
+
+- **Prices exist only on days with a fail to deliver.** Those days are not chosen at random, and a pair needs both.
+- They are closing prices, not quotes. Each may be the last trade at either side of the spread. The entry waits a session, which avoids most of that error but not all.
+- The spreads are those of 2013, for all the years.
+- The list comes from companies whose insiders file forms. One without those forms would be missing.
+- Six companies have 59 % of the cases.
