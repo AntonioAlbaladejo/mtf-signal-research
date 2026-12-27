@@ -2755,3 +2755,52 @@ German carry with 2, 5 and 9 years, in whole contracts, for an account at 10 % o
 | 10 | 6 % | 421,000 |
 
 With the 20 % allowed in PROTOCOL §25, it asks for about **170,000 euros**.
+
+## 34. The payment cycle at the end of the month: calendar, noise, power and costs
+
+The rules are in [PROTOCOL.md](PROTOCOL.md) §32, published before these figures, and the code in `src.paycycle`. **No gain of any window was computed or printed, nor its sign.** Noise is measured without the mean. Both cells have the power required and go to registration.
+
+### Calendar
+
+`uv run python -m src.paycycle quality`, on the frozen copy of §7.
+
+- 635 months, T from 31 January 1927 to 30 November 1979, in 53 years. No return is missing and no date is repeated.
+- The shortest month has 17 sessions (November 1929). Between the windows of two months there are always 5 to 15 other days, so no session belongs to two months.
+- **March 1933 breaks no window.** The banks closed after T+3 of February, 3 March. The next session, 15 March, is one of the other days, and the fall of March starts later.
+- Four windows contain a closure of more than four days, all of them around holidays: November 1929, December 1956, December 1958 and May 1961. They stay.
+- T is a Friday in 200 months. In 274 the windows hold a Saturday.
+- Months by sessions needed to deliver a sale (sources in PROTOCOL §32): 72 with one, 240 with two, 108 with three, 72 with four and 143 with five. Only 108 match the three days of the study.
+
+### Noise and power
+
+`uv run python -m src.paycycle power`. In bp a day, two-sided at 0.05 / 2.
+
+| Cell | Assumed | Error by months | By whole years | By random dates | **Power** | With half of the published | With a third |
+|---|---|---|---|---|---|---|---|
+| `cycle` | 9.6 | 2.46 | 2.13 | 2.49 | **95 %** | 74 % | 38 % |
+| `before` | 10.5 | 3.00 | 2.85 | 3.12 | **87 %** | 61 % | 29 % |
+
+The largest error decides. A separate calculation from the original file, with none of this code, gives the same errors by months and years within 0.03.
+
+**To see an effect is easier than to meet every answer.** The published fall and rise were added to 2,000 made-up markets, which lay stretches of 63 real sessions on the same calendar:
+
+| Share of the published added | Cell | It exists | Stable | Both parts | Pays | **All** |
+|---|---|---|---|---|---|---|
+| Two thirds | `cycle` | 90 % | 75 % | 96 % | 100 % | **72 %** |
+| | `before` | 81 % | 67 % | 96 % | 97 % | **62 %** |
+| Half | `cycle` | 65 % | 44 % | 88 % | 97 % | 39 % |
+| | `before` | 52 % | 37 % | 87 % | 89 % | 32 % |
+| A third | `cycle` | 29 % | 17 % | 71 % | 89 % | 13 % |
+| | `before` | 22 % | 14 % | 70 % | 74 % | 10 % |
+
+- **Stability is the hardest answer.** A year has twelve months, and with a true effect of the assumed size many years come out negative by chance. A cell that exists and fails there would not show that the effect is unstable. The rule is not moved.
+- **A negative result would rule out little below half of the published size.**
+
+### Costs
+
+One round trip a month, 2.8 bp with futures and 3.1 with contracts for difference (§15), about 37 bp a year with the dearer one. Two thirds of the published gain over ordinary days is 32 bp a month from T-3 to T+3, and 17 from T-3 to T-1. **It is the first idea in a long time whose cost does not decide.** Those are costs of today; the commissions
+of 1927-1979 were far higher.
+
+### Does the link between one day and the next invent it?
+
+In these years the return of a day has a correlation of 0.11 with that of the day before. Such a link does not favour any date, but it could make the test too confident. The second half of the validation checks both things on made-up markets that keep it. The validation is written and tested on invented prices, **and has not been run on these files**.

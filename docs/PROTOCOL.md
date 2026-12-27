@@ -1415,3 +1415,5 @@ time to deliver a sale.
 The sources do not agree: [another](https://jasonzweig.com/why-wait-three-days-to-get-your-cash-after-you-trade/) puts the second day in 1938 and the third in 1946. The changes are placed at the start of a year because no month was found. This is why it only describes.
 
 **What it cannot say.** Whether the effect is alive. A positive result says that it existed before anyone published it. If the cells fail, the idea is closed without other windows or markets.
+
+**Outcome of the preparation, 27 December 2026.** `cycle` has a power of 95 % and `before` of 87 %, so both go to registration ([DATA.md](DATA.md) §34). If the assumed effect is there, every answer would be met 72 % and 62 % of the time; stability is the hardest. No gain was read, nor its sign, and the validation has not been run.
