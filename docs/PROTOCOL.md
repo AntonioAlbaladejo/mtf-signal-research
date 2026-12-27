@@ -1358,3 +1358,60 @@ months and by whole years. If no cell reaches it, the idea is closed. Nothing ab
 **Outcome of the preparation, 27 December 2026.** `half` has a power of 87 % and goes to registration. `carry` stays at 77 % and is not registered ([DATA.md](DATA.md) §33). The assumed effect of `half`, 465 bp a year, is below the cost of its time, 497, so the fifth answer would be met about 41 % of the time even if the effect is there. No gain was read, nor its sign, and nothing from 2000 on.
 
 **Outcome of the map, 27 December 2026.** H34 ([RESULTS.md](RESULTS.md)): 244 bp a year (-31 to 513), p = 0.080, against a cost of 497. No discovery and no strategy. The copy of the study is not good: carry in the United States has a Sharpe ratio of 0.25, under the 0.34 required. Closed without other maturities, windows or countries, and 2000 onwards stays unread for this idea.
+
+## 32. The payment cycle at the end of the month in US stocks
+
+[Etula, Rinne, Suominen and Vaittinen](https://acris.aalto.fi/ws/portalfiles/portal/40965155/hhz054.pdf) (Review of Financial Studies, 2020) say that pensions, wages and bills fall due at the end of the month. Those who have to pay them sell stocks some days
+before, which pushes prices down, and prices recover afterwards. The question is whether it happened **in the years before their sample**. It is a map (§10), not a strategy. **Written on 27 December 2026, before the final noise and power were computed.** An
+earlier look measured the noise only, with the mean removed and the sign hidden.
+
+**It is not blind.** Ariel (1963-1981) and Lakonishok and Smidt (1897-1986) had already published that US stocks rise in the last session of a month and the first ones of the next. What nobody is known to have measured in these years is the part before the
+end of the month: the fall and the recovery until T-1. That is the cell `before`. If only `cycle` came out, it would add little to what is known.
+
+- **Data.** Daily excess return of the US stock market over the bill, weighted by value, from the French library, in the frozen copy of DATA §7. Nothing is downloaded.
+- **What is read.** Months of January 1927 to November 1979. December 1979 would need sessions of 1980. This goes past the cut of §16 for US stocks (1974), for another question. The study starts in 1980.
+- **1980-2013 only checks the copy of the rule,** when the map runs, and decides nothing. Published, July 1995 to 2013: -17 bp from T-8 to T-4 and +77 from T-3 to T+3. The copy is called good if both are within 10 bp. 2014 onwards and the other regions stay sealed by code.
+- **Calendar.** T is the last session of a month. Windows are counted in sessions and are those of the study. A Saturday was a session until May 1952 and counts as one. The calendar of sessions is taken as known in advance, which was true except for closures
+  decided at short notice, such as March 1933. A closure moves no window: the next session is the next one there was.
+
+| Cell | Mean day of | less mean day of | Published | Assumed, two thirds (§16) |
+|---|---|---|---|---|
+| `cycle` | T-3 to T+3 | T-8 to T-4 | 77/7 + 17/5 = 14.4 bp a day | 9.6 |
+| `before` | T-3 to T-1 | T-8 to T-4 | 25/3 + 37/5 = 15.7 bp a day, both less the average day | 10.5 |
+
+- **Power** at 0.05 / 2, two-sided. A cell is registered with 80 % or more. If neither reaches it, the idea is closed. The power with a half and with a third of the published figure is published too and decides nothing.
+- **Test,** each month with the same weight, the largest p-value of three:
+  - bootstrap by months, 10,000 resamples;
+  - bootstrap by whole years;
+  - **random dates** (§16): T moves back between 0 and 20 sessions, at random in each month, 10,000 times.
+
+  The error used for the power is the largest of the three. Benjamini-Hochberg at 0.05 over the registered cells.
+- **Answers,** all of them needed:
+  1. **It exists:** a discovery with a positive difference.
+  2. **It is stable:** positive in two thirds of the 53 years, in 1927-1952 and in 1953-1979.
+  3. **Both parts are there:** the mean day of the fall is below the other days, and the mean day of the rise is above them. The other days are those from T+4 to nine sessions before the next T. No significance is asked.
+  4. **It pays:** what the days of the rise gain over as many average days of 1927-1979 is more than a round trip, 3.1 bp (DATA §15, contracts for difference, the dearer of the two). That is seven days in `cycle` and three in `before`. The cost is today's. At the
+     commissions of those years nobody could have earned it, so the answer is about its size.
+- **Validation,** before registration, 2,000 maps of each kind through the whole test:
+  - **random signs:** the real months without their mean, with a random sign by year;
+  - **made-up markets:** stretches of 63 real sessions, taken at random and laid one after another on the real calendar. They keep the link between one day and the next and the calm and nervous periods, and lose the calendar. In those years prices followed the
+    day before, because many stocks did not trade daily. This checks that such a link does not invent the effect: the mean gain over those markets must stay within 0.5 bp a day of zero.
+
+  Limits of §16, for each kind: at most 12 % of false alarms at 5 % in the worst cell, and at most 5.8 % over all the cells and in the share of maps with a discovery. If it fails, it stops.
+
+**Described, deciding nothing:** the first days alone (T to T+3 against the other days), months that end on a Friday, months with sessions on Saturday, decades, the difference in units of the volatility of the 63 sessions before T-8, and the windows moved with the
+time to deliver a sale.
+
+**Time to deliver.** With a sale paid *n* sessions later, the last sale that brings the cash by T is that of T-*n*. The study has *n* = 3 and the fall ends at T-4. The moved windows are T-*n*-5 to T-*n*-1 for the fall, and from T-*n* for the rise.
+
+| Years | n | Source |
+|---|---|---|
+| Until 1932 | 1 | [SEC, 1993](https://www.finra.org/rules-guidance/notices/93-77): the New York exchange paid the next day in the 1920s. The end, 1933, is from [a secondary source](https://www.moneyness.ca/2017/09/the-siren-call-of-t0-or-real-time.html) |
+| 1933-1952 | 2 | The same secondary source, and the SEC for the American exchange, two days before 1953 |
+| 1953-1961 | 3 | SEC, for the American exchange |
+| 1962-1967 | 4 | SEC, for the American exchange, and for the whole market just before 1968 |
+| 1968-1979 | 5 | SEC |
+
+The sources do not agree: [another](https://jasonzweig.com/why-wait-three-days-to-get-your-cash-after-you-trade/) puts the second day in 1938 and the third in 1946. The changes are placed at the start of a year because no month was found. This is why it only describes.
+
+**What it cannot say.** Whether the effect is alive. A positive result says that it existed before anyone published it. If the cells fail, the idea is closed without other windows or markets.
