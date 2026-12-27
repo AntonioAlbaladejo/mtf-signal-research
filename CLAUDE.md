@@ -142,6 +142,10 @@ uv run python -m src.curves power                     # its noise and power by c
 uv run python -m src.curves money                     # error of whole contracts by size of the account
 uv run python -m src.curves random                    # H34 validation on random signs by year, logged, first, 20 s
 uv run python -m src.curves H34                       # H34, the map of maturities, logged, once
+uv run python -m src.paycycle quality                 # payment cycle at the end of the month: months and closures, no gains
+uv run python -m src.paycycle power                   # its noise, power and chance of every answer, no gains, 1 min
+uv run python -m src.paycycle random                  # H35 validation on maps without effect, logged, first, 2 min
+uv run python -m src.paycycle H35                     # H35, the map of the payment cycle, logged, once
 uv run python -m src.liquidity metrics                # open interest and long/short ratios, top 10
 uv run python -m src.liquidity bookDepth              # resting volume within 1-5 % of price
 uv run python -m src.liquidity quality                # usable share and clock checks, no returns
@@ -269,6 +273,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/classes.py` | H30: two classes of shares of one company: the list, separations, sealed `load()`, quoted spreads, costs, power, validation and the map |
 | `src/nations.py` | H31: countries chosen every month by past gain and book value: sealed `load()`, costs, power, validation on random books and the map |
 | `src/curves.py` | H34: choosing maturities inside the debt of each country (PROTOCOL §31): curves by month, sealed `load()`, positions without duration, invented carry, costs, power, validation and money |
+| `src/paycycle.py` | H35: US stocks before and after the end of the month in 1927-1979 (PROTOCOL §32): sealed `load()`, windows, costs, power, validation and the map |
 | `src/compare.py` | PAPER §3: the control's log against the backtest, evaluated once |
 | `src/stats.py` | Calendar-block bootstrap, FDR, Sharpe/Sortino/Calmar, PSR and DSR |
 | `src/registry.py` | Append-only `research/trials.jsonl`; hold-out access, once per family |
