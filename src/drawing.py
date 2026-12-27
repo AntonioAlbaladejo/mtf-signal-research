@@ -3,13 +3,18 @@
     uv run python -m src.drawing learn     # what it finds when a shape does say something, 75 s
     uv run python -m src.drawing random    # validation on shuffled futures, logged, first
     uv run python -m src.drawing power     # turnover, costs, noise and power of the real model
+    uv run python -m src.drawing H33       # the map, logged, once, 3 min
 
-None of them computes for printing the gain of the real model, nor its sign: the first two never
+Only the last one computes for printing the gain of the real model, or its sign: the first two never
 join a window with its own future, and `power` takes the mean away before measuring the noise.
 """
 
+import os
 import sys
 from collections.abc import Callable
+from concurrent.futures import ProcessPoolExecutor
+from functools import partial
+from multiprocessing import get_context
 from typing import NamedTuple
 
 import numpy as np
@@ -280,6 +285,12 @@ def learn(maps: int = 60) -> None:
     ])  # fmt: skip
 
 
+def turnover(w: np.ndarray, live: np.ndarray, returns: np.ndarray) -> float:
+    """Share of the money bought and sold in a period. The reference trades for free."""
+    held = w + live / live.sum(axis=1, keepdims=True)
+    return float(nations.traded(held, returns).sum(axis=1).mean())
+
+
 def power() -> None:
     rows = []
     for k in CELLS:
@@ -289,8 +300,7 @@ def power() -> None:
         returns = charts.ahead(p.total, HORIZON)[m.at]
         for name, w in books(m, score[..., 0]).items():
             live = m.live if name == "whole" else m.known
-            held = w + live / live.sum(axis=1, keepdims=True)
-            traded = float(nations.traded(held, returns).sum(axis=1).mean())
+            traded = turnover(w, live, returns)
             cost = traded * sectors.ONE_WAY
             g = (w * m.gain[m.at]).sum(axis=1)
             block = charts.block_error(g, np.arange(len(g)))
@@ -306,6 +316,84 @@ def power() -> None:
     factors.show(rows)
 
 
+def own(p: Panel) -> tuple[Market, dict[str, np.ndarray]]:
+    """The market and the books of the model that learns from the real futures."""
+    m = market(p)
+    return m, books(m, scores(p, lambda t, j: m.beaten[t, j][:, None], m.at)[0][..., 0])
+
+
+def interval(g: np.ndarray, reps: int) -> dict:
+    """Mean and 95 % interval: the wider of those by one and by three periods."""
+    n = np.arange(len(g))
+    return max((charts.interval(g, n // k, reps) for k in (1, 3)),
+               key=lambda x: x["ci_high"] - x["ci_low"])  # fmt: skip
+
+
+def gain_without(p: Panel, j: int) -> float:
+    m, book = own(charts.without(p, [j]))
+    return float((book["whole"] * m.gain[m.at]).sum(axis=1).mean())
+
+
+def evaluate(p: Panel, reps: int = REPS) -> dict:
+    """Test, answers and description of one cell. Gains in fractions of the money, by period."""
+    m, book = own(p)
+    w, gain = book["whole"], m.gain[m.at]
+    g, rest = ((book[k] * gain).sum(axis=1) for k in ("whole", "rest"))
+    late = (w * market(p, LAG + 1).gain[m.at]).sum(axis=1)  # the same book, a day later
+    mean, sign, year = g.mean(), np.sign(g.mean()), years_of(p.dates)[m.at]
+    new = g[year >= charts.OLD]
+    traded = turnover(w, m.live, charts.ahead(p.total, HORIZON)[m.at])
+    cost = traded * sectors.ONE_WAY
+    years = {int(y): float(g[year == y].mean()) for y in np.unique(year)}
+    best = sorted(years, key=lambda y: sign * g[year == y].sum())[-3:]
+    # The model learns again without each sector. Read by the new processes when they load numpy:
+    # with a thread for every core in each of them, they stop one another.
+    os.environ["OPENBLAS_NUM_THREADS"] = "3"
+    with ProcessPoolExecutor(4, mp_context=get_context("spawn")) as pool:
+        one_out = dict(zip(p.names, pool.map(partial(gain_without, p), range(len(p.names))),
+                           strict=True))  # fmt: skip
+    without = test(book["rest"], gain, reps)
+    return test(w, gain, reps) | interval(g, reps) | {
+        "periods": len(g), "displaced_mean": float(displaced(w, gain).mean()),
+        "stable": charts.same_side(np.array(list(years.values())), sign),
+        "later": bool(sign * late.mean() >= abs(mean) / 2),
+        "since_1963": bool(sign * new.mean() >= abs(mean) / 2),
+        "not_momentum": bool(sign * rest.mean() > 0 and without["p"] < 0.05),
+        "pays": bool(mean > cost), "pays_at_1.5": bool(mean > 1.5 * cost),
+        "traded": traded, "cost": cost, "later_mean": float(late.mean()),
+        "since_1963_only": interval(new, reps), "rest": without | interval(rest, reps),
+        "years_same_side": float(np.mean([sign * v > 0 for v in years.values()])),
+        "best_years": best, "without_3_best_years": float(g[~np.isin(year, best)].mean()),
+        "one_sector_out": dict(sorted(one_out.items(), key=lambda x: sign * x[1])),
+        "decades": {int(d) * 10: float(g[year // 10 == d].mean()) for d in np.unique(year // 10)},
+        "by_year": years,
+    }  # fmt: skip
+
+
+def decided(cells: dict[str, dict]) -> dict[str, dict]:
+    """Discoveries over the cells together, and which ones meet every answer."""
+    asked = ("exists", "stable", "later", "since_1963", "not_momentum", "pays")
+    for r, exists in zip(cells.values(), fdr([r["p"] for r in cells.values()]), strict=True):
+        r["exists"] = exists
+        r["all"] = all(r[k] for k in asked)
+    return cells
+
+
+def h33() -> None:
+    records = registry.records()
+    last = [r["results"] for r in records if r["hypothesis"] == "H33.random"]
+    if not last or not last[-1]["passed"]:
+        raise SystemExit("the validation on shuffled futures did not pass")
+    if any(r["hypothesis"] == "H33" for r in records):
+        raise SystemExit("H33 has already run")
+    out = decided({str(k): evaluate(sectors.load(k)) for k in CELLS})
+    config = {"cells": CELLS, "reps": REPS, "penalties": PENALTIES, "copy": sectors.FROZEN,
+              "end": sectors.MAP_END}  # fmt: skip
+    registry.log("map", "H33", config, out)
+    for k, v in out.items():
+        print(k, v)
+
+
 def random() -> None:
     if any(r["hypothesis"] == "H33.random" for r in registry.records()):
         raise SystemExit("the validation has already run, and is not repeated")
@@ -317,7 +405,7 @@ def random() -> None:
         print(k, v)
 
 
-COMMANDS = {"learn": learn, "random": random, "power": power}
+COMMANDS = {"learn": learn, "random": random, "power": power, "H33": h33}
 
 if __name__ == "__main__":
     if len(sys.argv) != 2 or sys.argv[1] not in COMMANDS:

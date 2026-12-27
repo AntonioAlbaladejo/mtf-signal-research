@@ -157,3 +157,59 @@ def test_the_validation_runs_whole():
     panels = {k: panel(market(k, 4600, k)) for k in drawing.CELLS}
     out = drawing.validate(panels, maps=4, reps=50)
     assert set(out["cells"]) == {"49 whole", "49 rest", "12 whole", "12 rest"}
+
+
+def test_the_map_sees_a_planted_shape_and_nothing_without_one(monkeypatch):
+    monkeypatch.setattr(drawing.charts, "OLD", 1945)  # the made-up sessions end in 1949
+    rng, count = np.random.default_rng(8), 12
+    noise = rng.normal(0, 0.007, (6000, count))
+    total, price = noise.copy(), np.ones((6001, count))
+    for t in range(6000):
+        if t > 62:
+            x = price[t - 61 : t - 1]
+            low, high = x.min(axis=0), x.max(axis=0)
+            total[t] += 0.001 * (0.5 - (x[-1] - low) / (high - low))
+        price[t + 1] = price[t] * (1 + total[t])
+    p = panel(total)
+    r = drawing.evaluate(p, 1000)
+    m = drawing.market(p)
+    score, _ = drawing.scores(p, own_future(p, m), m.at)
+    w = drawing.books(m, score[..., 0])["whole"]
+    # by hand: what the chosen third earned in each period over all of them, a day later too
+    by_hand = {
+        lag: np.mean([
+            (lambda x: x[w[i] > 0].mean() - x.mean())(
+                np.prod(1 + total[t + lag : t + lag + 20], axis=0)
+            )
+            for i, t in enumerate(m.at)
+        ])
+        for lag in (2, 3)
+    }  # fmt: skip
+    assert r["effect"] == pytest.approx(by_hand[2]) and r["later_mean"] == pytest.approx(by_hand[3])
+    assert r["ci_low"] < r["effect"] < r["ci_high"] and r["p"] < 0.01 and r["later"]
+    assert r["without_3_best_years"] < r["effect"] and len(r["one_sector_out"]) == count
+    assert r["cost"] == pytest.approx(r["traded"] * sectors.ONE_WAY) and 0 < r["traded"] < 2
+    assert drawing.decided({"a": r, "b": dict.fromkeys(r, False) | {"p": 1.0}})["a"]["exists"]
+    nothing = drawing.decided({"a": drawing.evaluate(panel(noise), 1000)})["a"]
+    assert not nothing["exists"] and not nothing["all"]
+
+
+def test_every_answer_is_needed_and_the_two_cells_are_corrected():
+    good = dict.fromkeys(("stable", "later", "since_1963", "not_momentum", "pays"), True)
+    out = drawing.decided({"49": {"p": 0.001} | good, "12": {"p": 0.04} | good | {"pays": False}})
+    assert out["49"]["all"] and out["12"]["exists"] and not out["12"]["all"]
+    out = drawing.decided({"49": {"p": 0.03} | good, "12": {"p": 0.6} | good})
+    assert not out["49"]["exists"] and not out["49"]["all"]
+
+
+def test_the_map_runs_once_and_only_after_its_validation(monkeypatch):
+    def never(*args):
+        raise AssertionError("it read the data")
+
+    monkeypatch.setattr(sectors, "load", never)
+    passed = {"hypothesis": "H33.random", "results": {"passed": True}}
+    for records in ([], [{"hypothesis": "H33.random", "results": {"passed": False}}],
+                    [passed, {"hypothesis": "H33", "results": {}}]):  # fmt: skip
+        monkeypatch.setattr(drawing.registry, "records", lambda r=records: r)
+        with pytest.raises(SystemExit):
+            drawing.h33()

@@ -121,6 +121,7 @@ uv run python -m src.charts strategy                  # chance that its strategy
 uv run python -m src.drawing learn                    # model that only sees the drawing: what it can learn from planted shapes, 75 s
 uv run python -m src.drawing random                   # its validation on shuffled futures, logged, first, 1 min
 uv run python -m src.drawing power                    # its costs, noise and power by cell, no gains, 35 s
+uv run python -m src.drawing H33                      # H33, the map of that model, logged, once, 3 min
 uv run python -m src.classes download                 # quoted spreads of every US share in 2013, from the SEC
 uv run python -m src.classes build                    # prices of both classes of 36 companies, 5 s
 uv run python -m src.classes quality                  # sessions and cases by company, no gains
@@ -256,7 +257,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/centuries.py` | H29: trend, momentum, value and carry before 1972 from finished portfolios: sealed `load()`, second source, costs, power, validation and the map |
 | `src/sectors.py` | Trend of each US stock sector against its average exposure, not registered: the rule, sealed `load()`, displaced positions, costs, power and validation |
 | `src/charts.py` | H32: highs, lows, the 200-day average and figures on daily closes of 49 sectors: signals, cases alike, displaced signals, power and validation |
-| `src/drawing.py` | A model that only sees the last 60 closes of a sector: windows, yearly learning from the past, planted shapes, validation on shuffled futures, costs and power |
+| `src/drawing.py` | H33: a model that only sees the last 60 closes of a sector: windows, yearly learning from the past, planted shapes, validation on shuffled futures, costs and power |
 | `src/classes.py` | H30: two classes of shares of one company: the list, separations, sealed `load()`, quoted spreads, costs, power, validation and the map |
 | `src/nations.py` | H31: countries chosen every month by past gain and book value: sealed `load()`, costs, power, validation on random books and the map |
 | `src/compare.py` | PAPER §3: the control's log against the backtest, evaluated once |
