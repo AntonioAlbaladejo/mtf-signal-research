@@ -1496,3 +1496,58 @@ Limits of §16, for each kind: at most 5.8 % of p-values below 0.05, and a mean 
 **Outcome of the preparation, 27 December 2026.** `japan` has a power of 93 % by the formula and 87 % through the whole test, so it goes to registration ([DATA.md](DATA.md) §35). If the assumed effect is there, every answer would be met 62 % of the time at most, because costs are as large as the effect. No gain was read, nor its sign, and the validation has not been run.
 
 **Outcome, 27 December 2026.** The validation passed and H36 ran once: 0.26 units of noise against 0.12 assumed, and every answer is met ([RESULTS.md](RESULTS.md)). The effect is only seen since the calendar is public. No strategy is proposed: at the cost of the ten-year future applied to every maturity it would pay, but in that future alone almost nothing is left since 2010. The years from 2021 stay closed.
+
+## 34. Companies with a cash offer to buy them
+
+A company announces that it will be bought for a fixed amount of cash per share. Its shares usually trade somewhat below that amount until it is paid. Whoever sells is paid at once; whoever buys takes the risk that the purchase
+falls through. The question is whether **the buyer of the shares, after the announcement, earns more than Treasury bills**. It is a map (§10), not a strategy. `src.mergers` holds it. **Written on 27 December 2026, before the noise, the
+costs and the power, and without computing any gain, its sign or the average distance between price and offer.** Only the wording of 45 documents had been looked at, to write the reader.
+
+**What it reads that others left closed.** §20 keeps the prices of 2017-2023 for a strategy on purchases by insiders. Here 2017-2020 are read, only in companies with an offer. Whoever returns to that idea has to count this reading. **From
+January 2021 nothing is read,** neither prices nor documents, by code and with a test.
+
+**List of offers.** The first public document filed with the SEC in 2010-2020 that states a price in cash for the shares: SC TO-C, SC14D9C, PREM14A, PREM14C, SC TO-T, SC 14D9, DEFM14A, DEFM14C and DEFA14A. The last form is
+also used for ordinary meetings, so it is opened only if the company reported a new agreement (8-K, item 1.01) from five days before to six after. **No offer is chosen because of what came later,** such as a final document, which would leave out those that broke early.
+
+- **Out:** payment in shares, whole or in part, or in contingent rights; blank-check companies; funds; purchases by a company of its own shares; prices that the reader does not find.
+- **One offer per company** until it ends. A later one counts as new only if the earlier one broke before, or a year after the first document if it did not close.
+- **Matching:** the entry price is within 25 % of the offer, above or below. Otherwise the price read is taken to be of something else. The entry price is known when buying, so this does not look ahead.
+
+**Entry:** the first price at least one session after the day of the document, if there is one within five sessions.
+
+**Exit, decided by documents and never by the price:**
+
+| End | Evidence | Gain |
+|---|---|---|
+| Bought | 8-K of the change of control (item 5.01, or 2.01 with 3.01) and withdrawal from the exchange or the register at about the same time | The cash stated in that 8-K; if it cannot be read, the last offer known |
+| Broken | 8-K that ends the agreement (item 1.02), without a new one within five days | The first price after that day |
+| Lapsed | Neither, and the company still files annual or quarterly reports a year later | The first price after that report |
+| Open | None of them, and less than a year left before the cut | The last price before 2021 |
+| Unknown | Nothing | Apart, and with the worst case: the last price, less 25 % |
+
+An offer is followed for two years at most. The reader of prices is checked by hand on 40 offers drawn at random: price, day and end. **At least 95 % of the prices have to be right,** or the idea stops.
+
+**Gain of an offer:** cash received over the price paid, less the bill over the same days, less 0.145 times the gain of the US market over bills in them. That is the exposure to the S&P 500 found by
+[Jetley and Ji](https://analysisgroup.com/link/f5a479d9a8fb4799b20ff4a989d78a50.aspx) (2010, table 3) in funds that do this. In cash offers [Mitchell and Pulvino](https://www.johnhcochrane.com/s/mitchell-pulvino-characteristics-of-risk-and-return-JF.pdf) (2001, table VI)
+find 0.10 in ordinary months and 0.77 in months with falls of over 4 %; the result with those two is described and decides nothing. Subtracting more in the crises would hide the very risk that is being paid.
+Dividends are missing from the data, which can only lower the gain.
+
+**One cell, `offers`,** every offer with the same weight, two-sided, level 0.05. Error: the larger of two bootstraps, by quarter and by year of the entry.
+
+**Assumed effect: 1.6 % a year over bills,** times the mean days held.
+
+- Mitchell and Pulvino find about 4 % a year after costs, in 1963-1998.
+- After 2002 it is less. Jetley and Ji estimate for these funds 0.80 % a month in 1990-1995 and 0.41 less in 2002-2007: 0.39 % a month, 4.7 % a year. That is not over bills, which paid 2.7 %. Taking away the bill on the part not exposed to the market leaves **2.4 % a year**, after costs and fees.
+- The lower figure is used, and two thirds of it (§16): 1.6 %. The power with a third, 0.8 %, and with two thirds of the old 4 %, 2.7 %, is published too and decides nothing.
+- Both figures are after costs, and the cell measures before them. The cost is **not** added to the assumed effect; the power with it is described.
+- [Selléus and Grøn](https://research-api.cbs.dk/ws/portalfiles/portal/59787496/469842_Master_s_Thesis_Marcus_Selleus_Morten_Gron.pdf) (2018, a thesis) give 4 to 8 % for 1998-2017, all kinds of payment. It is higher, so it is not used.
+
+**Power decides (§16).** The cell is registered only if it finds the assumed effect at least 80 % of the time. If not, the idea is closed, without other terms, thresholds or kinds of offer.
+
+**Answers,** all of them needed:
+
+1. **It exists:** p below 0.05 with a positive gain, also with the unknown ones in their worst case.
+2. **It is stable:** positive in two thirds of the years, in 2010-2015 and in 2016-2020.
+3. **It pays:** the gain is larger than the cost. The cost is half the spread and half a cent a share when buying, and the same again in the offers that end with a sale. The spread is the larger of the two estimates of §20, in groups of price, over the shares with an offer after their entry, and never under a cent.
+
+**Validation,** before registration: 2,000 maps with the mean removed and a random sign by quarter, at most 5.8 % of p-values below 0.05. If it fails, it stops.
