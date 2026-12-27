@@ -1059,7 +1059,7 @@ before the final noise, costs and power, and without computing the gain of the c
 
 **The list,** closed before any later move was looked at. A pair enters if all of this holds:
 
-1. Two classes of ordinary shares of a company that files with the SEC as a domestic one, with 100 sessions or more, before 2017, on which both have a price in the files of fails to deliver (DATA §22). Depositary receipts, preferred shares, notes, warrants and shares that follow one part of a company are out.
+1. Two classes of ordinary shares of a company that files with the SEC as a domestic one, with 100 sessions or more, before 2017, on which both have a price in the files of fails to deliver (DATA §22). Depositary receipts, preferred shares, notes and warrants are out, and so are two shares that follow different parts of a company.
 2. **Its own documents say that both receive the same dividends and the same in a liquidation.** If one can be paid more than the other, the pair is out, even if that never happened. If the documents read are silent on the liquidation, equal dividends paid and a conversion of one share for one are enough.
 3. One pair for each company: the two classes with the most sessions in common.
 
@@ -1099,3 +1099,7 @@ The cost of a cell is the mean over its cases.
 
 **Validation before the run:** 1,000 maps with made-up prices, on the same pairs and the same days with a price. The relation between both prices is a walk without return to any level, with the daily noise of each pair and wide tails, and the class with fewer prices does not trade on 30 % of the days, at random, and repeats its last price. There is nothing to gain. At most
 6.1 % of the maps may have p below 0.05 in each cell, and at most 6.1 % any discovery (§16). If it fails, it stops.
+
+**A correction before registering, 27 December 2026,** after a first table of costs and power, and without having read any gain. The fresh session does not do its work in shares that barely trade: of the 59 sessions of 2013 on which a class had no valid trade, 40 counted as fresh, because the price of the file can move without one. So **a pair is left out of the
+cases if one of its classes had no valid trade on more than 10 % of the days of 2013,** by the same file of the SEC. Pairs without that file stay under the rules above. With the first version both cells had the power required (100 and 97 %). This change takes away cases and lowers the mean cost, and with it the assumed effect: it can only
+make it harder to enter. The final power is computed after publishing it. The power with other measures of the cost is published next to it and decides nothing.
