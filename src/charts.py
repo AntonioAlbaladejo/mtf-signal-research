@@ -1,10 +1,12 @@
-"""Chart signals on daily closes of 49 US stock sectors (PROTOCOL §29, DATA §31). Not registered.
+"""Chart signals on daily closes of 49 US stock sectors (PROTOCOL §29, DATA §31).
 
     uv run python -m src.charts quality    # signals by cell, and how alike the controls are
     uv run python -m src.charts power      # costs, noise and power of each cell, 1 min
+    uv run python -m src.charts random     # validation on markets without direction, logged, first
+    uv run python -m src.charts H32        # the map, logged, once
 
-No gain of a signal, nor its sign, is computed for printing by these commands: noise comes from
-gains less their mean and from displaced signals. `validate` is ready for the registration.
+No gain of a signal, nor its sign, is computed for printing by the first two: noise comes from
+gains less their mean and from displaced signals.
 """
 
 import sys
@@ -15,13 +17,13 @@ from typing import NamedTuple
 
 import numpy as np
 
-from src import factors, nations, sectors
+from src import factors, nations, registry, sectors
 from src.cells import chance
 from src.figures import classical
 from src.reversal import mirrored
 from src.sectors import FAR, LAG, Panel, highest, mean_of, months_of, years_of
 from src.signals import swings
-from src.stats import N, fdr
+from src.stats import N, bootstrap_test, fdr
 
 WARM, ATR_DAYS, SWING = 252, 14, 2.0
 GAPS = {"high 252": 60, "low 252": 60}  # quiet sessions before a signal; the rest need QUIET
@@ -30,6 +32,7 @@ HORIZONS = (5, 20)
 SIGNALS = ("high 252", "low 252", "high 60", "low 60", "average up", "average down", "double",
            "head_shoulders")  # fmt: skip
 CELLS = [(c, h) for c in SIGNALS for h in HORIZONS]
+REGISTERED = [c for c in CELLS if c not in (("low 252", 20), ("head_shoulders", 20))]  # DATA §31
 LEVEL, MIN_POWER = 0.05 / (len(CELLS) + 1), 0.8  # one more, `near`
 COST = 2 * sectors.ONE_WAY
 ASSUMED = 2 * COST
@@ -37,6 +40,7 @@ PAST, ALIKE = (20, 60, 252), 5  # past gains compared, and sectors most alike
 OLD = 1963  # shares did not trade every day before this year
 NEAR = ((1928, 1), (1962, 12))
 NEAR_HELD, NEAR_ASSUMED = 6, 20e-4  # months; a month, two thirds of half of 60 bp
+ODD = ("Paper", "BusSv")  # their prices jump in 1929-1935 (DATA §31)
 REPS, MAPS = 10_000, 2000
 LIMIT, LIMIT_BOOTSTRAP = 0.058, 0.12
 
@@ -463,7 +467,95 @@ def validate(cells: list[tuple[str, int]], maps: int = MAPS, reps: int = 2000,
     return {"passed": bool(passed), "any_discovery": found, "cells": out}
 
 
-COMMANDS = {"quality": quality, "power": power}
+def interval(g: np.ndarray, month: np.ndarray, reps: int) -> dict:
+    t = bootstrap_test(g, month, "two-sided", reps)
+    return {k: t[k] for k in ("effect", "ci_low", "ci_high")}
+
+
+def without(p: Panel, out: list[int]) -> Panel:
+    """The market as if those sectors did not exist, neither for signals nor for the mean."""
+    keep = np.setdiff1d(np.arange(len(p.names)), out)
+    return p._replace(names=[p.names[j] for j in keep], total=p.total[:, keep])
+
+
+def evaluate(p: Panel, twelve: Panel, cells=REGISTERED, reps: int = REPS) -> dict[str, dict]:
+    """Test, answers and description of each cell. Gains in fractions, times the side."""
+    found, gained = signals(p.total), past(p.total)
+    year, month = years_of(p.dates), months_of(p.dates)
+    fewer = [without(p, [j]) for j in range(len(p.names))]
+    odd = without(p, [p.names.index(n) for n in ODD])
+    odd_found, twelve_found = signals(odd.total), signals(twelve.total)
+    out = {}
+    for cell, h in cells:
+        s = found[cell]
+        c = cases(p, s, h, gained)
+        y, m = year[c.t], month[c.t]
+        r = answers(c.gain, c.later, c.null, y, m, month.max() + 1, c.j, reps)
+        mean, sign = c.gain.mean(), np.sign(c.gain.mean())
+        some = ~np.isnan(c.twin)
+        twin, tm, ty = c.twin[some], m[some], y[some]
+        twin_p = max(both_p(twin, tm, month.max() + 1, reps),
+                     boot_p(twin, ty - year[0], year[-1] - year[0] + 1, reps))  # fmt: skip
+        years = {int(k): float(c.gain[y == k].mean()) for k in np.unique(y)}
+        total = {k: sign * c.gain[y == k].sum() for k in years}
+        best = sorted(total, key=total.get)[-3:]
+        one_out = {}
+        for j, q in enumerate(fewer):
+            one = cases(q, Signals(np.delete(s.side, j, axis=1), {}), h)
+            one_out[p.names[j]] = float(one.gain.mean())
+        new, few = y >= OLD, cases(twelve, twelve_found[cell], h)
+        out[f"{cell} {h}"] = r | interval(c.gain, m, reps) | {
+            "cases": len(c.t), "displaced_mean": float(c.null.mean()),
+            "later_mean": float(c.later.mean()),
+            "twin": interval(twin, tm, reps) | {"p": twin_p, "cases": len(twin)},
+            "not_momentum": bool(sign * twin.mean() > 0 and twin_p < 0.05),
+            "since_1963_only": interval(c.gain[new], m[new], reps),
+            "years_same_side": float(
+                np.mean([sign * v > 0 for k, v in years.items() if k >= 1928])
+            ),
+            "best_years": best,
+            "without_3_best_years": float(c.gain[~np.isin(y, best)].mean()),
+            "one_sector_out": dict(sorted(one_out.items(), key=lambda x: sign * x[1])),
+            "decades": {
+                int(d) * 10: float(c.gain[y // 10 == d].mean()) for d in np.unique(y // 10)
+            },
+            "sides": {int(w): float(c.gain[c.side == w].mean()) for w in np.unique(c.side)},
+            "without_odd": float(cases(odd, odd_found[cell], h).gain.mean()),
+            "twelve": interval(few.gain, months_of(twelve.dates)[few.t], reps),
+            "pays_at_1.5": bool(abs(mean) > 1.5 * COST),
+            "by_year": years,
+        }  # fmt: skip
+    empty = [1.0] * (len(CELLS) + 1 - len(cells))
+    found_all = fdr([*(r["p"] for r in out.values()), *empty])
+    asked = ("exists", "years", "sectors", "later", "since_1963", "not_momentum", "pays")
+    for r, exists in zip(out.values(), found_all, strict=False):
+        r["exists"] = exists
+        r["all"] = all(r[k] for k in asked)
+    return out
+
+
+def h32() -> None:
+    config = {"cells": REGISTERED, "candidates": len(CELLS) + 1, "copy": sectors.FROZEN,
+              "end": sectors.MAP_END}  # fmt: skip
+    records = registry.records()
+    last = [r["results"] for r in records if r["hypothesis"] == "H32.random"]
+    if sys.argv[1] == "random":
+        if last:
+            raise SystemExit("the validation has already run, and is not repeated")
+        out = validate(REGISTERED)
+        registry.log("validation", "H32.random", config | {"maps": MAPS, "limit": LIMIT}, out)
+    else:
+        if not last or not last[-1]["passed"]:
+            raise SystemExit("the validation on markets without direction did not pass")
+        if any(r["hypothesis"] == "H32" for r in records):
+            raise SystemExit("H32 has already run")
+        out = evaluate(sectors.load(49), sectors.load(12))
+        registry.log("map", "H32", config | {"reps": REPS}, out)
+    for k, v in out.items():
+        print(k, v)
+
+
+COMMANDS = {"quality": quality, "power": power, "random": h32, "H32": h32}
 
 if __name__ == "__main__":
     if len(sys.argv) != 2 or sys.argv[1] not in COMMANDS:

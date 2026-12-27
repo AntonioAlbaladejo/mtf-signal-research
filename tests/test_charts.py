@@ -198,3 +198,38 @@ def test_the_validation_runs_on_markets_without_direction(name, monkeypatch):
     assert (rows[:, 0] >= rows[:, 1]).all()
     assert (rows[:, 0] < 0.05).mean() <= 0.2
     assert len(set(rows[:, 2])) == 25
+
+
+def test_the_map_sees_a_planted_effect_and_nothing_without_one(monkeypatch):
+    monkeypatch.setattr(charts, "ODD", ("0", "1"))
+    total = market(12, 4000, 12)
+    planted, s = total.copy(), charts.signals(total)["average up"]
+    for t, j in zip(*np.nonzero(s.side), strict=True):
+        planted[t + LAG : t + LAG + 5, j] += 0.004
+    cell = [("average up", 5)]
+    twelve = panel(planted[:, :5])
+    r = charts.evaluate(panel(planted), twelve, cell, 500)["average up 5"]
+    c = charts.cases(panel(planted), charts.signals(planted)["average up"], 5)
+    assert r["effect"] == pytest.approx(c.gain.mean()) and r["cases"] == len(c.t)
+    assert r["exists"] and r["pays"] and r["not_momentum"] and r["effect"] > 2 * charts.COST
+    assert r["without_3_best_years"] < r["effect"]
+    # a sector out: signals of the rest, over the mean of the rest
+    one = charts.without(panel(planted), [3])
+    again = charts.cases(one, charts.signals(one.total)["average up"], 5)
+    assert r["one_sector_out"]["3"] == pytest.approx(again.gain.mean())
+    nothing = charts.evaluate(panel(total), panel(total[:, :5]), cell, 500)["average up 5"]
+    assert not nothing["all"]
+
+
+def test_the_map_runs_once_and_only_after_its_validation(monkeypatch):
+    monkeypatch.setattr(charts.sys, "argv", ["x", "H32"])
+    passed = {"hypothesis": "H32.random", "results": {"passed": True}}
+    for records in ([], [{"hypothesis": "H32.random", "results": {"passed": False}}],
+                    [passed, {"hypothesis": "H32", "results": {}}]):  # fmt: skip
+        monkeypatch.setattr(charts.registry, "records", lambda r=records: r)
+        with pytest.raises(SystemExit):
+            charts.h32()
+    monkeypatch.setattr(charts.sys, "argv", ["x", "random"])
+    monkeypatch.setattr(charts.registry, "records", lambda: [passed])
+    with pytest.raises(SystemExit):
+        charts.h32()
