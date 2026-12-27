@@ -1046,3 +1046,6 @@ The late ones exist because of stale prices: before 1963 many shares did not tra
 - a drawdown of the whole book of 30 % at most.
 
 **Assumed effect for it: the smaller of the one of the map and 1.3 % a year,** which is the published 3.4 % times 4.0 / 10.9, the share of the published advantage that was left in 2005-2024. With less than 50 % of power it is not registered, whatever the map says. The power with the effect of the map is published too, and decides nothing.
+
+**Outcome of the preparation, 27 December 2026: closed without registering.** No cell reaches 80 %: `49` has 63 %, `12` 65 %, and the late ones 41 and 49 % ([DATA.md](DATA.md) §28). The strategy that would have followed has 0 %, because the effect that decides is below its costs. **No gain was read, so this does not say that the rule fails:
+it says that these data cannot tell, at the size that is reasonable to expect.** One correction to the text above, found later: the published ratios do not take away the short rate, so the published difference is 2.7 % a year and not 3.4 %. It lowers the power further and does not change the outcome. 2000-2023 was read only for noise, and 2024 on was not opened.

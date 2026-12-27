@@ -2260,3 +2260,85 @@ The rule asks for 0.3 in the three windows.
 - **Stock indices need the oldest years.** With two or three markets until the middle of the 19th century, momentum there is little more than one country against another.
 - **Memory longer than a year** would lower some figures. With blocks of ten years instead of one, trend in stock indices has 75 % and carry in `all` 69 %, and the other six 90 % or more. The rule fixed blocks of one year before this was seen, and it stays. The result of those two cells will need that caution.
 - **Validation passed and the map was run once** on 27 December 2026, after everything above was published ([RESULTS.md](RESULTS.md), H29).
+
+## 28. Following the trend of each stock sector: files, costs and power
+
+The rules are in PROTOCOL §26 and the code in `src.sectors`. **No gain of the rule was computed or printed, nor its sign.** Noise comes from positions moved at random in time; what is traded and held needs no gain. **No cell has the power required, so nothing is registered.**
+
+### Files
+
+A copy of 27 December 2026 in `data/sectors/`, never overwritten and pinned by its SHA-256: 49 and 12 sectors of the French library, daily and weighted by market value, and the daily short rate. The licence does not allow redistribution. `load()` stops in December 1999. For 2000-2023 the code only gives out positions displaced by 252 sessions
+or more, and nothing from 2024 on.
+
+- Sessions from 1 July 1926, with none repeated. The longest gap is 12 days, the bank holiday of March 1933. Saturdays count until 1952.
+- The 12 sectors are complete. Of the 49, nine start later: personal services in 1927, paper in 1929, rubber in 1930, soda, metal products, guns and gold in 1963, software in 1965 and health services in 1969.
+- After its start, rubber lacks 310 sessions, paper 34, personal services 16 and five others one or two. A sector without a return is sold, and waits 60 sessions to come back.
+- Returns of exactly zero are 1 to 2 % of the total before 1963 and 1 % later. Stale prices inside a sector cannot be seen here.
+
+### Is it the rule of the study?
+
+By its counts, yes. The study gives 6.6 trades a year per sector that last 52.3 days, which means about two thirds of the time inside if each entry and each exit count as a trade, and 77 % of the money invested without debt. Here, with 12 sectors in 1927-1999: 6.5 entries and exits, 67 % and 78 %; with 49, 65 % and 81 %. Its gains were not compared, because that would be the result.
+
+### A correction: the published advantage is smaller than the rules say
+
+PROTOCOL §26 takes the published Sharpe ratios as returns over the short rate, and gets 3.4 % a year over the same average exposure. **They are not.** Dividing the whole published return by its volatility reproduces the published figures to the last digit or almost:
+
+| | Published return and volatility, % a year | Published ratio | Whole return over volatility | Over the short rate |
+|---|---|---|---|---|
+| Market | 9.7 and 17.1 | 0.63 | 0.63 | 0.45 |
+| Equal parts of all the sectors | 11.1 and 17.0 | 0.70 | 0.70 | 0.52 |
+| The rule, no debt | 12.9 and 9.2 | 1.37 | 1.36 | 1.03 |
+| The rule, up to 200 % | 18.2 and 12.6 | 1.39 | 1.39 | 1.14 |
+
+The short rate was 3.1 % a year. The 23 % of the money that the rule keeps out of the market earns it, and that is not an advantage. **The difference is then 2.7 % a year, and two thirds of it 1.8 %, not 2.3 %.** The rules are not changed: both figures are in the table, and with neither does a cell enter.
+
+### Costs and power
+
+`uv run python -m src.sectors power`. In % a year, two-sided at 0.05 / 4.
+
+| Cell | Traded, times a year | Cost today | Volatility of the gain | Assumed | Error | Smallest seen 80 % of the time | **Power** | With the correction | With a Sharpe ratio of 0.5 |
+|---|---|---|---|---|---|---|---|---|---|
+| `49`, 1927-1999 | 19.8 | 2.6 | 5.8 | 2.3 | 0.81 | 2.7 | **63 %** | 40 % | 85 % |
+| `12`, 1927-1999 | 19.6 | 2.5 | 6.0 | 2.3 | 0.79 | 2.6 | **65 %** | 42 % | 90 % |
+| `49 late`, 1963-1999 | 19.2 | 2.5 | 4.4 | 2.2 | 0.96 | 3.2 | **41 %** | 28 % | 41 % |
+| `12 late`, 1963-1999 | 19.1 | 2.5 | 4.4 | 2.2 | 0.88 | 2.9 | **49 %** | 33 % | 49 % |
+
+- **The rule asks for 80 % with the smaller of two effects, and the published one is the smaller.** To enter, `12` would need 77 % of the published advantage to be real, instead of two thirds, or 97 % with the correction. The rule is not moved.
+- **The map could see a large effect.** A Sharpe ratio of 0.5 over the reference, 3 % a year, would be found 85 to 90 % of the time. That is more than all of what the study found, once the short rate is taken away.
+- **With the assumed effect, every answer of the map would come out 37 to 38 % of the time** in the two long cells. The usual obstacle after existence is the cost: 2.5 % a year, above the 2.3 % assumed.
+- **Why so much is traded:** entries and exits are 46 % of it. The rest is resizing, because a volatility of 14 days moves by more than 10 % very often.
+- **The reference is fair over the whole period.** On made-up markets with nothing to gain, the rule comes out 0.05 % a year below it (error 0.04) with 49 sectors and 0.02 % (0.04) with 12. **With the average of each year it would come out 2.7 % below,** more than the whole effect. That one must not be used.
+- **An error of the code, corrected before this table.** The first run did not take the average position out of the daily series, which more than doubled the error by months and gave 6 to 10 % of power. The rules already said to take it out.
+
+### What it would cost a small account
+
+`uv run python -m src.sectors costs`: 12 sectors in 2000-2023, 15.4 times traded a year in 928 orders. Half the spread, and 5 bp of commission with a minimum of 1.25 euros per order (sources in PROTOCOL §26).
+
+| Account, euros | Median order | Cost, % a year |
+|---|---|---|
+| 5,000 | 38 | 24.4 |
+| 10,000 | 76 | 12.8 |
+| 25,000 | 191 | 5.9 |
+| 50,000 | 382 | 3.7 |
+| 100,000 | 764 | 2.7 |
+| 250,000 | 1,910 | 2.2 |
+
+- Another study gives a [wider spread](https://www.dimensional.com/be-en/insights/overview-of-the-european-etf-market): 25.6 bp on average for all sector funds in Europe, from January 2024 to June 2025. With it the cost would rise by about 0.7 %.
+- The funds charge from 0.09 to 0.15 % a year on what is held, about 0.1 % here. Those fees come from search extracts. The reference pays them too.
+
+### The strategy that would have followed
+
+`uv run python -m src.sectors strategy`: `12` in 2000-2023, 1,000 displaced books with a planted gain, as trial 10. Error of the mean 1.2 % a year, cost 2.0 %.
+
+| Planted gain, % a year | Sharpe ratio after costs | Deflated ratio above 0.95 | Two thirds of the years | Every criterion but the drawdown |
+|---|---|---|---|---|
+| **1.3, the one that decides** | -0.11 | 0 % | 2 % | **0 %** |
+| 2.3, that of the map | 0.05 | 0 % | 8 % | 0 % |
+| 3.2, a ratio of 0.5 before costs | 0.19 | 1 % | 29 % | 1 % |
+| 6.5, a ratio of 1 before costs | 0.69 | 49 % | 97 % | 49 % |
+
+**The effect that decides does not even pay its costs.** The criterion of drawdown is never met in this exercise, and says nothing about the rule: a displaced position meets 2008 with any size, and what the rule does is to leave. Without it the answer is the same.
+
+### What prepared code is left
+
+`sectors.validate()` runs the validation of PROTOCOL §26. It is tested on made-up markets and was never run on these files. If there were a reason to come back, such as another country with daily sectors over many years, it would need new rules and data.
