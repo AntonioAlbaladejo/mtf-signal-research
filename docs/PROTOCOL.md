@@ -1164,3 +1164,85 @@ that of the funds held, less the mean fee of all the countries; without a figure
 **Outcome of the preparation, 27 December 2026.** `half` has a power of 86 % and goes to registration ([DATA.md](DATA.md) §30). The date of the ratios is confirmed: their change has a correlation of -0.93 with the market of the year before the label, and of 0.02 with that of the label. No gain was read, nor its sign, and nothing from 2021 on.
 
 **Outcome, 27 December 2026.** H31 ([RESULTS.md](RESULTS.md)): -0.3 points a year (-1.9 to 1.3), p = 0.71. No discovery and no strategy. The copy of the study is good: 3.2 points by each signal in 1978-2011. Closed without variants, and 2021 onwards stays unread for this idea.
+
+## 29. Chart signals on daily closes of stock sectors
+
+Chartists buy a new high, sell a new low, follow the 200-day average and trade figures that a price completes. The question is whether a sector of the US market, after one of those signals, **does better or worse than the other sectors in the same days**. It is a map (§10), not a strategy. **Written on 27 December 2026, before the final counts, noise
+and power, and without computing any gain of a signal or its sign.** An earlier draft measured only counts and noise, with other swings for the figures.
+
+**This is not a blind test, and it does not reopen §26.** The study cited there published that buying sectors at their highs earned money in these same years. §26 asked about a whole system, with entries, exits and sizes, against its own average exposure. This one asks what happens after each signal, against the other sectors, with no position to manage.
+The high of 60 sessions is the closest to that system, so a positive answer there would be partly known beforehand.
+
+**Data.** The 49 sectors of §26, daily, July 1926 to **December 1999**, through `sectors.load`. The same reserve holds: 2000-2023 for a strategy, and 2024 on closed. The price of a sector is its accumulated return **with dividends**, so its highs come a little earlier than on a chart without them. **There is no high or low of the day:** levels and figures are those of closes, and
+candles cannot be studied.
+
+**The signals, one definition each, with no alternative tried.** All need the last 252 sessions complete, and all are known at the close of day *t*:
+
+| Cell | Signal at the close of *t* | Side |
+|---|---|---|
+| `high 252` | Above the highest close of the 252 sessions before | For |
+| `low 252` | Below the lowest close of the 252 before | Against |
+| `high 60` | Above the highest close of the 60 before | For |
+| `low 60` | Below the lowest close of the 60 before | Against |
+| `average up` | Above its average of 200 sessions, and not above it the day before | For |
+| `average down` | Below its average of 200, and not below it the day before | Against |
+| `double` | Double or triple bottom, or top, of §17 | That of the figure |
+| `head_shoulders` | Head and shoulders of §17, in both directions | That of the figure |
+
+- **First signal only:** it counts if the same condition, on the same side, was not met in the 60 sessions before (`high 252`, `low 252`) or in the 20 before (the rest).
+- **Figures** use the detectors of §17 as they are, on closes: the close stands for the high and the low, and the ATR(14) is 1.4 times the mean absolute change of 14 sessions, the substitute of §26. Swings are of 2 ATR. The stop and the objective only decide whether the figure is valid, not when it ends.
+- **Horizons:** 5 and 20 sessions, from the close of *t + 1*. Sixteen cells.
+
+**Gain of a signal:** the return of the sector over the horizon less the mean return of the other sectors in the same sessions, times the side. Positive means that the chart was right. It is averaged over the signals, in basis points, because costs are in basis points. Signals whose horizon is incomplete are dropped.
+
+**One more cell, `near`, the only one with a published figure.** [Hong, Jordan and Liu](https://ideas.repec.org/a/eee/pacfin/v32y2015icp111-130.html) sort industries by how close they are to their high of the year. **The paper could not be read,** only its abstract and a [summary](https://www.cxoadvisory.com/technical-trading/the-industry-52-week-high-effect/): 0.60 % a month,
+taken here as the six industries nearest to their high less the six farthest, of 20, held for six months, July 1963 to 2009. Whether they skip a month is not known.
+
+- **Rule:** at the last close of each month, price over the highest close of the last 252 sessions. The nearest third of the sectors, at equal weight, traded at the close of the next session and kept for six months. The book is the mean of the last six thirds, and each returns to equal weights every month.
+- **Gain:** that book less the same amount in every sector, by month. A sector without a price on a day counts as the mean of the rest.
+- **What decides: 1928-1962,** 420 months that the study did not use. July 1963 to 1999 only checks the copy and is no evidence. The copy is called good if it earns at least half of the published figure for this side, 15 bp a month. If not, it is said, and nothing changes.
+
+**Is it only momentum?** A sector at a high has already risen, and sectors that rose tend to go on rising. So there is a second comparison, against **the five sectors most alike in what they gained in the last 20, 60 and 252 sessions** and without the signal. Alike: the smallest distance, each gain divided by its dispersion among the sectors that day. Without the signal: the same condition not met in
+the sessions of the first rule above, today included; for `near`, not in the third. What difference in past gains is left is published, because at an extreme nobody may be alike.
+
+**Assumed effect** (§16): in `near`, two thirds of half of the published figure, since only one of its two sides is bought: **20 bp a month**. In the rest, twice the cost: **52 bp**. In 5 sessions that is a lot to ask of a sector, so the power to see just the cost, 26 bp, is published too, and decides nothing.
+
+**Power:** a cell is registered if it finds that effect at least 80 % of the time at 0.05 / 17, two-sided, against the other sectors. The error is the largest of those of the test. It is computed from gains less their mean, which is not printed, and from displaced signals. Nothing above changes afterwards to make a cell enter. If none enters, the idea is closed.
+
+**Test, two-sided, the largest p-value,** 10,000 resamples:
+
+- Bootstrap by calendar months, all sectors together, and the same by quarters, because 20 sessions cross from one month to the next.
+- **Displaced signals:** the whole table of signals moved by the same number of sessions in every sector, end to end, for every shift of 252 or more in both directions. The gain is compared with the mean of the displaced ones, so that a sector that always did better and gives more signals does not pass for an effect.
+- In `near`, bootstrap by months, and **exchanged sectors** as in §28.
+- Benjamini-Hochberg at 0.05 over the seventeen candidates, where those not registered count as p = 1.
+
+**Answers,** all of them needed for an effect that could feed a strategy:
+
+1. **It exists:** a discovery. A negative one says that the chart is wrong, and the rest is then asked of that side.
+2. **It is stable:** the same sign in two thirds of the complete years and of the sectors with 20 signals or more.
+3. **It is not a mirage of stale prices:** before 1963 many shares did not trade every day, and that creates false continuity. Entering one more day later, it keeps the sign and at least half of the gain. In 1963-1999 alone, too. In `near`, whose years are all old, only the first is asked, and that caution goes with its result.
+4. **It is not only momentum:** in the second comparison it keeps the sign, with p below 0.05 in both bootstraps. It is one more condition on a discovery, so it is not corrected again. A cell with little power here can exist and still not be told apart from momentum.
+5. **It pays the costs of today:** above **26 bp** for a round trip (§26). In `near`, above what is traded in a month times 13 bp.
+
+**Validation,** before registration, on the registered cells: 2,000 maps in which each session keeps or changes the side of its returns around their average, the same for every sector, as in §26. The detectors and the test run again. At most 5.8 % may have p below 0.05 in any cell, and at most 5.8 % of the maps any discovery. The bootstraps alone may reach 12 %. If it fails, it stops.
+
+**Described, deciding nothing:** decades, each side of the figures, the result without its three best years, 12 sectors instead of 49, and costs of 1.5 times.
+
+**A strategy** would be trial 10, on 2000-2023, with its rules, power and criteria written before reading anything there.
+
+## 30. A model that only sees the drawing of the price
+
+**Written on 27 December 2026, before any result of §29, so that nothing learnt there can shape it.** The question is whether the shape of the last 60 closes says anything about what comes next: the machine version of an eye trained on charts. If it finds nothing with little noise, most figures of that length are answered at once in these data. It is a map (§10).
+
+**Not blind either.** [Jiang, Kelly and Xiu](https://economics.yale.edu/research/re-imagining-price-trends) published that a network that looks at charts of single stocks earns money, mostly in the first week, and that a simple version comes close if the price is always put on the same scale. No study with sectors was found.
+
+**The rules:**
+
+1. **Input:** the last 60 accumulated closes of each sector, taken to 0 at their lowest and 1 at their highest. Nothing else: no date, no name, no volatility.
+2. **Target:** whether the sector does better than the median of the others in the next 20 sessions, entering one day later.
+3. **One model:** a penalised regression on those 60 values and on 500 fixed nonlinear combinations of them, drawn at random with a seed. The penalty is chosen only inside the years of learning.
+4. **Learning:** from everything before, again every year, leaving 21 sessions in between. First forecast, January 1937.
+5. **Book:** every 20 sessions, the third of the sectors with the best score, at equal weight, against every sector at equal weight.
+6. **Two cells,** 49 and 12 sectors, and **two questions:** whether it earns, and whether anything is left after taking away the gains of the last 20, 60 and 250 sessions.
+
+The reserve is that of §29: the map reads until December 1999. What these rules leave open (the form of the combinations, the grid of penalties, the assumed effect, the test and its validation) is written here before any gain of the model is computed, and after measuring on made-up prices how much it is able to learn.
