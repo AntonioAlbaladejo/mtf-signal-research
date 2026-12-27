@@ -148,3 +148,38 @@ def test_the_validation_passes_on_noise():
     # the real signs are never used: a large gain in every month changes little
     gain = d.with_columns(pl.exclude("date") + 0.02)
     assert max(centuries.validate(gain, list(REGISTERED), maps=1000)["cells"].values()) < 0.12
+
+
+def test_the_answers_of_a_known_gain():
+    d = centuries.closed(made_up())
+    year = pl.col("date").dt.year()
+    early = pl.when(year < 1875).then(0.02).otherwise(-0.002).alias("momentum stocks")
+    d = d.with_columns(pl.col("carry stocks") + 0.006, pl.col("trend stocks") - 0.006, early)
+    d = with_all(d)
+    names = ("carry stocks", "trend stocks", "momentum stocks", "momentum commodities")
+    out = {c: centuries.evaluate(d, d.drop("trend stocks"), c) for c in names}
+    centuries.discoveries(out)
+    up, down, early, noise = out.values()
+    assert up["all"] and up["decades"] == 17 and "1970s" in up["described"]
+    assert up["effect"] == pytest.approx(d["carry stocks"].mean())
+    assert up["described"]["since 1920"]["n"] == 52 * 12
+    assert up["described"]["without the world wars"]["n"] == (172 - 12) * 12
+    three = up["described"]["without the 3 best years"]
+    assert three["n"] == 169 * 12 and three["effect"] < up["effect"]
+    assert up["described"]["blocks of ten years"]["blocks"] == 18
+    # a loss is not an effect, however sure, and AQR has no trend
+    assert down["p"] < 0.001 and not down["answers"]["exists"]
+    assert down["source"] == "not confirmed" and not down["answers"]["reliable"]
+    # a gain that ended in 1875 is not stable
+    assert early["answers"]["exists"] and not early["answers"]["stable"]
+    assert not noise["answers"]["exists"]
+
+
+def test_the_threshold_counts_every_candidate():
+    out = {c: {"p": 0.004, "effect": 1.0, "answers": {}} for c in ("a", "b")}
+    centuries.discoveries(out)
+    # 0.05 x 2 / 25 is 0.004: two pass together, and one alone would not
+    assert all(r["answers"]["exists"] for r in out.values())
+    one = {"a": {"p": 0.004, "effect": 1.0, "answers": {}}}
+    centuries.discoveries(one)
+    assert not one["a"]["answers"]["exists"]

@@ -8,8 +8,9 @@ The files, costs and power are in DATA §27.
     uv run python -m src.centuries costs      # yearly cost of each signal, on made-up markets, 10 s
     uv run python -m src.centuries power      # noise, assumed effect and power of each cell, 5 s
     uv run python -m src.centuries random     # validation on random signs, logged, first
+    uv run python -m src.centuries H29        # the map, logged, once, 5 s
 
-No command prints a mean gain or its sign. Nothing from CLOSED on is returned by any function.
+Only H29 prints a mean gain or its sign. Nothing from CLOSED on is returned by any function.
 Output: data/centuries/<YYYY-MM-DD>/, the files as published plus manifest.json.
 """
 
@@ -28,7 +29,7 @@ from src import factors, indices, registry
 from src.binance import get
 from src.cells import chance
 from src.data import DATA
-from src.stats import N, fdr
+from src.stats import N, bootstrap_test, fdr
 
 ROOT = DATA / "centuries"
 FROZEN = ("2026-12-27", "e472199dc47c2927cb0de78ef3b00ea2bee3dc9e615b36c3da62631dc777c43a")
@@ -68,6 +69,7 @@ MARKETS = {"stocks": (14, 0.18), "commodities": (20, 0.28)}  # how many, and the
 TURNOVER = {("stocks", "carry"): 6.2, ("commodities", "carry"): 3.6, ("stocks", "value"): 0.9}
 TARGET = 0.10
 MARKET_SHARPE = 0.4
+WARS = (*range(1914, 1919), *range(1939, 1946))
 
 NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 LINK = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
@@ -469,15 +471,89 @@ REGISTERED = (  # the cells with power, by the rule of PROTOCOL §24
 )
 
 
+CONFIG = {"cells": REGISTERED, "level": LEVEL, "copy": FROZEN}
+
+
 def random() -> None:
     out = validate(load(), list(REGISTERED))
-    registry.log(
-        "validation",
-        "H29.random",
-        {"cells": REGISTERED, "level": LEVEL, "copy": FROZEN, "maps": MAPS},
-        out,
-    )
+    registry.log("validation", "H29.random", CONFIG | {"maps": MAPS}, out)
     print(out)
+
+
+def evaluate(d: pl.DataFrame, other: pl.DataFrame, cell: str) -> dict:
+    """Test and answers of a cell, but for the discovery, and what is described next to them."""
+    x = d.drop_nulls(cell).select(v=cell, year=pl.col("date").dt.year())
+    v, year = x["v"].to_numpy(), x["year"].to_numpy()
+
+    def boot(keep: np.ndarray, block: int = 1) -> dict:
+        return bootstrap_test(v[keep], year[keep] // block, "two-sided", REPS)
+
+    every = np.full(len(v), True)
+    decades = {f"{t}s": year // 10 * 10 == t for t in np.unique(year // 10 * 10)}
+    whole = {n: float(v[k].mean()) for n, k in decades.items() if k.sum() == 120}
+    totals = x.group_by("year").agg(pl.col("v").sum()).sort("v")
+    best = totals["year"].to_numpy()[-3:]
+    views = {
+        "since 1875": boot(year >= 1875),
+        "since 1920": boot(year >= 1920),
+        "without the 3 best years": boot(~np.isin(year, best)),
+        "without the world wars": boot(~np.isin(year, WARS)),
+        "blocks of ten years": boot(every, 10),
+        **{n: boot(k) for n, k in decades.items()},
+    }
+    test, paid = boot(every), cost(cell.split()[1], cell.split()[0])["cost"]
+    vol = float(v.std(ddof=1) * 12**0.5)
+    source, r = reliable(d, other, cell)
+    positive = sum(m > 0 for m in whole.values())
+    return test | {
+        "sharpe": test["effect"] * 12 / vol,
+        "assumed_sharpe": sharpe(d, cell),
+        "positive_decades": positive,
+        "decades": len(whole),
+        "positive_years": int((totals["v"] > 0).sum()),
+        "best_years": best.tolist(),
+        "source": source,
+        "correlations": r,
+        "cost_year": paid,
+        "gain_year": test["effect"] * 12,
+        "gain_year_at_target": test["effect"] * 12 * TARGET / vol,
+        "answers": {
+            "stable": positive >= len(whole) * 2 / 3 and views["since 1875"]["effect"] > 0,
+            "reliable": source == "yes",
+            "pays": test["effect"] * 12 > paid,
+        },
+        "described": views,
+    }
+
+
+def discoveries(out: dict[str, dict]) -> None:
+    """Add the first answer. The candidates that were not registered count as p = 1."""
+    found = fdr([r["p"] for r in out.values()] + [1.0] * (CANDIDATES - len(out)))
+    for r, f in zip(out.values(), found, strict=False):
+        r["answers"]["exists"] = bool(f and r["effect"] > 0)
+        r["all"] = all(r["answers"].values())
+
+
+def show(out: dict[str, dict]) -> None:
+    for c, r in out.items():
+        print(c, {k: v for k, v in r.items() if k != "described"})
+        for name, t in ({"whole": r} | r["described"]).items():
+            bp = [f"{1e4 * t[k]:7.1f}" for k in ("effect", "ci_low", "ci_high")]
+            print(f"  {name:26}", *bp, f"p {t['p']:.4f}")
+
+
+def h29() -> None:
+    records = registry.records()
+    last = [r["results"] for r in records if r["hypothesis"] == "H29.random"]
+    if not last or not last[-1]["passed"]:
+        raise SystemExit("the validation on random signs did not pass")
+    if any(r["hypothesis"] == "H29" for r in records):
+        raise SystemExit("H29 has already run")
+    d, other = load(), load_other()
+    out = {c: evaluate(d, other, c) for c in REGISTERED}
+    discoveries(out)
+    registry.log("map", "H29", CONFIG | {"reps": REPS}, out)
+    show(out)
 
 
 COMMANDS = {
@@ -487,6 +563,7 @@ COMMANDS = {
     "costs": costs,
     "power": power,
     "random": random,
+    "H29": h29,
 }
 
 if __name__ == "__main__":
