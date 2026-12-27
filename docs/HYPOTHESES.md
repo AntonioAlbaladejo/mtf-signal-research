@@ -2225,3 +2225,46 @@ each against the mean of all the shares of the list. **Whoever only buys does no
 - The spreads are those of 2013, for all the years.
 - The list comes from companies whose insiders file forms. One without those forms would be missing.
 - Six companies have 59 % of the cases.
+
+## H31: The countries that rose most and the cheapest ones beat the rest
+
+**Status:** registered, not run (27 December 2026).
+
+**An exploratory map** (PROTOCOL §10, §16 and §28) with one cell, not a strategy: it adds nothing to the count of strategy trials.
+
+**Question:** every month, half of the money goes to the third of the countries that rose most in a year, and half to the third with the most book value over price. Did that earn more than the same amount in every country between August 2011 and December 2020, the years that the study did not see?
+
+**Why it could:** money moves slowly between countries, and the least wanted ones may pay more for being held. Against it: both effects have been public for decades, country funds make them easy to follow, and cheap shares did badly in much of the world in those years.
+
+**This is not a blind test.** The study and a later article on a similar rule report gains, and general news about those years is known (PROTOCOL §28). The months tested come after the sample of the study.
+
+**Code:** `src/nations.py` at commit `bda1391`. If the text and that code disagree, the code is the rule.
+
+**Data and rule:** PROTOCOL §28, without changes. Twenty countries of the French library, 113 months, in dollars, seven countries in each third.
+
+**Null hypothesis:** the mean monthly return of the book, less that of the same amount in every country, is zero.
+
+**Test:** two-sided at 0.05. The p-value is the larger of two, 10,000 times each, seed 0: bootstrap by calendar months, and the same table of positions with its countries exchanged at random.
+
+**Answers,** all of them needed:
+
+1. **It exists:** p of 0.05 or less, with a positive gain.
+2. **It is stable:** positive in six of the nine complete years, 2012 to 2020.
+3. **It does not come from one place or moment:** positive without each country in turn, without its three best months, and carried out one month later.
+4. **It pays:** the gain is above 0.35 % a year, the cost of European funds of one country.
+
+**Power:** 86 % with the assumed 2.5 points a year, two thirds of the published figure, and 63 % if half of it is left. The map sees 80 % of the time a gain of 2.3 points or more. If nothing is seen, a smaller one remains possible, and it could pay.
+
+**Validation, after this entry and before the run:** 2,000 random books with the same turnover, by `python -m src.nations random`. At most 5.8 % may have p below 0.05, and at most 12 % with the bootstrap alone. If it fails, H31 is not run and the validation is not repeated.
+
+**Described as well,** deciding nothing: each signal alone; in local currency; each half of the period; each year; only the countries with a fund; and January 1978 to July 2011, which checks that the rule is a good copy of the study. The copy is good if each signal earns at least half of its published figure, 4.6 and 2.8 points. If it is not, that is said next to the result.
+
+**What follows.** No strategy from this map alone. If every answer is met, value and momentum in countries can enter a later study of a portfolio (PROTOCOL §25). If not, the idea is closed without variants. From January 2021 on nothing is opened here.
+
+**Limits known in advance:**
+
+- Nine years, all but one of them calm, and only seven countries in each third.
+- The ratio is up to eighteen months old when it is used. The study renews its price more often.
+- The United States is not in the file, so neither the book nor the reference holds it.
+- Ireland and New Zealand have no European fund that was found, and twelve countries have an assumed spread.
+- The file gives the market of each country, which a fund does not follow exactly, and the library rebuilds its history.
