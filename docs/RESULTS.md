@@ -2090,6 +2090,119 @@ It could only be tested in what stays sealed. This is the most that its chance o
 
 ---
 
+## H36: Japanese government bonds around their auctions
+
+**Outcome (27 December 2026): the effect existed in 1989-2020 and meets the four answers, but only pays at a cost that most of these bonds do not have.** Bonds gained **0.26 units of noise** more in the five sessions after an auction than in the five before it, more than twice the 0.12 assumed. It was not there in 1989-1999. With the ten-year future, the one contract known to be cheap enough, almost nothing is left after costs since 2010, so no strategy is proposed.
+Registered in `5ef682b`, run once, `H36` in the registry.
+
+| | Effect | 95 % interval, by years | p | Assumed | Cost |
+|---|---|---|---|---|---|
+| **`japan`**, 1,058 auctions | **0.26** | 0.19 to 0.33 | **0.0001** | 0.12 | 0.116 |
+
+The unit is the noise of ten sessions, from the 63 before the window. In price, it is 22 bp per auction on average: 10 in five years, 15 in ten, 32 in twenty and 41 in thirty.
+
+| Question | Answer |
+|---|---|
+| Does it exist? | Yes, p = 0.0001, the smallest possible with 10,000 draws |
+| Is it stable? | Yes: 26 of 32 years, with 22 required; 0.17 in 1989-2004 and 0.30 in 2005-2020 |
+| Are both parts there? | Yes: a mean day is worth -0.05 daily volatilities before, 0.11 after and 0.04 on the other days |
+| Does it pay? | Yes with the cost of the rule, 0.116. See below: that cost is a low one |
+
+### Trying to break it
+
+The checks written in the entry:
+
+| | Auctions | Effect | 95 % interval | Positive years |
+|---|---|---|---|---|
+| Without its three best months (a) | 1,049 | 0.24 | 0.17 to 0.30 | 26 of 32 |
+| Without its three best years (b) | 934 | 0.22 | 0.16 to 0.28 | 23 of 29 |
+| Without 5 years | 807 | 0.24 | 0.16 to 0.31 | 26 of 32 |
+| Without 10 years | 677 | 0.28 | 0.20 to 0.36 | 27 of 32 |
+| Without 20 years | 789 | 0.27 | 0.18 to 0.35 | 26 of 32 |
+| Without 30 years | 901 | 0.26 | 0.19 to 0.34 | 25 of 32 |
+| Without the first and last five sessions of a month | 594 | 0.31 | 0.21 to 0.40 | 26 of 32 |
+| Every window one session earlier | 1,058 | 0.28 | 0.20 to 0.35 | 27 of 32 |
+| Every window one session later | 1,058 | 0.13 | 0.07 to 0.18 | 26 of 32 |
+| The fall alone, against the other days | 1,058 | 0.15 | 0.10 to 0.21 | 26 of 32 |
+| The recovery alone, against the other days | 1,058 | 0.11 | 0.06 to 0.16 | 23 of 32 |
+
+(a) September 2002, September 2010 and July 2003. (b) 2008, 2010 and 2005.
+
+Those of the code:
+
+| | Auctions | Effect | 95 % interval |
+|---|---|---|---|
+| 5 years | 251 | 0.34 | 0.20 to 0.47 |
+| 10 years | 381 | 0.23 | 0.12 to 0.35 |
+| 20 years | 269 | 0.24 | 0.10 to 0.38 |
+| 30 years | 157 | 0.25 | 0.05 to 0.47 |
+| Before April 1999, without a public calendar | 160 | 0.05 | -0.19 to 0.28 |
+| Since April 1999 | 898 | 0.30 | 0.24 to 0.36 |
+| 1990s | 160 | 0.07 | -0.15 to 0.30 |
+| 2000s | 372 | 0.37 | 0.28 to 0.45 |
+| 2010s | 467 | 0.27 | 0.20 to 0.35 |
+| 2020 alone | 48 | 0.14 | one year, no interval |
+| Since April 2013 | 371 | 0.23 | 0.18 to 0.29 |
+| Since September 2016 | 204 | 0.21 | 0.13 to 0.29 |
+| The day of the auction counted as after | 1,058 | 0.28 | 0.20 to 0.34 |
+| Germany, 10 years, 1999-2020 | 268 | 0.00 | -0.13 to 0.16 |
+
+- **It does not break.** No month, year or maturity carries it, and it is not the end of the month in disguise. With random dates of the two years around, p is still 0.0001.
+- **It is seen only since the calendar is public.** Before April 1999 the interval holds both nothing and the assumed effect, so its absence is not proved either. It fits the idea, sales to make room for a known date, without proving it.
+- **It survived the purchases of the Bank of Japan,** somewhat smaller.
+- **Germany gives zero,** as others had found. This is not a law of every auction.
+- **It is quick.** The largest moves are those of the session before the auction and the one after it, -0.21 and +0.22 daily volatilities against the other days. The day of the auction gives nothing, and one session late half of the effect is lost.
+
+**Could the curve invent it?** This check was added after seeing the result. These yields are those of a smooth curve, and a new bond that enters it at a dear price would lower the yield with nobody gaining. Then the maturities that are not sold that day would not move. They do (since 2000):
+
+| Auction of | Its own yield | Maturities not sold that day |
+|---|---|---|
+| 5 years | 0.34 | 4 years 0.37, 6 years 0.24, 7 years 0.15 |
+| 10 years | 0.34 | 9 years 0.29, 8 years 0.27, 7 years 0.27 |
+| 20 years | 0.27 | 15 years 0.28, 25 years 0.21 |
+| 30 years | 0.25 | 25 years 0.22 |
+
+It makes that explanation unlikely, not impossible: neighbours share the same curve. Prices of the future would settle it.
+
+**Checks.** The validation gave 2.4 % and 1.5 % of false alarms, with a limit of 5.8 %. A separate calculation from the original files, without sharing code, gives the same 0.262, 26 years of 32, both halves and the four maturities.
+
+### Does it pay today?
+
+The entry allowed a strategy only if the lower end of the effect since 2010 was above its cost. **On paper it is:** 0.26 (0.19 to 0.34) against 0.153, which leaves 0.11 net (0.03 to 0.19), positive in 8 of 11 years. That condition was necessary, not sufficient, and the cost inside it is the weak part: 1.5 bp an order is that of the ten-year future (DATA §11), stretched to every maturity by its duration.
+
+- **The effect stands 1.7 times that cost since 2010.** Half the spread of the bonds themselves is 5.5 bp (DATA §11), 3.7 times. Traded in bonds it loses. Whether 5, 20 and 30 years had a liquid future was not checked.
+- **The ten-year future follows bonds of about seven years.** With the yield of seven years around every auction, the effect since 2010 is 0.15 (0.07 to 0.22) and its cost 0.20.
+
+Yearly Sharpe ratio of a book with the same risk in every auction, described after the result:
+
+| | 1989-2020 | 2000-2020 | 2010-2020 | 2010-2020, double cost |
+|---|---|---|---|---|
+| Each maturity at the cost of the rule, before costs | 1.62 | 2.19 | 1.89 | |
+| The same, after costs | 0.90 | 1.29 | 0.78 | -0.32 |
+| **Only the future (seven years), positions netted, after costs** | 0.23 | 0.46 | **0.13** | -0.87 |
+
+**Why no strategy is proposed.** The only data left are the years from 2021, about six. With 0.13 a year, a test there would pass the bar of the next strategy, number 10 (z of 3.22), less than 1 % of the time. With 0.78, which needs futures that may not exist, 9 %. The rule asks for 50 %. This is a simple normal calculation with the gain measured here, and the true chance is lower: what is left of an effect in later years is usually less.
+
+**From which volatility it would pay:**
+
+| Since 2010 | Volatility needed, a year | Median it had | Auctions above it |
+|---|---|---|---|
+| 5 years, at the cost of the rule | 0.6 % | 0.8 % | 75 % |
+| 10 years, the same | 1.1 % | 2.2 % | 95 % |
+| 20 years, the same | 2.1 % | 4.2 % | 96 % |
+| 30 years, the same | 2.9 % | 6.3 % | 98 % |
+| **The future, with the yield of seven years** | **2.0 %** | **1.6 %** | **31 %** |
+
+It only covers costs there; to be worth trading it needs more. Double it, about 4 % a year in the future, and half of the gain would be left, if the effect grows with the noise as the rule assumes.
+
+**As a piece of a book of several effects:** next to a book with a Sharpe ratio of 0.7 and nothing in common, the future alone would raise it to 0.71. It adds nothing today, and the pieces of PROTOCOL §25 stay as they are.
+
+**Limits.** It says that the effect existed until 2020, not that it is alive. Interest, financing and the price of borrowing a bond to sell it are not counted. The end of the sample was chosen by its power.
+
+**What follows.** The map is closed. The years from 2021 were not opened. Two things would change the reading: prices of the futures themselves, and volatility well above that of the 2010s.
+
+---
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The

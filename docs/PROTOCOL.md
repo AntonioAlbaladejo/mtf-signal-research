@@ -1494,3 +1494,5 @@ Limits of §16, for each kind: at most 5.8 % of p-values below 0.05, and a mean 
 **Left out:** the United Kingdom, whose site answers automatic downloads with a captcha. **What it cannot say:** whether the effect is alive after 2020. If the cell fails, the idea is closed without other windows, maturities or countries.
 
 **Outcome of the preparation, 27 December 2026.** `japan` has a power of 93 % by the formula and 87 % through the whole test, so it goes to registration ([DATA.md](DATA.md) §35). If the assumed effect is there, every answer would be met 62 % of the time at most, because costs are as large as the effect. No gain was read, nor its sign, and the validation has not been run.
+
+**Outcome, 27 December 2026.** The validation passed and H36 ran once: 0.26 units of noise against 0.12 assumed, and every answer is met ([RESULTS.md](RESULTS.md)). The effect is only seen since the calendar is public. No strategy is proposed: at the cost of the ten-year future applied to every maturity it would pay, but in that future alone almost nothing is left since 2010. The years from 2021 stay closed.

@@ -2485,7 +2485,7 @@ False alarms are well below 5 %, because the largest of three p-values decides: 
 
 ## H36: Japanese government bonds fall before their auctions and recover after them
 
-**Status:** registered, not run.
+**Status:** run once (27 December 2026; [RESULTS.md](RESULTS.md)). It meets every answer: the effect existed. No strategy follows, because with the one contract known to be cheap enough little is left after costs since 2010. Registered in `5ef682b`, after its validation and before any gain was read.
 
 **An exploratory map** (PROTOCOL §10, §16 and §33) with one cell, not a strategy: it adds nothing to the count of strategy trials.
 

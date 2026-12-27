@@ -151,7 +151,7 @@ uv run python -m src.auctions download                # dates of Japanese and Ge
 uv run python -m src.auctions quality                 # auctions, dates and overlaps, no gains
 uv run python -m src.auctions power                   # their noise, costs and power, no gains, 40 s
 uv run python -m src.auctions random                  # H36 validation on maps without effect, logged, first, 1 min
-uv run python -m src.auctions H36                     # H36, the map of auctions, logged, once: not registered yet
+uv run python -m src.auctions H36                     # H36, the map of auctions, logged, once
 uv run python -m src.liquidity metrics                # open interest and long/short ratios, top 10
 uv run python -m src.liquidity bookDepth              # resting volume within 1-5 % of price
 uv run python -m src.liquidity quality                # usable share and clock checks, no returns
