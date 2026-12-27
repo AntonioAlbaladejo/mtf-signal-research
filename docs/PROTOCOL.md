@@ -1263,3 +1263,36 @@ taken here as the six industries nearest to their high less the six farthest, of
 6. **Two cells,** 49 and 12 sectors, and **two questions:** whether it earns, and whether anything is left after taking away the gains of the last 20, 60 and 250 sessions.
 
 The reserve is that of §29: the map reads until December 1999. What these rules leave open (the form of the combinations, the grid of penalties, the assumed effect, the test and its validation) is written here before any gain of the model is computed, and after measuring on made-up prices how much it is able to learn.
+
+### What the rules left open
+
+Written on 27 December 2026, after measuring what the model learns from planted shapes (DATA §32) and before its turnover, its noise, its validation or any gain. The result of §29 was known by then. The six rules have not been touched, and these choices were in the code before the planted shapes were measured, which changed none of them.
+
+- **Combinations:** 500 of the form max(0, w·(x − ½) + b), with normal w and b drawn once with seed 30, of deviations 1/√60 and 1/√12, so that both parts have a similar size. A sector needs 60 sessions in a row with a price.
+- **Target:** half above or below zero. A sector whose next 20 sessions are not complete counts as zero.
+- **Penalty:** six values, from 0.001 to 100 times the variance of a standardised input. Each year uses the one whose forecasts, made with only the past, had the least squared error over all the earlier years since 1932, leaving out the last 21 sessions of each. Inputs are standardised with the years of learning.
+- **Learning:** every session and sector, equal weight. The last one learnt from is the 22nd before the first of the year, whose horizon ends the session before that one. Each cell learns only from its own sectors.
+- **Book:** decided at a close, bought at the next one, so it earns from two sessions later (§29). 16 sectors of 49 and 4 of 12. A sector that loses its price earns the mean.
+- **Without momentum:** at each decision, a regression among the sectors of the score on the gains of the last 20, 60 and 250 sessions, and the same book with what is left.
+
+**Costs:** what the book really buys and sells in each period, times 13 bp (§26). The reference trades for free.
+
+**Assumed effect: just the cost.** There is no published figure for sectors. §16 would then assume twice the cost; this asks for more power, because an effect below that size could not feed a strategy and one above it would be seen even more often. **Power:** a cell is registered if it finds it at least 80 % of the time at 0.05 / 2, two-sided. That is the gain of the model, not that of someone who knew the shape: DATA §32 says how far apart they are.
+
+**Test, two-sided, the largest p-value,** 10,000 resamples:
+
+- Bootstrap by periods of 20 sessions, and by three periods together.
+- **Displaced books:** the whole table of positions moved by the same number of periods, end to end, for every shift of 13 or more both ways.
+- Benjamini-Hochberg at 0.05 over the two cells, where one not registered counts as p = 1.
+
+**Answers,** all of them needed for an effect that could feed a strategy:
+
+1. **It exists:** a discovery. If it is negative, the model learnt something that later turned around, and it feeds nothing.
+2. **It is stable:** the same sign in two thirds of the 63 years.
+3. **It is not a mirage of stale prices:** entering one more day later, and in 1963-1999 alone, it keeps the sign and at least half of the gain.
+4. **It is not only momentum:** the book without momentum keeps the sign, with p below 0.05 in the same test.
+5. **It pays:** above its own cost.
+
+**Validation,** before registration, on both cells: 2,000 maps in which the windows are the real ones and each block of about a year of sessions receives the future of another one, all sectors together. No block keeps its own, so every window is at least 250 sessions away from the future it gets. The model learns again in each. Limits of §16: at most 5.8 % with p below 0.05 in either cell, with momentum or without it, at most 5.8 % of the maps with a discovery, and at most 12 % for the bootstraps alone. If it fails, it stops.
+
+**Described, deciding nothing:** decades, the result without its three best years and without each sector, costs of 1.5 times, and the penalties chosen.
