@@ -100,6 +100,12 @@ uv run python -m src.insurance quality                # coverage, dates and spli
 uv run python -m src.insurance bias                   # corrections of the measure on series with a fair price, 1 min
 uv run python -m src.insurance costs                  # cost of a sale, money asked and worst month
 uv run python -m src.insurance power                  # noise, assumed advantage and power, 1 min: no cell has it
+uv run python -m src.centuries download               # classical effects since 1800, two sources, a dated copy
+uv run python -m src.centuries quality                # coverage, extreme months and averaged prices, no gains, 5 s
+uv run python -m src.centuries sources                # agreement of both sources until 1971
+uv run python -m src.centuries costs                  # yearly cost of each signal on made-up markets, 10 s
+uv run python -m src.centuries power                  # noise, assumed effect and power of each cell, 5 s
+uv run python -m src.centuries random                 # validation on random signs by year, logged, first: not run yet
 uv run python -m src.liquidity metrics                # open interest and long/short ratios, top 10
 uv run python -m src.liquidity bookDepth              # resting volume within 1-5 % of price
 uv run python -m src.liquidity quality                # usable share and clock checks, no returns
@@ -220,13 +226,14 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/factor_map.py` | H27: those effects together against all the shares of their size, its validation on random groups and the map |
 | `src/seasons.py` | H28: portfolios of stocks that repeat by calendar month, in the years its study did not measure: sealed `load()`, costs, power, validation on shuffled calendars and the map |
 | `src/insurance.py` | Volatility paid in options against the one that follows, not registered: sealed prices and indices, correction of its bias, made-up fair series, costs and power |
+| `src/centuries.py` | Trend, momentum, value and carry before 1972 from finished portfolios: sealed `load()`, second source, costs, power and validation; the map is not written |
 | `src/compare.py` | PAPER §3: the control's log against the backtest, evaluated once |
 | `src/stats.py` | Calendar-block bootstrap, FDR, Sharpe/Sortino/Calmar, PSR and DSR |
 | `src/registry.py` | Append-only `research/trials.jsonl`; hold-out access, once per family |
 | `tests/` | pytest; `tests/causality.py` holds the future-invariance check every feature needs |
 
 `data/` is generated and never committed. `data/paper/`, `data/indices/`, `data/flows/`, `data/bonds/`,
-`data/premia/`, `data/weekend/`, `data/countries/`, `data/paydays/`, `data/factors/`, `data/seasons/` and `data/insurance/` are the exception to the first half: they record what each run or download saw and cannot be regenerated, so
+`data/premia/`, `data/weekend/`, `data/countries/`, `data/paydays/`, `data/factors/`, `data/seasons/`, `data/insurance/` and `data/centuries/` are the exception to the first half: they record what each run or download saw and cannot be regenerated, so
 never delete or edit them.
 
 ## Non-negotiable research rules

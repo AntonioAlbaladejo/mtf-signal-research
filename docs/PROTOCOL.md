@@ -915,3 +915,6 @@ In `all` it is the sum of the first two rows over the root of `2 + 2r`, with `r`
 - **Described, deciding nothing:** without the three best years, without the two world wars, since 1875, since 1920, and each decade.
 
 **No strategy follows from this map by itself.** Years from 1972 on stay closed for the portfolio that could be built with what holds.
+
+**Outcome of the preparation, 27 December 2026:** eight cells have 80 % of power or more and can be registered (DATA §27): `trend`, `momentum` and `carry` in stock indices and in `all`, and `trend` and `momentum` in commodities. The three cells of trend cannot be confirmed by a second source, so they cannot
+give every answer. No gain was read. One correction to the text above: AQR starts in 1926, so it says nothing about September 1912; only January 1946 can be compared. That bonds leave does not depend on it.

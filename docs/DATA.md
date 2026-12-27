@@ -2163,3 +2163,100 @@ was received for both ([margin manual of Cboe](https://cdn.cboe.com/resources/me
 - **Nor on the correction.** The earlier look had promised 86 % for `all`, with an advantage of 7 % and an error of 2.0 %. That was the error of the plain mean, 1.8 % here. Taking the bias away leaves the noise of the very bad months, and the error rises to 3.2 %.
   Even with the smaller error, the assumed 4.3 % would be found 44 % of the time.
 - **What this does not say:** that insurance is fairly priced. Eleven years are too few to know.
+
+## 27. Classical effects before 1972: files, sources, costs and power
+
+The rules are in PROTOCOL §24 and the code in `src.centuries`. **No mean gain, nor its sign, was computed or printed here.** Only counts, noise, correlations, costs and power were. The copy, the figures and the power are of 27 December 2026.
+
+### Files
+
+One copy in `data/centuries/`, never overwritten and pinned by its SHA-256. Both files reach recent years, and `load()` and `load_other()` drop everything from January 1972 on.
+
+| File | Months | Terms |
+|---|---|---|
+| [Global Factor Premiums](https://datarepository.eur.nl/articles/dataset/Global_Factor_Premiums_dataset_with_raw_data_series/14237024), Baltussen, Swinkels and van Vliet (2021), *Journal of Financial Economics* 142(3) | 1800-01 to 2016-12 | CC BY 4.0. The authors ask to be cited, and for their consent before any commercial use. Funded by Erasmus University and Robeco |
+| [Century of Factor Premia](https://www.aqr.com/Insights/Datasets/Century-of-Factor-Premia-Monthly), Ilmanen, Israel, Lee, Moskowitz and Thapar (2021) | 1926-07 to 2026-02 | Copyright AQR, with no licence found: used only to compare, and not redistributed |
+
+Both sources belong to managers that sell funds built on these effects. What is served is finished portfolios by signal and class. The prices of each market are in neither file.
+
+### Three doubts, and what was found
+
+The answers come from the final study, which differs from its draft of January 2019 in data and in some figures.
+
+- **Bonds before 1950 cannot be trusted, and leave.**
+
+| Correlation of the two sources | 1927-1949 | By ranks | 1950-1971 | By ranks |
+|---|---|---|---|---|
+| Momentum | 0.04 | 0.11 | 0.50 | 0.54 |
+| Value | 0.05 | 0.15 | 0.24 | 0.23 |
+| Carry | 0.05 | 0.15 | 0.47 | 0.50 |
+
+  Two months stand out in the main source, September 1912 and January 1946, up to 35 and 30 typical deviations wide. Their cause was not looked for. AQR starts after the first, and the second is not among its widest months. They are not the whole reason, because ranks barely improve. What is known:
+  its authors warn that a missing old yield may be filled with an earlier one; AQR takes the nearest maturity to ten years in 1920-1960 and single bonds before; it covers 26 countries against 16; and it does not size markets by volatility. **Which of the two is wrong is not known.**
+- **Old prices are often averages,** of the highest and lowest of the month. The gains of trend in stock indices remember the month before since 1920 (correlation of 0.27, and 0.05 until 1919), which is what averages produce (0.25), although slow markets do too. On a made-up price without any effect:
+
+| Sharpe ratio | Closes | Averages |
+|---|---|---|
+| Trend | 0.01 | **0.19** |
+| Trend that skips the last month, as in the study | 0.02 | 0.03 |
+| Buying what fell in five years | -0.01 | -0.09 |
+
+  The skipped month removes the problem from trend and momentum. In carry, whose signal has no skipped month, the size of the effect was not measured.
+- **No spot price is in the gains of commodities.** The final study uses only futures, from the reports of the Chicago Board of Trade since 1877. The draft used spot prices since 1800. Spot prices enter only in the signal of value. AQR uses the same reports, so both sources share those prices.
+
+### Do the two sources agree?
+
+The rule asks for 0.3 in the three windows.
+
+| | 1927-1971 | 1927-1949 | 1950-1971 | Reliable |
+|---|---|---|---|---|
+| Momentum, stock indices | 0.56 | 0.56 | 0.68 | Yes |
+| Value, stock indices | 0.14 | 0.14 | 0.16 | No |
+| Carry, stock indices | 0.33 | **0.302** | 0.43 | Yes, just |
+| Momentum, commodities | 0.58 | 0.60 | 0.60 | Yes |
+| Value, commodities | 0.39 | 0.44 | 0.38 | Yes |
+| Carry, commodities | 0.42 | 0.37 | 0.49 | Yes |
+| Momentum, `all` | 0.60 | 0.61 | 0.62 | Yes |
+| Value, `all` | 0.33 | 0.39 | 0.295 | No, just |
+| Carry, `all` | 0.39 | 0.33 | 0.46 | Yes |
+| Trend, calendar month, and currencies | | | | Not confirmed: AQR has no such portfolio |
+
+**Nothing before 1926 has a second source.** That is 126 of the 172 years in stock indices.
+
+**Trend against holding the market.** A constant position explains at most the correlation of trend with its market times the ratio of the market, for which 0.4 is assumed. In 1927-1971 that is 0.07 of a Sharpe ratio in stock indices (0.15 in 1950-1971) and 0.05 in commodities (0.10 in 1927-1949), against
+0.41 and 0.59 assumed for the effect. So the average position is a small part there. The market of AQR has other countries and weights, and before 1927 nothing can be said.
+
+### Costs and power
+
+`uv run python -m src.centuries costs` and `power`. Two-sided at 0.05 / 25. Costs in % of the capital a year at 10 % of volatility, with the prices of today; the rest in basis points a month.
+
+| Cell | From | Cost, % a year | Assumed Sharpe | Assumed | Error | Smallest seen 80 % of the time | Power | Since 1875 | With half of the published effect |
+|---|---|---|---|---|---|---|---|---|---|
+| **Trend, stock indices** | 1800 | 0.9 | 0.41 | 37.1 | 8.4 | 33.0 | **91 %** | 54 % | 59 % |
+| **Momentum, stock indices** | 1800 | 1.5 | 0.41 | 33.9 | 6.6 | 25.9 | **98 %** | 77 % | 78 % |
+| Value, stock indices | 1800 | 1.0 | 0.13 | 10.7 | 7.3 | 28.8 | 5 % | 2 % | 2 % |
+| **Carry, stock indices** | 1800 | 2.8 | 0.58 | 48.7 | 7.3 | 28.8 | **100 %** | 93 % | 97 % |
+| Calendar month, stock indices | 1800 | 3.3 | 0.21 | 17.9 | 6.4 | 25.3 | 38 % | 14 % | 16 % |
+| **Trend, commodities** | 1878 | 2.4 | 0.59 | 46.7 | 10.5 | 41.3 | **91 %** | 91 % | 60 % |
+| **Momentum, commodities** | 1878 | 3.7 | 0.41 | 34.2 | 8.1 | 31.9 | **87 %** | 87 % | 53 % |
+| Value, commodities | 1878 | 3.1 | 0.11 | 8.9 | 9.7 | 38.2 | 1 % | 1 % | 1 % |
+| Carry, commodities | 1878 | 4.1 | 0.29 | 23.9 | 8.7 | 34.1 | 37 % | 37 % | 15 % |
+| Calendar month, commodities | 1879 | 6.1 | 0.20 | 16.4 | 8.1 | 31.8 | 14 % | 14 % | 6 % |
+| Trend, currencies until 1939 | 1800 | | 0.29 | 31.0 | 9.6 | 37.9 | 55 % | 12 % | 25 % |
+| Momentum, currencies until 1939 | 1800 | | 0.15 | 15.3 | 7.9 | 31.1 | 12 % | 2 % | 5 % |
+| Value, currencies until 1939 | 1871 | | 0.21 | 22.4 | 13.1 | 51.6 | 8 % | 7 % | 4 % |
+| Carry, currencies until 1939 | 1800 | | 0.35 | 34.2 | 9.1 | 35.8 | 75 % | 20 % | 39 % |
+| **Trend, `all`** | 1878 | 2.4 | 0.69 | 58.8 | 11.6 | 45.6 | **98 %** | 98 % | 76 % |
+| **Momentum, `all`** | 1878 | 3.7 | 0.52 | 44.7 | 8.9 | 35.1 | **97 %** | 97 % | 75 % |
+| Value, `all` | 1878 | 2.9 | 0.16 | 14.3 | 10.3 | 40.6 | 4 % | 4 % | 2 % |
+| **Carry, `all`** | 1878 | 4.9 | 0.62 | 52.4 | 9.3 | 36.5 | **99 %** | 99 % | 87 % |
+| Calendar month, `all` | 1879 | 6.6 | 0.25 | 21.5 | 8.2 | 32.3 | 32 % | 32 % | 13 % |
+
+**Eight cells can be registered:** trend, momentum and carry in stock indices, trend and momentum in commodities, and trend, momentum and carry in both together. The other 17 are `cannot be known`: five in bonds for bad data, eleven for lack of power, and the calendar month in currencies, which has no published figure. Costs of currencies were not computed, since no cell of them has power.
+
+- **`all` is not independent evidence.** It is the sum of the cells of stock indices and commodities since 1878.
+- **All eight could pay the costs of today** if the assumed effect is there. Carry in `all` is the closest: 4.9 % a year against 6.3 %.
+- **Costs are an upper guess within the made-up markets,** not a measure: the holdings of the study are not in the file. The cost of the energy futures is used for every commodity.
+- **Stock indices need the oldest years.** With two or three markets until the middle of the 19th century, momentum there is little more than one country against another.
+- **Memory longer than a year** would lower some figures. With blocks of ten years instead of one, trend in stock indices has 75 % and carry in `all` 69 %, and the other six 90 % or more. The rule fixed blocks of one year before this was seen, and it stays. The result of those two cells will need that caution.
+- **Validation is ready and has not been run** (`random`). On made-up series it gives the right share of false alarms.
