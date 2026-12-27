@@ -34,7 +34,7 @@ these rules:** §12 adds the rules for currency positions held once a week after
 2026-12-25, before any strategy on low closes was registered and before its power was computed with
 these rules:** §13 adds the rules for stock indices bought at a low close and held for one night. **Amended
 2026-12-26, before the power of any of its cells was computed:** §16 adds the rules of a map of effects in every market and the
-limits of its validation. §17 to §24 add the rules of later maps and strategies, each before its power was computed.
+limits of its validation. §17 to §27 add the rules of later maps and strategies, each before its power was computed.
 
 ---
 
@@ -1049,3 +1049,53 @@ The late ones exist because of stale prices: before 1963 many shares did not tra
 
 **Outcome of the preparation, 27 December 2026: closed without registering.** No cell reaches 80 %: `49` has 63 %, `12` 65 %, and the late ones 41 and 49 % ([DATA.md](DATA.md) §28). The strategy that would have followed has 0 %, because the effect that decides is below its costs. **No gain was read, so this does not say that the rule fails:
 it says that these data cannot tell, at the size that is reasonable to expect.** One correction to the text above, found later: the published ratios do not take away the short rate, so the published difference is 2.7 % a year and not 3.4 %. It lowers the power further and does not change the outcome. 2000-2023 was read only for noise, and 2024 on was not opened.
+
+## 27. Two classes of shares of the same company
+
+Some companies have two classes of ordinary shares that receive the same from the company and differ only in votes. When their prices separate, does the cheap one gain on the dear one over the next days? It is a map (§10), not a strategy. `src.classes` holds the list, the prices, the costs and the power. **Written on 27 December 2026,
+before the final noise, costs and power, and without computing the gain of the cheap class or its sign.** An earlier look at 27 pairs, some of them wrong, measured counts and the size of later moves without sign.
+
+**This is not a blind test.** [Schultz and Shive](https://ideas.repec.org/a/eee/jfinec/v98y2010i3p524-549.html) report profits after costs in 1993-2006. Only the abstract could be read, not the figure for each trade. The map reads later years.
+
+**The list,** closed before any later move was looked at. A pair enters if all of this holds:
+
+1. Two classes of ordinary shares of a company that files with the SEC as a domestic one, with 100 sessions or more, before 2017, on which both have a price in the files of fails to deliver (DATA §22). Depositary receipts, preferred shares, notes, warrants and shares that follow one part of a company are out.
+2. **Its own documents say that both receive the same dividends and the same in a liquidation.** If one can be paid more than the other, the pair is out, even if that never happened. If the documents read are silent on the liquidation, equal dividends paid and a conversion of one share for one are enough.
+3. One pair for each company: the two classes with the most sessions in common.
+
+Whether one class converts into the other is written down, and is not required. A pair is not cut at any date because of what happened later, such as an offer that pays one class more: a holder would not have known.
+
+*In:* 21st Century Fox (before, News Corporation), Alphabet, Baldwin & Lyons, Berkshire Hathaway, Blackhawk, Blockbuster, Brown-Forman, CBS, Central Garden, Comcast, Discovery, Farmer Mac, Gray Television, HEICO, Hubbell, IDT, Lennar, Liberty Broadband, Liberty Global, Liberty Interactive, Liberty Media, McCormick,
+Molex, Molson Coors, News Corp (new), Radio One, Reading, Rush, Seneca Foods, SunPower, Tecumseh, Under Armour, Viacom, Wiley, Zillow. *Out,* with the reason of each: DATA §29.
+
+**The rule, one version:**
+
+- **Separation:** the logarithm of the price of one class over the other, less its median over the 60 previous sessions on which both have a price. Those 60 must fit in 365 days. The session itself is not in the median.
+- **Fresh session:** each class has another price in the 7 days before, and both differ from it. A class that did not trade repeats its price, and its separation is false.
+- **Signal:** a fresh session with a separation of more than 2 % and at most 25 %, and both prices of 2 dollars or more. Larger ones are splits, errors or events.
+- **Entry:** the next fresh session, never the one of the signal, within 7 days. Without one there is no case.
+- **Exit:** the first session with both prices at or after 5 or 20 sessions of the market from the entry, and at most 10 sessions late. **Without one, the last session with both prices after the entry and before that; with none, the gain is zero.** Exits do not have to be fresh, because that is not known beforehand. These cases are counted.
+- **Gain:** the change of the logarithm between entry and exit, positive if the cheap class gains on the dear one, limited to 25 % either way. The dividends of both are the same and cancel out.
+- A pair does not open another case in the same cell until the previous one ends.
+
+**Two cells:** 5 and 20 sessions. The threshold is one, so four are not needed.
+
+**What is read.** The map: until the end of 2016. **2017-2023 is left for a strategy,** and `load()` does not give it unless asked. **From 1 January 2024 it is sealed:** `load()` refuses.
+
+**Three answers and two checks,** all needed:
+
+1. **It exists:** two-sided, Benjamini-Hochberg at 0.05 over the two cells, where one not registered counts as p = 1. The p-value is the largest of three: bootstrap by calendar months, bootstrap by companies, 10,000 resamples each, and **displaced signals:** in each pair all the entries, with their sides, are moved along its own sessions by the same
+   random number, at least 20, end to end, 10,000 times.
+2. **It is stable:** positive in two thirds of the years and of the companies with five cases or more.
+3. **It pays:** the mean is above the cost.
+4. **It does not come from stale prices:** entering one fresh session later, the mean is still positive.
+5. **It does not come from three companies:** without the three that add most, the mean is still positive.
+
+**Costs, fixed before computing them.** Changing the dear class for the cheap one is a sale and a purchase, half of the spread of each: the mean of both spreads, plus the commission. Whoever starts with neither pays twice that, and it is published too. The spread of a class is what was quoted: the SEC published
+[the average relative spread of each share and day of 2013](https://www.sec.gov/data-research/sec-markets-data/spreads-depth-individual-security), weighted by time, and the median of the year is used. A class without it gets the larger of the two estimates of §20. Those estimates are published for all. Commission of half a cent a share and side, and apart, with a minimum of one dollar an order for small amounts.
+The cost of a cell is the mean over its cases.
+
+**Assumed effect:** without a published figure that could be read, twice the cost (§16). It is not raised or lowered afterwards. A cell is registered if it finds that effect at least 80 % of the time at 0.05 / 2, two-sided, with the largest of the three errors: months, companies and displaced signals. If none does, the idea is closed.
+
+**Validation before the run:** 1,000 maps with made-up prices, on the same pairs and the same days with a price. The relation between both prices is a walk without return to any level, with the daily noise of each pair and wide tails, and the class with fewer prices does not trade on 30 % of the days, at random, and repeats its last price. There is nothing to gain. At most
+6.1 % of the maps may have p below 0.05 in each cell, and at most 6.1 % any discovery (§16). If it fails, it stops.
