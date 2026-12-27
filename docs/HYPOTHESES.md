@@ -2119,3 +2119,64 @@ gain that the interval admits is published. No portfolio, window, number of pick
 - The gain is over the mean of these 57 portfolios, not over the market. Four families sort the same companies, so the six picks are often close relatives.
 - Prices before 1963 are those of the New York exchange alone.
 - The library rebuilds its history, and nobody could buy exactly these portfolios on those dates.
+
+## H29: The classical effects were already there before 1972
+
+**Status:** pre-registered on 27 December 2026, not run.
+
+**An exploratory map** (PROTOCOL §10, §16 and §24) with eight cells, not a strategy: it adds nothing to the count of strategy trials.
+
+**Question:** did trend, momentum and carry earn anything in stock indices and commodities before 1972, the years before their first studies? Was it stable, does a second source agree, and would it pay the costs of today?
+
+**This is not a blind test.** The authors of the data have published positive results for most of these years, and some were seen before the rules were written (PROTOCOL §24 lists them). A positive result **confirms a published one** under a stricter threshold. The prior expectation is that most cells exist.
+
+**Code:** `src/centuries.py` at commit `ad0fc5a`. If the text and that code disagree, the code is the rule.
+
+**Cells.** Monthly gains of finished portfolios by Baltussen, Swinkels and van Vliet, until December 1971:
+
+| Cell | From | Assumed Sharpe ratio | Power | Cost, % a year |
+|---|---|---|---|---|
+| Trend, stock indices | 1800 | 0.41 | 91 % | 0.9 |
+| Momentum, stock indices | 1800 | 0.41 | 98 % | 1.5 |
+| Carry, stock indices | 1800 | 0.58 | 100 % | 2.8 |
+| Trend, commodities | 1878 | 0.59 | 91 % | 2.4 |
+| Momentum, commodities | 1878 | 0.41 | 87 % | 3.7 |
+| Trend, `all` | 1878 | 0.69 | 98 % | 2.4 |
+| Momentum, `all` | 1878 | 0.52 | 97 % | 3.7 |
+| Carry, `all` | 1878 | 0.62 | 99 % | 4.9 |
+
+`all` is stock indices plus commodities over the root of two. It is not independent of the other cells, and it is not the combination of four classes that the authors publish.
+
+**Null hypothesis,** in each cell: the mean monthly gain is zero.
+
+**Test:** two-sided bootstrap of whole years, 10,000 resamples, seed 0. Benjamini-Hochberg at 0.05 over the 25 candidates: the 17 that are not registered count as p = 1.
+
+**Answers,** all of them needed:
+
+1. **It exists:** a discovery, with a positive gain.
+2. **It is stable:** positive in two thirds of the complete decades, and in 1875-1971.
+3. **The source is reliable:** a correlation of 0.3 or more with the same portfolio of AQR in 1927-1971, 1927-1949 and 1950-1971. Already known: yes in momentum and carry, `not confirmed` in trend, which AQR does not have. **No cell of trend can therefore give every answer.**
+4. **It would pay the costs of today:** the mean yearly gain is above the cost of the table.
+
+**Validation, passed before this entry** (`H29.random` in the registry, commit `ad0fc5a`). 2,000 maps in which each year keeps or changes its sign at random:
+
+| | Share | Limit |
+|---|---|---|
+| p < 0.05, all cells | 5.2 % | 5.8 % |
+| p < 0.05, worst cell | 5.9 % | 12 % |
+| Maps with a discovery | 1.8 % | 5.8 % |
+
+**Not run:** the five cells of bonds, for bad data; eleven for lack of power; and the calendar month in currencies, without a published figure (DATA §27). They are published as `cannot be known`.
+
+**Described as well,** deciding nothing: since 1875; since 1920; without the three best years; without the two world wars (1914-1918 and 1939-1945); each decade; the gain at exactly 10 % of volatility; and the test with blocks of ten years, with which trend in stock indices has 75 % of power and carry in `all` 69 %.
+
+**What follows.** No strategy from this map alone. The signals that exist and are stable in `all` can enter a later study of money, costs and power for a portfolio in the markets of DATA §12. Years from 1972 on stay closed. No cell, date or rule is changed to rescue a result.
+
+**Limits known in advance:**
+
+- **Existing a century ago is not working today.**
+- The prices of each market are not in the file, so neither the average position of trend nor the weight of a single country can be taken away. In 1927-1971 a constant position explains at most 0.07 of the Sharpe ratio of trend in stock indices and 0.05 in commodities, if the market earns 0.4. Before, it is not known.
+- Nothing before 1926 has a second source, and in commodities both sources read the same reports.
+- Until the middle of the 19th century there are two or three stock markets.
+- Old prices are often averages of the month. In carry their effect was not measured.
+- The authors work for a manager that sells funds built on these effects.
