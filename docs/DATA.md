@@ -2670,7 +2670,7 @@ The rules are in [PROTOCOL.md](PROTOCOL.md) §31, published before these figures
 
 The German copy is dated, in `data/curves/2026-12-27/`, and pinned by its SHA-256.
 
-- **The German month is its last session.** Its ten-year yield equals that of the last day of the daily file in the 29 months until 1999 in which both exist, but for rounding. Any other day of the month differs by up to 0.37 points.
+- **The German month is its last session.** Its ten-year yield equals that of the last day of the daily file in the 29 months until 1999 in which both exist, but for rounding. The first day of the month differs from it by up to 0.37 points.
 - **Its parameters are better than its yields,** which are rounded to 1 bp: at 9 years that is up to 4.5 bp of price. The parameters return every published yield within the rounding.
 - **The old German fits are poor.** In 36 of the 88 months of the 1970s a parameter sits at the limit of 30 that the fit allows, in 37 of the 1980s and in 12 of the 1990s. In those months the short end of the curve can take odd shapes.
 - **Interpolating:** on the German curve, whose exact yield is known, the cubic of the other two countries errs by 0.7 bp of price at 2 and 3 years, 6 at worst, and by 0.2 at most from 5 years on.
@@ -2731,7 +2731,7 @@ Real curves taken as true, a next move worth nothing on average, and an independ
 | 5 | 0.5 | 0.36-0.40 | 0.15-0.18 | 0.14-0.17 | 0.06-0.07 |
 | 5 | 0.9 | 0.21-0.25 | 0.18-0.22 | 0.12-0.15 | 0.11-0.13 |
 
-- **An error of 5 bp that lasts a month invents all the published carry,** and two thirds or more of what is assumed in `half`. The size of the real errors is not known here.
+- **An error of 5 bp gone in a month invents more than the 0.45 assumed for `carry`,** and 0.29 to 0.38 of the 0.47 assumed for `half`. The size of the real errors is not known here.
 - **Deciding a month late removes the errors that last little,** and answer 3 asks for half of the gain, so it also rejects those with a correlation of 0.5. **It does not catch the lasting ones,** but they invent less: up to 0.15 in `half`.
 - An error shared by neighbouring maturities would invent less than these independent ones.
 
