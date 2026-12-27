@@ -2381,3 +2381,53 @@ The test is on the strict side. Without any direction the mean gain of a cell st
 - A shape that worked for only some decades, or that needs more than 60 sessions, or the high and low of the day, or volume, is outside of what this can rule out.
 - A sector is an average of companies. The drawing of a single share may work differently.
 - The cost is that of today's sector funds, which did not exist in most of these years, and the library rebuilds its history.
+
+## H34: Inside one country, the maturities that pay most and did best beat the others
+
+**Status:** registered, not run.
+
+**An exploratory map** (PROTOCOL §10, §16 and §31) with one cell, not a strategy: it adds nothing to the count of strategy trials.
+
+**Question:** in government debt until December 1999, did the maturities that pay most if the curve stays as it is, and those that did best in the last year, earn more than the other maturities of the same country, without a bet on whether rates rise or fall? Is that stable, does it hold when decided a month later, is it more than a fixed position, and does it pay its costs?
+
+**Why it could:** pension funds, insurers and banks need given maturities and may pay too much for them. Two studies report gains in the United States. Against it: one of them does not find momentum in the United Kingdom and finds it weak in Japan, the curves are fits whose errors can look like carry, and few people could trade all these maturities cheaply.
+
+**This is not a blind test.** What was known is listed in PROTOCOL §31. No gain of this rule, nor its sign, was read before this entry.
+
+**Code:** `src/curves.py` at commit `7d8a16f`. If the text and that code disagree, the code is the rule.
+
+**Data and rule:** PROTOCOL §31, without changes. The cell is `half`: the mean of the positions of carry and momentum, in the United Kingdom, Germany and Japan, maturities of 2, 3, 5, 7 and 9 years, each country at 5 % of volatility a year. 315 months, decided from September 1973 to November 1999. `carry` alone stayed at 77 % of power and is only described.
+
+**Null hypothesis:** the mean monthly gain of the three countries together, over their short rates and before costs, is zero.
+
+**Test:** two-sided at 0.05 / 2. The p-value is the larger of two bootstraps, by months and by whole years, 10,000 times each, seed 0. The interval published is that of the method with the larger p-value.
+
+**Answers,** all of them needed:
+
+1. **It exists:** p of 0.025 or less, with a positive gain.
+2. **It is stable:** positive in two thirds of the 26 complete years, 1974 to 1999, and in two of the three countries. A month counts in the year in which it is earned.
+3. **It holds when decided a month later:** the same sign and at least half of the gain.
+4. **It is more than a fixed position:** what the changes around the average positions of each country earn is positive and at least half of the gain.
+5. **It pays its costs:** the gain is above 497 bp a year, the cost at the prices of each period.
+
+**Validation, passed before this entry** (`H34.random` in the registry, commit `7d8a16f`). 2,000 maps in which each whole year keeps or changes its sign at random:
+
+| | Result | Limit |
+|---|---|---|
+| p < 0.05, worst cell | 5.4 % | 12 % |
+| p < 0.05, both cells | 5.2 % | 5.8 % |
+| Maps with a discovery | 4.1 % | 5.8 % |
+
+**Power:** 87 % for the first answer, with an assumed gain of 465 bp a year, a Sharpe ratio of 0.47 per country. **The assumed gain is below the cost,** so the fifth answer would be met about 41 % of the time even if the effect is there. Neither the rule nor the costs change because of it.
+
+**What follows.** If every answer is met, the rule of a strategy from 2000 on is written, with countries whose maturities have futures, and its power and the money it needs are computed before anything is opened. If not, the idea is closed without variants: no other maturities, windows or countries. From January 2000 on nothing is opened here.
+
+**Described as well,** deciding nothing: carry alone, momentum alone, each country, each decade, without each country, without the three best years, without Japan before 1986, the average positions and what changes around them, costs one and a half times higher and at the prices of 2003, and carry in the United States, which checks the copy of the study. The copy is good with a Sharpe ratio of 0.34 or more. If it is not, that is said next to the result.
+
+**Limits known in advance:**
+
+- The curves are fits, not prices at which anyone could trade. An error of 5 bp that disappears in a month would invent a Sharpe ratio of 0.29 to 0.38 in this cell. The third answer rejects those, but an error that lasts can leave up to 0.15 (DATA §33).
+- The old German fits are poor, and Japan enters only in 1981.
+- The position is decided and taken at the same prices, those of the last session of the month.
+- The cost of each side is assumed equal for all maturities, and is an estimate for years without measured spreads.
+- Of the three countries only Germany has futures on several maturities.
