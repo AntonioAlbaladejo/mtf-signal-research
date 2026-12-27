@@ -34,7 +34,8 @@ these rules:** §12 adds the rules for currency positions held once a week after
 2026-12-25, before any strategy on low closes was registered and before its power was computed with
 these rules:** §13 adds the rules for stock indices bought at a low close and held for one night. **Amended
 2026-12-26, before the power of any of its cells was computed:** §16 adds the rules of a map of effects in every market and the
-limits of its validation. §17 to §28 add the rules of later maps and strategies, each before its power was computed.
+limits of its validation. §17 to §28 add the rules of later maps and strategies, each before its power was computed. **Amended 2026-12-27:** §35 adds
+candidates, strategies watched live without being confirmed, and limits new ideas to those that a small account could trade today. No earlier verdict changes.
 
 ---
 
@@ -1551,3 +1552,46 @@ Dividends are missing from the data, which can only lower the gain.
 3. **It pays:** the gain is larger than the cost. The cost is half the spread and half a cent a share when buying, and the same again in the offers that end with a sale. The spread is the larger of the two estimates of §20, in groups of price, over the shares with an offer after their entry, and never under a cent.
 
 **Validation,** before registration: 2,000 maps with the mean removed and a random sign by quarter, at most 5.8 % of p-values below 0.05. If it fails, it stops.
+
+**Paused on 27 December 2026,** before the noise, the costs and the power, and with no gain computed (§35). The downloaded documents are kept.
+
+## 35. Candidates: strategies watched live without being confirmed
+
+**Written on 27 December 2026,** before the costs of any book at the venue where it would be watched. It adds a state between "rejected" and "confirmed". It changes no verdict and no criterion above.
+
+**Why.** The bar of this protocol keeps false discoveries out, but with the samples available it also turns away most real advantages of a normal size. Chance of meeting three of its criteria together (Deflated Sharpe Ratio, drawdown of at most twice the volatility, four of five complete
+years positive) by true Sharpe ratio, in 20,000 made-up histories of 2,098 independent normal days, which is optimistic:
+
+| True Sharpe ratio, a year | 0 | 0.5 | 0.7 | 1.0 | 1.5 |
+|---|---|---|---|---|---|
+| As strategy trial 3 | 0.6 % | 9 % | 19 % | 43 % | 83 % |
+| As strategy trial 10 | 0.0 % | 2 % | 6 % | 20 % | 64 % |
+
+An idea that the data cannot judge is not the same as one that failed. Until now both ended in the same place.
+
+**What was known when this was written.** The rule has one book in mind, that of §25. A first version of it met every criterion 48.7 % of the time, with 50 % required (DATA §12). §25 says that below 50 % its line is closed and nothing is changed to rescue it. **That stands for its confirmation:** it would not be
+registered, no trial would be spent and no sealed data opened. What is new is that it could be watched. This is a second chance given after seeing a figure of power, though never a gain, and any text about it has to say so.
+
+**To enter, all of these:**
+
+1. **Evidence from outside.** At least two independent studies, covering thirty years or more between them. A result of this repository is not enough.
+2. **Not rejected here.** Neither a rejected idea nor a variant or a selection of one, in the market where it was rejected. H6.b, H8 and H14 to H16 cannot enter, nor can momentum in crypto (H4).
+3. **It cannot be tested.** Its power as a strategy has been computed and is below 50 %. With 50 % or more it is registered and tested instead.
+4. **It pays.** Two thirds of the published gain exceed the costs measured at the venue where it would be traded, funding included. Half of it at least equals them.
+5. **It can be traded** by a small account at a venue open to individuals, with an error of rounding of 20 % of the volatility or less, as in §25.
+6. **The owner of the project approves it.**
+
+**Before its first observation,** in a commit of its own: the whole rule, the assumed gain and volatility, the costs and the limits below, in numbers.
+
+**It stops, without appeal,** at the first of these:
+
+- its drawdown crosses the limits of PAPER §4, computed with the assumed gain, two thirds of the published one, and never with that of a backtest;
+- its measured costs, funding included, exceed the assumed gain over any three calendar months in a row;
+- 24 months have passed. Going on needs another dated entry.
+
+Its rule is not touched while it is watched. Any change is another candidate, which starts from zero.
+
+**What it can say.** A candidate is never said to work. After 24 months a true Sharpe ratio of 0.5 gives a t-statistic of about 0.7, so lasting that long only means that it did not break. It never leads to real money by itself: that needs a separate, dated decision. **At most two are watched at once,** because among many one would look good
+by chance, and every one is published, the stopped ones too. Entering spends no strategy trial. If it is ever tested on past data, it counts like any other.
+
+**What is explored from now on.** No idea or map starts unless a small account could trade it today at a venue open to individuals. This is checked first, before data or power. The maps still waiting that do not meet it are paused, and those already measured stay published.

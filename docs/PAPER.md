@@ -276,3 +276,8 @@ minutes before.
 
 **What it cannot do.** It does not show a gain, however many signals it collects: that would take years (RESULTS.md,
 H18). No other threshold, window or coin is chosen from it.
+
+## 10. Candidates
+
+PROTOCOL §35, of 27 December 2026, lets a strategy that the data cannot judge be watched here without being confirmed.
+Its conditions, limits and end are fixed there. None is being watched yet. Like H8 (§8), a candidate never counts for §5.
