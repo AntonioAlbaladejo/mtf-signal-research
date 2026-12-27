@@ -2228,7 +2228,7 @@ each against the mean of all the shares of the list. **Whoever only buys does no
 
 ## H31: The countries that rose most and the cheapest ones beat the rest
 
-**Status:** registered, not run (27 December 2026).
+**Status:** run once; no discovery (27 December 2026; [RESULTS.md](RESULTS.md)). Closed without variants, and no strategy follows. Registered in `577ecf9`, before its validation and before any gain was read.
 
 **An exploratory map** (PROTOCOL §10, §16 and §28) with one cell, not a strategy: it adds nothing to the count of strategy trials.
 

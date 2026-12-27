@@ -1724,6 +1724,54 @@ disappeared can be checked: the file has finished portfolios, not prices.
 
 **What follows.** The idea is closed without variants: no other threshold, period or list. No strategy is prepared, and 2017-2023 stays unread for this idea. The spreads of 2013 remain useful to check costs of US stocks (DATA §29).
 
+## H31: choosing countries every month
+
+**Outcome (27 December 2026): nothing is seen, and what the study found is not there in these years.** Half of the money in the third of the countries that rose most and half in the cheapest third earned **0.3 points a year less** than the same amount in every country, from August 2011 to December 2020, before costs. The interval goes from -1.9 to 1.3 points and p is 0.71.
+None of the four answers is met. Registered in `577ecf9`, run once, `H31` in the registry.
+
+| Points a year over the same amount in every country | Gain | 95 % interval | p |
+|---|---|---|---|
+| **Half and half, Aug 2011 - Dec 2020, decides** | **-0.30** | -1.85 to 1.31 | **0.71** (months 0.71, exchanged countries 0.64) |
+| Past gain alone, described | 0.53 | -2.10 to 3.24 | 0.71 |
+| Book value alone, described | -1.12 | -3.46 to 1.29 | 0.35 |
+
+**How to read it.** Unlike other maps that saw nothing, this one says something about the size. The assumed effect, 2.5 points, is outside the interval, and so is half of the published figure, 1.9. A gain of up to 1.3 points a year remains possible.
+
+**The rule is a good copy of the study.** In January 1978 to July 2011, which counts as no evidence, it earned what was published or close:
+
+| 1978 - July 2011 | Here | Published, over the mean of the thirds |
+|---|---|---|
+| Past gain | 3.2 (0.9 to 5.6) | 4.6 |
+| Book value | 3.2 (1.2 to 5.2) | 2.8 |
+| Half and half | 3.2 (1.7 to 4.7) | 3.7 |
+
+The same rule, data and countries went from 3.2 points a year to -0.3 when the sample of the study ended. This does not tell why: the effect may have worn out once it was public, it may have been partly luck, or these may be nine bad years for it.
+
+**Answers.**
+
+| Question | Answer | Figure |
+|---|---|---|
+| Does it exist? | No | p = 0.71, negative |
+| Is it stable? | No | Positive in 4 of 9 complete years, with 6 required |
+| Does it hold without its best parts? | No | Without each country, from -0.6 to 0.2; without the three best months, -0.9; a month later, -0.4 |
+| Does it pay? | No | The cost is 0.35 points a year, on top |
+
+| Year | 2011, 5 months | 2012 | 2013 | 2014 | 2015 | 2016 | 2017 | 2018 | 2019 | 2020 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Points | -1.0 | -1.3 | 2.4 | -3.4 | 1.2 | -0.5 | -0.2 | 2.2 | -3.3 | 1.1 |
+
+**Described as well:** in local currency, -0.7 (-2.3 to 0.9); August 2011 to March 2016, -0.7; April 2016 to 2020, 0.1; without Ireland and New Zealand, the two countries without a fund, -0.9 (-2.5 to 0.7).
+
+**Checks.**
+
+- **Validation:** of 2,000 random books with the same turnover, 3.4 % had p below 0.05, with a limit of 5.8 %; 4.1 % with the bootstrap alone, with a limit of 12 %.
+- **A separate calculation** from the original file, without sharing code, gives the same -0.30, 0.53 and -1.12, and the same three figures for 1978-2011.
+- **The age of the ratio does not explain it.** It is between six and eighteen months old, but it was the same in 1978-2011, when book value earned more than published.
+
+**Limits.** Nine years are few. The United States is not in the file. And the fair comparison is the same amount in every country, not an index weighted by size: a rule can beat the world index and not this reference.
+
+**What follows.** The idea is closed without variants: no other third, window or mix. Choosing countries does not enter the portfolio of published effects by this route. What was found in stock indices before 1972 (H29) stands, but it is not evidence for recent years. From January 2021 on nothing was opened.
+
 ---
 
 ## What each test could detect

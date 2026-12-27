@@ -1162,3 +1162,5 @@ that of the funds held, less the mean fee of all the countries; without a figure
 **What follows.** No strategy from this map alone: only 2021 onwards would be left to test it, five years. If it gives every answer, value and momentum in countries can enter a later study of a portfolio (§25). If not, the idea is closed without variants.
 
 **Outcome of the preparation, 27 December 2026.** `half` has a power of 86 % and goes to registration ([DATA.md](DATA.md) §30). The date of the ratios is confirmed: their change has a correlation of -0.93 with the market of the year before the label, and of 0.02 with that of the label. No gain was read, nor its sign, and nothing from 2021 on.
+
+**Outcome, 27 December 2026.** H31 ([RESULTS.md](RESULTS.md)): -0.3 points a year (-1.9 to 1.3), p = 0.71. No discovery and no strategy. The copy of the study is good: 3.2 points by each signal in 1978-2011. Closed without variants, and 2021 onwards stays unread for this idea.
