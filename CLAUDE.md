@@ -147,6 +147,11 @@ uv run python -m src.paycycle power                   # its noise, power and cha
 uv run python -m src.paycycle random                  # H35 validation on maps without effect, logged, first, 2 min
 uv run python -m src.paycycle H35                     # H35, the map of the payment cycle, logged, once
 uv run python -m src.paycycle strategy                # best chance of its strategy in the sealed years, unopened
+uv run python -m src.auctions download                # dates of Japanese and German debt auctions, a dated copy
+uv run python -m src.auctions quality                 # auctions, dates and overlaps, no gains
+uv run python -m src.auctions power                   # their noise, costs and power, no gains, 40 s
+uv run python -m src.auctions random                  # H36 validation on maps without effect, logged, first, 1 min
+uv run python -m src.auctions H36                     # H36, the map of auctions, logged, once: not registered yet
 uv run python -m src.liquidity metrics                # open interest and long/short ratios, top 10
 uv run python -m src.liquidity bookDepth              # resting volume within 1-5 % of price
 uv run python -m src.liquidity quality                # usable share and clock checks, no returns
@@ -275,13 +280,14 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/nations.py` | H31: countries chosen every month by past gain and book value: sealed `load()`, costs, power, validation on random books and the map |
 | `src/curves.py` | H34: choosing maturities inside the debt of each country (PROTOCOL §31): curves by month, sealed `load()`, positions without duration, invented carry, costs, power, validation and money |
 | `src/paycycle.py` | H35: US stocks before and after the end of the month in 1927-1979 (PROTOCOL §32): sealed `load()`, windows, costs, power, validation and the map |
+| `src/auctions.py` | H36: Japanese government bonds before and after their auctions in 1989-2020 (PROTOCOL §33): dates of auctions, sealed `load()`, random dates, costs, power, validation and the map |
 | `src/compare.py` | PAPER §3: the control's log against the backtest, evaluated once |
 | `src/stats.py` | Calendar-block bootstrap, FDR, Sharpe/Sortino/Calmar, PSR and DSR |
 | `src/registry.py` | Append-only `research/trials.jsonl`; hold-out access, once per family |
 | `tests/` | pytest; `tests/causality.py` holds the future-invariance check every feature needs |
 
 `data/` is generated and never committed. `data/paper/`, `data/indices/`, `data/flows/`, `data/bonds/`,
-`data/premia/`, `data/weekend/`, `data/countries/`, `data/paydays/`, `data/factors/`, `data/seasons/`, `data/insurance/`, `data/centuries/`, `data/sectors/`, `data/nations/` and `data/curves/` are the exception to the first half: they record what each run or download saw and cannot be regenerated, so
+`data/premia/`, `data/weekend/`, `data/countries/`, `data/paydays/`, `data/factors/`, `data/seasons/`, `data/insurance/`, `data/centuries/`, `data/sectors/`, `data/nations/`, `data/curves/` and `data/auctions/` are the exception to the first half: they record what each run or download saw and cannot be regenerated, so
 never delete or edit them.
 
 ## Non-negotiable research rules
