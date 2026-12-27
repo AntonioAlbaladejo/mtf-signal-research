@@ -1108,3 +1108,55 @@ make it harder to enter. The final power is computed after publishing it. The po
 ([DATA.md](DATA.md) §29). No gain was read, nor its sign, and nothing after 2016.
 
 **Outcome, 27 December 2026.** H30 ([RESULTS.md](RESULTS.md)): 14.4 bp, p = 0.18, below its cost. No discovery and no strategy. Closed without variants, and 2017 onwards stays unread for this idea.
+
+## 28. Choosing countries every month, by past gain and by book value
+
+[Asness, Moskowitz and Pedersen](https://pages.stern.nyu.edu/~lpederse/papers/ValMomEverywhere.pdf) sort stock indices of 18 countries every month by what they gained in the last year and by their book value over price. The question is whether the countries that rose most and the cheapest ones, half and half, **earn more than the same amount in every country, in the
+years that the study did not see**. It is a map (§10), not a strategy. **Written on 27 December 2026, before the final noise, costs and power, and without computing any gain of the rule or its sign.** An earlier draft measured only noise, and it chose the cell by its power. That draft had two mistakes, found before writing this: it read
+returns in local currency as if they were in dollars, and it used each ratio a year late.
+
+**This is not a blind test.** What had been seen when this was written: Table I of the study, January 1978 to July 2011, where the thirds by past gain earned 2.3, 5.8 and 11.0 % a year, and by book value 3.1, 6.6 and 9.1 %; and an article ([Estrada, 2026](https://blog.iese.edu/jestrada/files/2026/03/FEL-05010050.pdf)) that gives 13.1 % a year to a similar rule against
+10.3 % of the world index in 1970-2024, before costs, without separating the recent years.
+
+**Data.** Country portfolios of the French library, monthly: the return of the whole market of each country, with dividends, weighted by company size, in dollars and in local currency, and its yearly book value over price. Twenty countries. Malaysia is out because it ends in 2001. The United States and Portugal are in the study and not in this file. The licence does not allow
+redistribution, so no file and no series is published.
+
+**The date of each ratio.** The library forms its portfolios at the end of December and follows them for the next twelve months, so the row of a year holds the prices of **December of the year before**. The quality report checks it: the ratio of a row should fall when the market rose in the year before the label, not in the year of the label. The row of a year is used from July of that same
+year until June of the next, six months after its price, so that the accounts were public.
+
+**The rule, one version, with no parameter tried:**
+
+- **Past gain:** the return of the twelve months before the one held, without the last of them, in dollars.
+- **Book value over price:** the last row allowed by the paragraph above.
+- **Countries of a month:** those with both signals.
+- **Third:** a third of those countries, rounded to the nearest whole number (7 of 20), at equal weight, chosen at the end of a month and held for the next one.
+- **Book:** half in the third by past gain and half in the third by book value.
+- **Reference:** the same amount in every country of that month.
+- **Gain tested:** the return of the book less that of the reference, in dollars, by month.
+
+**What is read.** One cell decides: **half and half, August 2011 to December 2020**, 113 months. **From January 2021 it is closed,** by code and with a test. Each signal alone, in the same months, is described without a verdict.
+
+January 1978 to July 2011 only checks that the rule is a good copy, and it is not evidence. Published, over the mean of the three thirds: 4.6 points a year by past gain and 2.8 by book value. The copy is called good if each signal earns at least half of its figure. If not, it is said next to the result, and nothing in the rule is changed.
+
+**Assumed effect:** two thirds (§16) of the mean of both figures, 3.7 points: **2.5 points a year**. The cell is registered if it finds it at least 80 % of the time at 0.05, two-sided. The error is the larger of the two of the test. If it does not reach it, the idea is closed. Nothing above changes afterwards to make it enter.
+
+**Test, two-sided, the larger p-value of two,** 10,000 times each, seed 0:
+
+- Bootstrap by calendar months.
+- **Exchanged countries:** the whole table of positions is given to the countries in a random order, the same one in every month. It keeps the turnover, the number of countries and the calendar of the book, and breaks its link with what each country earned.
+
+**Answers,** all of them needed:
+
+1. **It exists:** p of 0.05 or less, with a positive gain.
+2. **It is stable:** positive in two thirds of the complete years, 2012 to 2020, that is, in six of nine.
+3. **It does not come from one place or moment:** positive without each country in turn, without its three best months, and carried out one month later.
+4. **It pays the costs of today:** the gain is above the yearly cost.
+
+**Costs, of European funds of one country.** One side: half the spread plus a commission of 5 bp (§26). The spread is the average quoted for orders of 25,000 euros in June 2026 on Borsa Italiana, the cheapest fund of each country. A country without a figure there pays 20 bp, about twice the dearest one measured. What is traded in a year includes returning to equal weights. The yearly fee is
+that of the funds held, less the mean fee of all the countries; without a figure, 0.50 %. The reference is taken as free of trading costs, which is against the book. Countries without a fund are listed and stay in the map: it measures whether the effect exists.
+
+**Validation,** after registering and before the run: 2,000 random books on the same months, with signals that know nothing. One changes every month and the other every July, each as persistent as needed to replace the same share of its third as the real one. At most 5.8 % may have p below 0.05, and at most 12 % with the bootstrap alone (§16). If it fails, it stops.
+
+**Described, deciding nothing:** each signal alone; in local currency; each half of the period; each year; only the countries with a fund; 1978 to July 2011.
+
+**What follows.** No strategy from this map alone: only 2021 onwards would be left to test it, five years. If it gives every answer, value and momentum in countries can enter a later study of a portfolio (§25). If not, the idea is closed without variants.
