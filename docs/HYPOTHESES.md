@@ -2335,7 +2335,7 @@ The test is on the strict side. Without any direction the mean gain of a cell st
 
 ## H33: The shape of the last 60 closes says how a sector will do against the others
 
-**Status:** registered, not run.
+**Status:** run once; the drawing says something in both cells, but it is mostly momentum and no cell meets every answer (27 December 2026; [RESULTS.md](RESULTS.md)). Closed without variants.
 
 **An exploratory map** (PROTOCOL §10, §16 and §30) with two cells, not a strategy: it adds nothing to the count of strategy trials.
 

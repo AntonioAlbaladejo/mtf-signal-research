@@ -1868,6 +1868,64 @@ With 50 % required, it is **not registered**. The count of strategy trials stays
 
 ---
 
+## H33: a model that only sees the drawing of the price
+
+**Outcome (27 December 2026): the drawing does say something, and it is mostly momentum. No cell meets every answer, and the idea is closed.** The third of the sectors that the model prefers does better than all of them by 15.0 bp every 20 sessions with 49 sectors and by 17.2 with 12, against costs of 13.7 and 14.3. Once the gains of the last 20, 60 and 250 sessions are taken out of its score, 5.2 and 4.0 bp are left, which cannot be told from zero.
+Registered in `4727d02`, run once, `H33` in the registry. The model sees only the last 60 closes, from 0 at the lowest to 1 at the highest, and learns only from earlier years (PROTOCOL §30). January 1937 to December 1999, 824 periods.
+
+Basis points a period over every sector at equal weight, before costs:
+
+| | 49 sectors | 12 sectors |
+|---|---|---|
+| **Gain** (95 % interval) | 15.0 (7.0 to 22.7) | 17.2 (8.4 to 26.1) |
+| p, the largest of three | 0.0025 | 0.0013 |
+| Its cost | 13.7 | 14.3 |
+| 1. It exists, over the two cells | Yes | Yes |
+| 2. Stable: years with the same sign, 67 % needed | Yes, 78 % | Yes, 70 % |
+| 3. One more day later | Yes, 13.4 | Yes, 15.4 |
+| 3. 1963-1999 alone | Yes, 15.1 (2.9 to 26.8) | Yes, 18.3 (6.1 to 30.8) |
+| 4. **Without the past gains** | **No**, 5.2 (-1.1 to 11.3), p = 0.10 | **No**, 4.0 (-3.3 to 11.3), p = 0.29 |
+| 5. It pays its cost | Yes, by 1.3 | Yes, by 2.9 |
+
+**What it says:**
+
+- **There is information in the shape of 60 closes,** and a model that starts from nothing finds it with only the past. The gain is there in both cells, a day later and since 1963.
+- **No sign that figures add anything.** What is left without momentum is about a third of the gain with 49 sectors and a quarter with 12. The likely reading, which was not measured, is that a drawing that ends near its top belongs to a sector that has risen, and what has risen tends to go on doing better, which was already known.
+- **What is left would not pay either.** The intervals admit at most 11.3 bp in both cells, and those books cost 15.2 and 16.3 (DATA §32).
+- **The whole gain hardly covers its cost.** The margin is 1.3 and 2.9 bp a period, and both intervals start well below the cost. That it pays is not established.
+
+### Described, deciding nothing
+
+| | 49 sectors | 12 sectors |
+|---|---|---|
+| Without its three best years | 11.9 (1946, 1969, 1973) | 13.5 (1960, 1973, 1974) |
+| Without each sector, learning again | 12.7 to 16.8 | 15.6 to 21.7 |
+| Above costs of 1.5 times | No, 20.5 | No, 21.4 |
+
+| Decade, bp a period | 1930s | 1940s | 1950s | 1960s | 1970s | 1980s | 1990s |
+|---|---|---|---|---|---|---|---|
+| 49 sectors | 6.6 | 5.7 | 18.7 | 40.0 | 16.8 | -3.8 | 16.8 |
+| 12 sectors | -9.8 | 18.6 | 11.6 | 39.0 | 9.5 | 10.0 | 24.0 |
+
+Without the three best years neither cell covers its cost, and with 49 sectors that is also so without any one of three sectors (retail, cars and coal). The 1930s have three years. The 1960s are the best decade of both.
+
+### What it can and cannot rule out
+
+- **With 49 sectors, unlikely:** a shape of up to 60 closes, steady for decades, that adds much to momentum. In the exam with planted shapes the model found at least 95 % of the time one worth 35 bp. That exam was for the whole book. The one without momentum sees gains of 8.9 bp 80 % of the time, but how much of a planted shape survives in it was not measured, so this is not proof of absence.
+- **With 12 sectors, much less:** a head and shoulders worth 35 bp would have been found only 55 % of the time, and one worth 70, 75 %.
+- **Not answered:** shapes that worked for only some decades, longer than 60 sessions, with highs and lows of the day or volume, other horizons, and single shares, where the published study worked.
+- **Part of a figure may be inside momentum.** Taking away past gains also takes away whatever a figure shares with them. The answer is about what the drawing adds, not about whether a figure is ever followed by a gain.
+
+**Checks.**
+
+- **Validation,** before registering: with the futures of other years, p was below 0.05 in at most 4.6 % of 2,000 maps in any book, with a limit of 5.8 %.
+- **A separate calculation** from the original files, sharing no code but using the same random combinations, gives the same gain in both cells, a day later, since 1963 and the same share of years. Its first version gave other figures, because it divided by zero in inputs that never change; that was corrected in it, and the registered code was not touched. The book without momentum was not repeated that way.
+- **It is not independent of H32.** Both use the same sectors and years, and the model sees where the last close is within its range, which is the signal that H32 found.
+
+**What follows.** Closed without variants: no other window, horizon, model or set of sectors. No strategy is written, because no cell has every answer. The count of strategy trials stays at nine, and nothing from 2000 on was read.
+
+---
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The

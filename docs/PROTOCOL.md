@@ -1298,3 +1298,5 @@ Written on 27 December 2026, after measuring what the model learns from planted 
 **Described, deciding nothing:** decades, the result without its three best years and without each sector, costs of 1.5 times, and the penalties chosen.
 
 **Outcome of the preparation, 27 December 2026: the validation passed and both cells have power,** 88 % with 49 sectors and 82 % with 12 ([DATA.md](DATA.md) §32). No gain was read.
+
+**Outcome of the map, 27 December 2026: both cells are discoveries, and neither is more than momentum** ([RESULTS.md](RESULTS.md), H33). The model earns 15.0 and 17.2 bp a period, and 5.2 and 4.0 without the past gains, with p of 0.10 and 0.29. The idea is closed and no strategy follows.
