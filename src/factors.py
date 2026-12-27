@@ -75,8 +75,9 @@ REPS, SIMULATED = 10_000, 1000
 SHARES = {"two thirds": 2 / 3, "42 %": 0.42, "all": 1.0, "nothing": 0.0}
 
 
-def section(raw: bytes, title: str) -> tuple[list[str], list[list[str]]]:
-    """Column names and monthly rows of the table under `title`; without one, the first table."""
+def section(raw: bytes, title: str, digits: int = 6) -> tuple[list[str], list[list[str]]]:
+    """Column names and rows of the table under `title`; without one, the first table. Dates have 6
+    digits in monthly tables and 8 in daily ones."""
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         (name,) = z.namelist()
         lines = [x.strip() for x in z.read(name).decode("latin-1").splitlines()]
@@ -85,7 +86,7 @@ def section(raw: bytes, title: str) -> tuple[list[str], list[list[str]]]:
     rows = []
     for x in lines[start + 1 :]:
         cells = [c.strip() for c in x.split(",")]
-        if len(cells[0]) != 6 or not cells[0].isdigit():
+        if len(cells[0]) != digits or not cells[0].isdigit():
             break
         rows.append(cells)
     return [c.strip() for c in lines[start].split(",")[1:]], rows
