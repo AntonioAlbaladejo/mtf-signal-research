@@ -113,6 +113,8 @@ uv run python -m src.sectors power                    # trend by sector: costs, 
 uv run python -m src.sectors bias                     # which side its reference favours, made-up markets, 40 s
 uv run python -m src.sectors costs                    # its yearly cost by size of the account
 uv run python -m src.sectors strategy                 # chance that its strategy meets every criterion, 20 s
+uv run python -m src.charts quality                   # chart signals on sector closes: counts and controls, no gains, 5 s
+uv run python -m src.charts power                     # their noise and power by cell, no gains, 20 s
 uv run python -m src.classes download                 # quoted spreads of every US share in 2013, from the SEC
 uv run python -m src.classes build                    # prices of both classes of 36 companies, 5 s
 uv run python -m src.classes quality                  # sessions and cases by company, no gains
@@ -247,6 +249,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/insurance.py` | Volatility paid in options against the one that follows, not registered: sealed prices and indices, correction of its bias, made-up fair series, costs and power |
 | `src/centuries.py` | H29: trend, momentum, value and carry before 1972 from finished portfolios: sealed `load()`, second source, costs, power, validation and the map |
 | `src/sectors.py` | Trend of each US stock sector against its average exposure, not registered: the rule, sealed `load()`, displaced positions, costs, power and validation |
+| `src/charts.py` | Highs, lows, the 200-day average and figures on daily closes of 49 sectors, not registered: signals, cases alike, displaced signals, power and validation |
 | `src/classes.py` | H30: two classes of shares of one company: the list, separations, sealed `load()`, quoted spreads, costs, power, validation and the map |
 | `src/nations.py` | H31: countries chosen every month by past gain and book value: sealed `load()`, costs, power, validation on random books and the map |
 | `src/compare.py` | PAPER §3: the control's log against the backtest, evaluated once |

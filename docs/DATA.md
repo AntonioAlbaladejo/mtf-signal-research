@@ -2521,3 +2521,76 @@ Points a year over the same amount in every country, 113 months, 0.05 two-sided:
 - **Only half and half is registered.** The other two are described without a verdict, as the rules said beforehand.
 - **An effect cut in half would be missed more than one time in three.** "Nothing seen" would leave room for that.
 - The bootstrap by months has the larger error, so it decides: the real book concentrates its risk more than one with its countries exchanged.
+
+## 31. Chart signals on daily closes of stock sectors: counts, controls and power
+
+The rules are in [PROTOCOL.md](PROTOCOL.md) §29, written before these figures. No gain of a signal, nor its sign, was read to make this section: noise comes from gains less their mean, which is never printed, and from displaced signals. Code: `src/charts.py`. The files are those of §28, until December 1999.
+
+### Signals
+
+| Cell | Signals | Since 1963 | Sectors with 20 or more | Most on one day | Years without any |
+|---|---|---|---|---|---|
+| `high 252` | 2,601 | 1,450 | 49 | 8 | 1 |
+| `low 252` | 1,478 | 706 | 44 | 21 | 4 |
+| `high 60` | 8,363 | 4,362 | 49 | 14 | 0 |
+| `low 60` | 6,530 | 3,343 | 49 | 22 | 0 |
+| `average up` | 5,393 | 2,838 | 49 | 14 | 0 |
+| `average down` | 5,329 | 2,806 | 49 | 17 | 0 |
+| `double` | 1,788 (983 bottoms and 802 tops with 20 sessions after them) | 896 | 44 | 7 | 0 |
+| `head_shoulders` | 868 (438 and 428) | 451 | 18 | 3 | 0 |
+
+- **Head and shoulders are few by sector.** Only 18 sectors have 20, so the rule on sectors rests on those.
+- **Two sectors were hardly a sector.** In 1929-1935, paper and business services jump by more than 35 % in a day some forty times. Paper rises 150 % on 11 August 1932, and medical equipment 112 % on 27 March 1931 after falling 54 % the day before. That is the price of one or two very cheap shares. They count, as the rules say, and also move the mean of the others:
+  a rise of 150 % in one of 40 sectors is almost 4 % against all the rest. The result without paper and business services will be described.
+
+### Are the cases compared alike?
+
+Mean gain over the other sectors before the signal, in the direction of the signal, and what is left of it against the five cases most alike, in %:
+
+| Cell | 20 sessions | Left | 60 sessions | Left | 252 sessions | Left |
+|---|---|---|---|---|---|---|
+| `high 252` | 3.05 | 0.32 | 3.42 | 0.50 | 2.96 | **1.33** |
+| `low 252` | 3.08 | 0.22 | 4.56 | 0.23 | 9.40 | 0.66 |
+| `high 60` | 1.93 | 0.25 | 1.36 | 0.30 | 1.36 | 0.31 |
+| `low 60` | 2.42 | 0.17 | 3.28 | 0.20 | 3.94 | -0.02 |
+| `average up` | 0.57 | 0.10 | -0.57 | -0.02 | -3.55 | -0.22 |
+| `average down` | 1.14 | 0.05 | 1.94 | 0.06 | 3.59 | 0.07 |
+| `double` | 1.86 | 0.08 | 1.35 | 0.00 | 1.81 | 0.01 |
+| `head_shoulders` | 1.48 | 0.06 | 0.46 | -0.07 | -0.81 | -0.17 |
+
+Yes, with one caution: in `high 252` almost half of the gain of the year is left. The first version of this comparison, with sectors of the same day, left 2.2, 3.5 and 7.8 in that cell, and was changed before measuring any noise. In `near`, the chosen third had gained 7.6 points more in the year than all the sectors, and -0.35 once past gains are taken out.
+
+### Power
+
+Basis points for each signal, two-sided at 0.05 / 17. Assumed: 52 bp, twice the cost, and 20 bp a month in `near`:
+
+| Cell | Sessions | Error, blocks | Error, displaced | Seen 80 % of the time | Power | For just the cost, 26 bp | Every answer but momentum | Error over cases alike |
+|---|---|---|---|---|---|---|---|---|
+| **`high 252`** | 5 | 4.7 | 5.2 | 20 | **100 %** | 98 % | 100 % | 6.2 |
+| **`high 252`** | 20 | 11.8 | 9.7 | 45 | **92 %** | 22 % | 94 % | 15.0 |
+| **`low 252`** | 5 | 9.6 | 6.7 | 37 | **99 %** | 39 % | 99 % | 12.0 |
+| `low 252` | 20 | 14.5 | 13.0 | 55 | 73 % | 12 % | 64 % | 17.3 |
+| **`high 60`** | 5 | 2.8 | 2.8 | 11 | **100 %** | 100 % | 100 % | 3.1 |
+| **`high 60`** | 20 | 5.9 | 4.9 | 22 | **100 %** | 92 % | 100 % | 7.2 |
+| **`low 60`** | 5 | 3.8 | 3.1 | 15 | **100 %** | 100 % | 100 % | 4.2 |
+| **`low 60`** | 20 | 6.5 | 5.4 | 25 | **100 %** | 85 % | 100 % | 8.0 |
+| **`average up`** | 5 | 5.6 | 3.4 | 21 | **100 %** | 95 % | 100 % | 5.5 |
+| **`average up`** | 20 | 7.9 | 6.1 | 30 | **100 %** | 62 % | 100 % | 8.9 |
+| **`average down`** | 5 | 3.2 | 3.4 | 13 | **100 %** | 100 % | 100 % | 3.7 |
+| **`average down`** | 20 | 6.8 | 6.2 | 26 | **100 %** | 80 % | 99 % | 7.8 |
+| **`double`** | 5 | 5.9 | 6.4 | 24 | **100 %** | 86 % | 99 % | 6.9 |
+| **`double`** | 20 | 11.8 | 12.2 | 46 | **90 %** | 20 % | 77 % | 13.1 |
+| **`head_shoulders`** | 5 | 7.8 | 9.1 | 35 | **100 %** | 45 % | 95 % | 8.3 |
+| `head_shoulders` | 20 | 17.1 | 17.2 | 66 | 51 % | 7 % | 29 % | 18.8 |
+| `near`, by month | | 8.9 | 5.0, exchanged | 34 | 24 % | | | 6.4 |
+
+- **Fourteen cells can be registered,** those in bold. The other three are `cannot be known`.
+- **The only cell with a published figure is out.** Its sectors move together, so its book is noisier than a third drawn at random, which was the first estimate. It would need 34 bp a month, more than the 30 that the study gives to that side. Its book trades 18 % of the money a month, 2.4 bp.
+- **The assumed effect is generous and comes from no study.** It is what a signal should earn to be worth trading. If one earned just what it costs, eight of the fourteen would still see it 80 % of the time or more, and `high 252` and `double` at 20 sessions one time in five. In those, "nothing seen" will leave room for effects of up to about 45 bp.
+- **Every answer but momentum:** share of 200 displaced sets of signals with 52 bp planted that are a discovery, stable, hold one day later and since 1963, and pay. The demands on years, sectors and dates cost little power. The answer on momentum is left out, and in the fourteen cells its own power is 93 % or more, at 0.05.
+
+### Validation, ready and not run
+
+`charts.validate` draws 2,000 markets in which each session keeps or changes side, in logarithms, and repeats detectors and test. It takes about half an hour with four workers. In logarithms because the mirror image of a rise of 112 % is a price below zero: the first draft had that mistake, and a warning showed it before any run.
+
+A test that changes the prices after a date and asks for the same signals before it found another mistake: the first session took the last price of the file as the day before. It moved signals only around the 252nd session. The figures above are later than both corrections.

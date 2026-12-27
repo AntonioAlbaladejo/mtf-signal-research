@@ -1229,11 +1229,13 @@ taken here as the six industries nearest to their high less the six farthest, of
 4. **It is not only momentum:** in the second comparison it keeps the sign, with p below 0.05 in the bootstraps by months, quarters and years, since the cases compared come from the whole year (in `near`, in the test of the cell). It is one more condition on a discovery, so it is not corrected again. A cell with little power here can exist and still not be told apart from momentum.
 5. **It pays the costs of today:** above **26 bp** for a round trip (§26). In `near`, above what is traded in a month times 13 bp.
 
-**Validation,** before registration, on the registered cells: 2,000 maps in which each session keeps or changes the side of its returns around their average, the same for every sector, as in §26. The detectors and the test run again. At most 5.8 % may have p below 0.05 in any cell, and at most 5.8 % of the maps any discovery. The bootstraps alone may reach 12 %. If it fails, it stops.
+**Validation,** before registration, on the registered cells: 2,000 maps in which each session keeps or changes the side of its returns around their average, the same for every sector, as in §26 but in logarithms, because one sector once rose more than 100 % in a day and that has no mirror image. The detectors and the test run again. At most 5.8 % may have p below 0.05 in any cell, and at most 5.8 % of the maps any discovery. The bootstraps alone may reach 12 %. If it fails, it stops.
 
-**Described, deciding nothing:** decades, each side of the figures, the result without its three best years, 12 sectors instead of 49, and costs of 1.5 times.
+**Described, deciding nothing:** decades, each side of the figures, the result without its three best years, 12 sectors instead of 49, costs of 1.5 times, and without paper and business services, whose prices jump by more than half in a day in 1929-1935 (DATA §31).
 
 **A strategy** would be trial 10, on 2000-2023, with its rules, power and criteria written before reading anything there.
+
+**Outcome of the preparation, 27 December 2026: fourteen cells of seventeen have power** ([DATA.md](DATA.md) §31). Out: `low 252` at 20 sessions (73 %), `head_shoulders` at 20 (51 %) and `near` (24 %), the only one with a published figure. No gain was read.
 
 ## 30. A model that only sees the drawing of the price
 
