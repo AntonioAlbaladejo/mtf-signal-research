@@ -2589,8 +2589,8 @@ Basis points for each signal, two-sided at 0.05 / 17. Assumed: 52 bp, twice the 
 - **The assumed effect is generous and comes from no study.** It is what a signal should earn to be worth trading. If one earned just what it costs, nine of the fourteen would still see it 80 % of the time or more, and `high 252` and `double` at 20 sessions one time in five. In those, "nothing seen" will leave room for effects of up to about 45 bp.
 - **Every answer but momentum:** share of 200 displaced sets of signals with 52 bp planted that are a discovery, stable, hold one day later and since 1963, and pay. The demands on years, sectors and dates cost little power. The answer on momentum is left out, and in the fourteen cells its own power is 93 % or more, at 0.05.
 
-### Validation, ready and not run
+### Validation
 
-`charts.validate` draws 2,000 markets in which each session keeps or changes side, in logarithms, and repeats detectors and test. It takes about half an hour with four workers. In logarithms because the mirror image of a rise of 112 % is a price below zero: the first draft had that mistake, and a warning showed it before any run.
+Run once on 27 December 2026, and passed (`H32.random` in the registry). `charts.validate` draws 2,000 markets in which each session keeps or changes side, in logarithms, and repeats detectors and test. It takes about 35 minutes with four workers. In logarithms because the mirror image of a rise of 112 % is a price below zero: the first draft had that mistake, and a warning showed it before any run.
 
 A test that changes the prices after a date and asks for the same signals before it found another mistake: the first session took the last price of the file as the day before. It moved signals only around the 252nd session. The figures above are later than both corrections.

@@ -2271,7 +2271,7 @@ each against the mean of all the shares of the list. **Whoever only buys does no
 
 ## H32: Chart signals on daily closes say how a sector will do against the others
 
-**Status:** pre-registered (27 December 2026).
+**Status:** run once; one cell of fourteen meets every answer, `low 60` at 20 sessions, and leaves nothing after costs (27 December 2026; [RESULTS.md](RESULTS.md)). No strategy follows: its power is 0 %. Closed without variants.
 
 **An exploratory map** (PROTOCOL §10, §16 and §29) with fourteen cells, not a strategy: it adds nothing to the count of strategy trials.
 

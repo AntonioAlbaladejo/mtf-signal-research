@@ -1245,6 +1245,8 @@ taken here as the six industries nearest to their high less the six farthest, of
 
 **Outcome of the preparation, 27 December 2026: fourteen cells of seventeen have power** ([DATA.md](DATA.md) §31). Out: `low 252` at 20 sessions (73 %), `head_shoulders` at 20 (51 %) and `near` (24 %), the only one with a published figure. No gain was read.
 
+**Outcome, 27 December 2026: one discovery, `low 60` at 20 sessions, and no strategy** ([RESULTS.md](RESULTS.md), H32). It earns 26.7 bp and costs 26. The power of its strategy is 0 %, also with the top of the interval, so it is not registered. The idea is closed.
+
 ## 30. A model that only sees the drawing of the price
 
 **Written on 27 December 2026, before any result of §29, so that nothing learnt there can shape it.** The question is whether the shape of the last 60 closes says anything about what comes next: the machine version of an eye trained on charts. If it finds nothing with little noise, most figures of that length are answered at once in these data. It is a map (§10).

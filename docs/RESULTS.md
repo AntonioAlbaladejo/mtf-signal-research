@@ -1774,6 +1774,100 @@ The same rule, data and countries went from 3.2 points a year to -0.3 when the s
 
 ---
 
+## H32: chart signals on daily closes of stock sectors
+
+**Outcome (27 December 2026): one cell of fourteen meets every answer, by very little, and leaves nothing after costs.** A sector that closes below its lowest close of 60 sessions does **0.27 % worse** than the others in the next 20 sessions (26.7 bp, 95 % interval from 14.1 to 39.2, p = 0.0001). A round trip costs 0.26 %.
+The strategy that would follow has a 0 % chance of meeting its criteria, so it is not registered. In the other thirteen cells no effect is established. Registered in `a21b5aa`, run once, `H32` in the registry.
+
+Basis points for each signal over the other sectors, times the side of the chart: positive means that the chart was right.
+
+| Signal | Sessions | Cases | Gain | 95 % interval, months | p | Exists | Against cases alike (p) | 1963-1999 | Stable | Pays |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `high 252` | 5 | 2,599 | -5.0 | -13.3 to 3.2 | 0.3291 | No | -7.3 (0.230) | 0.7 | No | No |
+| `high 252` | 20 | 2,597 | 10.0 | -9.4 to 29.7 | 0.3841 | No | 15.0 (0.266) | 20.9 | No | No |
+| `low 252` | 5 | 1,477 | 5.3 | -13.2 to 23.5 | 0.5723 | No | 17.4 (0.123) | -13.4 | No | No |
+| `high 60` | 5 | 8,352 | 2.8 | -2.6 to 8.4 | 0.3188 | No | 6.4 (0.078) | 7.7 | No | No |
+| `high 60` | 20 | 8,348 | 8.8 | -2.2 to 19.8 | 0.1357 | No | 10.3 (0.162) | 17.3 | No | No |
+| `low 60` | 5 | 6,528 | 4.6 | -3.0 to 12.0 | 0.2300 | No | 7.2 (0.087) | 9.2 | No | No |
+| **`low 60`** | 20 | 6,523 | **26.7** | 14.1 to 39.2 | 0.0001 | Yes | 14.6 (0.043) | 28.6 | Yes | Yes |
+| `average up` | 5 | 5,389 | -13.8 | -25.0 to -4.2 | 0.0175 | No | -10.2 (0.066) | -6.1 | Yes | No |
+| `average up` | 20 | 5,382 | -20.6 | -35.6 to -5.8 | 0.0101 | No | -14.0 (0.119) | -13.2 | No | No |
+| `average down` | 5 | 5,327 | -1.2 | -7.7 to 5.0 | 0.7519 | No | -2.0 (0.600) | -5.5 | No | No |
+| `average down` | 20 | 5,321 | 6.9 | -6.4 to 19.3 | 0.3114 | No | 0.8 (0.922) | 6.3 | No | No |
+| `double` | 5 | 1,787 | 6.7 | -4.8 to 18.5 | 0.2738 | No | 10.4 (0.124) | 5.8 | No | No |
+| `double` | 20 | 1,785 | 30.8 | 8.1 to 54.5 | 0.0139 | No | 41.8 (0.002) | 17.0 | No | Yes |
+| `head_shoulders` | 5 | 866 | 2.0 | -13.1 to 17.3 | 0.8351 | No | 0.4 (0.961) | 3.1 | No | No |
+
+"Exists" is a discovery at 0.05 among seventeen candidates. "Stable" asks for the same sign in two thirds of the years and of the sectors.
+
+**What each group says:**
+
+- **New lows of 60 sessions: a real effect, in the direction of the chart, at 20 sessions.** At 5 sessions it is 4.6 bp and cannot be told from zero.
+- **New highs: nothing is seen.** The largest gain that the intervals admit is 30 bp at 20 sessions for the high of a year, and 20 bp for the high of 60. With twelve sectors, a description without correction, both highs do earn at 20 sessions, 28 and 19 bp, with intervals above zero. That agrees with the published study and was not what this map tested.
+- **The 200-day average: nothing in favour.** After crossing it upwards sectors did *worse* than the rest, 21 bp in 20 sessions, but p is 0.010 and a second discovery needed 0.006. The interval leaves out any gain for whoever follows that signal in these years.
+- **Double tops and bottoms: not established.** 31 bp at 20 sessions, with p of 0.014 where 0.009 was needed for a third discovery. The same sign appears in 58 % of the years, and 67 % was required. It earned most in the 1920s and 1930s, and 9, 15 and 7 bp in the last three decades. Power was low for a small effect, so this is no proof of absence either.
+- **Head and shoulders: nothing is seen** at 5 sessions, up to 17 bp.
+
+### Trying to break the low of 60 sessions
+
+| Check | Gain, bp | Holds |
+|---|---|---|
+| As registered | 26.7 | |
+| One more day later | 27.4 | Yes |
+| 1963-1999 alone | 28.6 (11.5 to 45.8) | Yes |
+| Without its three best years (1932, 1934, 1999) | 20.4 | Positive, but below the cost |
+| Without each sector in turn | 24.5 to 28.8 | Positive; below the cost without any of nine sectors |
+| Without paper and business services | 29.5 | Yes |
+| Twelve sectors instead of 49 | 21.1 (6.8 to 35.0) | Positive, but below the cost |
+| Costs of 1.5 times, 39 bp | | **No** |
+| Against the five cases most alike in past gains | 14.6 (0.4 to 28.8) | Barely: p = 0.043 |
+
+- **It is not a stale price or a single moment.** It is positive in 54 of 72 complete years and in every decade but the first, which has three years.
+- **Around half of it is ordinary momentum.** Sectors that had fallen as much without making the low also did worse. What is left for the low itself is 15 bp, close to not being told from zero.
+- **That it pays is not established.** The gain is above the cost by 0.7 bp, and the interval starts at 14. On the made-up markets of the validation this same cell gave 1.1 bp without any effect, which is already more than that margin.
+- **The cost counted is the least possible.** Whoever sells the sector to buy the others also pays for the others.
+
+| Cell | Sessions | 1920s | 1930s | 1940s | 1950s | 1960s | 1970s | 1980s | 1990s | Without 3 best years | 12 sectors | Without paper and services |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `high 252` | 5 | 7.1 | -39.5 | -13.1 | 0.4 | -28.5 | 9.4 | 14.9 | 4.2 | -0.0 | 5.8 (-4.5 to 15.8) | -4.4 |
+| `high 252` | 20 | 79.9 | -78.3 | 0.3 | 15.2 | -1.5 | 33.8 | 33.3 | 16.0 | 2.3 | 27.5 (6.7 to 49.0) | 12.9 |
+| `low 252` | 5 | 60.5 | 42.0 | 4.5 | 15.9 | -12.4 | -3.7 | -25.0 | -13.7 | -4.1 | -1.1 (-20.2 to 17.2) | 1.6 |
+| `high 60` | 5 | -18.7 | -2.6 | 3.2 | -0.1 | -0.8 | 16.5 | 11.3 | -3.0 | -0.2 | 6.4 (0.7 to 12.1) | 5.2 |
+| `high 60` | 20 | 57.7 | -17.1 | -8.2 | 3.4 | 3.0 | 37.0 | 19.4 | 5.9 | 4.5 | 18.8 (7.3 to 30.3) | 14.7 |
+| `low 60` | 5 | -22.1 | 0.9 | -1.3 | 5.0 | 1.6 | 10.9 | 20.7 | 0.0 | 2.0 | 13.8 (5.7 to 21.8) | 6.2 |
+| `low 60` | 20 | -5.5 | 53.4 | 2.9 | 13.7 | 21.6 | 40.0 | 27.4 | 24.1 | 20.4 | 21.1 (6.8 to 35.0) | 29.5 |
+| `average up` | 5 | -60.5 | -32.2 | -12.3 | -16.7 | -18.8 | -2.5 | 0.4 | -6.4 | -8.9 | 0.1 (-7.7 to 7.6) | -8.8 |
+| `average up` | 20 | -46.5 | -53.1 | -12.6 | -8.9 | -65.5 | 13.0 | 6.0 | -22.2 | -15.0 | -4.5 (-21.0 to 12.1) | -13.8 |
+| `average down` | 5 | 2.5 | 0.7 | 10.7 | 2.3 | -1.3 | -13.7 | 6.4 | -11.9 | 1.0 | 3.2 (-5.0 to 11.5) | -0.5 |
+| `average down` | 20 | 8.3 | 14.9 | -9.9 | 13.6 | 31.0 | -9.6 | -1.7 | 14.6 | 1.0 | 14.0 (-2.6 to 30.6) | 6.3 |
+| `double` | 5 | -19.1 | 6.6 | 22.0 | 2.7 | 22.9 | 13.3 | 13.8 | -15.8 | 2.4 | 9.7 (-4.3 to 23.4) | 8.2 |
+| `double` | 20 | 191.1 | 82.0 | -23.1 | 23.4 | 59.2 | 8.9 | 15.4 | 6.8 | 18.3 | 36.1 (5.1 to 67.8) | 34.5 |
+| `head_shoulders` | 5 | -9.2 | 18.6 | 7.8 | -5.2 | 9.1 | -22.7 | -15.0 | 17.2 | -2.6 | -1.8 (-22.4 to 18.0) | 3.2 |
+
+### The strategy that would follow
+
+Its rules were written with this result known and before its power was computed (PROTOCOL §29): twelve sectors, 2000-2023, 521 signals, as trial 10.
+
+| Effect for each signal | Net, a year | Sharpe ratio | Chance of meeting every criterion |
+|---|---|---|---|
+| **17.8 bp, two thirds of the map, decides** | -0.15 % | -0.14 | **0 %** |
+| 26.7 bp, the whole effect | 0.01 % | -0.01 | 0 % |
+| 39.2 bp, the top of the interval | 0.24 % | 0.17 | 0 % |
+
+With 50 % required, it is **not registered**. The count of strategy trials stays at nine. No gain of the rule from 2000 on was computed, and nothing from 2024 on was opened.
+
+**Checks.**
+
+- **Validation:** of 2,000 markets without direction, at most 4.9 % had p below 0.05 in any cell, with a limit of 5.8 %; 5.7 % with the bootstraps alone, with a limit of 12 %; and 0.9 % of the maps had a discovery.
+- **A separate calculation** from the original file, without sharing code, gives the same gain in the eleven cells of levels and averages. The figures were not repeated that way.
+- **A slip:** that calculation also printed `low 252` at 20 sessions, which had been left out for lack of power: 49 bp, without test or answers. It is said here because it was read. It is still `cannot be known`, it decides nothing, and it cannot be registered later on these years.
+
+**Limits.** Closes only, no candles. A sector is an average of companies, so this does not answer for single shares. The funds whose cost is used did not exist in most of these years. The test was not blind to published work on highs.
+
+**What follows.** Closed without variants: no other window, horizon, figure or set of sectors. For someone who already holds sectors, the result says that new lows of 60 sessions were not a bargain in 1927-1999. It is not a way to earn after costs.
+
+---
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The

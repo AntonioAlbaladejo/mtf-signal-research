@@ -117,6 +117,7 @@ uv run python -m src.charts quality                   # chart signals on sector 
 uv run python -m src.charts power                     # their noise and power by cell, no gains, 20 s
 uv run python -m src.charts random                    # H32 validation on markets without direction, logged, first, 30 min
 uv run python -m src.charts H32                       # H32, the map of chart signals, logged, once
+uv run python -m src.charts strategy                  # chance that its strategy meets every criterion: none, 10 s
 uv run python -m src.classes download                 # quoted spreads of every US share in 2013, from the SEC
 uv run python -m src.classes build                    # prices of both classes of 36 companies, 5 s
 uv run python -m src.classes quality                  # sessions and cases by company, no gains
