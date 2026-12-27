@@ -2431,3 +2431,52 @@ The test is on the strict side. Without any direction the mean gain of a cell st
 - The position is decided and taken at the same prices, those of the last session of the month.
 - The cost of each side is assumed equal for all maturities, and is an estimate for years without measured spreads.
 - Of the three countries only Germany has futures on several maturities.
+
+## H35: US stocks fall before the end of the month and recover around it, in the years nobody had measured whole
+
+**Status:** pre-registered on 27 December 2026, after its validation and before any gain was read.
+
+**An exploratory map** (PROTOCOL §10, §16 and §32) with two cells, not a strategy: it adds nothing to the count of strategy trials.
+
+**Question:** from January 1927 to November 1979, was the mean day of the US stock market around the end of the month better than the mean day of the week before it? Is that stable, are both the fall and the rise there, and is it larger than what a round trip costs today?
+
+**Why it could:** pensions, wages and bills fall due at the end of the month, and those who pay them sell stocks some days before. A study of 1980-2013 reports a fall from T-8 to T-4 and a rise from T-3 to T+3, with T the last session of the month. Against it: payments, funds and the time to deliver a sale were different in these years.
+
+**This is not a blind test.** Two studies had already published, for years that include these, that stocks rise in the last session of a month and the first ones of the next. That bears on `cycle`. The part before the end of the month, `before`, is the new one. No gain of these windows, nor its sign, was read here before this entry.
+
+**Code:** `src/paycycle.py` at commit `ca6983d`. If the text and that code disagree, the code is the rule.
+
+**Data and rule:** PROTOCOL §32, without changes. 635 months in 53 years, each with the same weight.
+
+| Cell | Mean day of | less mean day of | Assumed, bp a day | Power |
+|---|---|---|---|---|
+| `cycle` | T-3 to T+3 | T-8 to T-4 | 9.6 | 95 % |
+| `before` | T-3 to T-1 | T-8 to T-4 | 10.5 | 87 % |
+
+**Null hypothesis,** in each cell: the mean difference is zero.
+
+**Test:** two-sided. The p-value is the largest of three methods, 10,000 times each, seed 0: bootstrap by months, bootstrap by whole years, and random dates, which move T back 0 to 20 sessions. Benjamini-Hochberg at 0.05 over the two cells. The interval published is that of whole years.
+
+**Answers,** all of them needed, for each cell:
+
+1. **It exists:** a discovery with a positive difference.
+2. **It is stable:** positive in two thirds of the 53 years, which is 36, and in both 1927-1952 and 1953-1979.
+3. **Both parts are there:** the mean day of the fall is below the other days, and the mean day of the rise above them.
+4. **It pays:** what the days of the rise gain over as many average days is more than 3.1 bp a month.
+
+**Validation, passed before this entry** (`H35.random` in the registry, code `ca6983d`). 2,000 maps of each kind:
+
+| | Random signs by year | Made-up markets | Limit |
+|---|---|---|---|
+| p < 0.05, `cycle` | 1.5 % | 3.7 % | 12 % |
+| p < 0.05, `before` | 2.9 % | 3.7 % | 12 % |
+| Maps with a discovery | 1.6 % | 3.3 % | 5.8 % |
+| Largest mean gain, bp a day | 0.06 | 0.05 | 0.5 |
+
+False alarms are well below 5 %, because the largest of three p-values decides: the test is strict, not loose.
+
+**If the assumed effect is there,** every answer would be met 72 % of the time in `cycle` and 62 % in `before`. Failing only the second would not show that the effect is unstable.
+
+**What follows.** If a cell meets every answer, that says that the effect existed, not that it is alive. The power of a strategy in the years and regions still sealed is then computed, without opening them, assuming two thirds and one third of the published figure. If `cycle` alone meets them, it adds little to what was known, and that is said. If neither does, the idea is closed without other windows or markets.
+
+**Described as well,** deciding nothing. By the code: the first days alone, T on a Friday, months with and without Saturdays, decades, the difference in units of volatility, windows moved with the time to deliver, and the copy of the study in 1995-2013, good if both figures are within 10 bp. Afterwards, to try to break it: without the three best months and the three best years, without 1929-1933, every window one session earlier and one later, the fall and the rise apart, and the main figure computed again from the original file without this code.
