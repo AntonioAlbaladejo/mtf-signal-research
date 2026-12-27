@@ -140,6 +140,8 @@ uv run python -m src.curves fake                      # carry that errors of the
 uv run python -m src.curves costs                     # yearly cost of choosing maturities, by period
 uv run python -m src.curves power                     # its noise and power by cell, no gains
 uv run python -m src.curves money                     # error of whole contracts by size of the account
+uv run python -m src.curves random                    # H34 validation on random signs by year, logged, first, 20 s
+uv run python -m src.curves H34                       # H34, the map of maturities, logged, once
 uv run python -m src.liquidity metrics                # open interest and long/short ratios, top 10
 uv run python -m src.liquidity bookDepth              # resting volume within 1-5 % of price
 uv run python -m src.liquidity quality                # usable share and clock checks, no returns
@@ -266,7 +268,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/drawing.py` | H33: a model that only sees the last 60 closes of a sector: windows, yearly learning from the past, planted shapes, validation on shuffled futures, costs and power |
 | `src/classes.py` | H30: two classes of shares of one company: the list, separations, sealed `load()`, quoted spreads, costs, power, validation and the map |
 | `src/nations.py` | H31: countries chosen every month by past gain and book value: sealed `load()`, costs, power, validation on random books and the map |
-| `src/curves.py` | Choosing maturities inside the debt of each country (PROTOCOL §31), not registered: curves by month, sealed `load()`, positions without duration, invented carry, costs, power, validation and money |
+| `src/curves.py` | H34: choosing maturities inside the debt of each country (PROTOCOL §31): curves by month, sealed `load()`, positions without duration, invented carry, costs, power, validation and money |
 | `src/compare.py` | PAPER §3: the control's log against the backtest, evaluated once |
 | `src/stats.py` | Calendar-block bootstrap, FDR, Sharpe/Sortino/Calmar, PSR and DSR |
 | `src/registry.py` | Append-only `research/trials.jsonl`; hold-out access, once per family |
