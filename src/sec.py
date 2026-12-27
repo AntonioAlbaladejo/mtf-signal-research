@@ -53,7 +53,8 @@ class SameSite(urllib.request.HTTPRedirectHandler):
 OPENER = urllib.request.build_opener(SameSite)
 
 
-def get(url: str, attempts: int = 4) -> bytes:
+def get(url: str, attempts: int = 4, limit: int | None = None) -> bytes:
+    """The file, or only its first `limit` bytes."""
     if not official(url):
         raise ValueError(f"not an address of the SEC: {url}")
     request = urllib.request.Request(url, headers={"User-Agent": agent()})
@@ -63,7 +64,7 @@ def get(url: str, attempts: int = 4) -> bytes:
             LAST[0] = time.monotonic()
         try:
             with OPENER.open(request, timeout=60) as r:
-                return r.read()
+                return r.read(limit)
         except urllib.error.HTTPError as e:
             if e.code in (403, 429):
                 raise Refused(f"HTTP {e.code} from {urlsplit(url).hostname}") from None
