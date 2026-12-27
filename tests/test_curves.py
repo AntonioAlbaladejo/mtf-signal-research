@@ -134,3 +134,34 @@ def test_validation_accepts_noise_and_rejects_a_bad_test(monkeypatch):
     assert curves.validate(150, 300)["all_cells"] < 0.12
     monkeypatch.setattr(curves, "test", lambda *a: {"p": 0.01})
     assert not curves.validate(5, 10)["passed"]
+
+
+def test_answers_split_the_gain_and_add_up():
+    month = 1975 * 12 + np.arange(300)
+    data = {c: made(300, c == "JP", k)._replace(month=month)
+            for k, c in enumerate(("US", *curves.COUNTRIES))}  # fmt: skip
+    out = curves.evaluate(data, 300)
+    parts = out["described"]
+    split = parts["average positions"]["effect"] + parts["what changes"]["effect"]
+    assert split == pytest.approx(out["effect"])
+    assert out["effect"] - out["cost"] == pytest.approx(parts["after costs"]["effect"])
+    assert out["effect"] == pytest.approx(
+        sum(out["years"].values()) / parts["average positions"]["n"] * 12
+    )
+    assert out["positive_years"][1] == 23  # 1977 to 1999: the first year is not complete
+    late = parts["a month later"]["effect"]
+    assert out["a_month_later"] == pytest.approx(late)
+
+
+def test_the_map_runs_once_and_only_after_its_validation(monkeypatch):
+    monkeypatch.setattr(curves, "load", lambda: pytest.fail("it read the curves"))
+    seen = []
+    monkeypatch.setattr(curves.registry, "records", lambda: seen)
+    with pytest.raises(SystemExit, match="did not pass"):
+        curves.h34()
+    seen.append({"hypothesis": "H34.random", "results": {"passed": True}})
+    with pytest.raises(SystemExit, match="already run"):
+        curves.random()
+    seen.append({"hypothesis": "H34", "results": {}})
+    with pytest.raises(SystemExit, match="already run"):
+        curves.h34()

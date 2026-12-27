@@ -6,6 +6,8 @@
     uv run python -m src.curves costs      # yearly cost of each book, by period
     uv run python -m src.curves power      # noise, assumed effect and power of each cell, no gains
     uv run python -m src.curves money      # error of whole contracts by size of the account
+    uv run python -m src.curves random     # validation of H34 on random signs, logged, first
+    uv run python -m src.curves H34        # H34, the map, logged, once
 
 The curves of the United Kingdom, Japan and the United States come from the copy of src.bonds.
 Output: data/curves/<YYYY-MM-DD>/, the files as published plus manifest.json.
@@ -23,7 +25,7 @@ from typing import NamedTuple
 import numpy as np
 import polars as pl
 
-from src import bonds, factors, indices, premia
+from src import bonds, factors, indices, premia, registry
 from src.binance import get
 from src.cells import chance
 from src.data import DATA
@@ -278,10 +280,10 @@ def together(by_country: dict[str, tuple[np.ndarray, np.ndarray]]) -> tuple:
     return np.arange(first, SEALED * 12)[live], np.nansum(v, axis=0)[live], v[:, live]
 
 
-def _gains(delay: bool = False) -> dict[str, tuple]:
+def _gains(delay: bool = False, data: dict[str, Curve] | None = None) -> dict[str, tuple]:
     """Book -> months, total and by country. Never print a mean or a sign from it."""
     out = {}
-    data = {c: v for c, v in load().items() if c in COUNTRIES}
+    data = {c: v for c, v in (data or load()).items() if c in COUNTRIES}
     for name in ("carry", "momentum", "half"):
         by = {}
         for country, c in data.items():
@@ -346,19 +348,23 @@ def charged(country: str, month: np.ndarray, x: np.ndarray, year: int | None = N
     return (orders + premia.ROLLS["bond"] / 12 * np.abs(held).sum(axis=1)) * side
 
 
+def paid(data: dict[str, Curve], name: str, year: int | None = None) -> np.ndarray:
+    """Cost of each month of the three countries, in the months that have a gain."""
+    by = {}
+    for country in COUNTRIES:
+        c = data[country]
+        x = positions(c)[name]
+        live = np.isfinite((x * returns(c)).sum(axis=1))
+        by[country] = (c.month, np.where(live, charged(country, c.month, x, year), np.nan))
+    return together(by)[1]
+
+
 def costs() -> None:
     rows, data = [], load()
     for name in CELLS:
         for year in (None, 2003):
-            by = {}
-            for country in COUNTRIES:
-                c = data[country]
-                x = positions(c)[name]
-                paid = charged(country, c.month, x, year)
-                by[country] = (c.month, np.where(np.isfinite((x * returns(c)).sum(axis=1)),
-                                                 paid, np.nan))  # fmt: skip
             print(name, "three countries, bp a year, prices of", year or "each period",
-                  round(together(by)[1].mean() * 12e4))  # fmt: skip
+                  round(paid(data, name, year).mean() * 12e4))  # fmt: skip
     for country, c in data.items():
         r = returns(c)
         for name, x in positions(c).items():
@@ -442,6 +448,102 @@ def validate(count: int = MAPS, reps: int = 2000) -> dict:
                                  and max(out["all_cells"], out["discovery"]) <= LIMIT)}  # fmt: skip
 
 
+def fixed(c: Curve) -> np.ndarray:
+    """Gain of each month of the average positions of the country, always held."""
+    x, r = positions(c)["half"], returns(c)
+    live = np.isfinite((x * r).sum(axis=1))
+    return np.where(live, (x[live].mean(axis=0) * r).sum(axis=1), np.nan)
+
+
+def evaluate(data: dict[str, Curve], reps: int = REPS) -> dict:
+    """The test of `half`, its answers and what is described next to them. Gains a year."""
+    books, delayed = _gains(data=data), _gains(True, data)["half"][1]
+    month, total, each = books["half"]
+    earned = month + 1  # decided at the end of a month, earned in the next one
+    year = earned // 12
+
+    def boot(values: np.ndarray, months: np.ndarray) -> dict:
+        t = test(values, months, reps)
+        return t | {k: t[k] * 12 for k in ("effect", "ci_low", "ci_high")}
+
+    def part(of: np.ndarray) -> dict:
+        live = np.isfinite(of).any(axis=0)
+        return boot(np.nansum(of, axis=0)[live], month[live])
+
+    t, cost = boot(total, month), paid(data, "half")
+    years = {str(y): float(total[year == y].sum()) for y in np.unique(year)}
+    whole = [years[str(y)] for y in np.unique(year) if (year == y).sum() == 12]
+    countries = {c: part(each[[k]]) for k, c in enumerate(COUNTRIES)}
+    held = together({c: (data[c].month, fixed(data[c])) for c in COUNTRIES})[1]
+    late_gain, moving = float(delayed.mean() * 12), float((total - held).mean() * 12)
+    best = np.argsort([years[k] for k in years])[-3:]
+    young = each.copy()
+    young[COUNTRIES.index("JP"), earned < 1986 * 12] = np.nan
+    us = (positions(data["US"])["carry"] * returns(data["US"])).sum(axis=1)
+    copy = float(np.nanmean(us) / np.nanstd(us, ddof=1) * 12**0.5)
+    answers = {
+        "exists": bool(t["p"] <= LEVEL and t["effect"] > 0),
+        "stable": bool(np.mean(np.array(whole) > 0) >= 2 / 3
+                       and sum(x["effect"] > 0 for x in countries.values()) >= 2),
+        "a_month_later": bool(t["effect"] > 0 and late_gain >= t["effect"] / 2),
+        "not_fixed": bool(moving > 0 and moving >= t["effect"] / 2),
+        "pays": bool(t["effect"] > cost.mean() * 12),
+    }  # fmt: skip
+    described = {
+        "carry alone": boot(books["carry"][1], books["carry"][0]),
+        "momentum alone": boot(books["momentum"][1], books["momentum"][0]),
+        "a month later": boot(delayed, _gains(True, data)["half"][0]),
+        "average positions": boot(held, month), "what changes": boot(total - held, month),
+        **{f"without {c}": part(np.delete(each, k, axis=0)) for k, c in enumerate(COUNTRIES)},
+        "without the 3 best years": boot(*(v[~np.isin(year, np.unique(year)[best])]
+                                           for v in (total, month))),
+        "without Japan before 1986": part(young),
+        **{f"{d}0s": boot(total[year // 10 == d], month[year // 10 == d])
+           for d in np.unique(year // 10)},
+        "after costs": boot(total - cost, month),
+        "after costs of 1.5 times": boot(total - 1.5 * cost, month),
+        "after costs at prices of 2003": boot(total - paid(data, "half", 2003), month),
+    }  # fmt: skip
+    return t | {
+        "answers": answers, "all": all(answers.values()), "cost": float(cost.mean() * 12),
+        "a_month_later": late_gain, "moving": moving, "years": years,
+        "positive_years": [int(np.sum(np.array(whole) > 0)), len(whole)], "countries": countries,
+        "sharpe": {c: x["effect"] / float(np.nanstd(each[k], ddof=1) * 12**0.5)
+                   for k, (c, x) in enumerate(countries.items())},
+        "copy": copy, "good_copy": copy >= PUBLISHED["carry"] / 2, "described": described,
+    }  # fmt: skip
+
+
+def random() -> None:
+    if any(r["hypothesis"] == "H34.random" for r in registry.records()):
+        raise SystemExit("the validation has already run, and is not repeated")
+    out = validate()
+    config = {"cells": CELLS, "maps": MAPS, "limits": (LIMIT, LIMIT_WORST), "level": LEVEL,
+              "copies": (bonds.FROZEN, FROZEN, premia.FROZEN), "end": SEALED}  # fmt: skip
+    registry.log("validation", "H34.random", config, out)
+    print(out)
+
+
+def h34() -> None:
+    records = registry.records()
+    last = [r["results"] for r in records if r["hypothesis"] == "H34.random"]
+    if not last or not last[-1]["passed"]:
+        raise SystemExit("the validation on random signs did not pass")
+    if any(r["hypothesis"] == "H34" for r in records):
+        raise SystemExit("H34 has already run")
+    out = evaluate(load())
+    config = {"book": "half", "level": LEVEL, "reps": REPS, "end": SEALED,
+              "copies": (bonds.FROZEN, FROZEN, premia.FROZEN)}  # fmt: skip
+    registry.log("map", "H34", config, out)
+    for k, v in out.items():
+        if isinstance(v, dict):
+            print(k)
+            for name, x in v.items():
+                print(f"  {name:30}", x)
+        else:
+            print(k, v)
+
+
 def money() -> None:
     """German book of the three maturities with futures, in whole contracts of 100,000 euros."""
     c = load()["DE"]
@@ -505,7 +607,7 @@ def quality() -> None:
 
 
 COMMANDS = {"download": download, "quality": quality, "fake": fake, "costs": costs,
-            "power": power, "money": money}  # fmt: skip
+            "power": power, "money": money, "random": random, "H34": h34}  # fmt: skip
 
 if __name__ == "__main__":
     if len(sys.argv) != 2 or sys.argv[1] not in COMMANDS:
