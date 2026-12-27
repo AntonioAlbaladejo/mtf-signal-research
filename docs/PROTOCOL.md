@@ -921,3 +921,58 @@ give every answer. No gain was read. One correction to the text above: AQR start
 
 **Outcome, 27 December 2026:** validated, registered as H29 and run once. All eight cells exist and are stable; momentum and carry give every answer, and trend all but the source ([RESULTS.md](RESULTS.md)). What can enter the study of a portfolio is trend, momentum and carry. Value and the
 calendar month cannot, because nothing could be known about them.
+
+## 25. One book of trend, momentum and carry: the rule, before its money, costs and power
+
+The three signals that held before 1972 (H29), in one book of the 19 markets of [DATA.md](DATA.md) §12. **Written on 27 December 2026 with no price opened for it, and before any figure of its size, cost or power.** Those figures wait until the list of §18 is closed. They will be published in DATA. No gain is computed in that step.
+
+**What was known when this was written:**
+
+- A book of trend and carry in the same markets met every criterion 48.7 % of the time, with 50 % required, and asked for about 500,000 dollars (DATA §12). **A piece is added after knowing that it fell short.** What makes this acceptable is that only its power had been seen, never a gain, and that
+  the pieces were chosen by H29 in other years. It is still a second attempt at the same data, and any result has to say so.
+- H29 confirmed published results. It could say nothing about bonds or currencies, which are 13 of the 19 markets. There the case rests on the published studies alone.
+- Trend has no second source, and carry since 1920 did not cover the costs of today.
+
+**Are trend and momentum two things?** Only in part. Monthly correlations of the finished portfolios until December 1971 (`centuries.load()`):
+
+| | Trend and momentum | Trend and carry | Momentum and carry |
+|---|---|---|---|
+| Stock indices, since 1800 | 0.56 | 0.05 | 0.07 |
+| Commodities, since 1878 | 0.41 | 0.25 | 0.39 |
+| Both, since 1878 | 0.48 | 0.13 | 0.26 |
+
+In the second source, 1926-1971, momentum and carry give -0.31, 0.34 and 0.00. With few markets trend and momentum should be closer still. They stay as two pieces, and the power uses their real positions, so what they share is not counted as diversification.
+
+**The rule.** The signals are those of the study by Baltussen, Swinkels and van Vliet. Everything else is that of DATA §12, so that only the pieces change.
+
+- **Trend:** the sign of the return over cash from 252 to 21 sessions before the decision, in each market.
+- **Momentum:** the same return, ranked inside each class.
+- **Carry:** ranked inside each class. Currencies by their short rate, bonds by the yield less the short rate, and energy by the price of the nearest contract over the next one, by the year. **Stock indices have no carry here,** because their dividends are missing.
+- **Ranks:** the rank less its average, divided by the volatility of the market. A class needs two markets. The dollar is one more currency, with no return and no carry of its own.
+- **Sizes:** volatility of each market over 63 sessions, never below 1 %. Each class at equal volatility inside its piece, each piece at equal volatility inside the book, one third each, and the book at 10 % a year, all with the last 252 sessions.
+- **Dates and costs:** decided at the last close of the month and traded in each market at its next own session, with the costs and rolls of DATA §12. Research from 1993 to 17 February 2023; the sealed period stays closed.
+
+**First, the money.** Error of whole contracts, as a share of the volatility of the book, for accounts from 10,000 to 1,000,000 dollars, with average holdings since 2013 and the prices of the last research session. An account is large enough if the error is 20 % or less. Two books, fixed here:
+
+- **Whole:** the 19 markets.
+- **Small:** the 13 with a micro contract. Euro (12,500), pound (6,250), yen (1,250,000), Canadian dollar (10,000), franc (12,500) and Australian dollar (10,000), from the [CME](https://cmegroup.com/markets/fx/g10.html); the [US ten-year note](https://www.cmegroup.com/articles/2024/understanding-micro-treasury-futures.html) (10,000 of
+  face value, of the longer "ultra" note, which moves more than the bond of DATA §12); the S&P 500; the Nikkei, at [10 yen a point](https://www.jpx.co.jp/english/derivatives/products/domestic/225micro-futures/01.html); and crude oil, [heating oil and gasoline](https://www.cmegroup.com/notices/ser/2022/06/SER-8996.html)
+  (4,200 gallons) and [gas](https://www.cmegroup.com/articles/faqs/micro-henry-hub-natural-gas-futures-and-options-frequently-asked-questions.html) (1,000 MMBtu). With one bond, it has no momentum or carry in bonds. Sizes come from search extracts of those pages and are checked again before the table.
+
+**Then, the power,** with the criteria of DATA §12 unchanged, the drawdown limit of 30 % included, "without each piece" now meaning these three, and as the next strategy trial (number 10 today, a z of 3.22). Real sizes and dates, one random side per month common to all the markets, and a planted gain. Two cases of the true effect, as yearly Sharpe ratios before costs:
+
+- **By piece:** the smaller of two thirds of the published figure for the four classes and what H29 measured in both classes together: **0.69 trend, 0.52 momentum, 0.57 carry.**
+- **By class, for the markets held here.** The published figures come from more markets than these, and two stock indices cannot give the momentum of eighteen. The smaller of two thirds of the published figure and what H29 measured in that class:
+
+| | Trend | Momentum | Carry |
+|---|---|---|---|
+| Stock indices | 0.41 | 0.41 | none held |
+| Bonds | 0.34 | 0.10 | 0.31 |
+| Energy, with the figures of commodities | 0.52 | 0.41 | 0.29 |
+| Currencies | 0.29 | 0.15 | 0.35 |
+
+Each is then multiplied by its breadth. For ranks, the root of `(n - 1) / (N - 1)`; for trend, the root of `n (1 + (N - 1) r) / (N (1 + (n - 1) r))`. `n` is the number of markets held here in each year, the dollar included in ranks; `N` the largest number in the first study of each cell (9, 13, 24 and 10 in trend;
+18, 10, 27 and 10 in momentum; 10, 24 and 20 in carry, without stock indices); and `r` the average monthly correlation of the markets of the class held here. No factor is above 1, and no piece may exceed its figure of the first case.
+
+**What decides,** fixed here: the whole book, normal costs, **the lower of the two cases.** With 50 % or more, the owner of the project is asked whether to register it, next to the table of capital. Below that, the line is closed and nothing is changed to rescue it. The small book, double costs, two costs per roll and
+half of the published effect are published too, and decide nothing. If only the first case reaches 50 %, that is said, and the line is closed all the same.
