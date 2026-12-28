@@ -615,6 +615,22 @@ rules are not precise enough: they are rewritten and the videos are read again, 
 
 **Freezing.** When the list is complete, its counts and its SHA-256 hash are committed here. Only then can the test be registered.
 
+**List closed on 2026-12-28,** with no price opened. It has 635 forecasts from 273 of the 300 videos read; the other 27 forecast nothing that can be checked.
+
+| | Forecasts |
+|---|---|
+| Main question: with a term, and not ambiguous | 185, from 123 videos |
+| No term given (28 days by the rule), and not ambiguous | 351 |
+| Ambiguous: counted, not scored | 99 |
+| **Total** | **635** |
+
+By kind, 212 touch a level, 142 go down, 110 go up, 56 break or hold a level, 15 are ranges and one is about which level comes first. 298 are about Bitcoin, and 52 carry a condition. SHA-256 of the list:
+`f8a9a6b3d5c5f7ad40aef4ffa638503abeb104205797dfe05f290d28792ef278`.
+
+The two readings agree on asset and direction in 83 % of the entries, above the minimum of two thirds, and on everything in 65 % (44 and 48 entries). Two limits: the twenty videos were drawn from the first 82, not
+from the whole sample, and both readings are by the same reader. The figure shows that the rules are clear, not that anyone else would write the same list. The reader may also remember what price did on some of those dates,
+which is why each entry keeps its literal quote and its minute.
+
 ## 19. Shares of blank-check companies below the cash held for them
 
 A blank-check company (SPAC) keeps about 10 dollars a share in Treasury bills until it buys a business or dissolves. Before either, and
