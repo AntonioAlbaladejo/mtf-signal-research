@@ -1725,3 +1725,41 @@ If condition 4 fails, the line is closed, and the study of its power with it. No
 - **Each day counts once,** with the median of its volumes and the mean of its slippage, so that many samples of one night do not outweigh a week. The first night stays in.
 - **Enough** is five different days, at least three of them from Tuesday to Friday, whose last 24 hours hold no weekend. `src.perps costs` says whether that is so. The last day is 15 January 2027.
 - **The verdict is the first calculation after that,** whatever it says. Until then there is none, and the study of power waits.
+
+## 38. The rules a market commentator teaches
+
+**Written on 28 December 2026,** before the power of any cell and before any return. §18 scored what a public commentator forecasts. This section measures what is taught: 121 rules were written down from 156 lessons, and 96 of them can be tested. It is one map (§10), over
+the data and the cuts of §16, and it opens no hold-out.
+
+**Two questions, kept apart,** because the source and many who follow such rules place the advantage in the management of the trade and not in its entry:
+
+1. **The entry.** Each signal against 200 random entries in the same market and direction, with the same stop in ATRs, the same objective and limit, and the same management (§5). They fall at the same hour, whole weeks away (days in crypto).
+2. **The exit.** The same signals closed by the rule, against the same signals held without a stop or an objective for as long as the rule holds on average in that market. Without direction in prices no exit can add anything, whatever its shape: it moves gains between trades. The same difference
+   on random entries is published next to it.
+
+**One definition for each rule,** in `src.taught_rules`, with the numbers of the source. What it leaves open was closed in writing before any price was read, with the literature or the simplest choice, and nothing is optimised. The choices that affect many rules:
+
+- **Swing:** a high above the two bars on each side, known two bars later. **Zone:** two swings within half an ATR of the price, among the last 40 of each kind and 250 bars.
+- **Timeframe:** the one of the source; without one, 1h. **Limit:** the one of the source; without one, 60 bars.
+- **Entries at the next open.** Where the source leaves an order waiting at a price, the entry is the first open after price reaches it. Its fill is worse than the order's in some trades and better in others, and it never assumes a fill that may not have happened.
+- **One position at a time** per rule, market and direction. **Stop:** at least two round trips away. §16 asked for eight, which would leave out most rules on 1 and 5 minutes. They are measured as they are taught, and the cost answers for them.
+- **Rules without a stop** are measured without one, in units of the 2 ATR (one daily ATR in the two rules on yesterday's range) that others risk.
+- **Rules that are a filter** (a strong trend, a level near, more touches) are measured as the signals that pass it against those that do not, each less its random entries.
+- **Rules on the S&P 500 by day** are measured on US stocks from 1926 to 1974 (INDICES §2), by closes, with the entry one session later. The one that needs the VIX has no data there.
+- **Exits by themselves:** the stop to the entry at a gain of 1 R, three quarters closed at 1 R, an exit at the average of 20 or 50, and half a position added at 1 R. All start from one common entry, a close above the last 20 highs on the right side of the average of 50, and are compared with a stop
+  of 2 ATR and an objective of twice that.
+
+**One cell for each rule and group of markets** that the source names, or the four groups (crypto, currencies, indices, metals) if it names none. The five classical figures (H25), the system on three timeframes (H24) and whatever is not a rule by itself are not repeated.
+
+**Error and test.** The error of a mean is computed by whole calendar months, all markets together, as the bootstrap of §7 does, but by its formula and not by resampling: with so many cells and maps it is the only practical way. It is never below the spread of the 200 random maps, which also contains trades that
+overlap from one month to the next. The p-value is that of a Student's t with one degree of freedom less than the months. Benjamini-Hochberg at 0.05 runs over each of the two families.
+
+**What enters.** A cell with a power of 80 % for 0.2 R (§16) at a level of 0.05 / 300, 20 signals or more, and at most 12 % of false alarms at 5 % in its random maps. The others cannot be known and are not run. **Three exceptions,** which the source gives with every number
+after a search among many thousands: `bitcoin_band`, `bnb_trend` and `pound_inflation`. They are run and described even without power, and without it they can give no discovery.
+
+**Validation:** the 200 random maps of §16, over the cells that enter. In each family at most 7.5 % of false alarms and of maps with a discovery. If it fails, nothing is run.
+
+**Answers:** the three of §10. For an exit, `it pays` asks the same of the difference and of the gross result of the trades. Costs are those of §16 plus the yearly charge of holding: 1 % in currencies, 1.5 % in indices and metals, and 11 % for longs in crypto, the base rate of funding.
+**Rules that only buy** are also compared with holding the market at the same volatility, by their Sharpe ratios. **Every figure that the source gives** is set next to what is measured, as a description.
+
+**Before registration** only counts, holding times, costs and noise are looked at. A strategy can only follow from a cell with the three answers, on the years this map does not read.
