@@ -1715,3 +1715,11 @@ The sum of the three decides. The first two alone are published next to it. The 
 - **Condition 5:** the error of rounding is 20 % or less in an account of 5,000 dollars or smaller.
 
 If condition 4 fails, the line is closed, and the study of its power with it. Nothing is changed to rescue it. If the answer would change with three times the slippage, it is provisional, because the samples come from few hours and days.
+
+**Added on 28 December 2026, after a first sample and a first calculation: when the samples are enough.** The rules above say "the median of the samples" and not how many. The first ones were taken in the early hours of a Monday, so their "last 24 hours" are a Sunday after Christmas, with the real markets closed. Everything seen until now is in
+[DATA.md](DATA.md) §38, and it matters: with those volumes the pound, the yen, the long bond and heating oil are dropped and condition 4 fails by less than a tenth of a point; with the first three back, it would be met. **So the answer depends on the volume of ordinary days, and these lines are written knowing which way it leans.**
+
+- **No limit, cost or condition changes.** The million dollars stays, for volume and for open interest.
+- **Each day counts once,** with the median of its volumes and the mean of its slippage, so that many samples of one night do not outweigh a week. The first night stays in.
+- **Enough** is five different days, at least three of them from Tuesday to Friday, whose last 24 hours hold no weekend. `src.perps costs` says whether that is so. The last day is 15 January 2027.
+- **The verdict is the first calculation after that,** whatever it says. Until then there is none, and the study of power waits.
