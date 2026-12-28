@@ -1611,3 +1611,56 @@ Its rule is not touched while it is watched. Any change is another candidate, wh
 by chance, and every one is published, the stopped ones too. Entering spends no strategy trial. If it is ever tested on past data, it counts like any other.
 
 **What is explored from now on.** No idea or map starts unless a small account could trade it today at a venue open to individuals. This is checked first, before data or power. The maps still waiting that do not meet it are paused, and those already measured stay published.
+
+## 36. A blind exam of a reader of charts
+
+Written on 28 December 2026, before any chart was chosen. The rules measured here so far are fixed rules. **Question:** does a person who reads charts see something that those rules leave out? A reader decides on 200 charts without knowing the market, the date
+or what came next, and is compared with random entries on the same charts. `src.exam` holds the charts and the score.
+
+**The 200 moments,** all in the data that §16 lets a map read (crypto 2020-2022, currencies 2003-2014, indices 2011-2014, gold and silver 2010-2014). No hold-out is touched.
+
+- **100 with a signal** of §17 on 1h: every signal of the play that can be used, because the data cannot judge it (§17), and the rest shared in turns between the other five figures and the four groups of markets.
+- **100 at random,** closes of a 1h bar, with as many in each group of markets as the signals.
+- **They are chosen without looking at what follows.** The three examples of each definition already drawn are left out, as are moments with under 100 daily bars before them. In crypto the coin has to be in the universe that month. In indices no expiry may lie between 12 days before the moment and 60 after it (§17).
+- **Two moments of the same market are more than 60 days apart** and are shown in order of date, so that no chart shows what came after an earlier question not yet answered. The rest of the order is random.
+
+**What the reader sees:** the last 250 daily bars, 250 of 4h and 200 of 1h, the last one of each made only of the minutes before the moment. Prices are rescaled so that the last one is 100. No name, date, volume, or sign of which kind of moment it is. What follows is in another file, which is
+not opened until the answer is saved. The list of markets, dates and kinds is in a third one, which is not opened until the end.
+
+**The answer:** buy, sell or nothing. With a trade, a stop, an objective and a confidence from 1 to 3. The stop is at least eight round trips away (§17) and the objective between 1 and 10 times as far as the stop. The reader also says whether the chart was recognised. The first answer counts and is not changed.
+
+**The trade:** entry at the first price after the moment. It ends at the stop, at the objective or after 60 days. If one minute reaches both, the stop comes first, and a gap fills at the open. The result is in R, what is risked.
+
+**The control** is the exact mean of a random entry: the same side, with the same stop and objective in units of ATR(14, 1d), on every chart of the same group of markets, answered or not. A reader who buys everything in a rising sample gains nothing over it. One who picks the right charts, or the right side, does.
+
+**The score:**
+
+- **Main figure, the only one that decides:** mean result of the trades less that of their controls, in R and before costs, which are nearly the same on both sides. Interval and p-value by bootstrap of calendar months, 10,000 resamples. One-sided at 5 %, because the only claim is that the reader does better.
+- **Hits:** share of trades that end above zero before costs, against the same share in the controls. It is always given next to the mean, and decides nothing: a near objective raises it by itself.
+- **Description only:** mean result after the round trip of §16, without funding; and the main figure by confidence, by kind of moment, by definition and by group of markets. None is a finding, however large.
+- Charts recognised by the reader are left out of all of it, and counted.
+
+**Answers:**
+
+| Answer | When |
+|---|---|
+| `sees something` | p below 0.05. It also pays if the mean after costs is above zero |
+| `no sign of it` | Otherwise, if the upper end of the 95 % interval is under 0.2 R, the effect that §16 assumes |
+| `cannot be known` | Otherwise, or with fewer than 50 trades |
+
+**How many answers.** The spread of one result is close to the square root of the objective over the stop: 1.4 R with an objective twice as far. Trades needed to see an advantage 80 % of the time:
+
+| Advantage over chance | Share of hits at 2 to 1, against 33.3 % | Trades needed |
+|---|---|---|
+| 0.2 R | 40.0 % | 310 |
+| 0.3 R | 43.3 % | 138 |
+| 0.35 R | 45.0 % | 101 |
+| 0.4 R | 46.7 % | 78 |
+| 0.5 R | 50.0 % | 50 |
+
+**So 200 charts can only find a large advantage.** With 100 trades, one of 0.2 R would be missed more often than not, and the likely answer without a large one is `cannot be known`. This is accepted beforehand. **It is scored once, after the last chart, and never before.** If it ends in `cannot be known`,
+another 200 charts may be prepared with these rules and scored apart. They are not added to the first ones.
+
+**Validation, before the first answer:** 2,000 made-up readers who answer at random on the real charts, with at most 5.8 % of p-values below 0.05 (§16). Only the share of false alarms and the spread are printed, never the mean of a side, a group or a kind of moment.
+
+**What it cannot say.** A reader may recognise a famous stretch of a market without saying so. Paper decisions leave out sizes, nerves and trades managed on the way. A good score is a reason to repeat the exam with later data, not a strategy.
