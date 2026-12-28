@@ -204,6 +204,7 @@ def work(symbol: str, real: bool) -> tuple[pl.DataFrame, pl.DataFrame]:
                 e = one_side(m, rule, side, real, sums, managed)
             if e is not None:
                 events.append(e.with_columns(cell=pl.lit(f"{key}, {name}"), symbol=pl.lit(symbol)))
+        m.bars.cache_clear()  # the indicators of one rule on 1m take gigabytes
         if sums.rows:
             by = ["family", "map", "month", "keep"]
             total = pl.concat(sums.rows).group_by(by).agg(pl.col("s", "n").sum())
@@ -215,11 +216,17 @@ def everywhere(real: bool) -> tuple[pl.DataFrame, pl.DataFrame]:
     months = pl.read_parquet(UNIVERSE).filter(pl.col("month") < cells.CRYPTO_END)
     others = [s for g in ("currencies", "indices", "metals") for s in cells.GROUPS[g]]
     symbols = [*others, "US", *months["symbol"].unique().sort()]
-    with ProcessPoolExecutor(4, mp_context=get_context("spawn"), max_tasks_per_child=1) as pool:
-        parts = list(pool.map(work, symbols, [real] * len(symbols)))
     by = ["cell", "family", "map", "month", "keep"]
-    maps = pl.concat([p[0] for p in parts]).group_by(by).agg(pl.col("s", "n").sum())
-    return maps.sort(by), pl.concat([p[1] for p in parts], how="diagonal_relaxed")
+    # Three workers, since the minutes of a currency take up to 4 GB
+    total, events = {}, []  # added up as they come: each symbol has millions of sums
+    with ProcessPoolExecutor(3, mp_context=get_context("spawn"), max_tasks_per_child=1) as pool:
+        for symbol, (maps, e) in zip(symbols, pool.map(work, symbols, [real] * len(symbols))):  # noqa: B905
+            old = total.get(group(symbol))
+            maps = maps.drop("symbol")
+            both = maps if old is None else pl.concat([old, maps])
+            total[group(symbol)] = both.group_by(by).agg(pl.col("s", "n").sum())
+            events.append(e)
+    return pl.concat(total.values()).sort(by), pl.concat(events, how="diagonal_relaxed")
 
 
 def estimate(g: pl.DataFrame) -> tuple[float, float, int]:
@@ -245,12 +252,22 @@ def p_value(est: float, error: float, months: int) -> float:
 
 def noise(maps: pl.DataFrame) -> dict[tuple[str, str], dict]:
     """For each cell: the random maps, their spread, and the error of each half from the other."""
+    by = ["cell", "family", "map"]
+    sign = pl.when("keep").then(1).otherwise(-1)
+    one = maps.with_columns(
+        total=pl.col("n").sum().over(*by, "keep"), sum=pl.col("s").sum().over(*by, "keep")
+    )
+    one = one.group_by(*by, "month").agg(
+        est=(sign * pl.col("s") / pl.col("total")).sum(),
+        e=(sign * (pl.col("s") - pl.col("n") * pl.col("sum") / pl.col("total")) / pl.col("total"))
+        .sum(),
+    )  # fmt: skip
+    one = one.group_by(by).agg(
+        pl.col("est").sum(), err=pl.col("e").pow(2).sum().sqrt(), months=pl.len()
+    ).sort(by)  # fmt: skip
     out = {}
-    for (cell, family), d in maps.group_by("cell", "family", maintain_order=True):
-        e = {k: estimate(g) for (k,), g in d.group_by("map")}
-        est, err, months = (
-            np.array(v, float) for v in zip(*(e[k] for k in sorted(e)), strict=True)
-        )
+    for (cell, family), d in one.group_by("cell", "family", maintain_order=True):
+        est, err, months = (d[c].to_numpy().astype(float) for c in ("est", "err", "months"))
         half = np.arange(len(est)) % 2 == 1
         spread = np.where(half, est[~half].std(), est[half].std())
         p = [
@@ -354,6 +371,41 @@ def evaluate(events: pl.DataFrame, rows: pl.DataFrame) -> list[dict]:
     return out
 
 
+def holding(symbol: str) -> pl.DataFrame:
+    """Return of each month of a long position in one market, over its risk when the month begins
+    (one daily ATR), less the charge of holding it. In crypto, only months in the universe."""
+    m = Market(symbol)
+    x = m.bars("1d")
+    month = pl.Series(x.time - 1).cast(pl.Datetime("ms")).dt
+    month = (month.year().cast(pl.Int32) * 12 + month.month() - 1).to_numpy() - FIRST_MONTH
+    last = np.flatnonzero(np.r_[month[1:] != month[:-1], True])
+    a, z = last[:-1], last[1:]
+    gain = x.c[z] / x.c[a] - 1 - m.carry(1) * (x.time[z] - x.time[a]) / YEAR_MS
+    good = m.allowed(x, 1)[z] if m.group == "crypto" else np.ones(len(z), bool)
+    risk = np.where(good, x.atr()[a] / x.c[a], np.nan)
+    out = pl.DataFrame({"month": month[z], "symbol": symbol, "h": gain / risk})
+    return out.with_columns(pl.col("month").cast(pl.Int32)).filter(pl.col("h").is_finite())
+
+
+def against_holding(events: pl.DataFrame) -> dict[str, list[float]]:
+    """Yearly Sharpe ratio of each rule that only buys, net, by the month in which its trades begin,
+    and that of holding its markets at equal risk in the same months."""
+    out, kept = {}, {}
+    for (cell,), e in events.group_by("cell", maintain_order=True):
+        rule = RULES.get(cell.split(",")[0])
+        if rule is None or rule.sides != (1,) or cell.startswith("fib_time"):
+            continue
+        for s in e["symbol"].unique():
+            kept[s] = kept[s] if s in kept else holding(s)
+        market = pl.concat([kept[s] for s in e["symbol"].unique().sort()])
+        both = market.group_by("month").agg(pl.col("h").mean()).join(
+            e.group_by("month").agg(s=(pl.col("r") - pl.col("cost")).sum()), on="month", how="left"
+        ).with_columns(pl.col("s").fill_null(0.0))  # fmt: skip
+        ratio = both.select((pl.col("s", "h").mean() / pl.col("s", "h").std()) * 12**0.5)
+        out[cell] = [float(v) for v in ratio.row(0)]
+    return out
+
+
 def student_t(df: int) -> float:
     """Two-sided 5 % point, by bisection on `student_p`."""
     low, high = 1.0, 100.0
@@ -402,8 +454,10 @@ def main() -> None:
     _, events = everywhere(real=True)
     events.write_parquet(OUT / "taught_map.parquet")
     out = evaluate(events, pl.DataFrame(last[-1]["cells"]))
-    registry.log("map", "H39", config(), {"cells": out})
+    held = against_holding(events.filter(pl.col("cell").is_in([r["cell"] for r in out])))
+    registry.log("map", "H39", config(), {"cells": out, "sharpe_rule_and_holding": held})
     show(out)
+    print(held)
 
 
 if __name__ == "__main__":

@@ -44,12 +44,14 @@ class Bars:
         self.o, self.c = side * raw["open"], side * raw["close"]
         self.h, self.l = side * raw[high], side * raw[low]
         self.n = len(self.c)
-        self.frame = pl.DataFrame({"open": self.o, "high": self.h, "low": self.l, "close": self.c})
         for name in ("ema", "atr", "rsi", "stoch", "adx", "macd", "touches", "swing"):
             setattr(self, name, cache(getattr(self, name)))
 
     def of(self, e: pl.Expr) -> np.ndarray:
-        return self.frame.select(e.cast(pl.Float64).fill_null(np.nan)).to_series().to_numpy()
+        prices = {"open": self.o, "high": self.h, "low": self.l, "close": self.c}
+        return (
+            pl.DataFrame(prices).select(e.cast(pl.Float64).fill_null(np.nan)).to_series().to_numpy()
+        )
 
     def roll(self, x: np.ndarray, how: str, n: int) -> np.ndarray:
         s = pl.Series(x).fill_nan(None)

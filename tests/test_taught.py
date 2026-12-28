@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 import numpy as np
 import polars as pl
@@ -7,7 +7,7 @@ import pytest
 from src import taught_map
 from src.stats import fdr
 from src.taught import Bars, Market, group, simulate
-from src.taught_map import SPAN, Sums, alone, estimate, noise, offsets, one_side
+from src.taught_map import SPAN, Sums, alone, estimate, noise, offsets, one_side, p_value
 from src.taught_rules import RULES, Rule, Signal, common_entry, once, up, within
 
 SAMPLE = {"currencies": "EURUSD", "crypto": "BTCUSDT", "indices": "NSXUSD", "metals": "XAUUSD"}
@@ -58,8 +58,12 @@ for _name, _rule in RULES.items():
 
 
 @pytest.mark.parametrize("symbol", [s for s in BY_SYMBOL if s != "US"])
-def test_no_rule_reads_the_future(symbol):
+def test_no_rule_reads_the_future(symbol, monkeypatch):
     """Everything after a cut changes; what each rule said until then does not."""
+    days = pl.date_range(date(2010, 1, 1), date(2013, 1, 1), "1d", eager=True)
+    rate = pl.Series(np.random.default_rng(2).normal(0, 0.05, len(days))).cum_sum()
+    yields = pl.DataFrame({"date": days, "rate": rate})
+    monkeypatch.setattr("src.taught_rules.breakeven", lambda: yields)
     m1 = walk(symbol, 100)
     cut = m1["open_time"][80 * 1440 + 17 * 60]
     a, b = market(symbol, m1), market(symbol, scrambled(m1, cut))
@@ -229,6 +233,8 @@ def test_random_maps_without_effect_are_not_discoveries():
                          "month": np.tile(np.arange(60), 200), "keep": True,
                          "s": rng.normal(0, 3, 12_000), "n": 9})  # fmt: skip
     v = noise(rows)["x", "entry"]
+    one = rows.filter(pl.col("map") == 0)
+    assert v["p"][0] <= p_value(estimate(one)[0], estimate(one)[1], 60) + 0.2
     assert v["rejected"] < 0.1 and v["sd"] == pytest.approx(3 / 9 / 60**0.5, rel=0.2)
     assert not any(fdr([0.5, 0.2]))
 
