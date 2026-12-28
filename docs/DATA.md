@@ -3052,3 +3052,111 @@ Samples on five different days, three of them from Tuesday to Friday, before 15 
 
 The ten-year par yield less the ten-year real one, by day, from the US Treasury ([daily rates](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView)), 2003 to 2014. Downloaded on 28 December 2026 to `data/taught/2026-12-28`, one file per year and
 curve, and checked against its SHA-256 at every read. A day is used from the second day after its date. The source of the rule does not say which series it follows, so this is a choice. The prices of that map are those of §8, and the crypto ones of §1.
+
+## 40. Collecting funding with a cover: money, costs and break-even
+
+`uv run python -m src.cover costs`, with the rules of PROTOCOL §39. Sell a perpetual whose buyers pay funding, buy the same thing elsewhere and keep the funding. **No past gain is computed.** Taken on 28 December 2026.
+
+**Answer: one pair of eight passes, and by little.** Silver with a listed note needs 7.7 % of funding a year in an account of 5,000 dollars, and two thirds of its published mean are 9.7 %. Gold misses by 0.4 points, and the two stock indices by about 2. **None pays at the base rate of 5.5 %.** By the rule, the study of power goes on with
+silver and its note. With every cost doubled, silver fails too.
+
+### Covers
+
+There are now futures small enough. Sizes come from CME: gold and silver from its product pages, and those on indices from its [article on them](https://www.cmegroup.com/articles/faqs/faq-e-nano-equity-index-futures.html). Fees and margins come from the pages of one broker with an entity in the European Union.
+
+| Cover | Of | One unit, USD | Fee of one side | Margin asked, USD | Hours |
+|---|---|---|---|---|---|
+| Future of [1 ounce](https://www.cmegroup.com/markets/metals/precious/1-ounce-gold.html), `1OZ` | Gold | 3,630 | 0.68 USD | 221 | All week |
+| Future of [100 ounces](https://www.cmegroup.com/markets/metals/precious/100-ounce-silver.html), `SIC` | Silver | 4,254 | 0.78 USD | 548, scaled | All week |
+| E-nano future, 0.2 USD a point, `NNQ` | Nasdaq 100 | 5,565 | 0.61 USD | 336, scaled | Closed on weekends |
+| E-nano future, 0.5 USD a point, `NES` | S&P 500 | 3,703 | 0.61 USD | 235, scaled | Closed on weekends |
+| [Gold note](https://www.ishares.com/uk/individual/en/products/258441/ishares-physical-gold-etc), 0.12 % a year | Gold | 70.64 | 0.05 %, at least 4 USD | All its value | Exchange hours |
+| [Silver note](https://www.ishares.com/uk/individual/en/products/258443/ishares-physical-silver-etc), 0.20 % a year | Silver | 40.31 | The same | All its value | Exchange hours |
+| Fund on the Nasdaq 100, 0.20 % a year (IE00BMFKG444) | Nasdaq 100 | 64.93 | The same | All its value | Exchange hours |
+| Fund on the S&P 500, 0.03 % a year (IE000XZSV718) | S&P 500 | 17.96 | The same | All its value | Exchange hours |
+| Tokens `XAUT0`, `QQQX`, `SPYX` on Hyperliquid | Three | 3,586, 680 and 745 | 0.07 % | All their value | Always |
+
+- **Hours.** The two metals [trade all week](https://www.cmegroup.com/media-room/press-releases/2026/8/11/cme-group-to-expand247tradingto100-ouncesilverfuturesaftergoldss) since July and September 2026, with short stops for maintenance. The pages of CME did not open for a program: their figures are those that a search engine shows of them. Whether the broker offers the weekend session was not found.
+- **Access.** The tariff of the [European entity](https://www.interactivebrokers.ie/en/pricing/commissions-futures.php?re=amer) names all four futures, and the notes and funds are listed in London, two of them on the issuer's page for private investors. Permission still depends on each client. For the tokens no source was found, so they are described and do not decide.
+- **Margins** are in its [table](https://www.interactivebrokers.ie/en/trading/margin-futures-fops.php) for `1OZ`. The other three are not there, and are scaled from the next larger contract of the same market. They do not matter: a third of the value is always more.
+- **Fees** of futures add 0.15 or 0.25 USD of the broker, those of [COMEX](https://www.interactivebrokers.ie/en/accounts/fees/COMEX.php) or [CME](https://www.interactivebrokers.ie/en/accounts/fees/CME.php), and up to 0.03 of clearing and regulation.
+- **Moving money:** 0.03 % to change euros at the broker, 0.2 % at a crypto exchange and one dollar for each transfer ([withdrawals](https://hyperliquid.gitbook.io/hyperliquid-docs/)). The 0.2 % was read in a search result and not confirmed for that pair of currencies.
+- **Assumed:** spreads of 10 bp, and 20 in silver; 0.5 points over bills inside a future.
+
+**Books of Hyperliquid.** An order of 5,000 dollars pays 0.2 bp in `GOLD`, `XYZ100` and `SP500` and 0.5 in `SILVER`. In the tokens, 2 bp in `QQQX` and `SPYX` and **16 in `XAUT0`**. In 24 hours they traded 29,000, 63,000 and 7,000 dollars. One night of samples, a Monday after Christmas.
+
+### Money
+
+Value of each side, with what is left idle in brackets. A dash means that one unit does not fit.
+
+| Account, USD | 1,000 | 2,500 | 5,000 | 10,000 | 25,000 |
+|---|---|---|---|---|---|
+| Gold, future | – | 3,630 (80) | 7,259 (161) | 14,519 (321) | 36,297 (802) |
+| Silver, future | – | – | 4,254 (2,164) | 12,763 (1,492) | 34,034 (2,311) |
+| Nasdaq 100, future | – | – | 5,565 (1,290) | 11,129 (2,581) | 33,387 (2,742) |
+| S&P 500, future | – | 3,703 (32) | 7,405 (63) | 14,811 (126) | 37,027 (316) |
+| Any note or fund | 706 to 726 (33 to 58) | 1,814 to 1,850 (34 to 81) | 3,673 to 3,718 (43 to 102) | 7,402 to 7,453 (62 to 131) | 18,578 to 18,660 (119 to 229) |
+
+Idle money includes what pays the fees. A quarter of the account is margin with a note, and all of it with a future.
+
+### Break-even
+
+Funding a year, paid on the value of one side, that equals leaving the whole account in bills. Bills at 4 %, a stay of 6 months and a third of margin:
+
+| Account, USD | 1,000 | 2,500 | 5,000 | 10,000 | 25,000 | Two thirds of the mean |
+|---|---|---|---|---|---|---|
+| Gold, future | – | 9.5 % | 9.3 % | 9.3 % | 9.2 % | 7.4 % |
+| Gold, note | 12.6 % | 8.9 % | **7.8 %** | 7.2 % | 6.9 % | 7.4 % |
+| Silver, future | – | – | 11.9 % | 10.1 % | 9.9 % | 9.7 % |
+| **Silver, note** | 12.2 % | **8.9 %** | **7.7 %** | 7.1 % | 6.9 % | **9.7 %** |
+| Nasdaq 100, future | – | – | 9.5 % | 9.4 % | 8.7 % | 5.3 % |
+| Nasdaq 100, fund | 12.2 % | 8.7 % | 7.4 % | 6.9 % | 6.7 % | 5.3 % |
+| S&P 500, future | – | 8.8 % | 8.6 % | 8.5 % | 8.5 % | 5.3 %, borrowed |
+| S&P 500, fund | 11.9 % | 8.4 % | 7.2 % | 6.7 % | 6.5 % | 5.3 %, borrowed |
+| `XAUT0`, described | – | – | 8.1 % | 8.1 % | 8.0 % | 7.4 % |
+| `QQQX`, described | 8.0 % | 9.2 % | 7.5 % | 7.5 % | 7.0 % | 5.3 % |
+| `SPYX`, described | – | 8.5 % | 7.0 % | 6.9 % | 6.9 % | 5.3 %, borrowed |
+
+In an account of 5,000 dollars, by the rate of bills, the length of the stay and the costs:
+
+| | Bills at 0 % | 1 % | 2 % | 3 % | **4 %** | 5 % | 6 % | 3 months | 12 months | Costs doubled |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Gold, future | 2.6 | 4.3 | 6.0 | 7.6 | **9.3** | 11.0 | 12.7 | 10.1 | 8.8 | 11.4 |
+| Gold, note | 2.3 | 3.7 | 5.0 | 6.4 | **7.8** | 9.1 | 10.5 | 9.3 | 7.0 | 10.1 |
+| Silver, future | 3.2 | 5.3 | 7.5 | 9.7 | **11.9** | 14.0 | 16.2 | 12.3 | 11.4 | 14.5 |
+| Silver, note | 2.3 | 3.6 | 5.0 | 6.3 | **7.7** | 9.0 | 10.4 | 9.1 | 7.0 | 10.0 |
+| Nasdaq 100, future | 1.9 | 3.8 | 5.7 | 7.6 | **9.5** | 11.4 | 13.3 | 10.2 | 9.2 | 10.9 |
+| Nasdaq 100, fund | 2.0 | 3.4 | 4.7 | 6.1 | **7.4** | 8.8 | 10.1 | 8.6 | 6.9 | 9.6 |
+| S&P 500, future | 1.9 | 3.6 | 5.3 | 6.9 | **8.6** | 10.3 | 12.0 | 9.3 | 11.1 | 13.0 |
+| S&P 500, fund | 1.9 | 3.2 | 4.5 | 5.9 | **7.2** | 8.6 | 9.9 | 8.4 | 6.7 | 9.2 |
+
+A few figures jump, as 12 months in the S&P future: with more costs one contract fewer fits, and the idle money is charged.
+
+- **A note beats a future.** A future needs less money but carries the interest inside its price, and both of its margins earn nothing. That interest is 4.5 of the 9.3 points in gold.
+- **The minimum fee decides the size.** Silver passes from an account of 1,900 dollars and gold only from 7,250. Under those sizes the four dollars of each order, and the transfers, take the gain.
+- **The base rate alone never pays** with bills at 4 %, in any pair or size tried. In 5,000 dollars it would with bills at 2.4 % or less in silver, 2.3 % in gold and 2.5 to 2.7 % in the stock funds. What is collected above bills is what buyers pay over the formula, and that can stop at any time.
+- **Dividends** are left out. With 0.7 % a year in the Nasdaq 100 and 1.2 % in the S&P 500, from memory, both funds would still miss.
+- With a fifth of margin, silver needs 6.9 % and gold 7.0 %, which would pass. With a half, 8.7 and 8.8 %. The third was fixed before measuring and stays.
+
+### Liquidation
+
+| | `GOLD`, `SILVER` | `XYZ100` | `SP500` |
+|---|---|---|---|
+| Rise that closes the short side, a fifth of margin | 18 % | 18 % | 19 % |
+| **A third** | **31 %** | **31 %** | **32 %** |
+| A half | 47 % | 48 % | 49 % |
+| Largest rise the venue allows with the real market closed | 12.5 % | 7.1 % | 4.0 % |
+
+Maintenance is half the margin at the leverage limit: 2, 1.7 and 1 % ([margin](https://hyperliquid.gitbook.io/hyperliquid-docs/trading/margining)). The [bounds](https://docs.trade.xyz/perpetuals/mechanics/discovery-bounds) are 4, 3.5 and 2 %, and move on twice in the metals and once in the indices.
+
+- **A weekend cannot close a short side that starts it with a third of margin.** After a rise of 17 % in metals without a transfer, it can.
+- **The gap is Sunday night.** The real price is back at 18:00 in New York, the bounds then follow it, and a note only opens on Monday morning in Europe. The same happens every weekday night. The futures on metals do not have that gap.
+- **If it happens with the cover closed,** the short side loses its margin and the note is left alone, bought and without a pair, until its exchange opens. The gain of the note makes up for the loss only if the price stays there. On top, the maintenance margin can be lost, 2 % of the position, which is about a year of what silver would leave over its break-even at two thirds of the mean.
+- **Money is slow.** To feed the short side a part of the note is sold, settled in days, changed and sent. In a fast rise the only defence is to close both sides.
+
+### Before believing the silver pair
+
+- **The margin is about 37 dollars in six months** in an account of 5,000: that is what the funding assumed leaves over bills. Each transfer to restore the split costs 6. The rules assume two; with eight nothing is left. In an account of 2,500, with one more.
+- **Silver is the market that needs them most.** The page of the note, open for its price, also shows a range of 37 to 113 dollars in 52 weeks. It includes dates after March and was not looked for. A rise of that kind closes a third of margin more than once.
+- **The mean funding covers 96 days,** from December 2025 to March 2026, of a single period. Two thirds of it is a rule and not a forecast.
+- Taxes are left out, and so is the risk of the venue itself (§38), which holds a quarter of the money.
