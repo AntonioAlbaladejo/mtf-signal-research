@@ -2932,7 +2932,7 @@ their publishers. Everything that the loaders serve was computed before and afte
 - **Third parties.** Those terms leave to the user the check of whether a third party owns part of the data. The metadata of the 35 series were read: none states a restriction. For share prices they name indices of
   exchanges and private firms, such as the FTSE 100 or the TOPIX. Those 11 series only date the annual returns of §16 up to 1989, and are not redistributed.
 
-`data/official/2026-12-28/` keeps the four files as published, with their SHA-256. The loaders skip the FRED files of older snapshots, which can be absent: with all of them out except the Nikkei, every table is the same.
+`data/official/2026-12-28/` keeps the four files as published, with their SHA-256. The loaders skip the FRED files of older snapshots: with all of them out except the Nikkei, every table is the same. Those copies were deleted on 28 December 2026.
 
 ### Against the earlier copies, date by date
 
@@ -2956,8 +2956,8 @@ has 54 years to be compared with, where it had none, and is still rejected (0.71
 
 ### Not replaced
 
-- **Nikkei 225.** Nikkei Inc. asks for a licence beyond personal use, and for use as an input of algorithmic trading, according to extracts of [its pages](https://indexes.nikkei.co.jp/en/nkave/license/), which refuse automated reading. Its free daily file covers three years. **Proposed:** take it out of
-  the trend and carry portfolio, which would keep 18 markets. Until that is decided, `src.premia` still reads the earlier copy.
+- **Nikkei 225.** Nikkei Inc. asks for a licence beyond personal use, and for use as an input of algorithmic trading, according to extracts of [its pages](https://indexes.nikkei.co.jp/en/nkave/license/), which refuse automated reading. Its free daily file covers three years. It stays in the trend and carry portfolio
+  (decided on 28 December 2026): `src.premia` reads the earlier copy, the only series left from FRED, which is not redistributed. The costs of §38 are also given without it.
 - **S&P 500.** It only served for the checks of §7 and §8, already published. The code no longer reads it.
 - **Checks of three index prices** (S&P 500, Nasdaq 100 and Nikkei, §8) are no longer repeated by `markets quality`. Those of currencies and oil now use the Federal Reserve and the EIA; those of currencies give the published figures.
 
