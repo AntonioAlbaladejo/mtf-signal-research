@@ -1838,3 +1838,58 @@ smallest amount of money, the work it asks for and the risks. Costs of the fund 
 
 **As a candidate (§35).** Each condition is answered for the fund. **"The whole rule in writing" is met only if public documents give the signals, the markets and the sizes well enough to calculate its positions from prices.** To write "buy the fund and hold it" is not enough: the manager could change the method while it is watched, and §35 takes any change as another
 candidate. Condition 3 uses the most that a test could reach with the life of the fund. If every condition but the owner's approval is met, the owner is asked. Nothing is registered here.
+
+## 41. The change of contract in crude oil and natural gas, before measuring its noise
+
+The perpetuals `CL` and `NATGAS` of the exchange `xyz`, on Hyperliquid, never expire, but the price they follow is that of a future that does. Each month that reference moves from one contract to the next, a fifth a day over five days, on a published calendar. If the next contract is cheaper, each move lowers the reference although oil has not moved. The question is whether **the traded price still falls when the step arrives, or had it already inside**. If it falls, selling just before and buying back just after would collect it.
+
+**Written on 28 December 2026, before any noise, cost or power of this test, and without looking at any price around a step.** This is preparation: it ends in a power, not in a gain.
+
+**What had been seen when this was written:**
+
+- The size of the steps in 2013-2023, from old curves: a median of 12 bp a day in crude and 27 in gas, with the same sign from the first to the last step of the month in 92-93 % of months.
+- The calendar, and the settlement curves that the source below gives for February, April and July 2026 in crude and for March and April in gas. **In April the second crude contract was 8 % below the first,** so some steps of 2026 are far larger than the old median. The design was chosen knowing it.
+- Counts and dates of the candles, and five samples of the order books. No candle price has been seen.
+- General news: oil rose sharply in March 2026.
+
+**Data and the closed part.** Four-hour candles of both contracts, a dated copy. **Everything from 2 October 2026 at 20:00 in New York is closed,** as in §11, by code and with a test; the copy itself ends there and nothing later is asked for.
+
+**Note on funding, 28 December 2026.** §37 kept the funding after 31 March 2026 for another study. That study now concerns silver alone. **The funding of `CL` and `NATGAS`, and only theirs, may be read here from April to 2 October 2026.** It is downloaded with the candles, only its counts are printed now, and it is used when the gain is measured. That of silver and of every other contract stays unread.
+
+**The step has to be known before.**
+
+- **Source:** the Short-Term Energy Outlook of the US Energy Information Administration. Each issue draws the futures curves of crude and gas, by delivery month, as the mean settlement of five days that end around the first Thursday. The report is in the public domain with acknowledgment. The numbers are read from the coordinates of the lines in each document, and checked against the spreadsheets of the issues that keep them.
+- **It must end before the trade.** A step counts only if the last of those five days is over, settlement included, before the entry. The report itself comes out some days later, but anybody could see those settlements on the day.
+- **Rejected: the index of Binance.** Half of the index of its crude and gas contracts is the price of `xyz` itself today, and its days of change are not published. Comparing the two would compare a thing with itself.
+- **Brent is out.** The source has no curve of Brent. It moves with crude and would have counted almost as the same market. No other market is added.
+
+**The rule, one and fixed:**
+
+- **Steps:** the published ones of each month, 20 % each, from the 5th to the 9th business day. **The step of a Friday is not traded:** its new weight arrives on Sunday evening together with the news of the weekend. That leaves four a month.
+- **Window:** in at 20:00 UTC and out at 24:00 UTC, the four-hour candle that holds the change at 18:00 in New York both in winter and in summer. The same for every step and month.
+- **Side:** short if the next contract is cheaper, long if it is dearer.
+- **Expected step:** with r the distance between the next contract and the first, and w its weight, the logarithm of 1 + w r after the change less the same before it.
+- **Smallest step:** a market is traded in a month only if the mean size of its four steps is at least twice the cost of a round trip. Then half of the step still pays.
+- **Size:** the same risk in each. The unit is the standard deviation of the gain of that window in the last 20 comparison evenings before the first step of the month, with at least ten. A market without them is not traded that month.
+
+**Costs of a round trip:** two orders at the taker fee, reduced (0.9 bp) and normal (9 bp); twice the measured slippage of 1,000 dollars, a mean by contract with each day counted once; and four hours at the mean absolute hourly funding until March 2026, always charged against. The reduced fee decides. The samples of slippage are all from the early hours, so everything is also given with three times that slippage.
+
+**What it is compared with.** The same window in the other evenings from Monday to Thursday of the same calendar month and market, leaving out evenings when the real market closes early or does not open. The figure of a month and market is the side times the mean gain of its step evenings less that of its comparison evenings, in units of risk. **The effect is the mean of all of them.**
+
+**Test,** two-sided at 0.05, the larger of two p-values. The month is the block, and both markets always go together, since they share news:
+
+- **other dates:** in each month the four evenings move, in both markets at once, to four consecutive comparison evenings drawn at random. 10,000 draws, 1,000 inside the power;
+- **months:** Student's t over the means by month.
+
+**Assumed effect: half of the expected step.** It is an assumption, not a published figure: no study of this was found. The power with the whole step and with a third is given too and decides nothing.
+
+**Power.** 2,000 made-up histories. The real step evenings are never read. In each month a false block of four consecutive comparison evenings plays the steps, the comparison evenings lose their mean by month, each month takes a random sign, the same in both markets, and the assumed part of its own expected step is added. Each history goes through the whole test. With no effect added, at most 5.8 % may give p below 0.05; if more do, the test is not valid and the idea stops.
+
+**What decides.** The test goes on to registration only if, with half of the step:
+
+1. its power is 80 % or more;
+2. that half, averaged over what is traded, is above the cost with the reduced fee.
+
+Otherwise it is closed as `cannot be known`, and the number of months that would be enough is written down. It is computed by repeating the sample. **Nothing is changed to raise the power:** no market, window, Friday or threshold. Whatever share of the power comes from the largest month is published next to it, because an answer that rests on one month is worth less.
+
+**If it goes on, all of these answers would be needed:** the effect is positive with p below 0.05; the gain by step, net of costs and real funding, is above zero, also with three times the slippage; it is positive in each market; and it stays positive without its best month. The closed part would be the confirmation. Eight or nine months of one year say little about other years, whatever comes out.
