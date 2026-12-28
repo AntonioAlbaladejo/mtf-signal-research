@@ -219,20 +219,25 @@ def work(symbol: str, real: bool) -> tuple[pl.DataFrame, pl.DataFrame]:
     return pl.concat(maps), pl.concat(events)
 
 
-def everywhere(real: bool) -> tuple[pl.DataFrame, pl.DataFrame]:
+def every_symbol() -> list[str]:
     months = pl.read_parquet(UNIVERSE).filter(pl.col("month") < cells.CRYPTO_END)
     others = [s for g in ("currencies", "indices", "metals") for s in cells.GROUPS[g]]
-    symbols = [*others, "US", *months["symbol"].unique().sort()]
+    return [*others, "US", *months["symbol"].unique().sort()]
+
+
+def everywhere(real: bool, symbols: list[str]) -> tuple[pl.DataFrame, pl.DataFrame]:
     by = ["cell", "family", "map", "month", "keep"]
     # Three workers, since the minutes of a currency take up to 4 GB
     total, events = {}, []  # added up as they come: each symbol has millions of sums
     with ProcessPoolExecutor(3, mp_context=get_context("spawn"), max_tasks_per_child=1) as pool:
         for symbol, (maps, e) in zip(symbols, pool.map(work, symbols, [real] * len(symbols))):  # noqa: B905
             old = total.get(group(symbol))
-            both = maps if old is None else pl.concat([old, maps])
+            both = maps if old is None else pl.concat([old, maps], how="diagonal")
             total[group(symbol)] = both.group_by(by).agg(pl.col("s", "n").sum())
             events.append(e)
-    return pl.concat(total.values()).sort(by), pl.concat(events, how="diagonal_relaxed")
+    return pl.concat(total.values(), how="diagonal").sort(by), pl.concat(
+        events, how="diagonal_relaxed"
+    )
 
 
 def estimate(g: pl.DataFrame) -> tuple[float, float, int]:
@@ -295,6 +300,8 @@ def table(maps: pl.DataFrame, events: pl.DataFrame) -> tuple[pl.DataFrame, dict]
     for (cell, family), v in found.items():
         assumed = cells.R
         error = max(v["sd"], v["se"])
+        if error < 1e-3:  # the rule only has a time limit: there is no exit to measure
+            continue
         power = cells.chance(assumed, error, LEVEL)
         rows.append({"cell": cell, "family": family, "error": error, "power": power,
                      "rejected": v["rejected"]})  # fmt: skip
@@ -440,7 +447,7 @@ def show(rows) -> None:
 def main() -> None:
     what = sys.argv[1:]
     if what in (["power"], ["random"]):
-        maps, events = everywhere(real=False)
+        maps, events = everywhere(False, every_symbol())
         rows, found = table(maps, events)
         out = validate(rows, found)
         rows.write_parquet(OUT / f"taught_{what[0]}.parquet")
@@ -457,7 +464,7 @@ def main() -> None:
         raise SystemExit("the validation on random maps did not pass")
     if any(r["hypothesis"] == "H39" for r in records):
         raise SystemExit("H39 has already run")
-    _, events = everywhere(real=True)
+    _, events = everywhere(True, every_symbol())
     events.write_parquet(OUT / "taught_map.parquet")
     out = evaluate(events, pl.DataFrame(last[-1]["cells"]))
     held = against_holding(events.filter(pl.col("cell").is_in([r["cell"] for r in out])))
