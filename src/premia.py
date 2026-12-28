@@ -183,7 +183,7 @@ def expiries(market: str, calendar: list[date]) -> list[date]:
 
 
 def rolled(front: pl.DataFrame, second: pl.DataFrame, last: list[date]) -> pl.DataFrame:
-    """Return of holding the second contract, and whether one expired since the last session.
+    """Return of holding the second contract, if one expired since the last session, and carry.
 
     After an expiry the second contract of the session before is listed as the nearest one, so its
     return ends there, and the position moves to the new second contract at that day's close. A gap
@@ -194,7 +194,10 @@ def rolled(front: pl.DataFrame, second: pl.DataFrame, last: list[date]) -> pl.Da
     df = df.with_columns(expired=pl.Series(passed).diff())  # expiries in [last session, today)
     now = pl.when(pl.col("expired") == 0).then("value").when(pl.col("expired") == 1).then("front")
     return df.select(
-        "date", excess=now / pl.col("value").shift() - 1, roll=pl.col("expired") == 1
+        "date",
+        excess=now / pl.col("value").shift() - 1,
+        roll=pl.col("expired") == 1,
+        carry=12 * (pl.col("front") / pl.col("value") - 1),  # what a flat curve would earn a year
     ).drop_nulls()
 
 
@@ -271,7 +274,7 @@ def _load(raw: dict[str, pl.DataFrame], curves: dict[str, pl.DataFrame]) -> dict
 
 
 def load(unseal_for: str | None = None) -> dict[str, pl.DataFrame]:
-    """Market -> date, excess return and, where it has one, carry: the only read for research.
+    """Market -> date, excess return and, but for stock indices, carry: the only read for research.
 
     Up to 17 February 2023. `unseal_for` adds August 2023 to May 2026 for every market, in the
     access that src.markets, src.flows and src.bonds also use, one for each family. Energy ends on

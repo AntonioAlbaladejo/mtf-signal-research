@@ -2960,3 +2960,90 @@ has 54 years to be compared with, where it had none, and is still rejected (0.71
   the trend and carry portfolio, which would keep 18 markets. Until that is decided, `src.premia` still reads the earlier copy.
 - **S&P 500.** It only served for the checks of §7 and §8, already published. The code no longer reads it.
 - **Checks of three index prices** (S&P 500, Nasdaq 100 and Nikkei, §8) are no longer repeated by `markets quality`. Those of currencies and oil now use the Federal Reserve and the EIA; those of currencies give the published figures.
+
+## 38. The book of trend, momentum and carry on Hyperliquid's perpetuals: markets, sizes and costs
+
+Rules in [PROTOCOL.md](PROTOCOL.md) §37, published before anything here was measured, with one dated addition after the first figures. `src.perps`, 28 December 2026. **No gain was computed,** of the book, its pieces or any market.
+
+**There is no verdict yet. Small accounts can hold the book. Whether it pays its costs depends on which contracts are liquid on an ordinary day,** and the only samples so far were taken in the early hours of a Monday after Christmas.
+
+### Sources
+
+| What | Source | Dates |
+|---|---|---|
+| Hourly funding of eight contracts, a dated copy pinned by its hash | Hyperliquid's public API, exchange `xyz` | From listing to 31 March 2026. Nothing later was asked for |
+| Order books, volume in 24 hours and open interest, appended to `data/perps/books.jsonl` | The same | One sample so far. The answer also holds the current funding, which is neither kept nor shown |
+| Positions, carry and volatility | §12, and gold and silver of §8 | 2013 to 17 February 2023 |
+
+Days of funding: `XYZ100` 169, `GOLD` 99, `EUR` and `JPY` 98, `SILVER` 96, `CL` 84 and `NATGAS` 69. `SP500` had 13 and takes that of `XYZ100`. The others were listed later or have none, and follow the rule for missing data.
+
+### Contracts
+
+| Market | Contract | 24 hours, million USD | Open interest, million USD | Slippage of 1,000 and 20,000 USD, bp | Taker fee, bp | Funding a year, paid by longs |
+|---|---|---|---|---|---|---|
+| US stocks | `SP500` | 85.5 | 567 | 0.1 and 0.2 | 0.9 | 7.9 %, of `XYZ100` |
+| Crude oil | `CL` | 33.6 | 94 | 0.1 and 0.6 | 0.9 | 15.5 % |
+| Silver | `SILVER` | 20.2 | 99 | 0.6 and 0.8 | 0.9 | 14.5 % |
+| Gold | `GOLD` | 7.6 | 244 | 0.1 and 0.4 | **9.0** | 11.1 % |
+| Natural gas | `NATGAS` | 4.1 | 12.9 | 0.2 and 1.2 | 0.9 | 18.2 % |
+| Euro | `EUR` | 1.7 | 27 | 0.9 and 1.7 | 0.9 | 3.5 % |
+| Nikkei | `JP225` | 1.0 | 1.8 | 1.7 and 2.2 | 0.9 | 5.5 %, assumed |
+| Yen per dollar | `JPY` | **0.9** | 32 | 0.6 and 0.9 | 0.9 | -7.6 % |
+| Pound | `GBP` | **0.1** | **0.8** | 0.8 and 2.3 | 0.9 | -2.0 %, of `EUR` and `JPY` |
+| US bonds | `TLT` | **0.07** | 8.6 | 3.3 and 5.8 | 0.9 | 5.5 %, assumed |
+| Heating oil | `HO` | **0.001** | **0.02** | **93 and 145** | 0.9 | 15.5 %, of `CL` |
+
+In bold, what fails the limits or stands out. The last four are dropped with these volumes. Funding above the 5.5 % of the formula is what buyers paid over it. **It covers three to six months of one single period,** and it does not say what comes next.
+
+### Sizes
+
+Error of rounding over the volatility of the book, with a minimum order of 10 dollars. The limit is 20 %:
+
+| Account, USD | 500 | 1,000 | 2,500 | 5,000 | 10,000 | 25,000 |
+|---|---|---|---|---|---|---|
+| Seven liquid contracts | 4.6 % | 2.1 % | 0.6 % | 0.2 % | 0.1 % | 0.0 % |
+| Ten, all but heating oil | 4.6 % | 2.1 % | 0.4 % | 0.2 % | 0.1 % | 0.0 % |
+
+**Condition 5 of PROTOCOL §35 is met** in every book tried. With futures the same error took about 500,000 dollars (§12). Losing ten of the 19 markets is not in this figure: it is in the assumed gain, through its breadth.
+
+### Costs against the assumed gain
+
+Share of the capital a year, with the book at 10 % of volatility:
+
+| | Seven liquid contracts, **the rule today** | Ten, all but heating oil | All eleven | Without the Nikkei | Without metals |
+|---|---|---|---|---|---|
+| Held, times the capital: mean and highest 5 % | 1.4 and 2.3 | 1.9 and 2.9 | 2.0 and 3.0 | 1.4 and 2.4 | 1.3 and 1.9 |
+| Trading | 0.20 % | 0.26 % | 2.01 % | 0.18 % | 0.13 % |
+| Funding, with its sampling error | -0.39 % ± 0.55 | -3.31 % ± 0.81 | -3.17 % ± 0.83 | -0.33 % ± 0.64 | -0.40 % ± 0.56 |
+| Interest that a perpetual does not pay | 3.43 % | 3.58 % | 4.38 % | 3.65 % | 2.97 % |
+| **The three** | **3.24 %** | **0.53 %** | **3.22 %** | **3.50 %** | **2.70 %** |
+| With three times the slippage | 3.38 % | 0.77 % | 6.94 % | 3.60 % | 2.85 % |
+| Assumed gain, two thirds of the published | 4.10 % | 4.64 % | 4.84 % | 3.94 % | 3.94 % |
+| Assumed gain, half of the published | 3.18 % | 3.57 % | 3.73 % | 3.07 % | 3.05 % |
+| Condition 4 | **Fails with half, by 0.06 points** | Met | Met; not with three times the slippage | Fails with half | Met |
+| Everything long | 8.95 % | 12.21 % | 15.04 % | 9.17 % | 7.33 % |
+
+The last two columns also leave out the four contracts dropped. The second and third are described and decide nothing; the second was added after seeing the volumes.
+
+- **Longs and shorts do offset each other in funding.** With random sides, funding and interest add up to nothing on average, and the worst 5 % of years cost 0.2 points. All long, the costs are twice the gain or more.
+- **But the real cost is another one.** The largest item is the interest that these contracts do not pay, and half of it is in carry. A currency with a high rate, or a future below the next one, gives its holder that income. A contract that only follows the price does not, unless its funding happens to pay for it. The costs of trading hardly count.
+- **The yen changes the answer.** In those years the book was mostly short of yen, and holders of `JPY` were paid 7.6 % a year from December to March. That is 2.7 points of capital in the book of ten. With zero funding in the yen, its costs would be 3.2 %, close to the gain with half of the effect.
+- **Two periods are mixed.** Positions and interest are those of 2013-2023, when short rates were near zero for years, and funding is that of early 2026. Reading the interest of 2026 would open sealed dates.
+- **The gain is low because the book is small.** Two thirds of the published effects would give 0.4 a year of Sharpe ratio before costs with seven markets, and about 0.1 after them. With ten, 0.46 and 0.41.
+- **The collateral earns nothing.** Against leaving the money in a bank, that costs the short rate on the whole account. It is not in the table.
+
+### Risks
+
+- **One venue and one operator.** All the contracts belong to one deployer, which sets the reference price, the fees and the funding multiplier. It may stop a market and settle every position at the mark price ([rules](https://hyperliquid.gitbook.io/hyperliquid-docs/hyperliquid-improvement-proposals-hips/hip-3-builder-deployed-perpetuals)). Its stake can be
+  taken by a vote of the validators, and it is burned, not paid to users. A failure of the venue would reach every position at once.
+- **Access.** The [documentation](https://docs.trade.xyz/legal-and-disclaimers/general-disclaimer) forbids it to United States persons and in other restricted places, without listing them there. The terms of use have not been read.
+- **Weekends.** With the real market closed, the [reference](https://docs.trade.xyz/perpetuals/mechanics/oracle-price) follows the contract's own order book, inside bounds of 2 to 10 %. On Sunday it jumps to the real price. An order cannot count on a price in between.
+- **Liquidation.** The book holds 1.4 to 2 times the capital on average and close to 3 at its largest. Seven of the eleven contracts only take isolated margin. With the account shared out in proportion and 2.9 times held, each position has 34 % of its size as margin, and is closed after a move against it of 29 % in gas and heating oil and 32 to 33 % in the rest.
+  Losses in one do not draw on gains in another unless margin is moved by hand.
+- **Futures inside.** Crude, heating oil and gas change contract from the 5th to the 9th business day, and the step between contracts enters the price that is followed. It is counted here as interest.
+- **Dividends.** The documentation read does not say what happens with those of `TLT` and the indices. They are taken as lost by longs.
+- **Short life.** The oldest of these contracts has about a year, and three were listed after March 2026. Growth mode, which cuts the fee by 90 %, is a setting of each contract that can be withdrawn. Without it, trading would cost ten times the fee.
+
+### What is missing
+
+Samples on five different days, three of them from Tuesday to Friday, before 15 January 2027 (PROTOCOL §37). The first calculation after that is the verdict.
