@@ -2738,3 +2738,5 @@ The worst cell that enters rejects 8.0% of the time, with a limit of 12 %. False
 - In US stocks, the closes of those years hide the path within the day, and dividends are in.
 
 **Described as well,** deciding nothing: hits, gains and holding time of each rule next to what the source reports, each market and year, and for rules that only buy their Sharpe ratio against holding the market.
+
+**Corrected before the run,** with prices made up: `fib_time` counts swings and is not a trade, so its four cells leave the family of exits, which has 134. Nothing real had been read.
