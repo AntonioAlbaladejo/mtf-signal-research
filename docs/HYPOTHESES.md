@@ -2591,3 +2591,150 @@ Those whose condition is not met, whose level had been passed, or without enough
 **What follows.** If every answer is met, a confirmation is proposed with the forecasts published from now on, written down before their terms end. If not, the line is closed: no other terms, levels, assets or subsets. It says nothing of the rules taught in the videos, which are measured apart.
 
 **Described as well,** deciding nothing: by asset (Bitcoin, ether against Bitcoin, other coins, other markets), by kind (direction, level, range), by term (his own, or a phrase with the term of the rule), by how sure he sounded, by side, by whether they go with the trend, and by half of the sample; one voice per video; without the best three quarters; and the forecasts without a term, with 28 days by the rule.
+
+---
+
+## H39: The rules a market commentator teaches enter better than chance, or their exits add something
+
+**Status:** registered on 28 December 2026; not run.
+
+**An exploratory map** (PROTOCOL §10 and §38), not a strategy: it adds nothing to the count of strategy trials. Its cells, 160 entries and 138 exits, are reported next to any strategy built on it. H38 is kept for the blind exam (PROTOCOL §36).
+
+**Questions,** in each cell: do the entries of the rule beat random entries with the same stop, objective, limit and management? Apart from that, does its exit beat holding the same entries for the same time? Is it stable, and does it pay its costs?
+
+**Evidence for:** the source reports gains for some of these rules, with no way to check them, and Brock, Lakonishok and LeBaron (1992) found gains after averages and breaks of ranges in old US stocks. **Evidence against:** H1 to H4, H14 to H17, H24, H25 and H32 found nothing that pays in the same kinds of rule, and H37 that the forecasts of the
+source come true as often as chance. For exits, a price without direction gives any of them a gain of zero before costs. The prior expectation is that a few entries differ from chance by less than their cost and that no exit pays.
+
+**Code:** `src/taught.py`, `src/taught_rules.py` and `src/taught_map.py` at commit `0b456bf`. If the text and that code disagree, the code is the rule.
+
+**Markets and periods:** the cuts of PROTOCOL §16, as in H25: currencies 2003-2014, indices 2011-2014, gold and silver 2010-2014, crypto February 2020 to 2022, and US stocks 1926-1974. Everything later stays unread, and no hold-out is opened. Many rules were taught with results from 2014 to 2024, so for them these are other years.
+
+**Null hypothesis,** in each cell: the mean difference is zero. **Test:** two-sided, with the error by calendar months or the spread of the random maps, whichever is larger, and Benjamini-Hochberg at 0.05 in each family.
+
+**Answers:** it differs, it is stable (2/3 of the complete years, or half-years, and of the markets with 20 signals), and it pays (the difference and the gross mean of the trades are both larger than the mean cost). An entry that differs has to give the three to be of use, in the direction taught or against it.
+
+**Validation, passed before this entry** (`H39.random`, commit `0b456bf`), on 200 maps in which every signal becomes one of its random entries, at the same shift in every market:
+
+| | Entries | Exits | Limit |
+|---|---|---|---|
+| Cells that enter | 160 | 138 | |
+| p < 0.05, all cells | 3.5% | 3.4% | 7.5 % |
+| Maps with a discovery | 2.0% | 1.0% | 7.5 % |
+
+The worst cell that enters rejects 8.0% of the time, with a limit of 12 %. False alarms are under 5 % because the error never goes below either of its two estimates, so the test is a little strict.
+
+**Signals of each rule,** one position at a time. In bold, the entries that enter: 80 % of power for 0.2 R at a level of 0.05 / 300. The rest cannot be known with this part of the data.
+
+| Rule | Crypto | Currencies | Indices | Metals | Stocks | Exits that enter |
+|---|---|---|---|---|---|---|
+| `adx_filter` | 11,440 | **27,223** | 7,457 | 3,247 |  | crypto, currencies, indices, metals |
+| `arrival_speed` | **13,312** | **34,433** | **10,705** | **4,009** |  | None |
+| `asian_range` |  | 1,430 |  |  |  | None |
+| `band30_rsi13` | 1,354 | **3,127** | 620 | 408 |  | currencies |
+| `bat_pattern` | 148 | 263 | 66 | 25 |  | None |
+| `bitcoin_band` | 171 |  |  |  |  | None |
+| `bnb_trend` | 14 |  |  |  |  | None |
+| `candle_at_ema50` | **4,024** | **6,503** | **1,309** | 467 |  | crypto, currencies |
+| `candle_range_theory` |  | 1,771 | 936 | 378 |  | None |
+| `close_sequence a` | **26,483** | **55,014** | **15,145** | **6,769** |  | None |
+| `close_sequence b` | **12,030** | **27,677** | **8,872** | **3,501** |  | None |
+| `close_sequence c` | **6,627** | **16,213** | **5,028** | **1,787** |  | None |
+| `close_sequence d` | **7,362** | **13,027** | **3,258** | **1,693** |  | None |
+| `confirmed_break` | **15,552** | **34,388** | **9,020** | **4,101** |  | crypto, currencies, indices, metals |
+| `confluence` | **18,007** | **28,303** | **6,903** | **3,141** |  | crypto, currencies, indices, metals |
+| `crossed_average_filter` | 11,440 | **27,178** | 7,383 | 3,226 |  | crypto, currencies, indices, metals |
+| `currency_strength` |  | 2,241 |  |  |  | None |
+| `deep_fall` | 39 |  |  |  |  | None |
+| `diagonal_and_swing` | **8,059** | **17,735** | **4,476** | **2,223** |  | crypto, currencies, indices, metals |
+| `diagonal_break` | **10,869** | **23,633** | **4,244** | **2,861** |  | crypto, currencies, indices, metals |
+| `diagonal_touch` | 1,839 | **4,164** | 1,106 | 407 |  | currencies |
+| `ema50_filter` | 11,440 | **27,223** | 7,457 | 3,247 |  | crypto, currencies, indices, metals |
+| `ema70_band` |  | 623 |  |  |  | None |
+| `engulfing_at_zone` | **21,758** | **38,913** | **10,310** | 3,691 |  | crypto, currencies, indices, metals |
+| `evening_sweep_euro` |  | **2,907** |  |  |  | currencies |
+| `evening_sweep_gold` |  |  |  | 570 |  | None |
+| `exhaustion` | **7,432** | **15,224** | **3,813** | **1,991** |  | crypto, currencies, indices, metals |
+| `failed_break` | **11,900** | **17,251** | **4,181** | **1,877** |  | crypto, currencies, indices, metals |
+| `fear_peak` | 1,645 | **6,347** | 1,627 | 445 |  | currencies |
+| `fib_cluster` | **17,213** | **30,967** | **7,455** | **3,901** |  | None |
+| `fib_reclaim` | 255 | 517 | 85 | 65 |  | None |
+| `fib_resume` | **8,059** | **13,664** | **3,246** | **1,604** |  | crypto, currencies, indices, metals |
+| `fib_time` | **17,029** | **36,462** | **10,990** | **4,441** |  | crypto, currencies, indices, metals |
+| `figure_at_zone` | 3,383 | **7,327** |  |  |  | crypto, currencies |
+| `four_candle_steps` | 918 | **2,149** | 697 | 241 |  | None |
+| `friday_extreme` |  | **1,178** | **426** | **120** |  | None |
+| `gap_return` | **2,801** | **4,605** | 1,133 | 438 |  | currencies |
+| `gold_80_280` |  |  |  | **1,509** |  | metals |
+| `gold_friday` |  |  |  | **257** |  | None |
+| `golden_zone` | **5,563** | **8,086** | **1,850** | 513 |  | None |
+| `heikin_doji` | 468 | **1,245** | 263 | 134 |  | None |
+| `heikin_smooth` | **8,697** | **18,739** | **4,857** | **2,226** |  | crypto, currencies, indices, metals |
+| `impulse_macd` | 1,931 | **4,587** | 1,280 | 518 |  | currencies |
+| `index_divergence` |  |  | 441 |  |  | None |
+| `inside_break` | 1,311 | **2,976** | 802 | 342 |  | currencies |
+| `inside_retest` | **4,071** | **8,616** | **2,720** | **856** |  | crypto, currencies, indices |
+| `kicker` |  | 10 | 5 | 1 |  | None |
+| `last_red_box` | **3,255** | **6,107** | 1,447 | 638 |  | currencies |
+| `macd_3_10` | **1,730** | **2,927** | **587** | **375** |  | crypto, currencies, indices |
+| `macd_divergence` | 1,347 | **3,146** | 787 | 396 |  | currencies |
+| `macd_ema100` | **5,333** | **11,428** | **2,887** | **1,243** |  | currencies |
+| `many_touches` | **13,312** | **34,437** | **10,706** | 4,009 |  | None |
+| `month_end` |  |  |  |  | 582 | None |
+| `month_start` |  |  |  |  | 382 | None |
+| `moon` | 644 |  |  |  | 1,198 | crypto |
+| `opening_range` |  |  | **1,892** |  |  | indices |
+| `order_block` | **10,366** | **23,815** | **5,991** | **2,496** |  | crypto, currencies, indices, metals |
+| `pound_inflation` |  | **470** |  |  |  | currencies |
+| `pullback_20_200` | 4,009 | **9,680** | 2,571 | 1,053 |  | currencies |
+| `quiet_break` | 8,646 | **20,165** | 5,530 | 2,455 |  | crypto, currencies, indices, metals |
+| `range_close_outside` | **20,678** | **46,979** | **15,199** | **5,692** |  | None |
+| `range_sweep` |  | **26,356** |  |  |  | currencies |
+| `range_wick_outside` | **15,626** | **29,554** | **7,457** | **3,659** |  | crypto, currencies, indices, metals |
+| `rejected_extreme` | **6,444** | **10,247** | **2,204** | 653 |  | None |
+| `rsi25_sma185` |  | 21 |  |  |  | None |
+| `rsi3_adx5` | **24,619** | **33,402** | **8,933** | **782** |  | crypto |
+| `rsi_21_30` | 2,844 | **6,014** | 1,190 | 432 |  | currencies |
+| `rsi_50` | 1,298 | **3,270** | 670 | 391 |  | currencies |
+| `rsi_at_zone` | 822 | **1,586** | 457 | 159 |  | None |
+| `rsi_far_from_ema` | 3,978 | **9,573** | 2,783 | 1,178 |  | crypto, currencies, indices |
+| `six_percent_away` | **380** |  |  |  |  | None |
+| `smaller_frame` | 2,807 | 6,984 | 1,471 | 611 |  | None |
+| `spread_volume` | **36,479** |  |  |  |  | None |
+| `strong_pause` | 93 |  |  |  |  | None |
+| `sweep_and_gap` |  | 9,449 | **1,452** | 684 |  | None |
+| `ten_oclock_gap` |  |  | 515 |  |  | None |
+| `three_averages` |  | **3,124** | **1,227** |  |  | currencies |
+| `three_falls` |  |  |  |  | 378 | None |
+| `three_sigma_band` | **2,728** | **4,602** | 798 | 748 |  | crypto, currencies |
+| `tired_trend` | 5,109 | **13,497** | 4,115 | 1,557 |  | None |
+| `turn_and_candle` | **13,334** | **22,526** | **5,227** | **2,326** |  | crypto, currencies, indices, metals |
+| `turtles` | 269 | 672 |  | 68 |  | None |
+| `valid_pullback` | 5,654 | **12,822** | 3,355 | 1,626 |  | crypto, currencies, indices, metals |
+| `value_area` | **6,201** |  |  |  |  | None |
+| `volume_break` | **15,651** |  |  |  |  | crypto |
+| `vwap_band` | **67,969** |  |  |  |  | crypto |
+| `vwap_ema9` | **35,733** |  |  |  |  | crypto |
+| `vwap_pullback` | **36,313** |  |  |  |  | crypto |
+| `week_open_sweep` | 1,267 | **2,884** | 818 | 305 |  | None |
+| `weekly_boxes` |  |  |  |  | 29 | None |
+| `yesterday_break` | **7,492** | **18,439** | **6,400** | **2,151** |  | crypto, currencies, indices, metals |
+| `yesterday_fade` | **3,619** | **9,239** | 1,371 | **1,094** |  | crypto, currencies, metals |
+| `management: add half at 1 R` | **8,490** | **19,450** | **5,318** | **2,359** |  | crypto, currencies, indices, metals |
+| `management: exit at the EMA of 20` | **8,490** | **19,450** | **5,318** | **2,359** |  | crypto, currencies, indices, metals |
+| `management: exit at the EMA of 50` | **8,490** | **19,450** | **5,318** | **2,359** |  | crypto, currencies, indices, metals |
+| `management: stop to the entry at 1 R` | **8,490** | **19,450** | **5,318** | **2,359** |  | crypto, currencies, indices, metals |
+| `management: three quarters at 1 R` | **8,490** | **19,450** | **5,318** | **2,359** |  | crypto, currencies, indices, metals |
+
+`bitcoin_band`, `bnb_trend` and `pound_inflation` are run whatever their power, to set them next to what the source reports. Without power they are a description.
+
+**What follows.** A cell with the three answers is first tried to be broken (one market, one year, the three best months, an entry one bar later) and, if it holds, proposed as a strategy on the years left unread. No number, timeframe, market or exit is changed to rescue a cell.
+
+**Limits known in advance:**
+
+- Each rule is one reading of what was taught. Someone who applies it by eye may do something that no rule here holds.
+- Random entries may fall on a bar with a signal of the same rule. In the most frequent ones that hides up to a tenth of the effect.
+- With 0.2 R assumed, a smaller effect may go unseen in the cells with least signals. Its interval says how large it could be.
+- Indices jump at each expiry until 2018 (DATA §8). Trades across one are dropped, but averages and levels computed before still contain the jump.
+- In US stocks, the closes of those years hide the path within the day, and dividends are in.
+
+**Described as well,** deciding nothing: hits, gains and holding time of each rule next to what the source reports, each market and year, and for rules that only buy their Sharpe ratio against holding the market.
