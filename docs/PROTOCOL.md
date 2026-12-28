@@ -1726,6 +1726,9 @@ If condition 4 fails, the line is closed, and the study of its power with it. No
 - **Enough** is five different days, at least three of them from Tuesday to Friday, whose last 24 hours hold no weekend. `src.perps costs` says whether that is so. The last day is 15 January 2027.
 - **The verdict is the first calculation after that,** whatever it says. Until then there is none, and the study of power waits.
 
+**Added on 29 December 2026, before any other sample: when they are taken.** One a day at 22:00 in Madrid, from **Monday 4 January to 15 January 2027**, by a timer (`systemd/mtf-perps.timer`), and none between 29 December and 3 January. Volumes are usually low around New Year, and five days taken from today would be mostly that week, when the
+question is about ordinary days. **This choice leans towards more contracts passing,** and it is made knowing that, as the lines above were. It is written before seeing any volume of those days, and 28 December, also a holiday week, stays in. A day missed because the computer was off is taken when it starts, with the date of that moment.
+
 ## 38. The rules a market commentator teaches
 
 **Written on 28 December 2026,** before the power of any cell and before any return. §18 scored what a public commentator forecasts. This section measures what is taught: 121 rules were written down from 156 lessons, and 96 of them can be tested. It is one map (§10), over
