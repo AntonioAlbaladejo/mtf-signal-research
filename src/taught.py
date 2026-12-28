@@ -256,7 +256,10 @@ class Market:
         )
 
     def other(self, symbol: str) -> "Market":
-        return Market(symbol)
+        """Another market of the same kind, with its bars of 1h and longer only."""
+        m = Market(symbol)
+        m.m1 = None if m.long else m.m1  # built first: the minutes of six pairs take gigabytes
+        return m
 
     def raw(self, tf: str) -> dict[str, np.ndarray]:
         ohlc = [pl.col("open").first(), pl.col("high").max(), pl.col("low").min(),

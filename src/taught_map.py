@@ -88,6 +88,13 @@ def turns(x: Bars, b: np.ndarray) -> np.ndarray:
     return ((np.minimum(np.abs(p[k] - b), np.abs(p[k - 1] - b))) <= 2).astype(float)
 
 
+COMPACT = {
+    "cell": pl.Enum([f"{k}, {g}" for k in [*RULES, *(f"management: {k}" for k in MANAGED)]
+                     for g in ("crypto", "currencies", "indices", "metals", "stocks")]),
+    "family": pl.Enum(FAMILIES), "map": pl.Int16, "month": pl.Int16, "n": pl.Int32,
+}  # fmt: skip
+
+
 class Sums:
     """Sum and number of differences by map, month and side of the filter."""
 
@@ -208,7 +215,7 @@ def work(symbol: str, real: bool) -> tuple[pl.DataFrame, pl.DataFrame]:
         if sums.rows:
             by = ["family", "map", "month", "keep"]
             total = pl.concat(sums.rows).group_by(by).agg(pl.col("s", "n").sum())
-            maps.append(total.with_columns(cell=pl.lit(f"{key}, {name}"), symbol=pl.lit(symbol)))
+            maps.append(total.with_columns(cell=pl.lit(f"{key}, {name}")).cast(COMPACT))
     return pl.concat(maps), pl.concat(events)
 
 
@@ -222,7 +229,6 @@ def everywhere(real: bool) -> tuple[pl.DataFrame, pl.DataFrame]:
     with ProcessPoolExecutor(3, mp_context=get_context("spawn"), max_tasks_per_child=1) as pool:
         for symbol, (maps, e) in zip(symbols, pool.map(work, symbols, [real] * len(symbols))):  # noqa: B905
             old = total.get(group(symbol))
-            maps = maps.drop("symbol")
             both = maps if old is None else pl.concat([old, maps])
             total[group(symbol)] = both.group_by(by).agg(pl.col("s", "n").sum())
             events.append(e)
