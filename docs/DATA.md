@@ -2928,7 +2928,7 @@ their publishers. Everything that the loaders serve was computed before and afte
 | Basic discount rate of Japan (`INTDSRJPM193N`) | Bank of Japan, [time-series search](https://www.stat-search.boj.or.jp/index_en.html), `MADR1M` | [Notice](https://www.stat-search.boj.or.jp/info/notice_en.html): "may be copied or reproduced", with credit and not for commercial purposes |
 | 3-month rate of the pound before 1986 | Bank of England, millennium data set, sheet M9, copy of §16 | [Non-commercial use](https://www.bankofengland.co.uk/legal) |
 
-- **The OECD refuses the automated reading of its terms.** They were read in [another project's copy](https://github.com/datasets/oda-by-donor/blob/main/archive/oecd-terms-and-conditions.txt) of the version archived on 3 December 2026.
+- **The terms of the OECD, checked on its site on 29 December 2026.** Section 3 allows what is quoted above, for any purpose, with credit. The site refuses automated reading, so the first reading was of a [copy](https://github.com/datasets/oda-by-donor/blob/main/archive/oecd-terms-and-conditions.txt) of 3 December; the page says the same.
 - **Third parties.** Those terms leave to the user the check of whether a third party owns part of the data. The metadata of the 35 series were read: none states a restriction. For share prices they name indices of
   exchanges and private firms, such as the FTSE 100 or the TOPIX. Those 11 series only date the annual returns of §16 up to 1989, and are not redistributed.
 
