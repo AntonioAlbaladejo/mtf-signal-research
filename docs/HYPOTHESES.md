@@ -2536,3 +2536,56 @@ The largest of three p-values decides, so false alarms are below 5 %: the test i
 - the fall and the recovery apart, against the other days;
 - since 2010, against the cost of those years;
 - the main figure computed again from the original files without this code.
+
+---
+
+## H37: The forecasts of a market commentator come true more often than the same bets on ordinary days
+
+**Status:** registered on 28 December 2026, before any price of its assets was opened for it. Not run.
+
+**One question** (PROTOCOL §18), about a person's forecasts and not a strategy: it adds nothing to the count of strategy trials.
+
+**Question:** of the forecasts with a term, from 2021 to March 2026, did more come true than the same bet would have won on a day with similar volatility? And is it more than following the trend of the last four weeks?
+
+**Why it could:** a reader of charts may see something that rules do not. Against it: H1 to H4, H17, H24 and H25 found nothing in the usual pieces of technical analysis, and the prior expectation is that it fails.
+
+**What had been seen:** the list, its counts by asset and term, and four rehearsal videos, which are out: four right of seven, with 3.5 expected. The reader of the list may remember what price did on some dates.
+
+**The order is not the usual one.** §18 forbids opening prices before the registration, so the validation and the noise come after this entry and before the score. If the validation fails, the score is not run.
+
+**Data:** five-minute bars of Binance's spot market, all of them before April 2026, checked against their published SHA-256; and for US indices, gold and currencies the bars of DATA §8 up to 17 February 2023, where their research period ends. **Code:** `src/forecasts.py`, committed before this entry. If the text and that code disagree, the code is the rule.
+
+**The bet.** It starts at the first five-minute bar after publication. Its levels are kept as a fraction of the first price, and a moving average keeps its own path from the same distance. It is placed at the same time of every day since 2021 (every week in markets that close), inside the same history.
+
+**Its chance** is the share won on the 20 % of those days, 50 at least, whose volatility over the previous 28 days ranks nearest. The days include rises and falls of the whole sample, so always saying "up" in a market that rose is not a merit.
+
+**Its chance with the trend** is the same, only among days when the price of 28 days before was on the same side.
+
+**What is scored:** 131 forecasts at most of the 185 with a term.
+
+| Left out before opening prices | Forecasts |
+|---|---|
+| No free public price: shares of the crypto market, totals of several coins | 30 |
+| They end after 31 March 2026, or in a sealed period of the other markets | 24 |
+
+Those whose condition is not met, whose level had been passed, or without enough history are also left out, and counted. Two details that §18 left open: the list does not say from which side a level is touched, so it is the side where price is, and a level within 0.1 % of price counts as passed; and a condition "if this week it does not break" ends on that Sunday.
+
+**Measure:** right (1) or wrong (0) less its chance, averaged over the forecasts, each with the same weight.
+
+**Null hypothesis:** the mean is zero.
+
+**Test:** two-sided at 0.05. The p-value is the largest of three methods: bootstrap by calendar quarters of publication, 10,000 times; 2,000 maps in which the forecasts of each half-year move together to other weeks; and all of them moved by the same number of weeks, every number. Seed 0. The interval published is that of quarters, because many forecasts overlap.
+
+**Answers,** all of them needed:
+
+1. **It beats chance:** p below 0.05 with a positive mean.
+2. **It adds to the trend:** the same against the chance with the trend.
+3. **It is stable:** positive in 2021-2023 and in 2024-2026.
+
+**Validation, before the score** (`H37.random`): on the 2,000 maps of moved dates, p below 0.05 in 5.8 % at most, and a mean within one point of zero, for both chances. It also gives the noise, and so the smallest advantage that can be seen 80 % of the time.
+
+**What it can see.** With 131 forecasts and no overlap, the error would be about 4 points, and an advantage of 12 points would be seen 80 % of the time. With overlap, more is needed. A small ability cannot be ruled out, and the upper end of the interval says how large it could be.
+
+**What follows.** If every answer is met, a confirmation is proposed with the forecasts published from now on, written down before their terms end. If not, the line is closed: no other terms, levels, assets or subsets. It says nothing of the rules taught in the videos, which are measured apart.
+
+**Described as well,** deciding nothing: by asset (Bitcoin, ether against Bitcoin, other coins, other markets), by kind (direction, level, range), by term (his own, or a phrase with the term of the rule), by how sure he sounded, by side, by whether they go with the trend, and by half of the sample; one voice per video; without the best three quarters; and the forecasts without a term, with 28 days by the rule.
