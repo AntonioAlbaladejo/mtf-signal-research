@@ -12,6 +12,7 @@ import hashlib
 import json
 import sys
 import time
+from collections.abc import Iterable
 from datetime import UTC, date, datetime
 
 import numpy as np
@@ -66,13 +67,10 @@ PIECE = {"trend": 0.69, "momentum": 0.52, "carry": 0.57}
 HALF = {("trend", "energy"): 0.44, "carry": 0.535}
 
 
-def download() -> None:
-    out = ROOT / datetime.now(UTC).date().isoformat()
-    if out.exists():
-        raise FileExistsError(f"{out} exists, and snapshots are never overwritten")
-    end = int(FUNDING_END.timestamp() * 1000) - 1
+def history(coins: Iterable[str], end: int) -> pl.DataFrame:
+    """Hourly funding of each contract from its listing until `end`, in milliseconds."""
     rows = []
-    for coin in [*(c for c, _, _ in CONTRACTS.values()), "XYZ100"]:
+    for coin in coins:
         start = int(datetime(2025, 9, 1, tzinfo=UTC).timestamp() * 1000)
         while start < end:
             query = {"type": "fundingHistory", "coin": f"xyz:{coin}"}
@@ -82,9 +80,17 @@ def download() -> None:
             rows += [(coin, r["time"], float(r["fundingRate"])) for r in page]
             start = page[-1]["time"] + 1
             time.sleep(1)
-    df = pl.DataFrame(
+    return pl.DataFrame(
         rows, {"coin": pl.String, "t": pl.Int64, "rate": pl.Float64}, orient="row"
     ).select("coin", "rate", time=binance.to_utc("t"))
+
+
+def download() -> None:
+    out = ROOT / datetime.now(UTC).date().isoformat()
+    if out.exists():
+        raise FileExistsError(f"{out} exists, and snapshots are never overwritten")
+    end = int(FUNDING_END.timestamp() * 1000) - 1
+    df = history([*(c for c, _, _ in CONTRACTS.values()), "XYZ100"], end)
     out.mkdir(parents=True)
     binance.write(out / "funding.parquet", df)
     print(df.group_by("coin").len().sort("coin"))  # counts only

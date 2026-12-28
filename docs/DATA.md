@@ -3245,3 +3245,83 @@ Taxes are left out of both. The document of iMGP exists in Spanish and says that
 ### Seen by accident
 
 The monthly sheets of iMGP and the pages of justETF show past gains next to the data needed, and the key information documents show made-up scenarios. They were seen after the rules were published. None is written here or used, and no figure above depends on them.
+
+## 42. The change of contract in crude and gas: calendar, curves, costs and power
+
+Rules in [PROTOCOL.md](PROTOCOL.md) §41, published before anything here was computed. `src.rolls`, 28 December 2026. **The gain of the evenings with a step was not computed or shown,** and the code that gives gains leaves them out.
+
+**The idea is closed as `cannot be known`.** With half of the step still to come, the test would see it 60 % of the time, and 80 % was required. Eight months are too few: eleven like these would do.
+
+### Calendar
+
+| Version of the [calendar](https://docs.trade.xyz/perpetuals/specifications-and-schedules/roll-schedules) | What it fixes | Known before? |
+|---|---|---|
+| 18 February 2026, the oldest found | The rule (a fifth a day from the 5th business day), the contract of each month, and February | The rule, yes; the dates of February, not shown |
+| 9 and 22 March | March, and April **from the 7th to the 13th** | March, its rule; April, yes |
+| 25 April | April **from the 8th to the 14th,** and all the dates until December | May onwards, yes |
+| 11 June, 10 July, 17 August and 28 December | The same dates; from August also those of 2027 | Yes |
+
+- Past versions come from the Internet Archive. A version may be older than its first capture.
+- The weights change with the first external price after 18:00 in New York. Text of March gives 17:30 for the change of weight and says nothing of when it is seen.
+- **The two versions of April** do not agree on Good Friday. Only the 8th, 9th and 13th have a step in both, and only those count.
+- The documentation says "5th to 10th business day" until July and "5th to 9th" from August. The dates did not change: the tenth was the first day with the new contract alone.
+
+### The step known before
+
+Curves of the [Short-Term Energy Outlook](https://www.eia.gov/outlooks/steo/) of the US Energy Information Administration (issues of January to September 2026): mean settlement of five days, by delivery month. Public domain, with [acknowledgment](https://www.eia.gov/about/copyrights_reuse.php); it takes the prices from Bloomberg and LSEG.
+
+- **How they are read.** Each issue draws the curve in its document. The past prices of the same chart, which are known, give the scale. Worst error of that scale: 5 cents in crude and 2 in gas.
+- **Check** against the five spreadsheets of past issues that were found: the step differs by 0.6 to 3.0 bp a day.
+- **Wrong notes in the source:** January, February and the gas of March say 2025, and the gas of June repeats the day of May with other prices. The day of the crude chart is used.
+- March ends on the 9th, a Monday. Its step of that evening comes hours after the settlement, and the one before was a Friday, which is not traded.
+
+Expected step a day, in basis points, and unit of risk (deviation of the window in 20 earlier evenings):
+
+| 2026 | Crude: step | Unit | Gas: step | Unit |
+|---|---|---|---|---|
+| February | -11 | 39 | -99 | 79 |
+| March | -56 | 96 | +12 | 70 |
+| April | **-173** | 142 | +58 | 67 |
+| May | -91 | 122 | **+192** | 36 |
+| June | -65 | 87 | +19 | 25 |
+| July | -9 | 57 | -25 | 27 |
+| August | -49 | 91 | +36 | 26 |
+| September | -55 | 85 | +96 | 26 |
+
+January is lost: the contracts had less than ten evenings of history. All 16 cells pass the smallest size. The mean is 65 bp and the median 55, against 12 and 27 in 2013-2023: **2026 is not an ordinary year.**
+
+### Two sources that do not serve
+
+- **The index of Binance.** Today `CLUSDT` and `NATGASUSDT` take 49 % of their index from `xyz` itself, 49 % from another provider and the rest from Binance's own contract ([constituents](https://fapi.binance.com/fapi/v1/constituents?symbol=CLUSDT)). Their composition in April was not found, nor their days of change.
+- **Pyth** has a price for each contract, but asks for a key and its [terms](https://pyth.network/terms-of-use) do not make clear what may be done with them. The daily curves of the Energy Information Administration end in April 2024.
+
+### Prices and costs
+
+Four-hour candles without gaps or candles without trades: 1,616 in `CL` from 6 January and 1,525 in `NATGAS` from 21 January, until 2 October 2026. Comparison evenings: 113 and 109. Funding: 6,465 and 6,100 hours, counted and not looked at after March (note in PROTOCOL §41).
+
+| Round trip | Crude | Gas | Cells traded | Mean step | Half of it less costs |
+|---|---|---|---|---|---|
+| Reduced fee, **the rule** | 4.2 bp | 5.3 bp | 16 | 65 bp | **+28 bp** |
+| Three times the slippage | 4.6 bp | 6.3 bp | 14 | 73 bp | +31 bp |
+| Normal fee | 20.4 bp | 21.5 bp | 10 | 93 bp | +26 bp |
+
+Slippage was measured in the early hours of one day, never at 20:00 or 24:00 UTC. **The cost is not the problem.** Funding, always against and never in favour, is the largest part of it with the reduced fee.
+
+### Power
+
+2,000 made-up histories through the whole test, from comparison evenings without their mean:
+
+| Part of the step still to come | None | A third | **Half, which decides** | Whole |
+|---|---|---|---|---|
+| The test sees it | 1.1 % | 29 % | **60 %** | 96 % |
+
+| Months | 8, now | 9 | 10 | 11 | 12 | 14 | 16 |
+|---|---|---|---|---|---|---|---|
+| Power with half | 60 % | 72 % | 76 % | **84 %** | 88 % | 93 % | 97 % |
+
+- **One month weighs a lot.** May has 32 % of the planted step, because of gas. Without it, the power with half is 34 %.
+- **The test is strict,** 1.1 % of false findings where 5 % is allowed, because it takes the larger of two p-values. It does not change the answer. By months alone it would see half 61 % of the time. By other dates alone, 91 %, but with 7.6 % of false findings, above the limit of 5.8 %, so it would not be valid.
+- **Eleven months means months like these.** Steps in 2026 were several times the usual size. In calmer months both the step and the noise are smaller, and it is not known which one shrinks more.
+- October to December 2026 would make eleven, but they are the closed part. Using them to test would leave nothing to confirm with.
+
+**What it leaves.** Nothing is said about whether the step is already in the price. What is known is its size: whoever is long of crude or gas there faces, in a change of contract, a fall or a rise of the reference of up to several per cent in five days without the market moving.

@@ -219,6 +219,10 @@ uv run python -m src.perps costs                      # the book of trend, momen
 uv run python -m src.cover book                       # one sample of the books that a covered funding trade needs, appended
 uv run python -m src.cover costs                      # that trade by size of the account: money, costs and break-even funding, no gains
 uv run python -m src.funds                            # that book against a listed trend fund: costs and assumptions, no past gains, 10 s
+uv run python -m src.rolls download                   # change of contract in crude and gas (PROTOCOL §41): candles, curves and calendar, a dated copy
+uv run python -m src.rolls quality                    # counts, dates and curves, no price near a step
+uv run python -m src.rolls costs                      # size of each expected step against its cost
+uv run python -m src.rolls power                      # chance that its test sees part of the step: too low, closed, 1 min
 uv run python -m src.compare                          # paper against backtest, once, at 8 clean weeks
 ```
 
@@ -289,6 +293,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/perps.py` | The book of trend, momentum and carry on Hyperliquid's contracts (PROTOCOL §37): rule, sizes, funding until March 2026, missing interest, costs and assumed gain |
 | `src/cover.py` | Selling a perpetual that pays funding with the same thing bought elsewhere (PROTOCOL §39): covers, money, costs, break-even and liquidation; no gains |
 | `src/funds.py` | Listed funds that follow trends against the book of `src/perps.py` (PROTOCOL §40): costs, assumed gain and answer; no past gains |
+| `src/rolls.py` | The change of contract in Hyperliquid's crude and gas, not registered: calendar, futures curves read from public reports, sealed `load()`, costs and power |
 | `src/sec.py` | Downloads from the SEC, with the contact it asks for read from outside the repository |
 | `src/spacs.py` | Shares of blank-check companies below their cash, not registered: prices from fails to deliver, cash per share, sealed `load()`, costs and power |
 | `src/stocks.py` | Daily prices of US stocks, dead ones included, by company: splits, size, and the sealed `load()` |
@@ -313,7 +318,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `tests/` | pytest; `tests/causality.py` holds the future-invariance check every feature needs |
 
 `data/` is generated and never committed. `data/paper/`, `data/indices/`, `data/flows/`, `data/bonds/`,
-`data/premia/`, `data/weekend/`, `data/countries/`, `data/paydays/`, `data/factors/`, `data/seasons/`, `data/insurance/`, `data/centuries/`, `data/sectors/`, `data/nations/`, `data/curves/`, `data/auctions/`, `data/forecasts/`, `data/perps/`, `data/taught/` and `data/official/` are the exception to the first half: they record what each run or download saw and cannot be regenerated, so
+`data/premia/`, `data/weekend/`, `data/countries/`, `data/paydays/`, `data/factors/`, `data/seasons/`, `data/insurance/`, `data/centuries/`, `data/sectors/`, `data/nations/`, `data/curves/`, `data/auctions/`, `data/forecasts/`, `data/perps/`, `data/rolls/`, `data/taught/` and `data/official/` are the exception to the first half: they record what each run or download saw and cannot be regenerated, so
 never delete or edit them.
 
 ## Non-negotiable research rules
