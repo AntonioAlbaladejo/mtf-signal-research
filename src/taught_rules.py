@@ -64,7 +64,7 @@ def up(a: np.ndarray, b) -> np.ndarray:
 def within(flag: np.ndarray, n: int) -> np.ndarray:
     """The flag was true in one of the last `n` bars, this one included."""
     total = np.cumsum(flag)
-    return total - np.r_[np.zeros(n, int), total[: len(total) - n]][: len(total)] > 0
+    return total - np.r_[np.zeros(n, int), total][: len(total)] > 0
 
 
 def beyond(x: Bars, level: np.ndarray, margin: float = 0.25) -> np.ndarray:

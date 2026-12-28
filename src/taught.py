@@ -32,7 +32,7 @@ def group(symbol: str) -> str:
 
 
 def shift(x: np.ndarray, n: int = 1) -> np.ndarray:
-    return np.r_[np.full(n, np.nan), x[: len(x) - n]] if n else x
+    return np.r_[np.full(n, np.nan), x][: len(x)]
 
 
 class Bars:

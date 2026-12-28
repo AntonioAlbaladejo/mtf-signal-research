@@ -179,6 +179,16 @@ def test_a_filter_is_the_difference_between_its_two_sides():
     assert est == pytest.approx(1.5 - 0.5) and months == 2 and error > 0
 
 
+def test_a_market_with_a_short_history_is_no_problem(monkeypatch):
+    monkeypatch.setattr(Market, "allowed", lambda self, x, limit: np.ones(x.n, bool))
+    monkeypatch.setattr(Market, "cost", 1e-3)
+    m = market("BTCUSDT", walk("BTCUSDT", 5))
+    with np.errstate(all="ignore"):
+        for name in BY_SYMBOL["BTCUSDT"]:
+            for side in RULES[name].sides:
+                one_side(m, RULES[name], side, False, Sums())
+
+
 def test_random_moments_keep_the_hour():
     for name in SPAN:
         first, length, moves = offsets(name)

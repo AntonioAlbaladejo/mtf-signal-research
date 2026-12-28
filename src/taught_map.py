@@ -194,10 +194,10 @@ def one_side(m: Market, rule: Rule, side: int, real: bool, sums: Sums, managed=N
 
 
 def bar_ms(x: Bars) -> int:
-    return int(np.median(x.time[1:200] - x.time[:199]))
+    return int(np.median(np.diff(x.time[:200])))
 
 
-def work(symbol: str, real: bool) -> tuple[pl.DataFrame, pl.DataFrame]:
+def work(symbol: str, real: bool) -> tuple[pl.DataFrame, pl.DataFrame] | None:
     """Every rule in one symbol: sums over the random maps, and one row per signal."""
     m, name = Market(symbol), group(symbol)
     maps, events = [], []
@@ -216,6 +216,8 @@ def work(symbol: str, real: bool) -> tuple[pl.DataFrame, pl.DataFrame]:
             by = ["family", "map", "month", "keep"]
             total = pl.concat(sums.rows).group_by(by).agg(pl.col("s", "n").sum())
             maps.append(total.with_columns(cell=pl.lit(f"{key}, {name}")).cast(COMPACT))
+    if not maps:  # a coin that was in the universe for too few months to have random entries
+        return None
     return pl.concat(maps), pl.concat(events)
 
 
@@ -230,7 +232,11 @@ def everywhere(real: bool, symbols: list[str]) -> tuple[pl.DataFrame, pl.DataFra
     # Three workers, since the minutes of a currency take up to 4 GB
     total, events = {}, []  # added up as they come: each symbol has millions of sums
     with ProcessPoolExecutor(3, mp_context=get_context("spawn"), max_tasks_per_child=1) as pool:
-        for symbol, (maps, e) in zip(symbols, pool.map(work, symbols, [real] * len(symbols))):  # noqa: B905
+        done = pool.map(work, symbols, [real] * len(symbols))
+        for symbol, parts in zip(symbols, done, strict=True):
+            if parts is None:
+                continue
+            maps, e = parts
             old = total.get(group(symbol))
             both = maps if old is None else pl.concat([old, maps], how="diagonal")
             total[group(symbol)] = both.group_by(by).agg(pl.col("s", "n").sum())
