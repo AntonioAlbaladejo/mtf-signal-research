@@ -1802,3 +1802,39 @@ A cover needs an official source for its size and hours. If its access for a pri
 
 **What decides,** at a bill rate of 4 %, a stay of 6 months, a third of margin and normal costs: **at least one pair fits in an account of 5,000 dollars or less, and its break-even there is below two thirds of the mean funding in DATA §38.** `SP500` is described and cannot decide alone, because its mean is borrowed. If a pair passes, the
 study of power uses that cover; with several, the one with the largest distance. If none passes, the line is closed. Whether the base rate of 5.5 % alone would pay is answered too, and decides nothing.
+
+## 40. The book on Hyperliquid against a listed fund that follows trends, before gathering its costs
+
+**Written on 28 December 2026.** If the book of §37 leaves little after its costs, a listed fund that does something similar, in more markets and from one share, may leave more with less work. The question is which one leaves more under the same assumptions. **No past gain is computed, copied or used:** not of a fund, of the book or
+of its pieces. Only official documents, costs and assumptions. The answer does not touch the verdict of §37.
+
+**What was known when this was written.** The provisional figures of the book ([DATA.md](DATA.md) §38). Of the funds, only extracts of searches: names, launch dates, approximate sizes, and yearly charges of 0.75 % (iMGP DBi), 0.60 % (BNP Paribas Easy) and 1.70 % (Mandatum). No official document had been read, and no cost of trading inside a fund, performance fee,
+volatility, spread or number of markets was known. One extract showed the total gain of a sister fund of the third. It is not written down and changes nothing here. **With those charges it was already likely that a fund would come out ahead.**
+
+**Which funds enter.** Shares listed on a European exchange, under the UCITS rules, sold to private investors, whose main strategy is long and short futures in at least three of the four classes. Funds that add this on top of a holding of stocks are left out, and so are funds that are not listed. One share class each, in euros if there is one.
+**A fund decides** if it holds 50 million euros or more and its costs are confirmed in an official document. The others are described. The list comes from type and size, never from gains.
+
+**The assumed gain,** with the same yardstick for both, over cash and at 10 % of volatility:
+
+- **The book:** the two provisional columns of DATA §38, seven and ten contracts, as they are.
+- **A fund:** trend only. Two thirds of the published Sharpe ratio of four classes in the study of §25 is **0.69,** and half of it **0.52,** both before costs. The other study, [Hurst, Ooi and Pedersen (2017)](https://fairmodel.econ.yale.edu/ec439/hurst.pdf), gives for 1880-2016 an excess return of 18.0 % before costs and fees, 11.0 % after
+  costs and 7.3 % after costs and fees of 2 and 20 %, with a volatility of 9.7 %. Before costs that is a ratio of 1.86, so the first study is the lower one and is used.
+- **Nothing is subtracted twice.** The 0.69 is before all costs, so those of the fund are taken from it in full. As a second look, two thirds and half of the 0.76 that the other study keeps after its costs and fees are given with **no** cost of the fund subtracted. That is not what decides.
+- **Breadth,** as in §25: 0.69 and 0.52 are multiplied by the mean of the breadth of trend in the four classes, weighted by their assumed ratios (0.41, 0.34, 0.52 and 0.29), with the markets that the fund's document names. A class it does not hold counts zero. If only a total is given, it is shared out equally. If there is none, the factor is 1, which favours the fund, and that is said.
+- **Method.** A fund that copies the average of other funds, or mixes other signals, gets the same figure. Its real one is unknown.
+
+**Costs of a fund,** by the year:
+
+1. The yearly charge and the cost of trading inside the fund, both from its key information document. If that cost is missing, 1.2 %, what the book of DATA §12 pays in futures.
+2. A performance fee, applied to the assumed gain left after the rest.
+3. Buying and selling once in three years: the whole published spread, or 30 bp if none is found, and 3 euros an order, on 5,000 euros.
+
+**The same volatility for all.** Costs 1 and 3 are multiplied by 10 % over the volatility of the fund, since a calmer fund needs more money for the same risk. The volatility is the target in its documents; without one, the middle of the range of its class of market risk in the key information document. This is a measure of risk, not of gain.
+
+**Not charged to the book, which favours it:** changing euros to dollars, and the interest that its collateral does not earn. A fund keeps its money in bills or deposits, so its gain over cash comes on top of them. That interest is shown apart, at 2 and 4 % a year.
+
+**What decides.** The fund leaves more if, for at least one fund that decides, its net gain is above that of the book in both columns and with both sizes of the effect. The book leaves more if it is above every such fund in the four cases. Anything else is "it depends", and the cases are said. The table also gives the
+smallest amount of money, the work it asks for and the risks. Costs of the fund are also given doubled. Taxes are left out.
+
+**As a candidate (§35).** Each condition is answered for the fund. **"The whole rule in writing" is met only if public documents give the signals, the markets and the sizes well enough to calculate its positions from prices.** To write "buy the fund and hold it" is not enough: the manager could change the method while it is watched, and §35 takes any change as another
+candidate. Condition 3 uses the most that a test could reach with the life of the fund. If every condition but the owner's approval is met, the owner is asked. Nothing is registered here.
