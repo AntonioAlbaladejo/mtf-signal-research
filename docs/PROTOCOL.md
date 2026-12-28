@@ -1900,3 +1900,42 @@ Otherwise it is closed as `cannot be known`, and the number of months that would
 **Also seen,** in an extract of a search about those dates: a commentary that mentions very negative funding in the crude contract during the change of April. It hints that sellers paid to be there first, which is the reason to expect that part of the step was already in the price. Its text was not read, and no rule changes for it.
 
 **Outcome of the preparation, 28 December 2026: closed as `cannot be known`.** With half of the step the power is 60 %, below the 80 % required, although that half would pay its costs seven times over. Eleven months like these eight would be enough ([DATA.md](DATA.md) §42). No gain of a step evening was read, nothing is registered and the closed part stays closed. No market, window or threshold was changed.
+
+## 42. The trades that a trader announces as they are made
+
+**Written on 29 December 2026,** before the list was read and before any price was opened for it. §18 scored forecasts and §38 rules. This is a third source: messages that say "I am short" at the moment of entry, most of them with a chart where the stop and the objectives are drawn. **Question:** do those
+trades earn more than the same ones opened at random times in the same market? This section fixes how they are written down. The test is registered apart, before any price is opened. Messages, charts and quotes stay private; only counts and aggregate results are published.
+
+**What had been seen when this was written:** the text of about 130 messages, drawn at random to see what is published, and five whole threads with four of their charts. A few of both are from the reserved dates. The five threads are out.
+
+**The messages.** 9,299 from March 2022 to December 2026. **Those from 1 April 2026 on are not read:** they fall in the reserved dates and are kept for a confirmation.
+
+- **Main list: 1,117 messages,** every one whose own text has a word of entry (long, short, bought, added, swing, trigger and the like). **Only the text of the message itself chooses it.** Choosing by the whole thread would let in trades known by their later "first objective hit", and those are the winners.
+- **Control list: 100 charts** drawn at random from the messages without such a word. It says how many entries the main list misses.
+- **Second reading: 40 messages** of the main list, drawn at random.
+
+**Order.** By date, and each one is written down before the next is opened, because later charts show what earlier trades did. The messages that a reply answers may be read, since they are earlier. Nothing later is.
+
+**What each message is:**
+
+| Kind | When |
+|---|---|
+| `new` | It says that a position is open or being opened now, or that an order waits at a stated price, and none was open in that market and direction |
+| `add` | More of a position already open |
+| `plan` | It waits for something before entering, or says where an entry would be |
+| `other` | Closing, reducing, moving a stop, news of an open trade, opinion, and the rest |
+| `unclear` | It cannot be told which |
+
+**What is written of a trade:** market and pair as shown, side, horizon if stated (day trade, swing or spot), the price shown at the moment, the price of a waiting order, the stop, every objective from the nearest to the farthest, where each comes from, and the literal quote. A trade announced after its entry counts, and is marked: whoever follows it enters when it is published.
+
+**Levels,** in this order when they differ: the text, the labels of the drawn position, and the mark on the chart (a line, a cross or a letter), read on the price axis and noted as approximate. A stop described as a break or a reclaim of a zone is its far edge, and it is noted that a close is asked for. If the message
+gives none, the last one given earlier in the same thread holds. **A level from a later message is never used.** Without a stop the trade is written with none.
+
+**Memory.** The reader may remember what a market did on some dates. So what is drawn or written decides, never what would make sense afterwards, and what cannot be read stays empty.
+
+**Agreement.** The second reading is done without seeing the first. Two entries agree if kind, market and side are the same; and in levels if stop and first objective differ by less than a tenth of the distance between them. If the first figure is under two thirds, the rules are rewritten and all is read again.
+
+**What this source cannot tell.** Of 9,731 numbers of messages, 432 are absent (4.4 %), and what they said is unknown. Only two of the absent ones had answers, against about 79 if they were like the rest, so few seem to be trades that were followed up later. A losing trade deleted at once would leave no trace.
+The entries are those that were published, not every trade made.
+
+**Freezing.** When the list is complete, its counts and its SHA-256 hash are committed here. Only then is the test registered: the measure, the random entries, what is done with trades without a stop, the management announced later and the markets whose dates are sealed.
