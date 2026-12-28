@@ -110,3 +110,13 @@ def test_the_files_shown_carry_nothing_else():
         assert set(chart) == {"id", "least_stop", "bars"}
         assert set(chart["bars"]) == set(E.SEEN)
         assert all(b[-1][3] == 100 for b in chart["bars"].values())
+
+
+def test_answers_are_read_after_a_long_run_without_trades(monkeypatch, tmp_path):
+    none = {"side": "none", "stop": None, "objective": None, "confidence": None}
+    trade = {"side": "buy", "stop": 95.0, "objective": 110.0, "confidence": 2}
+    rows = [{"id": n, **(none if n <= 150 else trade), "recognised": False} for n in range(1, 201)]
+    (tmp_path / "answers.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    monkeypatch.setattr(E, "DIR", tmp_path)
+    read = E.load_answers()
+    assert read.height == 200 and read["stop"].drop_nulls().to_list() == [95.0] * 50

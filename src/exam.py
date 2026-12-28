@@ -155,6 +155,11 @@ def load_key() -> pl.DataFrame:
     return pl.read_json(DIR / "key.json", infer_schema_length=None).with_columns(at)
 
 
+def load_answers() -> pl.DataFrame:
+    # every line counts for the types: the first hundred answers may all be "none", without prices
+    return pl.read_ndjson(DIR / "answers.jsonl", infer_schema_length=None)
+
+
 def results(key: pl.DataFrame, bets: pl.DataFrame) -> pl.DataFrame:
     """Gross result `r` of each bet: `id` of the chart, `side`, and `stop` and `objective` in ATR
     of its days. Null if the first price is already beyond a limit."""
@@ -247,7 +252,7 @@ def verdict(n: int, t: dict) -> str:
 def score() -> None:
     if any(t["kind"] == "exam" for t in registry.records()):
         sys.exit("the exam has been scored")
-    key, answers = load_key(), pl.read_ndjson(DIR / "answers.jsonl")
+    key, answers = load_key(), load_answers()
     own = against(key, bets(key, answers))
     t = bootstrap_test(own["gap"], own["time"].dt.truncate("1mo").to_list(), reps=10_000, seed=SEED)
     means = [pl.len(), pl.col("gap", "net", "hit", "control_hits").mean()]
