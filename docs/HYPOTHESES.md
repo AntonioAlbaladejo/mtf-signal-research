@@ -2594,6 +2594,28 @@ Those whose condition is not met, whose level had been passed, or without enough
 
 ---
 
+## H38: A reader of charts picks entries better than chance on 200 charts without name or date
+
+**Status:** registered on 28 December 2026, before the first answer. Not scored.
+
+**One question** (PROTOCOL §36), about a person and not a strategy: it adds nothing to the count of strategy trials.
+
+**Question:** shown a moment of an unknown market, does a person who reads charts choose the side, the stop and the objective better than random entries on the same charts?
+
+**Why it could:** an eye may weigh things together that fixed rules measure one by one. **Against it:** H1 to H4, H14 to H17, H24, H25, H32 and H39 found nothing that pays in the usual pieces of technical analysis, and H37 that a commentator's forecasts come true as often as chance. The prior expectation is `cannot be known` or no sign of it.
+
+**The rules are those of §36, unchanged:** the 200 charts, the trade, the control, the score, the three answers and the limit of 60 days. **Code:** `src/exam.py` at commit `304df7b`. If the text and that code disagree, the code is the rule. Moments and figures are in DATA §36.
+
+**One detail is stricter than §36:** what came after a chart is not shown when its answer is saved, but only when the 200 are in. Coins, and some currencies, move together, so the end of one chart could give away another.
+
+**Null hypothesis:** the mean result of the trades less that of their controls is zero or less. **Test:** one-sided at 0.05, bootstrap by calendar months, 10,000 resamples.
+
+**Validation, passed before this entry** (`exam.random`, commit `fb6cf42`): 3.0 % of false alarms with readers who answer at random, with a limit of 5.8 %.
+
+**What it can see.** With 100 trades, an advantage of 0.35 R 80 % of the time: 45 % of hits with an objective of twice the risk, where chance gives 33 %. With fewer than 50 trades there is no answer.
+
+**What follows.** It is scored once, after the last chart. A good score asks for a second exam on later data, and is not a strategy. Notes and lines drawn by the reader are kept apart from the answers and decide nothing.
+
 ## H39: The rules a market commentator teaches enter better than chance, or their exits add something
 
 **Status:** run once; one entry of 160 with the three answers, by a margin that costs may erase, and no exit of 134 (28 December 2026; [RESULTS.md](RESULTS.md)).
