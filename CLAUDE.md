@@ -200,6 +200,10 @@ uv run python -m src.price_map H25                    # H25, the map of levels, 
 uv run python -m src.exam build                       # blind exam for a reader of charts: its 200 moments, no results shown, 1 min
 uv run python -m src.exam random                      # its validation on readers who answer at random, logged, first
 uv run python -m src.exam score                       # the score of the exam, logged, once, after the last chart
+uv run python -m src.forecasts download               # spot prices of the forecasts of PROTOCOL §18, until March 2026, 15 min
+uv run python -m src.forecasts count                  # which of them can be scored, no prices
+uv run python -m src.forecasts random                 # H37 validation on moved dates, logged, first
+uv run python -m src.forecasts H37                    # H37, forecasts against the same bets on ordinary days, logged, once
 uv run python -m src.paper update                     # paper trading: today's observations
 uv run python -m src.paper status                     # the paper accounts, gaps and drawdown
 uv run python -m src.paper reference                  # the control's drawdown limits, logged
@@ -270,6 +274,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/figures.py` | Classical figures and one discretionary play (PROTOCOL §17): detectors, exit, counts, power and validation |
 | `src/price_map.py` | H25: levels, opening gaps and figures against comparable moments, its validation and the map |
 | `src/exam.py` | A blind exam of a reader of charts (PROTOCOL §36): its moments, files without anything later, validation on random readers and the score |
+| `src/forecasts.py` | H37: the forecasts of a commentator (PROTOCOL §18) as bets, their chance on days alike, validation on moved dates and the score |
 | `src/paper.py` | Paper trading of the random control book, and of H8 under observation, on live public prices |
 | `src/crowd.py` | Live record of the crowded-accounts signal of H18 and of when its data are published; no positions |
 | `src/perps.py` | The book of trend, momentum and carry on Hyperliquid's contracts (PROTOCOL §37): rule, sizes, funding until March 2026, missing interest, costs and assumed gain |
@@ -297,7 +302,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `tests/` | pytest; `tests/causality.py` holds the future-invariance check every feature needs |
 
 `data/` is generated and never committed. `data/paper/`, `data/indices/`, `data/flows/`, `data/bonds/`,
-`data/premia/`, `data/weekend/`, `data/countries/`, `data/paydays/`, `data/factors/`, `data/seasons/`, `data/insurance/`, `data/centuries/`, `data/sectors/`, `data/nations/`, `data/curves/`, `data/auctions/`, `data/perps/` and `data/official/` are the exception to the first half: they record what each run or download saw and cannot be regenerated, so
+`data/premia/`, `data/weekend/`, `data/countries/`, `data/paydays/`, `data/factors/`, `data/seasons/`, `data/insurance/`, `data/centuries/`, `data/sectors/`, `data/nations/`, `data/curves/`, `data/auctions/`, `data/forecasts/`, `data/perps/` and `data/official/` are the exception to the first half: they record what each run or download saw and cannot be regenerated, so
 never delete or edit them.
 
 ## Non-negotiable research rules
