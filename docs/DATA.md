@@ -2894,3 +2894,22 @@ Four orders per auction, 1.5 bp each in a ten-year bond (§11), in proportion to
 ### Validation
 
 Written and tested on invented yields, **and not run on these files**. It goes first in the next step, before the entry of the map.
+
+## 36. A blind exam for a reader of charts: the moments and the validation
+
+The rules are in [PROTOCOL.md](PROTOCOL.md) §36, published before any moment was chosen, and the code in `src.exam`. The charts are not published until they have been answered.
+
+| Group | With a signal | At random |
+|---|---|---|
+| Currencies | 42 | 42 |
+| Crypto | 23 | 23 |
+| Gold and silver | 18 | 18 |
+| Indices | 17 | 17 |
+
+- **Signals:** 31 of the play, 16 `head_shoulders`, 16 `double`, 13 `triangle`, 12 `wedge` and 12 `flag`. Of the 37 signals of the play, three had been drawn before and three more fell within 60 days of another one in the same market.
+- **Forty markets.** Moments go from June 2003 to October 2022, and the last bar kept apart ends in December 2022, before the part of crypto that maps do not read.
+- **Short histories:** 33 charts have fewer than 250 daily bars, 104 at least.
+- **Nothing later is shown.** Every file was rebuilt apart from the minutes before its moment, with no difference. A test changes all the later minutes and gets the same chart.
+- **Steps in the indices.** Daily and 4h charts of indices still carry the jumps of earlier expiries (§8). The 1h chart and the trade do not.
+
+**Validation** (`exam.random`, 28 December 2026): of 2,000 readers who answer at random, 3.0 % get a p-value below 0.05, with a limit of 5.8 %. It passes, and is somewhat strict. The spread of a result at 2 to 1 is 1.38 R, against the 1.41 assumed, so the table of trades needed in §36 stands.
