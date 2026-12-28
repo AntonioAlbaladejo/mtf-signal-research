@@ -1763,3 +1763,42 @@ after a search among many thousands: `bitcoin_band`, `bnb_trend` and `pound_infl
 **Rules that only buy** are also compared with holding the market at the same volatility, by their Sharpe ratios. **Every figure that the source gives** is set next to what is measured, as a description.
 
 **Before registration** only counts, holding times, costs and noise are looked at. A strategy can only follow from a cell with the three answers, on the years this map does not read.
+
+## 39. Collecting funding with a cover: money and break-even, before measuring them
+
+**Written on 28 December 2026,** before looking up the size, margin or fee of any cover and before sampling the books that are missing. The idea: sell a perpetual whose buyers pay funding, buy the same thing elsewhere, and keep the funding without a bet on the price. The question here is only whether that fits in a small account
+and which funding it needs. **No past gain is computed,** no price or funding is downloaded, and nothing after 31 March 2026 is read. If an answer of the venue holds the current funding, it is neither kept nor shown.
+
+**What was already known.** The mean funding until March 2026 is published in DATA §38: 14.5 % a year in `SILVER`, 11.1 % in `GOLD` and 7.9 % in `XYZ100`; `SP500` had 13 days and borrows that of `XYZ100`. A calculation by hand, without fees, had put gold and silver above bills and the base rate of 5.5 % level with them.
+**So this can close the idea, but it is no evidence for it:** those means cover three to six months of one period.
+
+**Markets:** `GOLD`, `SILVER`, `XYZ100` and `SP500`. **Covers:**
+
+1. **A small future** of the same market, if one exists.
+2. **A listed fund or note** that a private investor in Europe can buy, bought without a loan. Funds listed in the United States are left out: they lack the document that European rules ask for.
+3. **A token** of the same thing on Hyperliquid's own spot market.
+
+A cover needs an official source for its size and hours. If its access for a private European investor cannot be confirmed in a source of the venue, the issuer or a broker, the pair is described and does not decide.
+
+**How the money is split.** With `L` the value of each side:
+
+- The short side has **one third of `L`** as margin. A fifth and a half are described.
+- A fund or token takes `L` in full. A future takes the larger of a third of `L` and what the broker asks: if the price falls, it is the future that needs money.
+- The cover is a whole number of units, as many as fit, and the short side follows it. Accounts of 1,000, 2,500, 5,000, 10,000 and 25,000 dollars. A pair **fits** if one unit does and no order is under the venue's minimum.
+- **All the account is charged the interest it would earn in bills,** also what is left idle. Margin and idle money earn nothing.
+
+**Costs,** for a stay of 3, 6 and 12 months:
+
+- Both sides of both legs: fees with their minimum in dollars, and half the spread or the measured slippage each time, 1.5 times in the perpetual as in §37.
+- Changing the money to dollars and back, and moving it to the venue and back.
+- Once every three months the split is restored: a tenth of `L` is traded in each leg, or its minimum fee, and money is moved once.
+- A fund: its yearly charge. A future: the interest inside its price, the bill rate plus 0.5 points (assumed), and a change of contract every two months in metals and three in indices.
+- **Dividends are not counted** in what decides, because the rules of the venue do not say who gets them. They are described.
+- Where no published figure of a spread is found, 10 bp for gold and stock indices and 20 bp for silver, assumed. Everything is also given with every cost doubled.
+
+**Break-even** is the yearly funding, paid on `L`, that leaves the account as if it had stayed in bills. The bill rate is an input, from 0 to 6 %. Taxes are left out.
+
+**Liquidation:** the rise that closes the short side, from its margin and the maintenance margin of the venue, and what the venue allows the price to do while the cover is closed.
+
+**What decides,** at a bill rate of 4 %, a stay of 6 months, a third of margin and normal costs: **at least one pair fits in an account of 5,000 dollars or less, and its break-even there is below two thirds of the mean funding in DATA §38.** `SP500` is described and cannot decide alone, because its mean is borrowed. If a pair passes, the
+study of power uses that cover; with several, the one with the largest distance. If none passes, the line is closed. Whether the base rate of 5.5 % alone would pay is answered too, and decides nothing.
