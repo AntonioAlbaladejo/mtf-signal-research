@@ -1,0 +1,9 @@
+[Unit]
+Description=Order books of the perpetuals: once a day, from 4 to 15 January 2027
+
+[Timer]
+OnCalendar=2027-01-04..15 22:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
