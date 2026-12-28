@@ -344,6 +344,8 @@ def evaluate(events: pl.DataFrame, rows: pl.DataFrame) -> list[dict]:
             continue
         e = events.filter(pl.col("cell") == x["cell"])
         exits = x["family"] == "exit"
+        if exits and x["cell"].startswith("fib_time"):  # it is not a trade, so it has no exit
+            continue
         d = pl.col("r") - pl.col("plain" if exits else "base")
         every = pl.lit(True)
         est, error, months = sums_of(e, d, every if exits else pl.col("keep"))
