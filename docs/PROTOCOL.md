@@ -1664,3 +1664,54 @@ another 200 charts may be prepared with these rules and scored apart. They are n
 **Validation, before the first answer:** 2,000 made-up readers who answer at random on the real charts, with at most 5.8 % of p-values below 0.05 (§16). Only the share of false alarms and the spread are printed, never the mean of a side, a group or a kind of moment.
 
 **What it cannot say.** A reader may recognise a famous stretch of a market without saying so. Paper decisions leave out sizes, nerves and trades managed on the way. A good score is a reason to repeat the exam with later data, not a strategy.
+
+## 37. The book of trend, momentum and carry on Hyperliquid's perpetuals: what is measured, before measuring it
+
+**Written on 28 December 2026.** §12 of DATA found that this book asked for about 500,000 dollars in futures, and that contracts for difference cost too much. Perpetuals of the exchange `xyz`, on Hyperliquid, come in small sizes, and what longs pay in funding shorts receive. The question is whether the
+book of §25 meets conditions 4 and 5 of §35 there. **No gain is computed:** not of the book, its pieces or any market. Public data only.
+
+**What was known when this was written.** The names, size steps, fee modes and listing dates of the contracts, and the published rules on fees, funding and references. **No funding rate, order book, volume or open interest of these markets had been seen,** and no size or cost of the book with §25's rule. This is a third
+version of the same idea after two that fell short, one on power (DATA §12) and one on money, and any text about it has to say so.
+
+**Which contract stands for which market.** Same underlying or the closest one, chosen by what it follows:
+
+| Market of DATA §12 | Contract | What it follows |
+|---|---|---|
+| Euro, pound | `EUR`, `GBP` | Spot |
+| Yen | `JPY`, with the side turned round | Spot, yen per dollar |
+| US ten-year bond | `TLT`, at half the notional | A fund of bonds of over 20 years, which moves about twice as much |
+| US stocks | `SP500` | The index, without dividends |
+| Nikkei | `JP225` | The index in yen points, paid in dollars |
+| Crude oil, heating oil, natural gas | `CL`, `HO`, `NATGAS` | Futures, changed over five days each month |
+
+- **Without a contract: ten.** Canadian, Australian and New Zealand dollars, franc, both krone, the German, British and Japanese bonds, and gasoline. They are dropped, and their risk goes to the rest of their class. Brent does not replace gasoline: it would be crude twice.
+- **Gold and silver enter, copper does not.** The assumed effects of commodities in §25 come from studies whose baskets hold metals ([Moskowitz, Ooi and Pedersen, 2012](https://doi.org/10.1016/j.jfineco.2011.11.003), among them), so three energy contracts alone are further from the evidence than five commodities. They use the
+  prices of DATA §8, from 2010, less the dollar rate, and join energy in one class. They have trend and momentum but no carry, because no futures curve is at hand. Copper has no prices in this repository.
+- **The Nikkei** stays while its source is under discussion (DATA §37). Everything is also given without it, and without the metals.
+- **Liquidity:** a contract needs 1,000,000 dollars traded in the last 24 hours and as much in open interest, in the median of the samples. One that fails is dropped. Neither funding nor price is a reason to choose or drop anything.
+
+**The book** is that of §25 with those markets: signals, ranks, sizes and dates unchanged. Average positions are those from 2013 to 17 February 2023. A class with one market has only trend.
+
+**Size.** The error of rounding is the volatility of the difference between the book that can be held and the exact one, over that of the exact one. Positions are rounded to the size step of each contract at its current price, and a change of less than 10 dollars, the minimum order, is not made. The limit is 20 %. The table uses round sizes
+of account from 500 to 25,000 dollars.
+
+**Costs,** by the year, as a share of the capital, with the book at 10 % of volatility:
+
+1. **Trading:** what the book trades in a year, times the taker fee plus 1.5 times the measured slippage of an order of 1,000 dollars. Fees by contract: 0.9 bp with the reduced fee and 9 bp without it ([fees](https://docs.trade.xyz/perpetuals/mechanics/fees)). Slippage is the mean of all the samples of the book of orders.
+2. **Funding:** average long and short holdings, times the mean funding of each contract from its listing to **31 March 2026**. Nothing later is asked for or shown: it is kept for another study. With less than 30 days of data: `GBP` takes the mean of `EUR` and `JPY`; `SP500` that of `XYZ100`; `HO` that of `CL`; anything else the rate below.
+   The formula gives **5.5 % a year paid by longs** when the premium is small, and zero in currencies: half of 0.01 % every eight hours ([funding](https://docs.trade.xyz/perpetuals/mechanics/funding)).
+3. **Interest that a perpetual does not pay.** The published gains are over cash: a currency earns its rate less that of the dollar, a bond its yield less the short rate, and a future the slope of its curve. These contracts follow a price and nothing else, so a long position loses that carry and a short one keeps it. The cost is each position times
+   the carry of its market on that day. For gold and silver it is minus the dollar rate. Stock indices: a dividend of 2 %, assumed, less the dollar or yen rate. **It is an amount of interest and not a gain:** no move of a price enters. If carry were mostly interest, a perpetual could not earn it, and this is where that would show.
+
+The sum of the three decides. The first two alone are published next to it. The collateral earns nothing, which costs the short rate on the whole account against leaving it in a bank; it is written down apart, since the gain assumed is over cash.
+
+**Sides.** What decides is the average real holding, long and short, of each market. Two more are described: random sides each month, with the mean and the worst 5 % of years, and **everything long,** with the larger of the measured funding and 5.5 %.
+
+**The assumed gain** is the lower case of §25: by class, with its breadth for the markets held here, and never above its figure by piece. The yearly gain is the sum, over pieces and classes, of the volatility that each has inside the book times its Sharpe ratio. "Half" takes half of the published figure where that is lower than what H29 measured.
+
+**What decides,** with normal costs and the average holding:
+
+- **Condition 4:** the gain with two thirds is above the three costs, and with half it at least equals them.
+- **Condition 5:** the error of rounding is 20 % or less in an account of 5,000 dollars or smaller.
+
+If condition 4 fails, the line is closed, and the study of its power with it. Nothing is changed to rescue it. If the answer would change with three times the slippage, it is provisional, because the samples come from few hours and days.
