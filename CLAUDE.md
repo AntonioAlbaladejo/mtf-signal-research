@@ -196,6 +196,9 @@ uv run python -m src.figures quality                  # classical figures and on
 uv run python -m src.figures random 1h                # their exit on series without direction, logged, 2 min
 uv run python -m src.price_map random                 # H25 validation on 200 random maps, logged, first, 1 min
 uv run python -m src.price_map H25                    # H25, the map of levels, gaps and figures, logged, once, 1 min
+uv run python -m src.exam build                       # blind exam for a reader of charts: its 200 moments, no results shown, 1 min
+uv run python -m src.exam random                      # its validation on readers who answer at random, logged, first
+uv run python -m src.exam score                       # the score of the exam, logged, once, after the last chart
 uv run python -m src.paper update                     # paper trading: today's observations
 uv run python -m src.paper status                     # the paper accounts, gaps and drawdown
 uv run python -m src.paper reference                  # the control's drawdown limits, logged
@@ -261,6 +264,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/cells.py` | The cells of the map of effects in every market (PROTOCOL §16): data, assumed effect and power |
 | `src/figures.py` | Classical figures and one discretionary play (PROTOCOL §17): detectors, exit, counts, power and validation |
 | `src/price_map.py` | H25: levels, opening gaps and figures against comparable moments, its validation and the map |
+| `src/exam.py` | A blind exam of a reader of charts (PROTOCOL §36): its moments, files without anything later, validation on random readers and the score |
 | `src/paper.py` | Paper trading of the random control book, and of H8 under observation, on live public prices |
 | `src/crowd.py` | Live record of the crowded-accounts signal of H18 and of when its data are published; no positions |
 | `src/sec.py` | Downloads from the SEC, with the contact it asks for read from outside the repository |
