@@ -2555,6 +2555,8 @@ The largest of three p-values decides, so false alarms are below 5 %: the test i
 
 **Data:** five-minute bars of Binance's spot market, all of them before April 2026, checked against their published SHA-256; and for US indices, gold and currencies the bars of DATA §8 up to 17 February 2023, where their research period ends. **Code:** `src/forecasts.py`, committed before this entry. If the text and that code disagree, the code is the rule.
 
+**Corrected before the validation and the score:** the first run of the validation stopped while reading the one inverted pair (ether against ADA), with nothing computed. Its reader was fixed; no rule changed.
+
 **The bet.** It starts at the first five-minute bar after publication. Its levels are kept as a fraction of the first price, and a moving average keeps its own path from the same distance. It is placed at the same time of every day since 2021 (every week in markets that close), inside the same history.
 
 **Its chance** is the share won on the 20 % of those days, 50 at least, whose volatility over the previous 28 days ranks nearest. The days include rises and falls of the whole sample, so always saying "up" in a market that rose is not a merit.

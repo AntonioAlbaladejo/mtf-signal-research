@@ -185,3 +185,16 @@ def test_no_price_of_the_sealed_period_is_served(tmp_path, monkeypatch):
     p = F.prices("BTC")
     F.prices.cache_clear()
     assert (p.first + p.n) * 300 == F.HOLDOUT_START.timestamp()
+
+
+def test_an_inverted_pair_swaps_its_extremes(tmp_path, monkeypatch):
+    monkeypatch.setattr(F, "SPOT", tmp_path)
+    (tmp_path / "ADAETH").mkdir()
+    bars = walk(days=2)
+    bars.write_parquet(tmp_path / "ADAETH" / "x.parquet")
+    F.prices.cache_clear()
+    p = F.prices("ETHADA")
+    F.prices.cache_clear()
+    assert p.high == pytest.approx(1 / bars["low"].to_numpy())
+    assert p.low == pytest.approx(1 / bars["high"].to_numpy())
+    assert (p.high >= p.close).all() and (p.low <= p.open).all()

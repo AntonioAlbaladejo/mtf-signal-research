@@ -111,9 +111,9 @@ def prices(asset: str) -> Prices | None:
     if asset in PAIRS:
         lf = pl.scan_parquet(sorted((SPOT / PAIRS[asset]).glob("*.parquet"))).select(cols)
         df = lf.filter(pl.col("open_time") < CUT.get(asset, HOLDOUT_START)).collect()
-        if asset in INVERTED:
-            df = df.select("open_time", *(1 / pl.col(c) for c in ("open", "low", "high", "close")))
-            df.columns = cols
+        if asset in INVERTED:  # the highest price of one side is the lowest of the other
+            swap = {"open": "open", "high": "low", "low": "high", "close": "close"}
+            df = df.select("open_time", **{c: 1 / pl.col(o) for c, o in swap.items()})
         return Prices(df.unique("open_time").sort("open_time"))
     if asset in OTHER:
         m1 = markets.scan([OTHER[asset]]).filter(pl.col("time") > datetime(2020, 1, 1, tzinfo=UTC))
