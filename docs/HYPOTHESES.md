@@ -2555,7 +2555,7 @@ The largest of three p-values decides, so false alarms are below 5 %: the test i
 
 **Data:** five-minute bars of Binance's spot market, all of them before April 2026, checked against their published SHA-256; and for US indices, gold and currencies the bars of DATA §8 up to 17 February 2023, where their research period ends. **Code:** `src/forecasts.py`, committed before this entry. If the text and that code disagree, the code is the rule.
 
-**Corrected before the validation and the score:** the first run of the validation stopped while reading the one inverted pair (ether against ADA), with nothing computed. Its reader was fixed; no rule changed.
+**Corrected before the validation and the score:** the first run of the validation stopped while reading the one inverted pair (ether against ADA), with nothing computed. Its reader was fixed; no rule changed. The first run of the score stopped too, before printing or logging any figure, in the described part without a term: it asked for Brent, which is not among the research markets. That forecast now counts as without a price. The main question has none on Brent.
 
 **The bet.** It starts at the first five-minute bar after publication. Its levels are kept as a fraction of the first price, and a moving average keeps its own path from the same distance. It is placed at the same time of every day since 2021 (every week in markets that close), inside the same history.
 

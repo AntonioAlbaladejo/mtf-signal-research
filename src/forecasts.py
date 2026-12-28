@@ -36,7 +36,7 @@ PAIRS = {a: f"{a}USDT" for a in (
     "ETHBTC": "ETHBTC", "SOLBTC": "SOLBTC", "MATICBTC": "MATICBTC", "ADABTC": "ADABTC",
     "LINKETH": "LINKETH", "ETHADA": "ADAETH"}  # fmt: skip
 INVERTED = {"ETHADA"}
-OTHER = {"SPX": "SPXUSD", "NDX": "NSXUSD", "XAU": "XAUUSD", "EURUSD": "EURUSD", "BRENT": "BCOUSD"}
+OTHER = {"SPX": "SPXUSD", "NDX": "NSXUSD", "XAU": "XAUUSD", "EURUSD": "EURUSD"}
 # the pair was given to another coin after the first one collapsed
 CUT = {"LUNA": datetime(2022, 5, 13, tzinfo=UTC)}
 
