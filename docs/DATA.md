@@ -3160,3 +3160,88 @@ Maintenance is half the margin at the leverage limit: 2, 1.7 and 1 % ([margin](h
 - **Silver is the market that needs them most.** The page of the note, open for its price, also shows a range of 37 to 113 dollars in 52 weeks. It includes dates after March and was not looked for. A rise of that kind closes a third of margin more than once.
 - **The mean funding covers 96 days,** from December 2025 to March 2026, of a single period. Two thirds of it is a rule and not a forecast.
 - Taxes are left out, and so is the risk of the venue itself (§38), which holds a quarter of the money.
+
+## 41. The book on Hyperliquid against a listed fund that follows trends
+
+Rules in [PROTOCOL.md](PROTOCOL.md) §40, published before any document was opened. `src.funds`, 28 December 2026. **No past gain was computed or used.**
+
+**With the same assumptions the fund leaves more: 5.0 % a year over cash with two thirds of the published effect and 3.6 % with half,** against 0.9 to 4.1 % and -0.1 to 3.0 % for the book. In exchange, it hands the money to a manager with a private method, and in euros it also carries the dollar. **The lead is wide over the book of seven contracts, which is the rule today, and thin over that of ten.**
+
+### Funds
+
+| | iMGP DBi | BNP Paribas Easy | Mandatum |
+|---|---|---|---|
+| Share class and exchange | LU2951555403, Paris, euros | LU3307218399, Paris and Xetra, euros | IE000N4P5QK5, Xetra |
+| Since | 24 March 2025 | 29 May 2026 | November 2026 |
+| Size, approximate | 240 million euros the class, 857 million dollars the fund | 33 million euros | Not found |
+| Yearly charge | 0.75 % | 0.60 % | 1.70 % |
+| Trading inside the fund | 0.08 % | 0.20 %, estimated | Not found: 1.2 % by the rule |
+| Performance fee | None | None | Not found |
+| Method | A private model that copies the positions that the largest trend funds seem to hold, from their last 60 days | Its own trend model, decided daily | Trend mixed with reversal, carry and seasons |
+| Markets named | 10: 3 of stocks, 3 of bonds, 2 currencies, gold and oil | No number. No farm products | No number. No commodities |
+| Volatility used | 16 %, the middle of its class of risk | 12.5 %, the middle of its target | 8.5 %, from a sister fund |
+| **Decides?** | **Yes** | No: too small | No: no document of its own found |
+
+- **Sources.** iMGP: [key information document](https://www.imgp.com/fund/LU2951555403-imgp-dbi-managed-futures-fund-r-eur-ucits-etf/) of 12 February 2026, prospectus of 1 October 2026 and monthly sheet, on the same page. BNP: [key information document](https://docfinder.bnpparibas-am.com/api/files/3077fda6-737c-4908-8a30-cf7fc744777e/512) of 29 May 2026. Mandatum: only the
+  [page of the fund](https://etfs.waystone.com/fund/mandatum-managed-futures/) and the press; its risk comes from the [document of a sister fund](https://assets.finanzfluss.de/informer/documents/LU2100568745-kiid.pdf). Sizes of the classes: [justETF](https://www.justetf.com/en/etf-profile.html?isin=LU2951555403).
+- **The charges reported by the press for iMGP and BNP are right.** That of Mandatum is on its own page. A sister fund of it does charge a performance fee, so its row may be too kind.
+- **Exit fee.** The document of iMGP gives a maximum of 1 %. It is taken as one for those who redeem from the fund and not for those who sell on the exchange, as BNP's says of its own. The document of iMGP does not say it.
+- **No spread was found** for any of them: 30 bp, assumed.
+- **Left out:** funds that add trend on top of stocks, a version of iMGP without commodities, its other share classes, and a new trend fund that is not listed.
+
+### What each one leaves
+
+Share of the capital a year, over cash, at 10 % of volatility:
+
+| | Costs | Net, two thirds | Net, half | Net with double costs |
+|---|---|---|---|---|
+| **Book, seven contracts, the rule today** (provisional) | 3.24 % | 0.9 % | -0.1 % | |
+| **Book, ten contracts** (provisional) | 0.53 % | 4.1 % | 3.0 % | |
+| **iMGP DBi** | 0.61 % | **5.0 %** | **3.6 %** | 4.4 and 3.0 % |
+| BNP Paribas Easy, described | 0.75 % | 6.1 % | 4.4 % | 5.4 and 3.7 % |
+| Mandatum, described | 3.58 % | 3.3 % | 1.6 % | -0.3 and -2.0 % |
+
+**Answer by the rule: the fund.** iMGP DBi is ahead in the four cases. The rows of the book are the provisional ones of §38, with samples of one night, and the first verdict of §37 may move them.
+
+- **The other two rows do not compare with it.** Without a number of markets their factor is 1, which favours them. That of iMGP is 0.82. With 0.82, BNP would leave 4.9 and 3.5 %, about the same.
+- **Second look,** with the study that already takes away costs and fees of 2 and 20 %, and nothing subtracted: 5.1 and 3.8 %.
+- **Interest.** The fund keeps its money in Treasury bills. On Hyperliquid the collateral earns nothing: 2 to 4 points a year less for the book, with short rates of 2 and 4 %, not subtracted above. **With it, the book of ten falls to 0.1-2.1 % with two thirds, and the lead is wide in every case.** A bridge fee and the change to dollars would be added.
+
+### What could turn it round
+
+- **The volatility.** The rule gives 16 %, and the monthly sheets show less: 11.8 % in euros and 9.5 % in dollars in one year. At 9.5 % the costs are 1.02 % and the fund leaves 4.6 and 3.2 %. Still ahead in the four cases, by 0.2 points in the closest.
+- **The breadth.** Below 0.70 instead of 0.82, the fund loses to the book of ten with half of the effect. Ten markets are few, but they copy funds with many more, and nobody outside knows how much of that is kept.
+- **What it copies has already paid fees.** If the funds behind it keep only the 0.76 of the second look, and its own costs and its breadth are taken away as well, 3.5 and 2.5 % are left: **behind the book of ten,** 4.1 and 3.0 %, before counting interest, and ahead of that of seven.
+- **The figures of the study are old.** In its last seven years, 2010-2016, the gain before costs was 7.6 % a year, against 18.0 % in 137 years. This hits both sides alike.
+
+### Money, work and risks
+
+| | Book on Hyperliquid | iMGP DBi |
+|---|---|---|
+| Smallest amount | About 500 dollars, by its rounding (§38) | One share, about 123 euros on an undated page |
+| Work | A monthly calculation, up to ten orders, margin moved by hand, and data kept up to date | One order |
+| Who can fail | One operator of the markets and one venue; settlement and code | One manager and one model. Its assets are held apart by a depositary |
+| Forced closing | Yes, by liquidation of each position | No. Losses stop at what was paid |
+| Method | Written and public (PROTOCOL §25) | Private, and it may change |
+| Other | Funding can turn; contracts of about a year of life | The euro class is not hedged: the prospectus keeps the letters HP for those that are, and one exists. Up to 20 % in structured notes, with an issuer behind them. It may be closed or merged |
+| Money left idle | Earns nothing | Earns the short rate, inside the fund |
+
+Taxes are left out of both. The document of iMGP exists in Spanish and says that any kind of investor may buy the class. Its page lists it as registered in fourteen European countries, Spain among them. Its presence at a given broker was not checked.
+
+### Is the fund a candidate? (PROTOCOL §35)
+
+| Condition | Met? |
+|---|---|
+| 1. Two independent studies, thirty years or more | **Yes, for trend:** Baltussen, Swinkels and van Vliet, 1800-2016, and Hurst, Ooi and Pedersen, 1880-2016. They share many years and markets, and neither studied this fund |
+| 2. Not rejected here | **Yes.** Trend outside crypto was never rejected; it could not be tested |
+| 3. It cannot be tested | **Yes.** With 1.8 years of life, a test would see the assumed gain 0.5 % of the time at most |
+| 4. It pays | **Yes.** 5.6 % before costs with two thirds and 4.3 % with half, against 0.61 % |
+| 5. A small account can trade it | **Yes.** Half a share is 1.2 % of 5,000 euros. The limit of 20 % is met from about 310 |
+| 6. The owner approves | Not asked |
+| **The whole rule in writing** | **No.** The model is private. The documents give the kind of data and its 60 days, but not the funds copied, the calculation or the sizes |
+
+**It cannot be a candidate, and the reason is the last row.** Nothing is registered. BNP describes its method in one sentence and fails in the same place. This says nothing against buying one: it is a purchase and not a strategy of this repository, and there would be nothing here to confirm or to stop.
+
+### Seen by accident
+
+The monthly sheets of iMGP and the pages of justETF show past gains next to the data needed, and the key information documents show made-up scenarios. They were seen after the rules were published. None is written here or used, and no figure above depends on them.

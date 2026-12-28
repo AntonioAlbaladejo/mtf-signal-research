@@ -218,6 +218,7 @@ uv run python -m src.perps book                       # one sample of their orde
 uv run python -m src.perps costs                      # the book of trend, momentum and carry there: sizes and costs, no gains, 20 s
 uv run python -m src.cover book                       # one sample of the books that a covered funding trade needs, appended
 uv run python -m src.cover costs                      # that trade by size of the account: money, costs and break-even funding, no gains
+uv run python -m src.funds                            # that book against a listed trend fund: costs and assumptions, no past gains, 10 s
 uv run python -m src.compare                          # paper against backtest, once, at 8 clean weeks
 ```
 
@@ -287,6 +288,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/crowd.py` | Live record of the crowded-accounts signal of H18 and of when its data are published; no positions |
 | `src/perps.py` | The book of trend, momentum and carry on Hyperliquid's contracts (PROTOCOL §37): rule, sizes, funding until March 2026, missing interest, costs and assumed gain |
 | `src/cover.py` | Selling a perpetual that pays funding with the same thing bought elsewhere (PROTOCOL §39): covers, money, costs, break-even and liquidation; no gains |
+| `src/funds.py` | Listed funds that follow trends against the book of `src/perps.py` (PROTOCOL §40): costs, assumed gain and answer; no past gains |
 | `src/sec.py` | Downloads from the SEC, with the contact it asks for read from outside the repository |
 | `src/spacs.py` | Shares of blank-check companies below their cash, not registered: prices from fails to deliver, cash per share, sealed `load()`, costs and power |
 | `src/stocks.py` | Daily prices of US stocks, dead ones included, by company: splits, size, and the sealed `load()` |
