@@ -2252,6 +2252,200 @@ It only covers costs there; to be worth trading it needs more. Double it, about 
 
 ---
 
+## H39: the rules a market commentator teaches
+
+**Run:** 28 December 2026, commit `2171911`, clean tree. Registered in `498407a` and corrected in `2171911`, both before the run. Run once, `H39` in the registry.
+
+**Verdict: the rules enter like chance, and their exits add nothing.** Of 160 entries, 21 differ from random ones. Twelve of them do worse than chance, and four are not trades. Only one has the three answers: `confirmed_break` in crypto, by a margin that half as much again in costs would erase. Of 134 exits, none differs from holding the same trades for the same
+time: the mean difference is −0.003 R, and 64 are positive.
+
+**Validation** (`H39.random`): 3.5 % of false alarms in entries and 3.4 % in exits, with a limit of 7.5 %, and a discovery in 2 % and 1 % of the maps.
+
+### Entries
+
+Difference from random entries with the same stop, objective and management, in R, with its 95 % interval; then the mean result after costs. In bold, what differs after the correction. A blank is a cell that the rule does not name, or that cannot be known (HYPOTHESES, H39, has its signals).
+
+| Rule | Crypto | Currencies | Indices | Metals |
+|---|---|---|---|---|
+| `adx_filter` |  | -0.06 ± 0.06; -0.12 |  |  |
+| `arrival_speed` | -0.00 ± 0.06; -0.06 | -0.01 ± 0.03; -0.09 | +0.01 ± 0.05; -0.10 | +0.01 ± 0.08; -0.22 |
+| `band30_rsi13` |  | -0.07 ± 0.09; -0.16 |  |  |
+| `bitcoin_band` | +0.19 ± 0.30; +0.25 |  |  |  |
+| `bnb_trend` | -0.08 ± 0.97; +0.13 |  |  |  |
+| `candle_at_ema50` | -0.09 ± 0.06; -0.20 | -0.03 ± 0.04; -0.23 | -0.02 ± 0.08; -0.20 |  |
+| `close_sequence a` | -0.00 ± 0.02; -0.05 | -0.01 ± 0.01; -0.10 | -0.01 ± 0.02; -0.11 | -0.03 ± 0.02; -0.24 |
+| `close_sequence b` | -0.03 ± 0.02; -0.08 | **-0.03 ± 0.01**; -0.12 | -0.02 ± 0.03; -0.13 | -0.03 ± 0.03; -0.24 |
+| `close_sequence c` | -0.00 ± 0.04; -0.04 | -0.01 ± 0.02; -0.10 | -0.01 ± 0.04; -0.10 | +0.03 ± 0.06; -0.17 |
+| `close_sequence d` | +0.02 ± 0.03; -0.03 | +0.02 ± 0.02; -0.07 | +0.01 ± 0.04; -0.09 | +0.04 ± 0.05; -0.17 |
+| `confirmed_break` | **+0.07 ± 0.03**; +0.03 | **+0.05 ± 0.01**; -0.03 | **+0.06 ± 0.03**; -0.03 | +0.03 ± 0.04; -0.17 |
+| `confluence` | +0.01 ± 0.05; -0.09 | +0.00 ± 0.02; -0.14 | +0.00 ± 0.06; -0.12 | +0.01 ± 0.07; -0.27 |
+| `crossed_average_filter` |  | **-0.07 ± 0.05**; -0.08 |  |  |
+| `diagonal_and_swing` | +0.00 ± 0.05; -0.04 | +0.01 ± 0.02; -0.09 | -0.02 ± 0.06; -0.13 | -0.05 ± 0.06; -0.24 |
+| `diagonal_break` | +0.01 ± 0.05; -0.05 | -0.01 ± 0.03; -0.11 | -0.02 ± 0.07; -0.17 | -0.05 ± 0.07; -0.25 |
+| `diagonal_touch` |  | -0.02 ± 0.04; -0.17 |  |  |
+| `ema50_filter` |  | +0.03 ± 0.05; -0.05 |  |  |
+| `engulfing_at_zone` | +0.01 ± 0.07; -0.07 | +0.03 ± 0.04; -0.15 | +0.06 ± 0.08; -0.13 |  |
+| `evening_sweep_euro` |  | -0.00 ± 0.08; -0.16 |  |  |
+| `exhaustion` | +0.00 ± 0.04; -0.03 | +0.01 ± 0.02; -0.05 | +0.01 ± 0.04; -0.04 | +0.02 ± 0.04; -0.11 |
+| `failed_break` | -0.03 ± 0.03; -0.10 | -0.02 ± 0.02; -0.14 | -0.01 ± 0.04; -0.14 | -0.01 ± 0.05; -0.26 |
+| `fear_peak` |  | **-0.06 ± 0.04**; -0.22 |  |  |
+| `fib_cluster` | +0.03 ± 0.03; -0.02 | -0.02 ± 0.01; -0.11 | -0.01 ± 0.03; -0.11 | +0.01 ± 0.04; -0.21 |
+| `fib_resume` | **-0.04 ± 0.03**; -0.09 | **-0.03 ± 0.01**; -0.13 | -0.00 ± 0.03; -0.12 | -0.05 ± 0.04; -0.26 |
+| `fib_time` | **+0.03 ± 0.01** | **+0.02 ± 0.01** | **+0.02 ± 0.01** | **+0.03 ± 0.01** |
+| `figure_at_zone` |  | +0.08 ± 0.06; -0.04 |  |  |
+| `four_candle_steps` |  | -0.07 ± 0.07; -0.19 |  |  |
+| `friday_extreme` |  | -0.03 ± 0.02; -0.05 | -0.03 ± 0.06; -0.05 | +0.02 ± 0.11; -0.02 |
+| `gap_return` | -0.05 ± 0.08; -0.13 | -0.02 ± 0.04; -0.17 |  |  |
+| `gold_80_280` |  |  |  | **+0.06 ± 0.04**; +0.01 |
+| `gold_friday` |  |  |  | +0.06 ± 0.05; +0.03 |
+| `golden_zone` | **-0.09 ± 0.06**; -0.23 | -0.02 ± 0.08; -0.25 | +0.02 ± 0.08; -0.20 |  |
+| `heikin_doji` |  | -0.08 ± 0.08; -0.14 |  |  |
+| `heikin_smooth` | +0.04 ± 0.04; +0.00 | +0.01 ± 0.02; -0.07 | -0.03 ± 0.04; -0.11 | +0.02 ± 0.05; -0.15 |
+| `impulse_macd` |  | -0.01 ± 0.05; -0.11 |  |  |
+| `inside_break` |  | -0.01 ± 0.04; -0.04 |  |  |
+| `inside_retest` | -0.01 ± 0.05; -0.07 | -0.02 ± 0.02; -0.15 | +0.01 ± 0.04; -0.14 | -0.01 ± 0.07; -0.27 |
+| `last_red_box` | +0.01 ± 0.07; -0.04 | +0.00 ± 0.04; -0.09 |  |  |
+| `macd_3_10` | +0.02 ± 0.05; -0.02 | -0.02 ± 0.03; -0.10 | -0.03 ± 0.06; -0.14 | +0.06 ± 0.07; -0.15 |
+| `macd_divergence` |  | +0.06 ± 0.05; -0.04 |  |  |
+| `macd_ema100` | +0.08 ± 0.07; +0.02 | **+0.04 ± 0.03**; -0.06 | +0.01 ± 0.06; -0.09 | -0.00 ± 0.08; -0.18 |
+| `many_touches` | +0.01 ± 0.07; -0.05 | +0.01 ± 0.03; -0.08 | +0.02 ± 0.07; -0.08 |  |
+| `opening_range` |  |  | -0.02 ± 0.06; -0.25 |  |
+| `order_block` | **-0.06 ± 0.04**; -0.12 | **-0.03 ± 0.01**; -0.12 | -0.02 ± 0.03; -0.12 | -0.03 ± 0.04; -0.23 |
+| `pound_inflation` |  | -0.02 ± 0.07; -0.09 |  |  |
+| `pullback_20_200` |  | -0.05 ± 0.05; -0.15 |  |  |
+| `quiet_break` |  | +0.05 ± 0.05; -0.02 |  |  |
+| `range_close_outside` | +0.00 ± 0.01; -0.02 | -0.00 ± 0.00; -0.04 | -0.01 ± 0.01; -0.05 | +0.00 ± 0.01; -0.10 |
+| `range_sweep` |  | -0.03 ± 0.03; -0.21 |  |  |
+| `range_wick_outside` | -0.00 ± 0.01; -0.02 | -0.00 ± 0.00; -0.04 | +0.00 ± 0.01; -0.05 | +0.01 ± 0.01; -0.09 |
+| `rejected_extreme` | -0.04 ± 0.06; -0.18 | +0.01 ± 0.06; -0.22 | -0.05 ± 0.08; -0.26 |  |
+| `rsi3_adx5` | +0.01 ± 0.03; -0.27 | -0.03 ± 0.05; -0.35 | -0.01 ± 0.03; -0.30 | +0.02 ± 0.09; -0.33 |
+| `rsi_21_30` |  | -0.06 ± 0.05; -0.13 |  |  |
+| `rsi_50` |  | -0.02 ± 0.07; -0.07 |  |  |
+| `rsi_at_zone` |  | -0.05 ± 0.08; -0.18 |  |  |
+| `rsi_far_from_ema` |  | -0.04 ± 0.04; -0.13 |  |  |
+| `six_percent_away` | -0.07 ± 0.09; -0.09 |  |  |  |
+| `spread_volume` | -0.00 ± 0.01; -0.05 |  |  |  |
+| `sweep_and_gap` |  |  | -0.07 ± 0.08; -0.39 |  |
+| `three_averages` |  | -0.02 ± 0.05; -0.32 | +0.05 ± 0.08; -0.20 |  |
+| `three_sigma_band` | -0.08 ± 0.07; -0.13 | **-0.06 ± 0.04**; -0.15 |  |  |
+| `tired_trend` |  | +0.03 ± 0.06; -0.08 |  |  |
+| `turn_and_candle` | **-0.05 ± 0.03**; -0.13 | **-0.03 ± 0.01**; -0.15 | -0.01 ± 0.03; -0.14 | -0.05 ± 0.04; -0.29 |
+| `valid_pullback` |  | -0.07 ± 0.06; -0.12 |  |  |
+| `value_area` | -0.00 ± 0.02; -0.01 |  |  |  |
+| `volume_break` | +0.05 ± 0.04; -0.03 |  |  |  |
+| `vwap_band` | **-0.05 ± 0.02**; -0.23 |  |  |  |
+| `vwap_ema9` | -0.02 ± 0.03; -0.27 |  |  |  |
+| `vwap_pullback` | +0.02 ± 0.02; -0.11 |  |  |  |
+| `week_open_sweep` |  | -0.04 ± 0.07; -0.15 |  |  |
+| `yesterday_break` | +0.01 ± 0.04; -0.01 | -0.01 ± 0.08; -0.05 | +0.01 ± 0.03; -0.03 | +0.01 ± 0.03; -0.07 |
+| `yesterday_fade` | +0.01 ± 0.08; -0.03 | +0.01 ± 0.03; -0.02 |  | -0.02 ± 0.08; -0.10 |
+
+- **Five entries end above zero after costs,** without counting `fib_time`, and none by two standard errors except `confirmed_break` in crypto. The mean difference from chance is −0.007 R.
+- **Waiting for a candle against the move is worse than chance.** `fib_resume`, `turn_and_candle`, `order_block`, `golden_zone`, `three_sigma_band`, `fear_peak` and `vwap_band` buy a fall that stops, and lose between 0.03 and 0.09 R more than random entries. It agrees with the next point: on these scales prices went on a little more than they turned.
+- **A break that the next bar confirms goes on,** in currencies (+0.05 R), indices (+0.06) and crypto (+0.07). It costs 0.09, 0.10 and 0.05 R to trade.
+- **`fib_time` is not a trade.** It counts swings near the projected bar: 43 to 46 % against 41 to 44 % at random moments. It is real, small, and says nothing about direction. That swings follow each other at regular distances would explain it without Fibonacci.
+- **What was promised.** A confluence of signs was said to be right eight times in ten: it was right 58 % of the time in crypto, 54 % in currencies, 53 % in indices and 44 % in metals after costs, the same as chance with those objectives. The break of the first 15 minutes, which the source already
+  reports as losing without filters, loses 0.25 R. The band at six per cent, presented with a gain of 86 %, loses 0.09 R.
+- **The three with every number** cannot be judged. `bitcoin_band`: 171 trades, 37 % of hits (42 % reported), +0.25 R after costs, and +0.19 over chance with an interval from −0.11 to +0.49. Its Sharpe ratio was 1.0, against 0.3 for holding bitcoin. `bnb_trend`: 14 trades, +0.13 R, less than chance, and a
+  Sharpe ratio of 0.2 against 1.0 for holding the coin (2.34 reported). `pound_inflation`, which did have power: 470 trades, 64 % of hits (80 % reported), −0.09 R, and no better than chance.
+- **Rules that only buy** and have power were worse than holding their markets at the same volatility, except `gold_friday` (0.6 against 0.1, not different from other days).
+
+### Exits
+
+The rule's exit against holding the same trades, without stop or objective, for as long as the rule holds on average. None differs after the correction.
+
+| Rule | Crypto | Currencies | Indices | Metals |
+|---|---|---|---|---|
+| `adx_filter` | +0.01 ± 0.04 | -0.00 ± 0.02 | +0.01 ± 0.04 | +0.01 ± 0.05 |
+| `band30_rsi13` |  | -0.01 ± 0.08 |  |  |
+| `bitcoin_band` | +0.16 ± 0.23 |  |  |  |
+| `bnb_trend` | +0.22 ± 0.98 |  |  |  |
+| `candle_at_ema50` | -0.00 ± 0.08 | +0.02 ± 0.04 |  |  |
+| `confirmed_break` | -0.04 ± 0.03 | +0.00 ± 0.02 | +0.01 ± 0.03 | +0.03 ± 0.05 |
+| `confluence` | -0.02 ± 0.03 | -0.01 ± 0.02 | +0.00 ± 0.04 | -0.01 ± 0.05 |
+| `crossed_average_filter` | +0.01 ± 0.04 | +0.00 ± 0.02 | +0.01 ± 0.04 | +0.02 ± 0.05 |
+| `diagonal_and_swing` | -0.02 ± 0.05 | -0.00 ± 0.02 | -0.02 ± 0.05 | +0.01 ± 0.07 |
+| `diagonal_break` | -0.01 ± 0.06 | +0.00 ± 0.03 | +0.01 ± 0.09 | +0.01 ± 0.08 |
+| `diagonal_touch` |  | +0.05 ± 0.08 |  |  |
+| `ema50_filter` | +0.01 ± 0.04 | -0.00 ± 0.02 | +0.01 ± 0.04 | +0.01 ± 0.05 |
+| `engulfing_at_zone` | +0.02 ± 0.04 | +0.02 ± 0.02 | +0.03 ± 0.05 | +0.00 ± 0.08 |
+| `evening_sweep_euro` |  | -0.04 ± 0.08 |  |  |
+| `exhaustion` | +0.03 ± 0.05 | +0.00 ± 0.02 | +0.01 ± 0.05 | -0.02 ± 0.07 |
+| `failed_break` | -0.01 ± 0.03 | -0.01 ± 0.02 | -0.04 ± 0.05 | +0.01 ± 0.07 |
+| `fear_peak` |  | -0.00 ± 0.06 |  |  |
+| `fib_resume` | -0.04 ± 0.04 | -0.02 ± 0.02 | -0.02 ± 0.04 | -0.06 ± 0.06 |
+| `figure_at_zone` | +0.01 ± 0.08 | -0.03 ± 0.04 |  |  |
+| `gap_return` |  | +0.01 ± 0.06 |  |  |
+| `gold_80_280` |  |  |  | +0.02 ± 0.04 |
+| `heikin_smooth` | +0.03 ± 0.06 | -0.01 ± 0.03 | -0.02 ± 0.05 | +0.08 ± 0.08 |
+| `impulse_macd` |  | -0.06 ± 0.07 |  |  |
+| `inside_break` |  | +0.01 ± 0.03 |  |  |
+| `inside_retest` | -0.03 ± 0.06 | +0.01 ± 0.05 | -0.00 ± 0.07 |  |
+| `last_red_box` |  | +0.01 ± 0.05 |  |  |
+| `macd_3_10` | -0.04 ± 0.05 | +0.01 ± 0.03 | -0.03 ± 0.07 |  |
+| `macd_divergence` |  | +0.02 ± 0.08 |  |  |
+| `macd_ema100` |  | -0.00 ± 0.05 |  |  |
+| `moon` | -0.00 ± 0.00 |  |  |  |
+| `opening_range` |  |  | +0.04 ± 0.07 |  |
+| `order_block` | -0.05 ± 0.04 | -0.01 ± 0.02 | -0.01 ± 0.04 | -0.06 ± 0.06 |
+| `pound_inflation` |  | -0.06 ± 0.08 |  |  |
+| `pullback_20_200` |  | -0.02 ± 0.06 |  |  |
+| `quiet_break` | -0.02 ± 0.06 | -0.01 ± 0.03 | +0.03 ± 0.05 | -0.02 ± 0.08 |
+| `range_sweep` |  | +0.02 ± 0.04 |  |  |
+| `range_wick_outside` | +0.01 ± 0.01 | +0.00 ± 0.00 | -0.00 ± 0.01 | +0.00 ± 0.01 |
+| `rsi3_adx5` | +0.01 ± 0.05 |  |  |  |
+| `rsi_21_30` |  | +0.01 ± 0.07 |  |  |
+| `rsi_50` |  | -0.01 ± 0.05 |  |  |
+| `rsi_far_from_ema` | +0.07 ± 0.10 | +0.02 ± 0.04 | -0.05 ± 0.07 |  |
+| `three_averages` |  | -0.01 ± 0.06 |  |  |
+| `three_sigma_band` | +0.01 ± 0.07 | -0.03 ± 0.05 |  |  |
+| `turn_and_candle` | -0.06 ± 0.04 | -0.02 ± 0.02 | -0.03 ± 0.04 | -0.04 ± 0.07 |
+| `valid_pullback` | -0.06 ± 0.07 | +0.01 ± 0.03 | +0.06 ± 0.06 | +0.01 ± 0.10 |
+| `volume_break` | +0.01 ± 0.04 |  |  |  |
+| `vwap_band` | -0.00 ± 0.03 |  |  |  |
+| `vwap_ema9` | -0.01 ± 0.05 |  |  |  |
+| `vwap_pullback` | -0.02 ± 0.05 |  |  |  |
+| `yesterday_break` | +0.00 ± 0.02 | -0.01 ± 0.07 | -0.00 ± 0.01 | -0.00 ± 0.02 |
+| `yesterday_fade` | -0.02 ± 0.09 | +0.01 ± 0.08 |  | +0.01 ± 0.08 |
+
+**By themselves,** on one common entry, against a stop of 2 ATR and an objective of twice that:
+
+| Rule | Crypto | Currencies | Indices | Metals |
+|---|---|---|---|---|
+| `add half at 1 R` | -0.03 ± 0.02 | -0.00 ± 0.01 | +0.02 ± 0.03 | -0.01 ± 0.03 |
+| `exit at the EMA of 20` | -0.03 ± 0.05 | +0.00 ± 0.02 | -0.01 ± 0.04 | +0.00 ± 0.10 |
+| `exit at the EMA of 50` | -0.03 ± 0.05 | +0.03 ± 0.03 | -0.01 ± 0.05 | +0.02 ± 0.11 |
+| `stop to the entry at 1 R` | -0.01 ± 0.02 | +0.01 ± 0.01 | +0.01 ± 0.02 | -0.01 ± 0.03 |
+| `three quarters at 1 R` | -0.02 ± 0.03 | +0.00 ± 0.01 | -0.01 ± 0.03 | -0.03 ± 0.03 |
+
+On random entries the same exits add between −0.01 and +0.01 R, as they should if prices have no direction. **A stop, an objective or a partial close changes how often a trade wins and how much, and not what it earns on average.** They do limit the loss of a trade, which this measure does not reward. In crypto, adding to a winner took 0.03 R away.
+
+### Trying to break the confirmed break
+
+`confirmed_break` in crypto: a close beyond a zone of two swings on 1h, and the next bar closes further. 15,552 trades, +0.070 R over chance, 0.047 of cost and +0.026 net (error 0.011).
+
+| Check | Over chance | Net |
+|---|---|---|
+| 2020, 2021, 2022 | +0.061, +0.094, +0.054 | +0.009, +0.058, +0.007 |
+| Longs, shorts | +0.075, +0.065 | −0.017, +0.069 |
+| Bitcoin, ether, the rest | +0.093, +0.103, +0.063 | +0.024, +0.067, +0.020 |
+| Without the three best months | +0.061 | +0.015 |
+| Without the best coin (ether) | +0.066 | +0.021 |
+| Entry one bar later | +0.064 | +0.017 |
+| Costs half as large again | | +0.003 |
+
+- **The effect holds,** in every year, coin group and side, and it appears in three groups of markets. Its 1,708 trades in bitcoin were repeated with separate code, minute by minute, with the same results. In EURUSD 202 of 5,154 differ, where hours are missing, by −0.0003 R on average.
+- **The profit does not.** It comes from 2021 and from shorts, and the cost is the median slippage, a lower bound for an order just after a break. Selected among 160 cells, its true size is probably smaller: two thirds of it would leave nothing.
+- **Its exit is worse than none:** the same trades held without stop or objective gave 0.038 R more, not a discovery.
+
+**What follows.** The registration asks for a strategy proposal on years left unread: crypto from 2023 to March 2026, with the same definition and costs. It is proposed and not registered. With two thirds of the effect it would earn nothing, so the expected result is a rejection. No other rule goes on.
+
+### What it can and cannot rule out
+
+- Among the cells that enter, every interval leaves out 0.2 R. An advantage of a few hundredths of R is not ruled out, but costs are from 0.05 to 0.3 R.
+- Each rule is one reading of what was taught. The blind exam (PROTOCOL §36) asks the other question, whether an eye sees what rules do not.
+- Rules with few signals cannot be known here: the three falls, the start and the end of the month in US stocks, the turtles, weekly boxes, deep falls of a coin, and the oversold RSI above an average of 185, which almost never happens.
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The

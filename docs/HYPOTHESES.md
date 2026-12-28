@@ -2596,7 +2596,7 @@ Those whose condition is not met, whose level had been passed, or without enough
 
 ## H39: The rules a market commentator teaches enter better than chance, or their exits add something
 
-**Status:** registered on 28 December 2026; not run.
+**Status:** run once; one entry of 160 with the three answers, by a margin that costs may erase, and no exit of 134 (28 December 2026; [RESULTS.md](RESULTS.md)).
 
 **An exploratory map** (PROTOCOL §10 and §38), not a strategy: it adds nothing to the count of strategy trials. Its cells, 160 entries and 138 exits, are reported next to any strategy built on it. H38 is kept for the blind exam (PROTOCOL §36).
 

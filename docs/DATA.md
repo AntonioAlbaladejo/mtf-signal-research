@@ -3047,3 +3047,8 @@ The last two columns also leave out the four contracts dropped. The second and t
 ### What is missing
 
 Samples on five different days, three of them from Tuesday to Friday, before 15 January 2027 (PROTOCOL §37). The first calculation after that is the verdict.
+
+## 39. Expected inflation, for one rule of PROTOCOL §38
+
+The ten-year par yield less the ten-year real one, by day, from the US Treasury ([daily rates](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView)), 2003 to 2014. Downloaded on 28 December 2026 to `data/taught/2026-12-28`, one file per year and
+curve, and checked against its SHA-256 at every read. A day is used from the second day after its date. The source of the rule does not say which series it follows, so this is a choice. The prices of that map are those of §8, and the crypto ones of §1.

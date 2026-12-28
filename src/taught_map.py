@@ -375,7 +375,7 @@ def evaluate(events: pl.DataFrame, rows: pl.DataFrame) -> list[dict]:
             "high": est + t * error, "p": p_value(est, error, months),
             "periods": shares[0], "markets": shares[1], "stable": min(shares) >= 2 / 3 - 1e-9,
             "gross": mean_r, "cost": kept["cost"].mean(), "net": after, "net_error": after_error,
-            "pays": min(sign * est, size) > kept["cost"].mean(),
+            "pays": bool(min(sign * est, size) > kept["cost"].mean()),
             "wins": kept.select((net > 0).mean()).item(), "base": kept["base"].mean(),
             "plain": kept["plain"].mean(), "random_exit": kept["random_exit"].mean(),
             "held": kept["held"].mean(), "without_best": year.filter(
