@@ -29,16 +29,13 @@ RESEARCH_END = HOLDOUT_START.date()  # exclusive: research ends where crypto's d
 FROZEN = ("2026-12-23", "d3dd8efc45f6721d389b685433a2aab3868cd8ca5ec694c5820e1cde169b5245")
 
 LIBRARY = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/{}_CSV.zip"
-FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={}"
 US = "F-F_Research_Data_Factors_daily"
 REGIONS = {
     "europe": "Europe_3_Factors_Daily",
     "japan": "Japan_3_Factors_Daily",
     "asia_pacific": "Asia_Pacific_ex_Japan_3_Factors_Daily",
 }
-SOURCES = {n: LIBRARY.format(n) for n in (US, *REGIONS.values())} | {
-    n: FRED.format(n) for n in ("SP500", "DTB3")
-}
+SOURCES = {n: LIBRARY.format(n) for n in (US, *REGIONS.values())}
 MISSING = (-99.99, -999.0)  # the library's codes, in percent
 
 
@@ -73,7 +70,7 @@ def parse_fred(raw: bytes) -> pl.DataFrame:
 
 
 def parse(name: str, raw: bytes) -> pl.DataFrame:
-    return (parse_library if raw.startswith(b"PK") else parse_fred)(raw)
+    return parse_library(raw)
 
 
 def store(out: Path, sources: dict[str, str], raws: dict[str, bytes], parse=parse) -> Path:
@@ -105,20 +102,26 @@ def store(out: Path, sources: dict[str, str], raws: dict[str, bytes], parse=pars
 
 
 def download(day: str | None = None) -> Path:
-    """Store all six files as one snapshot, or nothing: a day already on disk is refused."""
+    """Store all four files as one snapshot, or nothing: a day already on disk is refused."""
     out = ROOT / (day or datetime.now(UTC).date().isoformat())
     if out.exists():  # before asking the sources for anything
         raise FileExistsError(f"{out} exists, and snapshots are never overwritten")
     return store(out, SOURCES, {name: get(url) for name, url in SOURCES.items()})
 
 
-def verified(folder: Path, digest: str | None) -> dict[str, bytes]:
-    """The files of a snapshot by name, checked against its manifest, and that against `digest`."""
+def verified(folder: Path, digest: str | None, fred: tuple[str, ...] = ()) -> dict[str, bytes]:
+    """The files of a snapshot by name, checked against its manifest, and that against `digest`.
+
+    Files that came from FRED are left out, and may be absent, except those named in `fred`: their
+    series are read from the institutions that publish them (src.official).
+    """
     manifest = (folder / "manifest.json").read_bytes()
     if digest is not None and hashlib.sha256(manifest).hexdigest() != digest:
         raise ValueError(f"{folder} is not the frozen snapshot")
     raws = {}
     for name, entry in json.loads(manifest).items():
+        if "stlouisfed" in entry["source"] and name not in fred:
+            continue
         raws[name] = (folder / name).read_bytes()
         if hashlib.sha256(raws[name]).hexdigest() != entry["sha256"]:
             raise ValueError(f"{folder / name} changed after its download")
@@ -191,38 +194,6 @@ def structure(df: pl.DataFrame) -> dict:
     }
 
 
-def against_sp500(us: pl.DataFrame, sp500: pl.DataFrame) -> dict:
-    """US total return against the S&P 500 price index: calendar, agreement, dividends."""
-    price = sp500.drop_nulls().sort("date")
-    both = us.filter(pl.col("date").is_between(price["date"].min(), price["date"].max()))
-    price = price.filter(pl.col("date") <= us["date"].max())
-    j = (
-        both.join(price, on="date", how="inner")
-        .sort("date")
-        .select(
-            "date",
-            total=pl.col("mkt_rf") + pl.col("rf"),
-            price=pl.col("value") / pl.col("value").shift(1) - 1,
-        )
-        .drop_nulls()
-        .with_columns(diff=pl.col("total") - pl.col("price"))
-    )
-    years = (j["date"].max() - j["date"].min()).days / 365.25
-    a_year = j.height / years
-    return {
-        "from": j["date"].min(),
-        "to": j["date"].max(),
-        "sessions_only_library": both.join(price, on="date", how="anti")["date"].to_list(),
-        "sessions_only_sp500": price.join(both, on="date", how="anti")["date"].to_list(),
-        "correlation": j.select(pl.corr("total", "price")).item(),
-        "tracking_a_year": j["diff"].std() * a_year**0.5,
-        "days_apart_over_1pct": j.filter(pl.col("diff").abs() > 0.01).height,
-        # dividends plus the return of smaller firms, so read it with its standard error
-        "excess_a_year": j["diff"].mean() * a_year,
-        "excess_se": j["diff"].std() * a_year**0.5 / years**0.5,
-    }
-
-
 def against_dtb3(us: pl.DataFrame, dtb3: pl.DataFrame) -> dict:
     """The library's bill against the 3-month bill, both as annual rates, month by month."""
     month = pl.col("date").dt.truncate("1mo").alias("month")
@@ -262,6 +233,8 @@ def revisions(old: pl.DataFrame, new: pl.DataFrame) -> dict:
 
 
 def quality() -> dict:
+    from src import official  # it reads its own copy through this module
+
     """Reads the sealed parts too: these checks never compute a mean return (INDICES §4)."""
     us = _read(US)
     report = {US: structure(us)}
@@ -276,8 +249,7 @@ def quality() -> dict:
             "rf_differs_from_us": j.filter((pl.col("rf") - pl.col("rf_us")).abs() > 1e-9).height,
         }
     # agreement is measured inside the research period only
-    report["SP500"] = against_sp500(research(), _read("SP500"))
-    report["DTB3"] = against_dtb3(research(), _read("DTB3"))
+    report["DTB3"] = against_dtb3(research(), official._read("DTB3"))
     for later in sorted(p.name for p in ROOT.iterdir() if p.name > FROZEN[0]):
         if not later.endswith(".tmp"):
             for name in (US, *REGIONS.values()):

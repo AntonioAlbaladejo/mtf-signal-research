@@ -3,7 +3,7 @@ sealed hold-out and costs (DATA §8).
 
     uv run python -m src.markets download    # one zip a year (a month in 2026), as published
     uv run python -m src.markets build       # UTC bars indexed by close
-    uv run python -m src.markets quality     # structure, identity, agreement with FRED; no returns
+    uv run python -m src.markets quality     # structure, identity, official prices; no returns
     uv run python -m src.markets spreads     # quoted spreads in two sampled months of ticks
     uv run python -m src.markets fixes       # spreads at the hours of the currency fixings
     uv run python -m src.markets closes      # spreads of the indices around their closing hour
@@ -30,7 +30,6 @@ import polars as pl
 
 from src.binance import get, write
 from src.data import DATA
-from src.indices import FRED, parse_fred
 from src.registry import unseal
 
 ROOT = DATA / "markets"
@@ -93,14 +92,13 @@ LEVELS = {
     "HKXHKD": (14000, 36000), "AUXAUD": (3700, 11000),
 }  # fmt: skip
 JUMP = 0.15  # a daily change to explain one by one; a change of market can be smaller
-# FRED daily series, with the local time each one is taken at
+# official daily series: the Federal Reserve's, or the EIA's for oil, with the local time of each
 OFFICIAL = {
     "EURUSD": ("DEXUSEU", NY, (12, 0)), "GBPUSD": ("DEXUSUK", NY, (12, 0)),
     "USDJPY": ("DEXJPUS", NY, (12, 0)), "AUDUSD": ("DEXUSAL", NY, (12, 0)),
     "USDCAD": ("DEXCAUS", NY, (12, 0)), "USDCHF": ("DEXSZUS", NY, (12, 0)),
-    "NZDUSD": ("DEXUSNZ", NY, (12, 0)), "SPXUSD": ("SP500", NY, (16, 0)),
-    "NSXUSD": ("NASDAQ100", NY, (16, 0)), "JPXJPY": ("NIKKEI225", TOKYO, (15, 0)),
-    "WTIUSD": ("DCOILWTICO", NY, (14, 30)), "BCOUSD": ("DCOILBRENTEU", NY, (14, 30)),
+    "NZDUSD": ("DEXUSNZ", NY, (12, 0)), "WTIUSD": ("RWTC", NY, (14, 30)),
+    "BCOUSD": ("RBRTE", NY, (14, 30)),
 }  # fmt: skip
 
 
@@ -394,14 +392,14 @@ def identity(bars: pl.DataFrame) -> dict:
             "jump_days": ", ".join(map(str, jumps["day"][:5]))}  # fmt: skip
 
 
-def against_fred(bars: pl.DataFrame, fred: pl.DataFrame, zone: str, clock: tuple) -> dict:
+def against_official(bars: pl.DataFrame, official: pl.DataFrame, zone: str, clock: tuple) -> dict:
     """Levels against an official daily series at its hour, in basis points."""
     local = pl.col("time").dt.convert_time_zone(zone)
     at = local.dt.date().alias("date")
     before = local.dt.time() <= pl.time(*clock)
     recent = local.dt.time() > pl.time(clock[0] - 1, clock[1])
     last = bars.sort("time").filter(before & recent).group_by(at).agg(pl.col("close").last())
-    j = last.join(fred.drop_nulls(), on="date").sort("date")
+    j = last.join(official.drop_nulls(), on="date").sort("date")
     gap = (j["close"] / j["value"] - 1).abs() * 1e4
     return {
         "from": j["date"].min(),
@@ -413,6 +411,8 @@ def against_fred(bars: pl.DataFrame, fred: pl.DataFrame, zone: str, clock: tuple
 
 
 def quality() -> None:
+    from src import official, premia  # both read this module
+
     """Structure reads the sealed dates too (PROTOCOL §3); prices are compared before them only."""
     tables, checks, names = [], [], []
     for market in FIRST:
@@ -421,9 +421,12 @@ def quality() -> None:
         names.append(identity(whole))
         if market in OFFICIAL:
             series, zone, clock = OFFICIAL[market]
-            fred = parse_fred(get(FRED.format(series)))
+            if series.startswith("DEX"):
+                daily = official._read(series)
+            else:
+                daily = premia.parse(series, get(premia.EIA.format("pet", series)))
             bars = _scan([market]).filter(pl.col("time") < RESEARCH_END).collect()
-            row = against_fred(bars, fred, zone, clock)
+            row = against_official(bars, daily, zone, clock)
             checks.append({"market": market, "series": series} | row)
     table = pl.concat(tables)
     write(ROOT / "quality.parquet", table)

@@ -33,15 +33,16 @@ uv run python -m src.indices download                 # equity indices, a dated 
 uv run python -m src.indices quality                  # index checks; prints no mean return
 uv run python -m src.markets download                 # currencies, indices, metals: 1m bid bars
 uv run python -m src.markets build                    # the same in UTC, indexed by close
-uv run python -m src.markets quality                  # structure, identity, agreement with FRED, no returns, 1 min
+uv run python -m src.markets quality                  # structure, identity, official prices, no returns, 1 min
 uv run python -m src.markets spreads                  # quoted spreads in two sampled months
 uv run python -m src.markets fixes                    # spreads at the currency fixing hours, 3 min
 uv run python -m src.markets closes                   # spreads of the indices at their close, 5 min
-uv run python -m src.flows download                   # VIX futures and 10-year yield, a dated copy
+uv run python -m src.official                         # official exchange and interest rates: Fed, OECD, Bank of Japan, a dated copy
+uv run python -m src.flows download                   # VIX futures, a dated copy
 uv run python -m src.flows quality                    # structure of those files, no returns
 uv run python -m src.bonds download                   # 10-year yields of six countries, a dated copy, 3 min
 uv run python -m src.bonds quality                    # structure of those files, no returns
-uv run python -m src.premia download                  # currencies, short rates, Nikkei, energy, a dated copy, 2 min
+uv run python -m src.premia download                  # German mark and energy, a dated copy, 1 min
 uv run python -m src.premia quality                   # structure of those files, no returns
 uv run python -m src.weekend download                 # stock perpetuals on both venues, a dated copy, 25 min
 uv run python -m src.weekend quality                  # counts and agreement of both venues, no gains
@@ -231,6 +232,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/hyperliquid.py` | Hyperliquid archive: L2 snapshots, asset contexts per hour and minute |
 | `src/indices.py` | Equity index snapshots, their quality checks, and the only loaders for them |
 | `src/markets.py` | Currencies, indices and metals: ingestion, checks, costs, and their guarded `scan()` |
+| `src/official.py` | Exchange and interest rates from the Federal Reserve, the OECD and the Bank of Japan, for all the modules below (DATA §37) |
 | `src/flows.py` | VIX futures, 10-year yield and US stocks for the portfolio of published effects: sealed `load()` and costs |
 | `src/bonds.py` | Ten-year government yields of six countries: sealed `load()`, bond returns from yields, and costs |
 | `src/premia.py` | Excess returns and carry of 19 markets for trend and carry: sealed `load()`, contract rolls, and costs |
@@ -291,7 +293,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `tests/` | pytest; `tests/causality.py` holds the future-invariance check every feature needs |
 
 `data/` is generated and never committed. `data/paper/`, `data/indices/`, `data/flows/`, `data/bonds/`,
-`data/premia/`, `data/weekend/`, `data/countries/`, `data/paydays/`, `data/factors/`, `data/seasons/`, `data/insurance/`, `data/centuries/`, `data/sectors/`, `data/nations/`, `data/curves/` and `data/auctions/` are the exception to the first half: they record what each run or download saw and cannot be regenerated, so
+`data/premia/`, `data/weekend/`, `data/countries/`, `data/paydays/`, `data/factors/`, `data/seasons/`, `data/insurance/`, `data/centuries/`, `data/sectors/`, `data/nations/`, `data/curves/`, `data/auctions/` and `data/official/` are the exception to the first half: they record what each run or download saw and cannot be regenerated, so
 never delete or edit them.
 
 ## Non-negotiable research rules

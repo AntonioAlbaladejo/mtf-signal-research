@@ -19,7 +19,10 @@ def series(days, values) -> pl.DataFrame:
 def files(monkeypatch, tmp_path):
     """The parsed sources, with one price a day at the edges of the sealed period."""
     monkeypatch.setattr(registry, "TRIALS", tmp_path / "trials.jsonl")
-    raw = {n: series(EDGES, [2.0] * 7) for n in premia.SOURCES}
+    raw = {
+        n: series(EDGES, [2.0] * 7)
+        for n in [*premia.SOURCES, "NIKKEI225", *(f for f, _, _ in premia.CURRENCIES.values())]
+    }
     raw["mark"] = series([date(1998, 12, 29), date(1998, 12, 30)], [1.7, 1.7])
     for names in premia.RATES.values():
         for n in names:

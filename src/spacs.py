@@ -23,7 +23,7 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 
-from src import indices
+from src import official
 from src.data import DATA
 from src.sec import get
 from src.stats import N, bootstrap_test, expected_max, max_drawdown, psr_z
@@ -480,7 +480,7 @@ def book(rows: pl.DataFrame) -> dict[str, np.ndarray]:
     (`rate`) and the cost paid in the first one; and by month, the tax on the interest. A signal of
     one month is held from the next."""
     spread = {y: max(HALF, r or 0) for y, _, r in half_spread(rows).iter_rows()}
-    bills = indices._read("DTB3").drop_nulls().group_by(m=pl.col("date").dt.truncate("1mo"))
+    bills = official._read("DTB3").drop_nulls().group_by(m=pl.col("date").dt.truncate("1mo"))
     bills = {number(m): v / 100 for m, v in bills.agg(pl.col("value").mean()).iter_rows()}
     marks = rows.filter(pl.col("price").is_not_null()).sort("day")
     first, last = number(marks["day"].min()), number(SEALED)

@@ -25,7 +25,7 @@ from typing import NamedTuple
 import numpy as np
 import polars as pl
 
-from src import bonds, factors, indices, premia, registry
+from src import bonds, factors, indices, official, premia, registry
 from src.binance import get
 from src.cells import chance
 from src.data import DATA
@@ -157,10 +157,9 @@ def by_month(d: pl.DataFrame) -> dict[int, tuple[date, float]]:
 def _load() -> dict[str, tuple[Curve, dict[int, date]]]:
     old = indices.verified(bonds.ROOT / bonds.FROZEN[0], bonds.FROZEN[1])
     german = indices.verified(ROOT / FROZEN[0], FROZEN[1])
-    dollar = indices.verified(premia.ROOT / premia.FROZEN[0], premia.FROZEN[1])["IR3TIB01USM156N"]
     # an average of a month is known when it ends; the deposits are the last ones of the month
     rates = {
-        "US": indices.parse_fred(dollar), "DE": bonds.parse("mark_3m", old["mark_3m"]),
+        "US": official._read("IR3TIB01USM156N"), "DE": official._read("IR3TIB01DEM156N"),
         "UK": bonds.parse("EUDP3MGBP", old["EUDP3MGBP"]),
         "JP": bonds.parse("EUDP3MJPY", old["EUDP3MJPY"]),
     }  # fmt: skip
@@ -519,7 +518,7 @@ def random() -> None:
         raise SystemExit("the validation has already run, and is not repeated")
     out = validate()
     config = {"cells": CELLS, "maps": MAPS, "limits": (LIMIT, LIMIT_WORST), "level": LEVEL,
-              "copies": (bonds.FROZEN, FROZEN, premia.FROZEN), "end": SEALED}  # fmt: skip
+              "copies": (bonds.FROZEN, FROZEN, official.FROZEN), "end": SEALED}  # fmt: skip
     registry.log("validation", "H34.random", config, out)
     print(out)
 
@@ -533,7 +532,7 @@ def h34() -> None:
         raise SystemExit("H34 has already run")
     out = evaluate(load())
     config = {"book": "half", "level": LEVEL, "reps": REPS, "end": SEALED,
-              "copies": (bonds.FROZEN, FROZEN, premia.FROZEN)}  # fmt: skip
+              "copies": (bonds.FROZEN, FROZEN, official.FROZEN)}  # fmt: skip
     registry.log("map", "H34", config, out)
     for k, v in out.items():
         if isinstance(v, dict):

@@ -4,7 +4,7 @@ from datetime import UTC, date, datetime
 import polars as pl
 import pytest
 
-from src import flows, indices, markets, registry
+from src import flows, indices, markets, official, registry
 
 HEAD = "Trade Date,Futures,Open,High,Low,Close,Settle,Change,Total Volume,EFP,Open Interest\n"
 EDGES = [date(2023, 2, 17), date(2023, 2, 21), date(2023, 7, 31), date(2023, 8, 1),
@@ -18,7 +18,6 @@ def root(tmp_path, monkeypatch):
     monkeypatch.setattr(registry, "TRIALS", tmp_path / "trials.jsonl")
     vx = HEAD + "".join(f"{d},M (Jun 2026),20,21,19,20,20.5,0,5,0,9\n" for d in EDGES)
     raws = {
-        "DGS10": "observation_date,DGS10\n" + "".join(f"{d},4.0\n" for d in EDGES),
         "VIX": "DATE,OPEN,HIGH,LOW,CLOSE\n" + "".join(f"{d:%m/%d/%Y},18,18,18,18\n" for d in EDGES),
         "VX_2026-06": vx,
     }
@@ -28,6 +27,8 @@ def root(tmp_path, monkeypatch):
     monkeypatch.setattr(flows, "FROZEN", ("day", digest))
     us = pl.DataFrame({"date": EDGES, "mkt_rf": 0.0, "rf": 0.0})
     monkeypatch.setattr(indices, "_read", lambda name: us)
+    dgs10 = pl.DataFrame({"date": EDGES, "value": 4.0})
+    monkeypatch.setattr(official, "_read", lambda name: dgs10)
     at = [datetime(d.year, d.month, d.day, 15, tzinfo=UTC) for d in EDGES]
     monkeypatch.setattr(markets, "_scan", lambda m: pl.LazyFrame({"time": at}))
     return out

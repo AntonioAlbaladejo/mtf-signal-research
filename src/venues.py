@@ -19,7 +19,7 @@ from src import costs, registry
 from src.carry import criteria
 from src.data import HOLDOUT_START, scan
 from src.hyperliquid import HL
-from src.indices import _read
+from src.official import _read
 from src.stats import bootstrap_test, max_drawdown, sharpe
 from src.universe import UNIVERSE
 

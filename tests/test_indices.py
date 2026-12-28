@@ -27,8 +27,7 @@ def snapshot(tmp_path, monkeypatch):
     """A frozen snapshot with one session on each side of the end of the research period."""
     monkeypatch.setattr(indices, "ROOT", tmp_path / "indices")
     monkeypatch.setattr(registry, "TRIALS", tmp_path / "trials.jsonl")
-    fred = b"observation_date,X\n2026-03-31,5\n2026-04-01,\n"
-    monkeypatch.setattr(indices, "get", lambda url: fred if "fred" in url else library(ROWS))
+    monkeypatch.setattr(indices, "get", lambda url: library(ROWS))
     out = indices.download("2026-12-23")
     digest = hashlib.sha256((out / "manifest.json").read_bytes()).hexdigest()
     monkeypatch.setattr(indices, "FROZEN", (out.name, digest))
@@ -52,6 +51,17 @@ def test_fred_holidays_are_null():
     assert df["value"].to_list() == [5.0, None, None]
 
 
+def test_files_of_fred_may_be_absent_and_are_read_only_by_name(tmp_path):
+    raws = {"A": library(ROWS), "B": library(ROWS)}
+    urls = {"A": "https://fred.stlouisfed.org/a", "B": "https://example.org/b"}
+    out = indices.store(tmp_path / "day", urls, raws)
+    assert set(indices.verified(out, None, fred=("A",))) == {"A", "B"}
+    (out / "A").unlink()
+    assert set(indices.verified(out, None)) == {"B"}
+    with pytest.raises(FileNotFoundError):
+        indices.verified(out, None, fred=("A",))
+
+
 def test_a_snapshot_is_never_overwritten(snapshot):
     before = (snapshot / "manifest.json").read_bytes()
     with pytest.raises(FileExistsError):
@@ -61,7 +71,7 @@ def test_a_snapshot_is_never_overwritten(snapshot):
 
 def test_a_bad_source_leaves_no_snapshot(snapshot, monkeypatch):
     monkeypatch.setattr(indices, "get", lambda url: b"<html>\nunavailable\n</html>")
-    with pytest.raises(pl.exceptions.PolarsError):
+    with pytest.raises(zipfile.BadZipFile):
         indices.download("2026-12-24")
     assert [p.name for p in snapshot.parent.iterdir()] == [snapshot.name]
 
@@ -125,17 +135,6 @@ def test_structure_finds_planted_faults():
     assert found["closures_over_4_days"] == ["7 days to 2023-02-28"]
     assert found["jumps"] == ["2023-01-22", "2023-01-23", "2023-02-11"]
     assert found["jumps_undone_next_day"] == ["2023-01-22"]
-
-
-def test_dividends_show_as_the_excess_over_the_price_index():
-    us = sessions(300)
-    # the price index misses 0.01 % a day, and one of its sessions
-    price = us.select("date", value=100 * (pl.col("mkt_rf") + pl.col("rf") - 0.0001 + 1).cum_prod())
-    r = indices.against_sp500(us, price)
-    assert r["excess_a_year"] == pytest.approx(0.0001 * 365.25, rel=0.01)
-    assert r["sessions_only_library"] == r["sessions_only_sp500"] == []
-    r = indices.against_sp500(us, price.filter(pl.col("date") != date(2023, 5, 1)))
-    assert r["sessions_only_library"] == [date(2023, 5, 1)]
 
 
 def test_the_two_bills_agree_when_they_are_the_same_rate():

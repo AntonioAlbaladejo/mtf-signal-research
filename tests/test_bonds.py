@@ -8,7 +8,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from src import bonds, indices, registry
+from src import bonds, indices, official, registry
 
 EDGES = [date(2023, 2, 17), date(2023, 2, 20), date(2023, 7, 31), date(2023, 8, 1),
          date(2026, 5, 29), date(2026, 6, 1)]  # fmt: skip
@@ -53,7 +53,6 @@ def root(tmp_path, monkeypatch):
         "boc": '"date","BD"\n' + "".join(f'"{d}","4.0"\n' for d in EDGES),
         "boc_bill": '"date","TB"\n' + "".join(f'"{d}","4.0"\n' for d in EDGES),
         "bundesbank": '"",X,X_FLAGS\n' + "".join(f"{d},4.0,\n" for d in EDGES),
-        "mark_3m": "observation_date,X\n1998-11-01,3.6\n",
     }
     raws = {k: v.encode() for k, v in raws.items()}
     rows = "".join(f'<row r="9"><c r="A9"><v>{n}</v></c><c r="U9"><v>4</v></c></row>'
@@ -63,6 +62,8 @@ def root(tmp_path, monkeypatch):
     digest = hashlib.sha256((out / "manifest.json").read_bytes()).hexdigest()
     monkeypatch.setattr(bonds, "FROZEN", ("day", digest))
     monkeypatch.setattr(bonds, "UNPLANNED", {})
+    mark = pl.DataFrame({"date": [date(1998, 11, 1)], "value": [3.6]})
+    monkeypatch.setattr(official, "_read", lambda name: mark)
     monkeypatch.setattr(bonds, "GERMANY", date(1990, 1, 1))
     return out
 

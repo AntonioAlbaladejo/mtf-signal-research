@@ -22,7 +22,7 @@ import numpy as np
 import polars as pl
 from python_calamine import CalamineWorkbook
 
-from src import indices
+from src import indices, official
 from src.binance import get
 from src.data import DATA
 from src.registry import unseal
@@ -58,28 +58,24 @@ BOOKS = {
 NBER_FILES = ("m11020", "m11021", "m11023a", "m11023b", "m11024", "m13002", "m13017", "m13018",
               "m13019", "m13028a", "m13033a", "m13033b")  # fmt: skip
 OECD = ("AU", "CH", "DE", "FI", "FR", "GB", "IT", "JP", "NL", "SE", "US")
-FRED = (
+OFFICIAL = (  # of the OECD and the Bank of Japan, read from src.official
     *(f"SPASTT01{c}M661N" for c in OECD),
     *(f"IRLTLT01{c}M156N" for c in ("AU", "BE", "CH", "DE", "FR", "NL", "US")),
     *(f"IRSTCI01{c}M156N" for c in ("CH", "DE", "ES", "FR", "US")),
     *("IR3TIB01AUM156N", "IR3TIB01BEM156N", "INTDSRJPM193N"),
 )
-SOURCES = (
-    {
-        "jst": "https://www.macrohistory.net/app/download/9834512569/JSTdatasetR6.xlsx",
-        "boe": "https://www.bankofengland.co.uk/-/media/boe/files/statistics/research-datasets/"
-        "a-millennium-of-macroeconomic-data-for-the-uk.xlsx",
-        "shiller": "http://www.econ.yale.edu/~shiller/data/ie_data.xls",
-        "norges_stocks": NORGES.format("stockprices"),
-        "norges_bonds": NORGES.format("bond_yields"),
-        "snb_stocks": SNB.format("2478e077-fd40-4dea-88d5-33e6b60f5035/histz_km"),
-        "snb_rates": SNB.format("7d42dd04-945c-4e40-8e40-1fd20d372e3f/histz_rd"),
-        "riksbank": "https://www.riksbank.se/globalassets/media/forskning/monetar-statistik/volym2/"
-        "volumeiich6stocksandbonds.xls",
-    }
-    | {f: NBER.format(f[1:3], f) for f in NBER_FILES}
-    | {f: indices.FRED.format(f) for f in FRED}
-)
+SOURCES = {
+    "jst": "https://www.macrohistory.net/app/download/9834512569/JSTdatasetR6.xlsx",
+    "boe": "https://www.bankofengland.co.uk/-/media/boe/files/statistics/research-datasets/"
+    "a-millennium-of-macroeconomic-data-for-the-uk.xlsx",
+    "shiller": "http://www.econ.yale.edu/~shiller/data/ie_data.xls",
+    "norges_stocks": NORGES.format("stockprices"),
+    "norges_bonds": NORGES.format("bond_yields"),
+    "snb_stocks": SNB.format("2478e077-fd40-4dea-88d5-33e6b60f5035/histz_km"),
+    "snb_rates": SNB.format("7d42dd04-945c-4e40-8e40-1fd20d372e3f/histz_rd"),
+    "riksbank": "https://www.riksbank.se/globalassets/media/forskning/monetar-statistik/volym2/"
+    "volumeiich6stocksandbonds.xls",
+} | {f: NBER.format(f[1:3], f) for f in NBER_FILES}
 NAMED = ("jst", "boe", "norges_stocks", "norges_bonds", "riksbank")  # refuse the default name
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
@@ -305,7 +301,7 @@ def parse(name: str, raw: bytes) -> pl.DataFrame:
         rows = [(date(int(y), int(m), 1), None if v == "." else float(v)) for y, m, v in rows]
         df = pl.DataFrame(rows, {"date": pl.Date, "value": pl.Float64}, orient="row")
         return df.filter(pl.col("value") > 0)  # the closed months of 1931 are negative
-    return indices.parse_fred(raw)
+    raise KeyError(name)
 
 
 def download() -> None:
@@ -336,10 +332,9 @@ def _database(raw: bytes) -> pl.DataFrame:
 def monthly(raws: dict[str, bytes]) -> dict[str, pl.DataFrame]:
     """Every monthly reference by name, up to December 1989."""
     out = {}
-    for name in raws:
-        if name == "jst":
-            continue
-        df = parse(name, raws[name]).drop_nulls().filter(pl.col("date").dt.year() <= RESEARCH_END)
+    files = {n: parse(n, r) for n, r in raws.items() if n != "jst"}
+    for name, df in (files | {n: official._read(n) for n in OFFICIAL}).items():
+        df = df.drop_nulls().filter(pl.col("date").dt.year() <= RESEARCH_END)
         if name in BOOKS:
             out |= {s: df.filter(pl.col("series") == s).drop("series") for s in BOOKS[name]}
         else:

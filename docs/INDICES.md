@@ -52,8 +52,8 @@ time that has not happened yet (§4).
 | Hold-out | Europe | `Europe_3_Factors_Daily`: Mkt-RF and RF | 1990-07 |
 | Hold-out | Japan | `Japan_3_Factors_Daily`: Mkt-RF and RF | 1990-07 |
 | Hold-out | Asia Pacific ex Japan | `Asia_Pacific_ex_Japan_3_Factors_Daily`: Mkt-RF and RF | 1990-07 |
-| Check only | S&P 500 price index | FRED `SP500` | the last ten years |
-| Check only | 3-month Treasury bill | FRED `DTB3`, discount basis | as published |
+| Check only, once, on 23 December 2026 | S&P 500 price index | FRED `SP500` | the last ten years |
+| Check only | 3-month Treasury bill | Federal Reserve, H.15 ([DATA.md](DATA.md) §37), discount basis | as published |
 
 The first four come from the
 [Kenneth R. French Data Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html).
@@ -77,8 +77,8 @@ last one, and differences in the common dates are reported.
 | Source | Terms on its page | Consequence |
 |---|---|---|
 | French library | Provided for academic colleagues; "We do not allow redistribution of the data in any form"; the permission may be rescinded | Never committed, nor any daily or monthly series derived from it. Only aggregate statistics are published |
-| FRED `SP500` | Copyright of S&P Dow Jones Indices; reproduction prohibited without written permission | Never committed or plotted. Only agreement statistics are published |
-| FRED `DTB3` | Tagged "Public Domain: Citation Requested" | Cited; not committed, like all data |
+| FRED `SP500` | Copyright of S&P Dow Jones Indices; reproduction prohibited without written permission | Never committed or plotted. Only agreement statistics are published. The code no longer downloads or reads it |
+| Federal Reserve | Public domain, citation requested | Cited; not committed, like all data |
 
 Anyone reproducing the results downloads the files from the source. If the library withdraws its
 permission, the phase stops until another source is agreed.

@@ -140,8 +140,8 @@ def test_structure_counts_misprints_impossible_bars_and_holes():
 
 def test_agreement_with_an_official_series_uses_the_last_price_of_the_hour():
     bars = minutes(datetime(2023, 7, 10, tzinfo=UTC), 2 * 1440)
-    fred = pl.DataFrame({"date": [date(2023, 7, 10), date(2023, 7, 11)], "value": [1.0, 1.1]})
-    got = markets.against_fred(bars, fred, markets.NY, (12, 0))
+    daily = pl.DataFrame({"date": [date(2023, 7, 10), date(2023, 7, 11)], "value": [1.0, 1.1]})
+    got = markets.against_official(bars, daily, markets.NY, (12, 0))
     assert (got["days"], got["over_1pct"]) == (2, 1)
 
 

@@ -269,7 +269,7 @@ PROTOCOL §10). `src.markets` downloads, converts, checks and serves them. Measu
 | [HistData](https://www.histdata.com/) | 1-minute bid bars of currencies since 2000, and of metals, index and oil quotes since 2009-2010; ticks with bid and ask | **Used.** Free download form, no account |
 | Dukascopy | Bid and ask, down to ticks | Its data server refuses anonymous requests and points to a bucket that needs AWS credentials and bills the reader |
 | Stooq | Daily and some intraday bars | Its `robots.txt` excludes automated clients and the site checks for a browser |
-| FRED | Official daily rates and closes, no highs or lows | Used only to check the prices |
+| FRED | Official daily rates and closes, no highs or lows | Used only to check the prices; now from their publishers (§37) |
 | Single stocks | No free source without an account was found that includes delisted companies | **Not used.** A sample of survivors would flatter any strategy |
 
 **Licence.** HistData publishes no licence. It says the data is shared free for testing strategies, without
@@ -591,7 +591,7 @@ Measured on 25 December 2026. **No return of any of the three was computed,** on
 |---|---|---|---|
 | 252 monthly VIX futures, daily | Cboe: [archive](https://www.cboe.com/us/futures/market_statistics/historical_data/) to 2013, one file per contract since | Expiries of 2006 to 2026; 2004 and 2005 lack eight | [Website terms](https://www.cboe.com/terms/): one copy for personal, non-commercial use in connection with Cboe's products; no redistribution, no derived product |
 | VIX index, daily | Cboe | From 1990 | The same |
-| 10-year constant-maturity yield, `DGS10` | [FRED](https://fred.stlouisfed.org/series/DGS10), from the Federal Reserve's H.15 | From 1962 | Public domain, citation requested |
+| 10-year constant-maturity yield, `DGS10` | Federal Reserve, H.15 (§37) | From 1962 | §37 |
 | US stocks and the bill | The French library, frozen copy of INDICES §2 | From 1926 | INDICES §2 |
 | S&P 500 by minutes | §8 | From 2011 | §8 |
 
@@ -718,7 +718,7 @@ effect more often than it would find it (below).
 
 **Short rates,** to finance the position: 3-month deposits in dollars, euros, pounds and yen (Riksbank), 3-month Treasury bills in
 Canada and Sweden (Bank of Canada, Riksbank) and, for Germany until 1998, the monthly 3-month interbank average of
-[FRED](https://fred.stlouisfed.org/series/IR3TIB01DEM156N), used only once its month has ended. The published study uses overnight
+the OECD (§37), used only once its month has ended. The published study uses overnight
 repo, for which no free series covers the period. A deposit rate usually sits above it, so it charges the position slightly more: 0.2
 points a year are 0.2 bp over four days.
 
@@ -840,15 +840,15 @@ realistic effect slightly less than half of the time (below).
 
 | Series | Source | Terms |
 |---|---|---|
-| Nine currencies against the dollar, noon in New York | [FRED](https://fred.stlouisfed.org/series/DEXUSEU), from the Federal Reserve's H.10 | Public domain, citation requested |
+| Nine currencies against the dollar, noon in New York | Federal Reserve, H.10 (§37) | §37 |
 | German mark until 1998, Frankfurt fixing | [Bundesbank](https://api.statistiken.bundesbank.de/rest/data/BBEX3/D.USD.DEM.AA.AC.000?format=csv&lang=en), joined to the euro at 1.95583 | Not found stated for this file; not redistributed |
-| 3-month interbank rates, monthly averages; the call rate where there is none (pound from 2026-02, franc to 1999-06, krona to 1981) | FRED, from the OECD | Citation requested; not redistributed |
+| 3-month interbank rates, monthly averages; the call rate where there is none (pound from 2026-03, franc to 1999-06, krona to 1981) | OECD; the pound before 1986, Bank of England (§37) | §37 |
 | 3-month yen deposit, and the 10-year yields of the US, Germany, UK and Japan | §11 | §11 |
-| Nikkei 225 | [FRED](https://fred.stlouisfed.org/series/NIKKEI225) | Copyright of Nikkei Inc.: no redistribution |
+| Nikkei 225 | [FRED](https://fred.stlouisfed.org/series/NIKKEI225) | Copyright of Nikkei Inc.: no permitted source found, and its removal is proposed (§37) |
 | US stocks over the bill | INDICES §2 | INDICES §2 |
 | Crude oil, heating oil, gasoline and natural gas: nearest and second futures | [EIA](https://www.eia.gov/dnav/pet/pet_pri_fut_s1_d.htm), **until 5 April 2024** | [Public domain](https://webarchive.library.unt.edu/web/20121027102427/http:/www.eia.gov/about/copyrights_reuse.cfm) |
 
-FRED and the EIA refused the automated reading of their pages on terms, so those lines come from search extracts and from archived copies.
+The EIA refused the automated reading of its page on terms, so that line comes from an archived copy.
 The snapshot is dated, never overwritten and pinned by the SHA-256 of its manifest.
 
 ### What is served
@@ -1378,7 +1378,7 @@ Every other year of a rate is rejected for lack of a monthly series, except the 
 
 ### Sources
 
-The database, and one monthly file or more for each reference: OECD series from FRED, the NBER Macrohistory Database, the Bank of England's millennium data set, Shiller's US stock data, and the
+The database, and one monthly file or more for each reference: OECD series and the Japanese discount rate (§37), the NBER Macrohistory Database, the Bank of England's millennium data set, Shiller's US stock data, and the
 historical statistics of Norges Bank, the Riksbank and the Swiss National Bank. `data/countries/2026-12-25/` keeps them with their SHA-256. **The database is licensed for non-commercial use
 (CC BY-NC-SA 4.0):** no figure of it is stored in the repository. `src.countries.load()` is the only read. It serves 1870-1989, and opens 1990-2020 once for each family, marked "unchecked".
 
@@ -2913,3 +2913,50 @@ The rules are in [PROTOCOL.md](PROTOCOL.md) §36, published before any moment wa
 - **Steps in the indices.** Daily and 4h charts of indices still carry the jumps of earlier expiries (§8). The 1h chart and the trade do not.
 
 **Validation** (`exam.random`, 28 December 2026): of 2,000 readers who answer at random, 3.0 % get a p-value below 0.05, with a limit of 5.8 %. It passes, and is somewhat strict. The spread of a result at 2 to 1 is 1.38 R, against the 1.41 assumed, so the table of trades needed in §36 stands.
+
+## 37. Official rates from the institutions that publish them
+
+Until 28 December 2026, 49 series of exchange rates, interest rates and share prices came from FRED, whose terms do not allow a stored copy. `src.official` reads 46 of them, and the Japanese discount rate, from
+their publishers. Everything that the loaders serve was computed before and after the change, and no return was printed.
+
+### Sources and terms
+
+| Series | Source | Terms |
+|---|---|---|
+| Nine currencies (`DEX*`), 10-year yield (`DGS10`), 3-month bill (`DTB3`) | Federal Reserve, [Data Download Program](https://www.federalreserve.gov/datadownload/), releases H.10 and H.15 | [Its site](https://www.federalreserve.gov/disclaimer.htm): "in the public domain and may be copied and distributed without permission", unless otherwise indicated. Cited as the source |
+| 35 monthly series: 3-month and call rates, long yields, share prices | OECD (2026), Financial market (`DSD_STES@DF_FINMARK`), [SDMX API](https://sdmx.oecd.org/public/rest/), accessed on 28 December 2026 | [Terms](https://www.oecd.org/en/about/terms-conditions.html), section 3: "Except where additional restrictions apply as stated above, you can extract from, download, copy, adapt, print, distribute, share and embed Data for any purpose, even for commercial use", with credit |
+| Basic discount rate of Japan (`INTDSRJPM193N`) | Bank of Japan, [time-series search](https://www.stat-search.boj.or.jp/index_en.html), `MADR1M` | [Notice](https://www.stat-search.boj.or.jp/info/notice_en.html): "may be copied or reproduced", with credit and not for commercial purposes |
+| 3-month rate of the pound before 1986 | Bank of England, millennium data set, sheet M9, copy of §16 | [Non-commercial use](https://www.bankofengland.co.uk/legal) |
+
+- **The OECD refuses the automated reading of its terms.** They were read in [another project's copy](https://github.com/datasets/oda-by-donor/blob/main/archive/oecd-terms-and-conditions.txt) of the version archived on 3 December 2026.
+- **Third parties.** Those terms leave to the user the check of whether a third party owns part of the data. The metadata of the 35 series were read: none states a restriction. For share prices they name indices of
+  exchanges and private firms, such as the FTSE 100 or the TOPIX. Those 11 series only date the annual returns of §16 up to 1989, and are not redistributed.
+
+`data/official/2026-12-28/` keeps the four files as published, with their SHA-256. The loaders skip the FRED files of older snapshots, which can be absent: with all of them out except the Nikkei, every table is the same.
+
+### Against the earlier copies, date by date
+
+| Series | Dates in the earlier copies | Absent now | Values that differ |
+|---|---|---|---|
+| Nine currencies | 7,012 to 14,039 each | 0 | 0 |
+| `DGS10`, `DTB3` | 16,228 and 18,233 | 0 | 0 |
+| 34 series of the OECD | 329 to 923 each | 0 | 0 |
+| `IR3TIB01GBM156N`, the pound | 829 | **348, January 1957 to December 1985** | 0 |
+| `INTDSRJPM193N` | 772 | 0 | 0 |
+
+A value differs when it moves by more than half of its fourth decimal, or by the same proportion if it is above 1. The rates of the euro, the Canadian dollar, the franc and others carry more decimals now, with changes below 0.000001 points. The
+discount rate begins in 1882 instead of 1953, and ends in November 2026 instead of April 2017.
+
+**The pound before 1986.** The OECD no longer serves those months. The Bank of England's monthly average of eligible bills equals the earlier series in all 132 months from 1975 to 1985. Before 1975 the closest
+column is the prime bank bill, given only at the end of each month: the mean of two ends is within 0.46 points in 90 % of the 24 months of 1973 and 1974, and 1.2 points at most. It was chosen by that distance. The pound enters
+the portfolio of §12 in March 1973, so 22 months carry an approximate rate.
+
+**What changes in the results.** Nothing already published. Beyond the pound's rate, no value of any loader moves by more than 0.000001 points. The annual returns of §16 keep every verdict. The Japanese short rate now
+has 54 years to be compared with, where it had none, and is still rejected (0.71 against the 0.80 required).
+
+### Not replaced
+
+- **Nikkei 225.** Nikkei Inc. asks for a licence beyond personal use, and for use as an input of algorithmic trading, according to extracts of [its pages](https://indexes.nikkei.co.jp/en/nkave/license/), which refuse automated reading. Its free daily file covers three years. **Proposed:** take it out of
+  the trend and carry portfolio, which would keep 18 markets. Until that is decided, `src.premia` still reads the earlier copy.
+- **S&P 500.** It only served for the checks of §7 and §8, already published. The code no longer reads it.
+- **Checks of three index prices** (S&P 500, Nasdaq 100 and Nikkei, §8) are no longer repeated by `markets quality`. Those of currencies and oil now use the Federal Reserve and the EIA; those of currencies give the published figures.

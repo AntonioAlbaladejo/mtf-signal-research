@@ -1,7 +1,7 @@
 """Data and costs of the portfolio of small published effects: VIX futures, the 10-year Treasury
 yield and US stocks, sealed together (DATA §10, INDICES §10).
 
-    uv run python -m src.flows download    # a dated snapshot of the Cboe and FRED files
+    uv run python -m src.flows download    # a dated snapshot of the Cboe files
     uv run python -m src.flows quality     # structure and agreement; no mean or cumulative return
 
 Output: data/flows/<YYYY-MM-DD>/, the files as published plus manifest.json. The terms of Cboe allow
@@ -19,7 +19,7 @@ from datetime import UTC, date, datetime, timedelta
 import numpy as np
 import polars as pl
 
-from src import indices, markets
+from src import indices, markets, official
 from src.binance import get
 from src.data import DATA
 
@@ -60,8 +60,6 @@ def scheduled(year: int, month: int) -> date:
 
 def parse(name: str, raw: bytes) -> pl.DataFrame:
     """A published file -> date and values. Futures in index points; zeros, no price, are null."""
-    if name == "DGS10":
-        return indices.parse_fred(raw)
     lines = raw.decode("utf-8-sig").splitlines()
     start = next(i for i, x in enumerate(lines) if x.startswith(("Trade Date,", "DATE,")))
     head = lines[start].split(",")
@@ -104,7 +102,7 @@ def download() -> None:
     out = ROOT / datetime.now(UTC).date().isoformat()
     if out.exists():
         raise FileExistsError(f"{out} exists, and snapshots are never overwritten")
-    sources = {"DGS10": indices.FRED.format("DGS10"), "VIX": VIX}
+    sources = {"VIX": VIX}
     raws = {name: get(url) for name, url in sources.items()}
     contracts = [(y, m) for y in range(FIRST, LAST + 1) for m in range(1, 13)]
     with ThreadPoolExecutor(4) as pool:
@@ -127,7 +125,7 @@ def _load() -> dict[str, pl.DataFrame]:
     vx = pl.concat(p.with_columns(expiry=pl.lit(p["date"].max())) for p in parts)
     return {
         "us": indices._read(indices.US),
-        "dgs10": parse("DGS10", raws["DGS10"]).rename({"value": "yield"}),
+        "dgs10": official._read("DGS10").rename({"value": "yield"}),
         "vix": parse("VIX", raws["VIX"]),
         "vx": vx.sort("date", "expiry"),
     }

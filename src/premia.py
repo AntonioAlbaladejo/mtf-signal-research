@@ -1,14 +1,16 @@
 """Excess returns, carry and costs of 19 markets for trend and carry, sealed (DATA §12).
 
-    uv run python -m src.premia download    # a dated snapshot of FRED, Bundesbank and EIA files
+    uv run python -m src.premia download    # a dated snapshot of Bundesbank and EIA files
     uv run python -m src.premia quality     # structure and agreement; no mean or cumulative return
 
 Currencies, government bonds, stock indices and energy futures, from public daily data. Bonds, US
-stocks and the yen rate come from the frozen copies of src.bonds and src.indices.
+stocks and the yen rate come from the frozen copies of src.bonds and src.indices; exchange rates
+and the other short rates, from src.official.
 Output: data/premia/<YYYY-MM-DD>/, the files as published plus manifest.json.
 """
 
 import hashlib
+import io
 import json
 import sys
 import time
@@ -17,8 +19,9 @@ from datetime import UTC, date, datetime
 import numpy as np
 import polars as pl
 import xlrd
+from python_calamine import CalamineWorkbook
 
-from src import bonds, indices, markets
+from src import bonds, countries, indices, markets, official
 from src.binance import get
 from src.data import DATA
 from src.flows import HOLDOUT_END, undone
@@ -27,7 +30,7 @@ from src.registry import unseal
 ROOT = DATA / "premia"
 FROZEN = ("2026-12-25", "950ed6145e73cdb4a832e7833ae5db24dfd068d409831c09be53b27f7b64b0d7")
 
-# currency -> FRED series of its rate, whether it is quoted per dollar, and its first date: the
+# currency -> series of src.official, whether it is quoted per dollar, and its first date: the
 # general float of March 1973, or the day the currency itself was floated
 CURRENCIES = {
     "EUR": ("DEXUSEU", False, date(1973, 3, 19)),
@@ -61,16 +64,10 @@ ENERGY = {
     "RB": ("EER_EPMRR_PE1_Y35NY_DPG", "EER_EPMRR_PE2_Y35NY_DPG"),
     "NG": ("RNGC1", "RNGC2"),
 }
-SOURCES = (
-    {f: indices.FRED.format(f) for f, _, _ in CURRENCIES.values()}
-    | {f: indices.FRED.format(f) for names in RATES.values() for f in names}
-    | {"NIKKEI225": indices.FRED.format("NIKKEI225")}
-    | {
-        "mark": "https://api.statistiken.bundesbank.de/rest/data/BBEX3/"
-        "D.USD.DEM.AA.AC.000?format=csv&lang=en"
-    }
-    | {f: EIA.format("ng" if k == "NG" else "pet", f) for k, fs in ENERGY.items() for f in fs}
-)
+SOURCES = {
+    "mark": "https://api.statistiken.bundesbank.de/rest/data/BBEX3/"
+    "D.USD.DEM.AA.AC.000?format=csv&lang=en"
+} | {f: EIA.format("ng" if k == "NG" else "pet", f) for k, fs in ENERGY.items() for f in fs}
 BONDS = ("US", "DE", "UK", "JP")  # Canada and Sweden cost too much (DATA §11)
 
 CLASS = (
@@ -103,7 +100,7 @@ def parse(name: str, raw: bytes) -> pl.DataFrame:
     """A published file -> date and value, as quoted; days without one are null."""
     if name == "mark":
         return bonds.parse("bundesbank", raw)
-    if name in FROM_FRED:
+    if name == "NIKKEI225":
         return indices.parse_fred(raw)
     sheet = xlrd.open_workbook(file_contents=raw).sheet_by_name("Data 1")
     rows = [
@@ -111,9 +108,6 @@ def parse(name: str, raw: bytes) -> pl.DataFrame:
         for d, v in (sheet.row(i)[:2] for i in range(3, sheet.nrows))
     ]
     return pl.DataFrame(rows, {"date": pl.Date, "value": pl.Float64}, orient="row").sort("date")
-
-
-FROM_FRED = {n for n, url in SOURCES.items() if "stlouisfed" in url}
 
 
 def download() -> None:
@@ -204,8 +198,37 @@ def rolled(front: pl.DataFrame, second: pl.DataFrame, last: list[date]) -> pl.Da
     ).drop_nulls()
 
 
+def early_pound() -> pl.DataFrame:
+    """3-month rate of the pound before 1986, where the OECD's begins, from the Bank of England.
+
+    The monthly average of eligible bills from 1975. Before, that of prime bank bills, which is
+    published at the end of each month only: the mean of two ends.
+    """
+    raw = countries._raws("boe")["boe"]
+    book = CalamineWorkbook.from_filelike(io.BytesIO(raw))
+    prime, eligible = (
+        countries._sheet(book, "M9. Mthly short-term rates", c).with_columns(
+            pl.col("date").dt.truncate("1mo")
+        )
+        for c in (9, 11)
+    )
+    prime = prime.with_columns((pl.col("value") + pl.col("value").shift()) / 2)
+    return pl.concat(
+        [
+            prime.filter(pl.col("date") < date(1975, 1, 1)),
+            eligible.filter(pl.col("date") < date(1986, 1, 1)),
+        ]
+    ).drop_nulls()
+
+
 def _raw() -> dict[str, pl.DataFrame]:
-    return {n: parse(n, r) for n, r in indices.verified(ROOT / FROZEN[0], FROZEN[1]).items()}
+    # no permitted source of the Nikkei was found: it is the last series read from FRED's copy
+    raws = indices.verified(ROOT / FROZEN[0], FROZEN[1], fred=("NIKKEI225",))
+    names = [f for f, _, _ in CURRENCIES.values()] + [f for fs in RATES.values() for f in fs]
+    raw = {n: parse(n, r) for n, r in raws.items()} | {n: official._read(n) for n in names}
+    pound = raw["IR3TIB01GBM156N"]
+    raw["IR3TIB01GBM156N"] = pl.concat([early_pound(), pound])
+    return raw
 
 
 def rates(raw: dict[str, pl.DataFrame], curves: dict[str, pl.DataFrame]) -> dict:

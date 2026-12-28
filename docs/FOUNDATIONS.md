@@ -184,9 +184,9 @@ are never optimised together** before phase 4.
 | Hyperliquid archive on S3 (`hyperliquid-archive`, requester pays) | L2 snapshots (20 levels per side, ≈5.4 s apart, since 2023-04-15) and asset contexts | Spread and slippage. The archive is documented as **possibly incomplete**, and it holds no candles |
 | Hyperliquid node data on S3 (`hl-mainnet-node-data`, requester pays) | Every fill with its aggressor side, in hourly files for all coins (≈1 GB/day, since 2025-07-27) | Maker-fill and adverse-selection studies, on sampled windows |
 | HistData (free, no account) | 1-minute bid bars of seven currencies, five equity indices, gold and silver, with their own sealed hold-out | Strategies built on the level map (D-15). Oil and single stocks were rejected ([DATA.md](DATA.md) §8) |
-| Cboe and FRED (free, no account) | VIX futures by contract since 2006, the VIX index and the 10-year Treasury yield | Portfolio of small published effects (D-17, H20, [DATA.md](DATA.md) §10) |
+| Cboe and the Federal Reserve (free, no account) | VIX futures by contract since 2006, the VIX index and the 10-year Treasury yield | Portfolio of small published effects (D-17, H20, [DATA.md](DATA.md) §10) |
 | Central banks and finance ministries of six countries (free, no account) | Daily 10-year government yields since 1971 to 2001, and short rates | Month-end effect in bonds (D-18, [DATA.md](DATA.md) §11) |
-| FRED, Bundesbank and EIA (free, no account) | Nine currencies since 1973, short rates, the Nikkei, and two maturities of four energy futures until April 2024 | Trend and carry (D-19, [DATA.md](DATA.md) §12) |
+| Federal Reserve, OECD, Bundesbank and EIA (free, no account) | Nine currencies since 1973, short rates, the Nikkei, and two maturities of four energy futures until April 2024 | Trend and carry (D-19, [DATA.md](DATA.md) §12) |
 | Binance and Hyperliquid (free, no account) | 5-minute bars, mark prices and funding of perpetuals on US stocks since February 2026, and hourly candles of the same stocks on Hyperliquid | Weekends with the stock market closed (D-20, [DATA.md](DATA.md) §13) |
 | Cabinet Office of Japan (free, no account) | Official holidays, 1955-2027 | Japanese payment days (D-24, [DATA.md](DATA.md) §17) |
 

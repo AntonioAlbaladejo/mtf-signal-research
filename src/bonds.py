@@ -21,7 +21,7 @@ from datetime import UTC, date, datetime, timedelta
 import numpy as np
 import polars as pl
 
-from src import indices, markets
+from src import indices, markets, official
 from src.binance import get
 from src.data import DATA
 from src.flows import HOLDOUT_END
@@ -42,7 +42,6 @@ SOURCES = {
     "boc_bill": VALET.format("TB.CDN.90D.MID"),
     "bundesbank": "https://api.statistiken.bundesbank.de/rest/data/BBSIS/"
     "D.I.ZST.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A?format=csv&lang=en",
-    "mark_3m": indices.FRED.format("IR3TIB01DEM156N"),  # monthly averages, for Germany to 1998
 }
 SERIES = (  # of the Riksbank: 10-year yields, then 3-month deposits and the Swedish bill
     "SEGVB10YC", "DEGVB10Y", "USGVB10Y", "GBGVB10Y", "JPGVB10Y",
@@ -117,8 +116,6 @@ def _boe_sheet(book: zipfile.ZipFile) -> list[tuple[date, float | None]]:
 
 def parse(name: str, raw: bytes) -> pl.DataFrame:
     """A published file -> date and value in percent; days without one are null."""
-    if name == "mark_3m":
-        return indices.parse_fred(raw)
     if name in SERIES:
         rows = [(date.fromisoformat(o["date"]), o["value"]) for o in json.loads(raw)]
     elif name == "boe":
@@ -146,7 +143,7 @@ def download() -> None:
     sources = SOURCES | {s: RIKSBANK.format(s, today) for s in SERIES}
     raws = {}
     for name, url in sources.items():
-        # these two refuse the default name of the library, and FRED any other
+        # these two refuse the default name of the library
         named = {"User-Agent": "research-client/1.0"} if name in ("fed", "boe") else {}
         raws[name] = get(urllib.request.Request(url, headers=named))
         if name in SERIES:
@@ -181,7 +178,11 @@ def hold(country: str, y0, y1, days, short):
 
 
 def _raw() -> dict[str, pl.DataFrame]:
-    return {n: parse(n, r) for n, r in indices.verified(ROOT / FROZEN[0], FROZEN[1]).items()}
+    raws = indices.verified(ROOT / FROZEN[0], FROZEN[1])
+    # monthly averages of the 3-month rate, for Germany to 1998
+    return {n: parse(n, r) for n, r in raws.items()} | {
+        "mark_3m": official._read("IR3TIB01DEM156N")
+    }
 
 
 def _load(raw: dict[str, pl.DataFrame]) -> dict[str, pl.DataFrame]:
