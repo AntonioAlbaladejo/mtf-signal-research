@@ -2203,6 +2203,55 @@ It only covers costs there; to be worth trading it needs more. Double it, about 
 
 ---
 
+## H37: The forecasts of a market commentator
+
+**Run:** 28 December 2026, commit `c05dd90`, clean tree. Registered in `e6213a7`, before any price was opened. Score run once, `H37` in the registry. Two technical errors stopped a run before it gave any figure, and are written in the entry.
+
+**Verdict: no better than chance.** Of 128 forecasts with a term, 65 came true, **50.8 %. The same bets on days of similar volatility win 51.4 %.** The difference is -0.6 points, with an interval by quarters of -10.7 to +11.1 and p = 0.91.
+
+| Answer | Difference, points | Interval | p | Met |
+|---|---|---|---|---|
+| It beats chance | -0.6 | -10.7 to +11.1 | 0.91 | No |
+| It adds to the trend of four weeks | -1.1 | -11.1 to +10.5 | 0.85 | No |
+| Positive in both halves | -3.2 in 2021-2023, +4.5 in 2024-2026 | | | No |
+
+**What was scored.** Of the 185 with a term, 30 have no free public price, 24 end after March 2026 or in a sealed period, 2 did not meet their condition and one had its level already passed.
+
+**Validation** (`H37.random`): 4.4 % of false alarms against chance and 4.5 % against the trend, with a limit of 5.8 %, and a mean of zero. The noise is 4.4 points, so an advantage of 12 points would be seen 80 % of the time.
+
+**Described, deciding nothing.** No group stands out, and every interval includes zero except in four forecasts on US indices, too few to have one.
+
+| Group | Forecasts | Right | Chance | Difference |
+|---|---|---|---|---|
+| Bitcoin | 81 | 49 % | 50 % | -1 |
+| Ether against Bitcoin | 5 | 40 % | 53 % | -13 |
+| Other coins | 38 | 55 % | 54 % | +2 |
+| US indices | 4 | 50 % | 53 % | -3 |
+| Direction | 53 | 51 % | 50 % | +1 |
+| Level | 68 | 51 % | 54 % | -3 |
+| Range | 7 | 43 % | 36 % | +7 |
+| His own term | 50 | 46 % | 49 % | -3 |
+| A phrase, with the term of the rule | 78 | 54 % | 53 % | +1 |
+| Sounds very sure | 14 | 50 % | 57 % | -7 |
+| Sounds fairly sure | 96 | 52 % | 52 % | 0 |
+| Sounds unsure | 18 | 44 % | 43 % | +2 |
+| No term given, 28 days by the rule | 261 | 53 % | 51 % | +2 (-4 to +6) |
+
+- **It is not trend following either.** Forecasts split evenly: 54 with the trend of four weeks, 49 against it.
+- **One voice per video:** +3.7 points (-6.1 to +14.9). **Without the best three quarters:** -7.5 (-15.7 to +1.5).
+- **Checked apart:** 92 forecasts were scored again from one-minute prices of perpetuals with separate code. All 92 give the same answer. The other 36 have no such price, a condition, a range or a level given by name.
+
+**Limits.**
+
+- **A small ability cannot be ruled out,** only one of more than about 11 points. The 261 without a term, which are more, rule out more than about 6, but their term is ours.
+- **It counts hits, not money.** A forecast right half of the time can pay if it wins more than it loses. The list has no stops or sizes, so that cannot be measured here.
+- **It says nothing of the rules taught in the videos,** which are measured apart, nor of other commentators.
+- The list was read by one reader, who agreed with a second reading of their own in 83 % of asset and direction.
+
+**What follows.** The line is closed: no other terms, assets or subsets, and no confirmation with later forecasts, since there is nothing to confirm.
+
+---
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The

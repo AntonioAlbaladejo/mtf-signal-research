@@ -2541,7 +2541,7 @@ The largest of three p-values decides, so false alarms are below 5 %: the test i
 
 ## H37: The forecasts of a market commentator come true more often than the same bets on ordinary days
 
-**Status:** registered on 28 December 2026, before any price of its assets was opened for it. Not run.
+**Status:** run once (28 December 2026; [RESULTS.md](RESULTS.md)). No better than chance: 50.8 % right against 51.4 %. Closed. Registered in `e6213a7`, before any price of its assets was opened for it.
 
 **One question** (PROTOCOL §18), about a person's forecasts and not a strategy: it adds nothing to the count of strategy trials.
 

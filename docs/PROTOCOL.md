@@ -631,6 +631,8 @@ The two readings agree on asset and direction in 83 % of the entries, above the 
 from the whole sample, and both readings are by the same reader. The figure shows that the rules are clear, not that anyone else would write the same list. The reader may also remember what price did on some of those dates,
 which is why each entry keeps its literal quote and its minute.
 
+**Outcome, 28 December 2026.** The validation passed and H37 ran once: 50.8 % of 128 forecasts came true, against 51.4 % for the same bets on days of similar volatility ([RESULTS.md](RESULTS.md)). The line is closed.
+
 ## 19. Shares of blank-check companies below the cash held for them
 
 A blank-check company (SPAC) keeps about 10 dollars a share in Treasury bills until it buys a business or dissolves. Before either, and
