@@ -252,7 +252,7 @@ S&P Dow Jones Indices. It keeps the venue of the project (D-04). From its
 | Item | Value |
 |---|---|
 | Reference | The S&P 500 spot index in the cash session; outside it, index futures discounted to spot |
-| Taker fee, base tier | 0.090 % standard; 0.009 % in "growth mode". Whether this contract has it is not documented, so the standard fee is assumed |
+| Taker fee, base tier | 0.090 % standard; 0.009 % in "growth mode". Whether this contract has it was not documented, so the standard fee is assumed. The public metadata of the venue, read on 29 December 2026, show it on, last changed on 18 March 2026. It can be withdrawn |
 | Funding | Hourly, half of the venue's usual formula. When price and index agree, a long pays about 5.5 % a year |
 | Dividends | Not mentioned. The index does not include them, so a long is assumed not to receive them |
 
