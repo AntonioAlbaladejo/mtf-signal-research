@@ -265,6 +265,27 @@ where they differ, for this market only. The data and the costs are in [DATA.md]
   subtracting what the assumed return itself adds. Squares do not tell a return from a continuation.
   This point was added on the same day, after the first power figures, which it lowers.
 
+**Added on 29 December 2026, before opening any price of the weekends it adds: fourteen earlier closures.** A public copy of
+Hyperliquid's history ([Hydromancer Reservoir](https://huggingface.co/datasets/Hydromancer/hyperliquid-reservoir), CC BY 4.0) holds one
+picture of each order book per minute since 15 December 2025, with 20 levels a side. It covers the closures from 19 December 2025 to 20
+March 2026, which Binance's archive does not serve with 10 stocks. The question is the same: does the test have enough power?
+
+- **What was known when this was written.** The first power, 46 %, and that more closures would raise it (DATA §13). Of these fourteen, the
+  number of stocks listed, 10 to 23; which minutes have trades; and, for one of them, that the copy matches the venue's own candles and
+  is 31 bp away from Binance in the median stock. No move from one instant to another had been computed.
+- **Prices of the fourteen:** the middle between the best bid and ask, averaged over five pictures: the five minutes that end at the
+  reference and at the signal, and the five that begin at the entry and at the exit. Few stocks traded in those exact minutes, and a
+  trade is not needed to know the price of a book. The 27 later closures keep Binance's prices.
+- **Costs of all 41:** the same fee and the same 1.5 times the slippage of a 5,000 USD order, now measured on the books of each closure, as
+  the mean of its entry and its exit. It replaces three samples of one holiday. An order that does not fit in the 20 levels pays the
+  highest cost measured in that closure. The margin of 1.5 stays, although its reason is weaker now, because lowering it would help.
+- **Unchanged:** the rule, the hours, the cap, at least 10 stocks, the criteria, the correction of the noise and the sealed period. The list of
+  stocks, their fee and their hours are those of December 2026; whether each already had them a year before is not published.
+- **Two rules newer than the first figure apply, and both make it harder:** the next strategy is number 10 (a z of 3.22), and its test is
+  `bootstrap_t` over closures (§7).
+- **What decides:** 50 % with a third of the move returned, as before. If it is reached, registering the test is proposed to the owner of
+  the project. If not, the idea is closed with that figure. No gain, side or relation between a move and what followed it is read.
+
 ## 12. Weekend gaps in currencies
 
 A strategy that trades once a week, for eight hours, in the seven currencies of [DATA.md](DATA.md) §8. These rules
