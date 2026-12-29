@@ -3122,6 +3122,7 @@ fee are still those of 28 December. The copy is in `data/perps/2026-12-29/`, wit
 - **There is a reason for the sign, not for the size.** Who buys dollars against yen in this contract does not earn the higher rate of the dollar, so someone has to pay them for it. That is worth the difference between both rates, and the rest of the 7.6 % may not last.
 - **The assumed gain may be generous.** "Half of the published" is close to what is left of effects in stocks after their study: [about 50 %](https://arxiv.org/abs/2212.10317). Strategies sold by banks keep less in their first year of real trading: the average of
   [1,694 of them](https://arxiv.org/abs/2604.18821) went from 4.1 to 1.0 % a year, at 10 % of volatility. With a quarter of the published effect the book would gain about 1.5 %, hardly more than it costs. PROTOCOL §35 does not change for this.
+- **The listed fund of §41 stays ahead.** Eight contracts would leave 2.6 and 1.7 % after costs, with two thirds and half of the published effect. The fund leaves 5.0 and 3.6 % with the same yardstick.
 
 ### What is missing
 
