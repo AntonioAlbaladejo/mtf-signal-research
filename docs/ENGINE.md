@@ -276,6 +276,9 @@ random entry earns nothing, and what it does to a real signal is a separate, reg
   deeper books of 2024-2026 dominate: 0.09 bps on BTC, against 2.1 bps in 2023. Liquidity was
   thinner then, so net results for 2020-2023 are optimistic; the subperiod from 2023-05-20 is
   reported separately.
+- Stops are triggered here by traded prices. Hyperliquid triggers them by its
+  [mark price](https://hyperliquid.gitbook.io/hyperliquid-docs/trading/take-profit-and-stop-loss-orders-tp-sl),
+  so a wick on one venue may close a trade here and not there, or the opposite.
 - A moved stop is in force from the first minute after the bar that moved it, with no latency.
 - The cap on open notional works on a fixed equity, like the daily returns, and does not see margin
   requirements.

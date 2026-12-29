@@ -225,8 +225,9 @@ def book(panel: pl.DataFrame, targets: pl.DataFrame) -> pl.DataFrame:
     slip_open (on rebalance days) and slip_exit (only on the last traded bar of a symbol that stops
     trading). `targets`: symbol, open_time, weight. On every rebalance day, each position on a
     tradable bar is traded at the open to its target, 0 if it has none; one on an untradable bar is
-    kept. A symbol that stops trading is closed at its last close. Funding is charged on the day's
-    opening notional, which ignores its drift within the day.
+    kept. A rebalance day is one with a target, so a rebalance into cash needs a target of 0, or
+    the positions are kept. A symbol that stops trading is closed at its last close. Funding is
+    charged on the day's opening notional, which ignores its drift within the day.
     """
     trade = pl.col("open_time").is_in(targets["open_time"].unique().implode()) & pl.col("tradable")
     units = pl.when(trade).then(pl.col("weight").fill_null(0.0) / pl.col("open"))
