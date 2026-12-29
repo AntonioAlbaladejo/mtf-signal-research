@@ -141,6 +141,7 @@ def book() -> None:
             row = {"time": b["time"], "coin": coin, "step": 10.0 ** -a["szDecimals"]}
             row |= {"reduced": a.get("growthMode") == "enabled", "volume": float(s["dayNtlVlm"])}
             row["interest"] = float(s["openInterest"]) * float(s["oraclePx"])
+            row["fee_scale"] = a.get("deployerFeeScale")  # FEE_BP holds while it is 1.0
             bids, asks = b["levels"]
             if bids and asks:
                 row["mid"] = mid = (float(bids[0]["px"]) + float(asks[0]["px"])) / 2

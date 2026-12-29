@@ -152,6 +152,7 @@ def test_each_day_of_samples_counts_once(tmp_path, monkeypatch):
     monday = int(datetime(2026, 12, 28, 12, tzinfo=UTC).timestamp() * 1000)
     seen = [(0, 1.0, 1.0)] * 5 + [(1, 10.0, 4.0), (2, 20.0, 4.0)]
     lines = [row | {"time": monday + d * 86_400_000, "volume": v, "1000": c} for d, v, c in seen]
+    lines[-1]["fee_scale"] = "1.0"  # kept since 29 December 2026: the first samples lack it
     (tmp_path / "books.jsonl").write_text("\n".join(map(perps.json.dumps, lines)))
     monkeypatch.setattr(perps, "ROOT", tmp_path)
     got = perps.samples().row(0, named=True)
