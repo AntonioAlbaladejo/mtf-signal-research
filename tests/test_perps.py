@@ -175,3 +175,35 @@ def test_the_correlation_is_that_of_the_markets_given(monkeypatch):
     held = perps.correlations({k: data[k] for k in ("CL", "NG", "EUR")})
     assert held["energy"] == pytest.approx(1)
     assert "currency" not in held  # one market has no correlation of its own
+
+
+def test_ordinary_days_replace_only_volume_and_slippage(tmp_path, monkeypatch):
+    row = {"coin": "EUR", "step": 0.1, "reduced": True, "interest": 7.0, "mid": 1.0, "volume": 9.0}
+    row |= {str(s): 5.0 for s in perps.SIZES} | {"fee_scale": "1.0"}
+    first = datetime(2026, 12, 28, 12, tzinfo=UTC)
+    later = first + timedelta(days=8)  # a sample of January must not enter
+    lines = [row | {"time": int(t.timestamp() * 1000), "interest": i}
+             for t, i in ((first, 7.0), (later, 99.0))]  # fmt: skip
+    (tmp_path / "books.jsonl").write_text("\n".join(map(perps.json.dumps, lines)))
+    out = tmp_path / "copy"
+    days = perps.DAYS[:3]
+    at = [datetime(d.year, d.month, d.day, 21, tzinfo=UTC) for d in days]
+    hour, usd = pl.Datetime("us", "UTC"), 2e6
+    # the hour that begins at 21:00 belongs to the next day; the third day has no trade
+    traded = [(at[0] - timedelta(hours=24), usd), (at[0] - timedelta(hours=1), usd), (at[0], 3e6)]
+    volume = pl.DataFrame(traded, {"hour": hour, "usd": pl.Float64}, orient="row")
+    perps.binance.write(out / "volume.parquet", volume.with_columns(coin=pl.lit("EUR")))
+    paid = [
+        ("EUR", t, *[c] * 4)
+        for t, c in ((at[0], 1.0), (at[1], 3.0), (at[2] - 2 * (at[1] - at[0]) / 24, 8.0))
+    ]
+    schema = {"coin": pl.String, "hour": hour} | {str(s): pl.Float64 for s in perps.SIZES}
+    perps.binance.write(out / "slippage.parquet", pl.DataFrame(paid, schema, orient="row"))
+    perps.freeze(out)
+    digest = perps.hashlib.sha256((out / "manifest.json").read_bytes()).hexdigest()
+    monkeypatch.setattr(perps, "ROOT", tmp_path)
+    monkeypatch.setattr(perps, "ORDINARY", ("copy", digest))
+    monkeypatch.setattr(perps, "DAYS", days)
+    got = perps.ordinary().row(0, named=True)
+    assert (got["volume"], got["days_under"], got["interest"]) == (3e6, 1, 7.0)
+    assert (got["1000"], got["all_hours"]) == (2.0, 4.0)

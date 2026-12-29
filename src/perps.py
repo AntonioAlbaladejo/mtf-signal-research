@@ -3,9 +3,11 @@
     uv run python -m src.perps download    # funding until March 2026, a dated copy, 2 min
     uv run python -m src.perps book        # one sample of books, volume and interest, appended
     uv run python -m src.perps costs       # sizes, costs and the assumed gain; no real gain, 20 s
+    uv run python -m src.perps archive     # volume and slippage of 25 ordinary days, a dated copy
+    uv run python -m src.perps check       # the costs with those days; it decides nothing, 20 s
 
 Rules in PROTOCOL §37, figures in DATA §38.
-Output: data/perps/<YYYY-MM-DD>/funding.parquet and data/perps/books.jsonl.
+Output: data/perps/<YYYY-MM-DD>/ with the funding or the ordinary days, and data/perps/books.jsonl.
 """
 
 import hashlib
@@ -13,18 +15,22 @@ import json
 import sys
 import time
 from collections.abc import Iterable
-from datetime import UTC, date, datetime
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, date, datetime, timedelta
 
 import numpy as np
 import polars as pl
 
 from src import binance, bonds, markets, premia
 from src.data import DATA
-from src.weekend import ask, fill
+from src.weekend import ask, daily, fill, freeze, frozen, published
 
 ROOT = DATA / "perps"
 FROZEN = ("2026-12-28", "5930637a034160ea5d229c7f192cc81c8678ffb50c5d8afc7673ddd79ea012ac")
 FUNDING_END = datetime(2026, 4, 1, tzinfo=UTC)  # what follows is kept for another study
+ORDINARY = ("2026-12-29", "28be5e48893931e094d4c39554dbfca5973279d5420bbc93e34fce274cd57961")
+DAYS = [d for i in range(33) if (d := date(2026, 11, 16) + timedelta(i)).weekday() < 5]
+FIRST_SAMPLES = date(2026, 12, 28)
 SINCE = date(2013, 1, 1)  # average positions
 
 # market -> contract, its side for a long position in the market, and notional per unit of it
@@ -152,10 +158,92 @@ def book() -> None:
             time.sleep(0.15)
 
 
-def samples() -> pl.DataFrame:
+def archive() -> None:
+    """Dollars traded in the 24 hours before 21:00 UTC and what an order pays at each hour, in the
+    ordinary days of PROTOCOL §37. Prices are read to compute both, and not kept."""
+    out = ROOT / datetime.now(UTC).date().isoformat()
+    if out.exists():
+        raise FileExistsError(f"{out} exists, and copies are never overwritten")
+    coins = {f"xyz:{c}": c for c, _, _ in CONTRACTS.values()}
+    books, candles = published("orderbooks_perps"), published("candles_1m")
+    utc = pl.col("time").dt.replace_time_zone("UTC")
+
+    def traded(d: date) -> pl.DataFrame:
+        """Dollars by hour; `minute` is the start."""
+        lf = pl.scan_parquet(daily("candles_1m", d, candles[d])).filter(pl.col("coin").is_in(coins))
+        usd = pl.col("close").cast(pl.Float64) * pl.col("volume").cast(pl.Float64)
+        return lf.group_by("coin", hour=pl.col("minute").dt.truncate("1h")).agg(usd=usd.sum())
+
+    def paid(d: date) -> pl.DataFrame:
+        lf = pl.scan_parquet(daily("orderbooks_perps", d, books[d]))
+        lf = lf.filter(pl.col("coin").is_in(coins), utc.dt.minute() == 0).select(
+            "coin", "bids", "asks", hour=utc.dt.truncate("1h")
+        )
+        rows = []
+        for coin, bids, asks, hour in lf.collect(engine="streaming").iter_rows():
+            if not bids or not asks:
+                continue
+            mid = (float(bids[0]["px"]) + float(asks[0]["px"])) / 2
+            sides = [[fill(side, mid, size) for side in (bids, asks)] for size in SIZES]
+            rows.append((coin, hour, *(None if None in s else sum(s) / 2 for s in sides)))
+        print(d, len(rows), flush=True)
+        schema = {"coin": pl.String, "hour": pl.Datetime("us", "UTC")}
+        schema |= {str(size): pl.Float64 for size in SIZES}
+        return pl.DataFrame(rows, schema, orient="row")
+
+    before = sorted({d - timedelta(days=i) for d in DAYS for i in (0, 1)})
+    with ThreadPoolExecutor(3) as ex:
+        volume = pl.concat(ex.map(lambda d: traded(d).collect(), before))
+        cost = pl.concat(ex.map(paid, DAYS))
+    name = pl.col("coin").replace_strict(coins)
+    binance.write(out / "volume.parquet", volume.with_columns(name).sort("coin", "hour"))
+    binance.write(out / "slippage.parquet", cost.with_columns(name).sort("coin", "hour"))
+    source = {"books": {str(d): books[d] for d in DAYS}}
+    source["candles"] = {str(d): candles[d] for d in before}
+    (out / "source.json").write_text(json.dumps(source, indent=1))
+    freeze(out)
+
+
+def ordinary() -> pl.DataFrame:
+    """What samples() gives, with the volume and the slippage of the ordinary days."""
+    out = frozen(ROOT / ORDINARY[0], ORDINARY[1])
+    sizes = [str(s) for s in SIZES]
+    at = [datetime(d.year, d.month, d.day, 21, tzinfo=UTC) for d in DAYS]
+    hours = pl.read_parquet(out / "volume.parquet")
+    traded = pl.concat(
+        hours.filter(pl.col("hour").is_between(t - timedelta(days=1), t, "left"))
+        .group_by("coin")
+        .agg(pl.col("usd").sum(), at=pl.lit(t))
+        for t in at
+    )
+    every = pl.read_parquet(out / "slippage.parquet")
+    cost = every.group_by("coin").agg(all_hours=pl.col("1000").mean())
+    now = pl.col("1000")
+    cost = cost.join(
+        every.filter(pl.col("hour").is_in(at))
+        .group_by("coin")
+        .agg(pl.col(sizes).mean(), thin=now.is_null().sum(), worst=now.max()),
+        on="coin",
+    )
+    first = samples(FIRST_SAMPLES).drop("volume", "thin", "worst", *sizes)
+    grid = first.select("coin").join(pl.DataFrame({"at": at}), how="cross")
+    grid = grid.with_columns(pl.col("at").dt.cast_time_unit("us"))
+    # a contract without trades has no row: its volume that day is zero
+    volume = grid.join(traded, on=["coin", "at"], how="left").with_columns(
+        pl.col("usd").fill_null(0)
+    )
+    volume = volume.group_by("coin").agg(
+        volume=pl.col("usd").median(), days_under=(pl.col("usd") < MIN_USD).sum()
+    )
+    return first.join(volume, on="coin").join(cost, on="coin", how="left")
+
+
+def samples(last: date | None = None) -> pl.DataFrame:
     """Contract -> its order books, volume and interest. Each day counts once (PROTOCOL §37)."""
     day = binance.to_utc("time").dt.date().alias("day")
     df = pl.read_ndjson(ROOT / "books.jsonl", infer_schema_length=None).with_columns(day)
+    if last:
+        df = df.filter(pl.col("day") <= last)
     if "fee_scale" in df.columns and (df["fee_scale"].cast(pl.Float64) != 1.0).any():
         raise SystemExit("the deployer changed its fees: FEE_BP no longer holds, nothing computed")
     sizes = [str(s) for s in SIZES]
@@ -419,8 +507,8 @@ def costs(
     }
 
 
-def report() -> dict:
-    depth, rates, data = samples(), yearly(funding()), panel()
+def report(depth: pl.DataFrame) -> dict:
+    rates, data = yearly(funding()), panel()
     draws = redrawn(funding())
     every = correlations(data)  # for a class with one market held, which has none of its own
     ok = depth.filter(pl.col("volume") >= MIN_USD, pl.col("interest") >= MIN_USD)["coin"].to_list()
@@ -450,8 +538,11 @@ def main() -> None:
         download()
     elif sys.argv[1:] == ["book"]:
         book()
-    elif sys.argv[1:] == ["costs"]:
-        print(json.dumps(report(), indent=1, default=lambda v: round(float(v), 5)))
+    elif sys.argv[1:] == ["archive"]:
+        archive()
+    elif sys.argv[1:] in (["costs"], ["check"]):
+        depth = samples() if sys.argv[1] == "costs" else ordinary()
+        print(json.dumps(report(depth), indent=1, default=lambda v: round(float(v), 5)))
     else:
         sys.exit(__doc__)
 

@@ -33,9 +33,7 @@ from src.registry import unseal
 ROOT = DATA / "weekend"
 FROZEN = ("2026-12-25", "95ddb5038d1a0dcb3dc98080ad68ecaa1524699f9cdf8f7b9b2df87893b68d8f")
 BOOKS = ("2026-12-29", "a51a80dc7776f5257c0f33c337f9e50db9b433fc508b668e55fd1d00116f30df")
-RESERVOIR = (
-    "https://huggingface.co/{}datasets/Hydromancer/hyperliquid-reservoir/{}/main/orderbooks_perps"
-)
+RESERVOIR = "https://huggingface.co/{}datasets/Hydromancer/hyperliquid-reservoir/{}/main/{}"
 NY = ZoneInfo("America/New_York")
 INFO = "https://fapi.binance.com/fapi/v1/exchangeInfo"
 HYPERLIQUID = "https://api.hyperliquid.xyz/info"
@@ -156,8 +154,7 @@ def freeze(out: Path) -> None:
     print(out, "manifest", hashlib.sha256((out / "manifest.json").read_bytes()).hexdigest())
 
 
-def frozen(day: str, digest: str) -> Path:
-    out = ROOT / day
+def frozen(out: Path, digest: str) -> Path:
     if hashlib.sha256((out / "manifest.json").read_bytes()).hexdigest() != digest:
         raise ValueError(f"{out} is not the frozen snapshot")
     return out
@@ -239,6 +236,19 @@ def windows(c: dict[str, datetime]) -> dict[str, datetime]:
     }
 
 
+def published(folder: str) -> dict[date, str]:
+    """The hash of each daily file of a folder of the public archive."""
+    listing = json.loads(binance.get(RESERVOIR.format("api/", "tree", folder)))
+    return {date.fromisoformat(f["path"][-18:-8]): f["lfs"]["oid"] for f in listing}
+
+
+def daily(folder: str, d: date, digest: str) -> bytes:
+    raw = binance.get(f"{RESERVOIR.format('', 'resolve', folder)}/{folder}_{d}.parquet")
+    if hashlib.sha256(raw).hexdigest() != digest:
+        raise ValueError(f"{folder} {d}: not the published file")
+    return raw
+
+
 def reservoir() -> None:
     """Keep the five-minute windows of each closure from the daily files, 55 MB each.
 
@@ -254,17 +264,14 @@ def reservoir() -> None:
         for t in windows(c).values():
             starts.setdefault(t.date(), []).append(t)
     assert max(starts) < HOLDOUT_START.date()
-    listing = json.loads(binance.get(RESERVOIR.format("api/", "tree")))
-    digests = {f["path"].split("_")[-1]: f["lfs"]["oid"] for f in listing}
-    (out / "source.json").write_text(json.dumps({f"{d}": digests[f"{d}.parquet"] for d in starts}))
+    digests = published("orderbooks_perps")
+    (out / "source.json").write_text(json.dumps({f"{d}": digests[d] for d in starts}))
 
     def day(d: date) -> None:
         path = out / f"{d}.parquet"
         if path.exists():
             return
-        raw = binance.get(f"{RESERVOIR.format('', 'resolve')}/orderbooks_perps_{d}.parquet")
-        if hashlib.sha256(raw).hexdigest() != digests[path.name]:
-            raise ValueError(f"{d}: not the published file")
+        raw = daily("orderbooks_perps", d, digests[d])
         inside = pl.any_horizontal(
             pl.col("time").is_between(t, t + timedelta(minutes=5), "left") for t in starts[d]
         )
@@ -287,7 +294,7 @@ def reservoir() -> None:
 
 def _load(served: pl.Expr) -> dict[str, pl.LazyFrame]:
     """Unguarded: only load() and quality() call it."""
-    out = frozen(*FROZEN)
+    out = frozen(ROOT / FROZEN[0], FROZEN[1])
     paths = {"bars": BARS, "mark": MARK, "funding": FUNDING}
     lf = {k: pl.scan_parquet(sorted((out / p).glob("*/*.parquet"))) for k, p in paths.items()}
     lf["hyperliquid"] = pl.scan_parquet(out / "hyperliquid.parquet")
@@ -333,7 +340,7 @@ def pictures(books: pl.DataFrame, size: float = SIZES[1]) -> pl.DataFrame:
 
 def books() -> pl.DataFrame:
     """The pictures of the order books kept at the 41 closures of the research period."""
-    lf = pl.scan_parquet(sorted(frozen(*BOOKS).glob("*.parquet")))
+    lf = pl.scan_parquet(sorted(frozen(ROOT / BOOKS[0], BOOKS[1]).glob("*.parquet")))
     return pictures(lf.filter(pl.col("time") < HOLDOUT_START).collect())
 
 
@@ -511,7 +518,7 @@ def quality() -> dict:
 
 def costs() -> pl.DataFrame:
     """What an order paid in the books of each closure, at its entry and its exit."""
-    raw = pl.scan_parquet(sorted(frozen(*BOOKS).glob("*.parquet"))).collect()
+    raw = pl.scan_parquet(sorted(frozen(ROOT / BOOKS[0], BOOKS[1]).glob("*.parquet"))).collect()
     names = eligible()
     sizes = {size: pictures(raw, size) for size in SIZES[:2]}
     rows = []

@@ -218,6 +218,8 @@ uv run python -m src.crowd status                     # delays so far and the si
 uv run python -m src.perps download                   # funding of Hyperliquid's index, currency and commodity contracts until March 2026, a dated copy, 2 min
 uv run python -m src.perps book                       # one sample of their order books, volume and open interest, appended
 uv run python -m src.perps costs                      # the book of trend, momentum and carry there: sizes and costs, no gains, 20 s
+uv run python -m src.perps archive                    # volume and slippage of those contracts in 25 ordinary days, a dated copy, 3 min
+uv run python -m src.perps check                      # the same costs with those days; it decides nothing, 20 s
 uv run python -m src.cover book                       # one sample of the books that a covered funding trade needs, appended
 uv run python -m src.cover costs                      # that trade by size of the account: money, costs and break-even funding, no gains
 uv run python -m src.funds                            # that book against a listed trend fund: costs and assumptions, no past gains, 10 s

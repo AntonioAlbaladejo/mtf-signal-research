@@ -3003,7 +3003,7 @@ has 54 years to be compared with, where it had none, and is still rejected (0.71
 
 Rules in [PROTOCOL.md](PROTOCOL.md) §37, published before anything here was measured, with one dated addition after the first figures. `src.perps`, 28 December 2026. **No gain was computed,** of the book, its pieces or any market.
 
-**There is no verdict yet. Small accounts can hold the book. Whether it pays its costs depends on which contracts are liquid on an ordinary day,** and the only samples so far were taken in the early hours of a Monday after Christmas.
+**There is no verdict yet. Small accounts can hold the book. Whether it pays its costs depends on which contracts are liquid on an ordinary day,** and the only samples so far were taken in the early hours of a Monday after Christmas. A check with 25 ordinary days of a public archive, at the end of this section, points to a yes that depends on the yen.
 
 ### Sources
 
@@ -3085,6 +3085,43 @@ The last two columns also leave out the four contracts dropped. The second and t
 - **Futures inside.** Crude, heating oil and gas change contract from the 5th to the 9th business day, and the step between contracts enters the price that is followed. It is counted here as interest.
 - **Dividends.** The documentation read does not say what happens with those of `TLT` and the indices. They are taken as lost by longs.
 - **Short life.** The oldest of these contracts has about a year, and three were listed after March 2026. Growth mode, which cuts the fee by 90 %, is a setting of each contract that can be withdrawn. Without it, trading would cost ten times the fee.
+
+### A check with 25 ordinary days (29 December 2026)
+
+**It decides nothing:** the verdict stays with the samples of January (PROTOCOL §37, written before opening these data). `uv run python -m src.perps check`. Volume and slippage come from
+[Hydromancer Reservoir](https://huggingface.co/datasets/Hydromancer/hyperliquid-reservoir) ([hydromancer.xyz](https://hydromancer.xyz), CC BY 4.0), Monday to Friday from 16 November to 18 December 2026, at the hour of the samples of January. Open interest, step and
+fee are still those of 28 December. The copy is in `data/perps/2026-12-29/`, without prices.
+
+| Contract | Million USD in 24 hours: ordinary days, 28 December | Days under one million, of 25 | Slippage of 1,000 USD, bp: ordinary days, 28 December |
+|---|---|---|---|
+| `SP500` | 423, 87 | 0 | 0.4, 0.1 |
+| `SILVER` | 116, 21 | 0 | 0.4, 0.4 |
+| `GOLD` | 77, 8 | 0 | 0.2, 0.2 |
+| `CL` | 69, 34 | 0 | 0.2, 0.1 |
+| `NATGAS` | 10, 4.4 | 0 | 0.7, 0.3 |
+| `EUR` | 5.8, 1.7 | 0 | 0.8, 0.8 |
+| `JPY` | **3.4, 0.9** | 0 | 0.8, 0.9 |
+| `JP225` | 3.0, 1.0 | 2 | 4.1, 1.8 |
+| `TLT` | 0.8, 0.1 | 17 | 4.0, 3.2 |
+| `GBP` | 0.4, 0.1 | 23 | 1.6, 0.9 |
+| `HO` | 0.05, 0.00 | 25 | 42, 107 |
+
+**The yen passes on every day; the pound, the long bond and heating oil do not pass either.** That leaves eight contracts:
+
+| Share of the capital a year | Eight contracts | Without the Nikkei | Without metals |
+|---|---|---|---|
+| Trading | 0.26 % | 0.22 % | 0.21 % |
+| Funding, with its sampling error | -2.53 % ± 0.70 | -2.61 % ± 0.77 | -2.63 % ± 0.70 |
+| Interest that a perpetual does not pay | 3.51 % | 3.77 % | 3.06 % |
+| **The three** | **1.24 %** | **1.38 %** | **0.64 %** |
+| With three times the slippage | 1.49 % | 1.54 % | 0.91 % |
+| Assumed gain, two thirds and half of the published | 3.85 % and 2.97 % | 3.78 % and 2.93 % | 3.58 % and 2.75 % |
+
+- **With these figures condition 4 would be met,** also with three times the slippage. Slippage is not the problem here: it is a little higher than on 28 December in several contracts, and trading still costs a quarter of a point.
+- **It rests on one contract over 98 days.** The yen alone takes 2.5 points off the costs. With no funding in the yen the three add up to 3.73 %, above the gain with half of the effect. The limit is a funding of -2.3 % a year; it was -7.6 %, and between -6.6 and -8.6 % in each of the four months.
+- **There is a reason for the sign, not for the size.** Who buys dollars against yen in this contract does not earn the higher rate of the dollar, so someone has to pay them for it. That is worth the difference between both rates, and the rest of the 7.6 % may not last.
+- **The assumed gain may be generous.** "Half of the published" is close to what is left of effects in stocks after their study: [about 50 %](https://arxiv.org/abs/2212.10317). Strategies sold by banks keep less in their first year of real trading: the average of
+  [1,694 of them](https://arxiv.org/abs/2604.18821) went from 4.1 to 1.0 % a year, at 10 % of volatility. With a quarter of the published effect the book would gain about 1.5 %, hardly more than it costs. PROTOCOL §35 does not change for this.
 
 ### What is missing
 
