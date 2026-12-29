@@ -1,6 +1,7 @@
 """Statistics the protocol relies on: calendar-block bootstrap, FDR, and performance metrics."""
 
 import math
+from collections.abc import Iterable
 from statistics import NormalDist
 
 import numpy as np
@@ -128,6 +129,66 @@ def block_t(groups: list[tuple], signs: tuple[int, ...] = (1,)) -> float:
         return 1.0  # every value is the same
     effect = sum(s * np.asarray(v).mean() for (v, _), s in zip(groups, signs, strict=True))
     return student_p(effect / error, max(n.sum() ** 2 / (n**2).sum() - 1, 1.0))
+
+
+def bootstrap_t(
+    values, blocks, alternative: str = "two-sided", reps: int = 2000, seed: int = 0
+) -> dict:
+    """Mean effect, its p-value and 95% interval, by a wild cluster bootstrap-t (Cameron, Gelbach
+    and Miller, 2008): each block keeps or changes the sign of its distance to the null at random,
+    and the mean over its error by blocks is compared with those of the changed samples.
+
+    Unlike bootstrap_test, it keeps its level when few blocks hold most of the events (ENGINE §6).
+    The interval holds the means that the two-sided test does not reject. It has no end with fewer
+    than 6 blocks, which cannot give a p-value under 0.05.
+    """
+    g = pl.DataFrame({"v": np.asarray(values, dtype=float), "b": blocks}).group_by("b")
+    g = g.agg(s=pl.col("v").sum(), n=pl.len()).sort("b")
+    s, n = g["s"].to_numpy(), g["n"].to_numpy().astype(float)
+    sign = np.random.default_rng(seed).choice([-1.0, 1.0], (reps, len(s)))
+
+    def t(sums: np.ndarray) -> np.ndarray:
+        mean = sums.sum(-1, keepdims=True) / n.sum()
+        error = np.sqrt(((sums - mean * n) ** 2).sum(-1))
+        with np.errstate(divide="ignore", invalid="ignore"):
+            return np.where(mean[..., 0] == 0, 0.0, mean[..., 0] / error)
+
+    def p(null: float, side: str = "two-sided") -> float:
+        change = {"greater": lambda x: x, "less": lambda x: -x, "two-sided": np.abs}[side]
+        own, drawn = change(t(s - null * n)), change(t(sign * (s - null * n)))
+        near = 1e-9 * abs(own) if np.isfinite(own) else 0.0  # the same signs give the same t
+        return float(((drawn >= own - near).sum() + 1) / (reps + 1))
+
+    est = float(s.sum() / n.sum())
+    step = max(float(np.sqrt(((s - est * n) ** 2).sum()) / n.sum()), 1e-12)
+    ends = []
+    for way in (-1, 1):
+        far = step
+        while p(est + way * far) >= 0.05 and far < 1e3 * step:
+            far *= 2
+        near = 0.0
+        for _ in range(30):
+            middle = (near + far) / 2
+            near, far = (middle, far) if p(est + way * middle) >= 0.05 else (near, middle)
+        ends.append(est + way * far if far < 1e3 * step else way * math.inf)
+    return {"effect": est, "ci_low": ends[0], "ci_high": ends[1], "p": p(0.0, alternative),
+            "n": int(n.sum()), "blocks": len(s)}  # fmt: skip
+
+
+def sequential(
+    alarms: Iterable[bool], low: float = 0.05, high: float = 0.075, error: float = 0.02,
+    most: int = 6000,
+) -> dict:  # fmt: skip
+    """Wald's sequential test of a rate of false alarms: `low` against `high`, each wrongly given up
+    with probability `error`. It reads one made-up map at a time and stops when it decides. Without
+    a decision after `most` maps, the validation does not pass (PROTOCOL §16)."""
+    limit, total, found, n = math.log((1 - error) / error), 0.0, 0, 0
+    for n, alarm in enumerate(alarms, 1):
+        found += bool(alarm)
+        total += math.log(high / low) if alarm else math.log((1 - high) / (1 - low))
+        if abs(total) >= limit or n == most:
+            break
+    return {"passed": total <= -limit, "maps": n, "alarms": found / max(n, 1)}
 
 
 def fdr(p: list[float], q: float = 0.05) -> list[bool]:

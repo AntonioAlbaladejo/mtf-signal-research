@@ -199,6 +199,35 @@ A p-value just below its threshold on such a sample is weaker than it looks. The
 that each map and strategy passes before its test (PROTOCOL §10) measures this rate on its own
 sample, and remains the check that counts.
 
+**The test for new hypotheses,** `bootstrap_t`, written the same day (PROTOCOL §7). It is the wild cluster
+bootstrap-t of Cameron, Gelbach and Miller (2008): each month keeps or changes its sign at random, and what is
+compared is the mean over its own error. Two-sided, on 4,000 other histories of the same kind (standard error,
+0.3 points), with an effect of 2.8 standard errors for the power:
+
+| Blocks | False alarms, `bootstrap_t` | `bootstrap_test` | Power, `bootstrap_t` | `bootstrap_test` | The same, held to a real 5 % |
+|---|---|---|---|---|---|
+| 12 of 10 events | 4.9 % | 8.9 % | 74 % | 83 % | 74 % |
+| 21 of 12 | 5.1 % | 7.1 % | 76 % | 81 % | 75 % |
+| 36 of 10 | 5.0 % | 6.0 % | 77 % | 80 % | 77 % |
+| 70 of 10 | 5.0 % | 5.3 % | 77 % | 79 % | 78 % |
+| 120 of 10 | 4.6 % | 4.7 % | 78 % | 79 % | 80 % |
+| 24, half of the events in 3 | 4.8 % | 10.7 % | 75 % | 84 % | 76 % |
+| 60, half of the events in 6 | 5.4 % | 9.3 % | 74 % | 83 % | 75 % |
+
+It costs up to 9 points of power, and almost all of them were false alarms: at the same real level both find the
+same. One-sided it gives 4.2 to 5.1 %. With fewer than 6 blocks no p-value can be under 0.05.
+
+**Sequential validation,** `sequential`: Wald's test of a rate of false alarms of 5 % against 7.5 %, each wrongly given
+up 2 % of the time at most. Over 1,000 repetitions:
+
+| Real rate of the test | Passes | Maps read, mean | Passes with 200 maps and a limit of 7.5 % |
+|---|---|---|---|
+| 5 % | 99 % | 750 | 96 % |
+| 5.75 % | 81 % | 1,290 | 88 % |
+| 6.25 % | 43 % | 1,470 | 81 % |
+| 7.5 % | 2 % | 660 | 57 % |
+| 10 % | 0 % | 240 | 15 % |
+
 **Reproducibility.** A seed fixes every bootstrap result, whatever the order of the events: the
 blocks are sorted before they are drawn. Until commit `068d0f6` they were drawn in the order of a
 group-by that is not deterministic, so a run logged before it differs from a re-run by Monte Carlo

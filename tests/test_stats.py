@@ -5,6 +5,7 @@ from src.stats import (
     block_t,
     bootstrap_difference,
     bootstrap_slope,
+    bootstrap_t,
     bootstrap_test,
     dsr,
     expected_max,
@@ -12,6 +13,7 @@ from src.stats import (
     max_drawdown,
     psr,
     psr_z,
+    sequential,
     sharpe,
     student_p,
     variance_ratio,
@@ -153,3 +155,63 @@ def test_block_t_with_blocks_that_move_together():
         q.append(block_t([(x + 1, blocks), (y, blocks)], (1, -1)))
     assert np.mean(np.array(p) < 0.05) == pytest.approx(0.05, abs=0.02)
     assert np.mean(np.array(q) < 0.05) > 0.4
+
+
+def uneven(seed: int, effect: float = 0.0):
+    """24 months, three of which hold two thirds of the events."""
+    rng = np.random.default_rng(seed)
+    blocks = np.repeat(np.arange(24), [60] * 3 + [4] * 21)
+    return effect + rng.normal(0, 0.5, 24)[blocks] + rng.standard_normal(blocks.size), blocks
+
+
+def test_bootstrap_t_keeps_its_level_when_few_months_hold_the_events():
+    old, new = (
+        np.mean([f(*uneven(s), "two-sided", reps=400, seed=s)["p"] < 0.05 for s in range(400)])
+        for f in (bootstrap_test, bootstrap_t)
+    )
+    assert new <= 0.075 and old > new + 0.03
+
+
+def test_bootstrap_t_recovers_a_planted_effect_and_its_interval_agrees_with_its_p_value():
+    found = covered = 0
+    for s in range(50):
+        r = bootstrap_t(*clustered(s, effect=0.5), "two-sided", reps=400, seed=s)
+        found += r["p"] < 0.05
+        covered += r["ci_low"] <= 0.5 <= r["ci_high"]
+        assert (r["p"] < 0.05) == (r["ci_low"] > 0 or r["ci_high"] < 0)
+    assert found >= 45 and covered >= 42
+
+
+def test_bootstrap_t_with_every_sign_matches_the_exact_test():
+    values, blocks = [1.0, 2.0, 0.5, 3.0, 1.5, 0.7, 2.2], list("abcdefg")
+    r = bootstrap_t(values, blocks, reps=20_000)
+    assert r["p"] == pytest.approx(2 / 2**7, abs=0.003)  # only every sign or none
+    assert bootstrap_t(values, blocks, "greater", 20_000)["p"] == pytest.approx(1 / 2**7, abs=0.002)
+    assert bootstrap_t(values, blocks, "less", 20_000)["p"] == pytest.approx(1, abs=0.01)
+    few = bootstrap_t(values[:5], blocks[:5])
+    assert (few["ci_low"], few["ci_high"]) == (-np.inf, np.inf) and few["p"] > 0.05
+    assert bootstrap_t([0.0, 0.0, 0.0], [1, 2, 3])["p"] == 1
+
+
+def test_bootstrap_t_does_not_depend_on_the_order_or_the_scale():
+    values, blocks = clustered(0, effect=0.2)
+    order = np.random.default_rng(1).permutation(values.size)
+    first = bootstrap_t(values, blocks, seed=3)
+    assert bootstrap_t(values[order], blocks[order], seed=3) == pytest.approx(first)
+    scaled = bootstrap_t(values * 1e-6, blocks, seed=3)
+    assert scaled["p"] == first["p"] and scaled["ci_low"] == pytest.approx(first["ci_low"] * 1e-6)
+
+
+def test_sequential_validation_tells_5_from_7_and_a_half():
+    def passes(rate):
+        rng = np.random.default_rng(0)
+        return [sequential(rng.random(6000) < rate) for _ in range(300)]
+
+    good, bad = passes(0.05), passes(0.075)
+    assert np.mean([r["passed"] for r in good]) >= 0.95
+    assert np.mean([r["passed"] for r in bad]) <= 0.05
+    assert 500 < np.mean([r["maps"] for r in good]) < 1000
+    assert not sequential([False] * 100)["passed"]  # too few to decide
+    drawn = iter([False] * 6000)
+    maps = sequential(drawn)["maps"]
+    assert maps < 200 and sum(1 for _ in drawn) == 6000 - maps  # it stops drawing

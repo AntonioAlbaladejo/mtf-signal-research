@@ -151,6 +151,11 @@ No result is read in isolation. Every signal is compared with:
   independent random draws do, understates the uncertainty and manufactures discoveries.
 - **The bootstrap is itself validated.** On synthetic data without an effect, its p-values must be
   uniform; on synthetic data with a planted effect, it must recover it.
+- **From H40 onwards the test is `stats.bootstrap_t`** (added on 29 December 2026). The percentile
+  bootstrap used until then rejects up to twice too often when a few months hold most of the events
+  ([ENGINE.md](ENGINE.md) §6). The blocks do not change, and power is computed with the same test. No
+  entry registered before is touched, H38 included, no past result is computed again and no closed
+  idea is reopened: the old test erred towards finding too much, and what it did not find stays so.
 - **Multiple comparisons:** the false discovery rate is controlled within each family
   (Benjamini-Hochberg, q = 0.05).
 - **Stability:** the sign of the effect must hold in at least 2/3 of the complete years and in at
@@ -490,6 +495,13 @@ one cell with all the groups together. If that is not enough either, it cannot b
 **Validation before each run.** At least 200 maps without any effect, on random dates, levels or signs. At most 12 % of false alarms at 5 % in the worst cell. For all the cells
 together and for the share of maps with a discovery, the limit is 5 % plus 1.64 standard errors of a 5 % share with that number of maps: 7.5 % with 200 and 5.8 % with 2,000. A fixed 6 %, used until now, rejects a correct
 test one time in four with 200 maps. This applies from here on. It does not reopen H23.
+
+**From H40 onwards the number of maps is not fixed** (added on 29 December 2026). With 200 maps and a limit of 7.5 %, a test that really gives 7.5 % of false alarms passes 57 % of the time. Maps are now drawn until `stats.sequential` decides between 5 % and 7.5 %, with at most 6,000:
+
+- It runs twice on the same maps: on whether each map has any discovery, and on whether one of its cells has p below 0.05, taking the cells in turn, one per map. With a single cell both are the same, and it runs once.
+- **It passes if both do.** Without a decision after 6,000 maps it does not pass.
+- The worst cell keeps its limit of 12 %, over all the maps read and never fewer than 200.
+- The order of the maps is fixed by the seed, and the validation is logged once, as until now.
 
 ## 17. Classical figures and one discretionary play
 
