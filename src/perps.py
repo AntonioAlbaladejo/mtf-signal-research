@@ -156,6 +156,8 @@ def samples() -> pl.DataFrame:
     """Contract -> its order books, volume and interest. Each day counts once (PROTOCOL §37)."""
     day = binance.to_utc("time").dt.date().alias("day")
     df = pl.read_ndjson(ROOT / "books.jsonl", infer_schema_length=None).with_columns(day)
+    if "fee_scale" in df.columns and (df["fee_scale"].cast(pl.Float64) != 1.0).any():
+        raise SystemExit("the deployer changed its fees: FEE_BP no longer holds, nothing computed")
     sizes = [str(s) for s in SIZES]
     daily = df.group_by("coin", "day").agg(
         pl.len().alias("samples"),
@@ -294,7 +296,8 @@ def rounded(target: np.ndarray, lot: np.ndarray, capital: float) -> np.ndarray:
 
 
 def correlations(data: dict[str, pl.DataFrame]) -> dict[str, float]:
-    """Class -> average correlation of the monthly moves of its markets since 2013."""
+    """Class -> average correlation of the monthly moves of its markets since 2013. A class with one
+    market has none and is left out."""
     out = {}
     everything = {k: (CLASS[k], d) for k, d in data.items()}
     bond = premia.load()  # one bond is held, and four are known
@@ -307,6 +310,8 @@ def correlations(data: dict[str, pl.DataFrame]) -> dict[str, float]:
             for k, (group, d) in everything.items()
             if group == c
         ]
+        if len(frames) < 2:
+            continue
         j = frames[0]
         for f in frames[1:]:
             j = j.join(f, on="month")
@@ -417,7 +422,7 @@ def costs(
 def report() -> dict:
     depth, rates, data = samples(), yearly(funding()), panel()
     draws = redrawn(funding())
-    r = correlations(data)  # from every market of the class, since one alone has none
+    every = correlations(data)  # for a class with one market held, which has none of its own
     ok = depth.filter(pl.col("volume") >= MIN_USD, pl.col("interest") >= MIN_USD)["coin"].to_list()
     whole = data
     data = {k: data[k] for k in CONTRACTS if CONTRACTS[k][0] in ok}
@@ -433,7 +438,10 @@ def report() -> dict:
         "complete": depth["days"].min() >= 5 and depth["weekdays"].min() >= 3,  # or no verdict
         "samples": depth.sort("coin").to_dicts(),
         "dropped": sorted({c for c, _, _ in CONTRACTS.values()} - set(ok)),
-        **{name: costs(d, rates, depth, r, draws) for name, d in books.items()},
+        **{
+            name: costs(d, rates, depth, every | correlations(d), draws)
+            for name, d in books.items()
+        },
     }
 
 

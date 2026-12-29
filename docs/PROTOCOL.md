@@ -1729,6 +1729,9 @@ If condition 4 fails, the line is closed, and the study of its power with it. No
 **Added on 29 December 2026, before any other sample: when they are taken.** One a day at 22:00 in Madrid, from **Monday 4 January to 15 January 2027**, by a timer (`systemd/mtf-perps.timer`), and none between 29 December and 3 January. Volumes are usually low around New Year, and five days taken from today would be mostly that week, when the
 question is about ordinary days. **This choice leans towards more contracts passing,** and it is made knowing that, as the lines above were. It is written before seeing any volume of those days, and 28 December, also a holiday week, stays in. A day missed because the computer was off is taken when it starts, with the date of that moment.
 
+**Added on 29 December 2026, before any other sample: two points of the calculation.** The correlation in the breadth of trend is now that of the markets held, as §25 says; the code took that of every contract of the class. It lowers the assumed gain, so it makes condition 4 harder: with the first samples it fails by 0.13 points and not by 0.06. A class with one market held has none of its own and keeps that of the
+class. And with the euro as the only currency, the dollar still counts as the second market, as in §25: "only trend" above is for a class with one market and no dollar. The other reading was also calculated: with the first samples, condition 4 fails with both.
+
 ## 38. The rules a market commentator teaches
 
 **Written on 28 December 2026,** before the power of any cell and before any return. §18 scored what a public commentator forecasts. This section measures what is taught: 121 rules were written down from 156 lessons, and 96 of them can be tested. It is one map (§10), over

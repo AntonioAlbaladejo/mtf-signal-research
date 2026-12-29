@@ -158,3 +158,20 @@ def test_each_day_of_samples_counts_once(tmp_path, monkeypatch):
     got = perps.samples().row(0, named=True)
     assert (got["days"], got["samples"], got["weekdays"]) == (3, 7, 2)
     assert got["volume"] == 10 and got["1000"] == 3
+    lines[-1]["fee_scale"] = "2.0"
+    (tmp_path / "books.jsonl").write_text("\n".join(map(perps.json.dumps, lines)))
+    with pytest.raises(SystemExit, match="changed its fees"):
+        perps.samples()
+
+
+def test_the_correlation_is_that_of_the_markets_given(monkeypatch):
+    days = pl.date_range(date(2013, 1, 1), date(2016, 12, 31), eager=True)
+    a, b = np.random.default_rng(0).normal(0, 0.01, (2, len(days)))
+    moves = {"CL": a, "NG": a, "HO": b, "EUR": b}
+    data = {k: pl.DataFrame({"date": days, "excess": x}) for k, x in moves.items()}
+    bonds = {f"{c}10": data["EUR"] for c in perps.premia.BONDS}
+    monkeypatch.setattr(perps.premia, "load", lambda: bonds)
+    assert perps.correlations(data)["energy"] < 0.6
+    held = perps.correlations({k: data[k] for k in ("CL", "NG", "EUR")})
+    assert held["energy"] == pytest.approx(1)
+    assert "currency" not in held  # one market has no correlation of its own
