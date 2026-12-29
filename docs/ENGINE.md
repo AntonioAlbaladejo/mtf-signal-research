@@ -180,6 +180,25 @@ A planted effect of 0.5 standard deviations is detected in at least 45 of 50 see
 value inside the 95 % interval in at least 42. The second row is why PROTOCOL §5 and §7 were
 amended before any test.
 
+**Few or uneven months.** The table above is the favourable case. Measured on 29 December 2026 over 2,000
+histories without an effect, with a shared monthly shock and fat tails (standard error, 0.5 points):
+
+| Blocks | Two-sided | One-sided | `block_t`, two-sided |
+|---|---|---|---|
+| 12 of 10 events | 7.4 % | 5.6 % | 4.4 % |
+| 21 of 12 | 7.5 % | 6.8 % | 5.6 % |
+| 36 of 10 | 6.5 % | 5.0 % | 5.3 % |
+| 70 of 10 | 6.0 % | 4.9 % | 5.7 % |
+| 120 of 10 | 4.8 % | 5.4 % | 4.8 % |
+| 24, half of the events in 3 | 10.1 % | 10.2 % | 6.9 % |
+| 60, half of the events in 6 | 8.8 % | 8.1 % | 7.4 % |
+
+What does most harm is not a small number of blocks but a few of them that hold most of the events: the
+bootstrap then gives up to twice the false alarms it promises, and `block_t` corrects only part of it.
+A p-value just below its threshold on such a sample is weaker than it looks. The validation on random data
+that each map and strategy passes before its test (PROTOCOL §10) measures this rate on its own
+sample, and remains the check that counts.
+
 **Reproducibility.** A seed fixes every bootstrap result, whatever the order of the events: the
 blocks are sorted before they are drawn. Until commit `068d0f6` they were drawn in the order of a
 group-by that is not deterministic, so a run logged before it differs from a re-run by Monte Carlo

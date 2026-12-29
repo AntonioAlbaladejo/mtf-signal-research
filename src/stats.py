@@ -115,7 +115,7 @@ def block_t(groups: list[tuple], signs: tuple[int, ...] = (1,)) -> float:
 
     `groups` holds (values, blocks) of each mean. The degrees of freedom are those of blocks of
     equal size with the same concentration. The percentile bootstrap ignores that few blocks may
-    hold most of the events, and rejects slightly too often then.
+    hold most of the events, and rejects up to twice too often then (ENGINE §6).
     """
     parts = []
     for (values, blocks), sign in zip(groups, signs, strict=True):
