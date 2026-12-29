@@ -285,6 +285,7 @@ March 2026, which Binance's archive does not serve with 10 stocks. The question 
   `bootstrap_t` over closures (§7).
 - **What decides:** 50 % with a third of the move returned, as before. If it is reached, registering the test is proposed to the owner of
   the project. If not, the idea is closed with that figure. No gain, side or relation between a move and what followed it is read.
+- **Answer, the same day: closed.** The power is 0 %, because slippage at those weekends was more than three times the one assumed (DATA §13).
 
 ## 12. Weekend gaps in currencies
 

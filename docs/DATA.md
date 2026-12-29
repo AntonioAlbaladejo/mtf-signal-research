@@ -970,7 +970,8 @@ the time. The figure in bold comes from 20,000 simulated histories, with a stand
 
 Data for one idea: with the stock market closed nobody can hedge, so perpetuals on stocks overshoot, and part of the move is undone when the
 real price returns, on Sunday at 20:05 in New York. `src.weekend` downloads, checks and serves it. Measured on 25 December 2026. **Whether moves
-are undone has not been looked at,** and no strategy was registered: the reason is at the end.
+are undone has not been looked at,** and no strategy was registered: the reason is at the end. **Closed on 29 December 2026,** with fourteen earlier closures and
+the costs of every weekend: the last part of this section replaces the costs and the power given before it.
 
 ### Sources
 
@@ -981,6 +982,7 @@ A dated copy in `data/weekend/2026-12-25/`, with a manifest of hashes. All publi
 | `data.binance.vision`, monthly files with published checksums | 5-minute bars and funding of the 215 USDT perpetuals of type `EQUITY`; 5-minute mark prices of the 91 that Hyperliquid also lists | February to November 2026 |
 | Hyperliquid's public API, exchange `xyz` | Contracts, fee mode, first day of trading, and the last 5,000 hourly candles of the 91 | Candles from the end of May 2026 |
 | Hyperliquid's public books | Cost of an order of 1,000, 5,000 and 20,000 USD (`data/weekend/books.jsonl`) | Three samples on 25 December 2026 |
+| [Hydromancer Reservoir](https://huggingface.co/datasets/Hydromancer/hyperliquid-reservoir) ([hydromancer.xyz](https://hydromancer.xyz)), CC BY 4.0 | Hyperliquid's order books, one picture a minute with 20 levels a side. Only the five-minute windows of each closure are kept, in `data/weekend/2026-12-29/`, each file checked against its published hash | 41 closures, 19 December 2025 to 25 September 2026 |
 
 - **No stock contract has been withdrawn.** Every ticker in the archive that Binance no longer lists is an index or a coin.
 - **Three tickers belonged to a coin before** (ANT, MDT and NU, with bars from 2021 or 2023). The loader drops everything before the day the stock contract was listed.
@@ -1031,7 +1033,7 @@ Each way: the 0.9 bp fee and 1.5 times the slippage of a 5,000 USD order ([PROTO
 | 90th percentile | 9 | 10 | 38 |
 
 - Weighted as the book, 2.0 bp for 5,000 USD: **about 8 bp per closure for the round trip,** margin included.
-- **The sample is weak:** three readings in half an hour of one holiday. No history of these books is public.
+- **The sample is weak:** three readings in half an hour of one holiday. A public history of these books was found later: it gives more than three times this slippage (below).
 - Funding is not included. Over the four hours it is 0.9 bp in the median, in either direction. The sign that the book would get was not measured.
 - **Capital:** orders have a minimum of 10 USD, so 2,000 USD follow the book with an error of 2 %. The cost grows little up to about 100,000 USD.
 
@@ -1058,6 +1060,38 @@ histories per cell, with every criterion of PROTOCOL §11.
 - **What holds it back is the number of closures.** With the same stocks as since July, a third of the move would pass 63 % of the time with 32 closures and 76 % with 39. A fifth would not pass a quarter of the time even with 78.
 - The third is an assumption, not a published figure. The closest study found by this project, on tokenised stocks, saw moves continue on the Monday after a weekend.
 - No gain was read, the hold-out is sealed, and the next strategy is still number 9.
+
+### Fourteen earlier closures and the real costs (29 December 2026)
+
+**The idea is closed: the test would confirm a third of the move less than one time in a thousand, and 50 % was required.** The rules were written before any price was opened
+([PROTOCOL.md](PROTOCOL.md) §11). More closures did not raise the power, because the same source shows what each weekend cost, and it is far more than three samples of one holiday said.
+
+| 5,000 USD, one way, `uv run python -m src.weekend costs` | Median, of those that fit | Orders that do not fit in 20 levels |
+|---|---|---|
+| 19 December 2025 to 30 January 2026, 7 closures | 6 to 24 bp | 0 to 58 % |
+| 6 February to 1 May 2026, 13 closures | 6 to 10 bp | 0 to 13 % |
+| 8 May to 25 September 2026, 21 closures | 3 to 8 bp | 0 to 7 % |
+
+Weighted as the book, slippage was **6.7 bp each way in the 27 closures already used, against the 2.0 assumed.** In the fourteen earlier ones it is 42 bp, which is mostly the rule for orders that do not fit: they
+pay the highest cost measured in that closure. The first weekends were the thinnest, and adding them lowers the power.
+
+| A third of the move undone, every criterion | Closures | Power |
+|---|---|---|
+| The first figure, computed again | 27 | 46 % |
+| The same with the costs of each closure, strategy number 10 and `bootstrap_t` | 27 | 9 % |
+| **The rule fixed beforehand** | **41** | **0 %** |
+| What does not fit pays the last level it sees, a figure that is too low | 41 | 0.1 % |
+| Orders of 1,000 USD, which always fit but for one weekend | 41 | 2.5 % |
+| Orders of 1,000 USD | 27 | 25 % |
+| No slippage at all, only the fee | 41 | 72 % |
+
+- **The last four rows were computed after seeing the answer,** to check that it does not come from the rule for large orders. It does not: with half of the move undone, and what does not fit paying the last level, 13 %.
+- With a fifth of the move undone the figure is also 0 %.
+- **Both sources give the same moves, less closely than the two venues did.** Over 890 pairs since March, the correlation between the middle of Hyperliquid's books and the price traded on Binance is 0.98, before the signal and
+  after the entry. The median gap is 5 bp, and one in twenty is over 50.
+- **Not verified:** that the real price already returned at 20:05 on Sundays in early 2026. The spreads at 19:55 and 20:10 do not show it, but they do not show it in September either, when it did.
+- The simulation is not part of the repository; the download, the costs and the prices are.
+- No gain was read and the hold-out stays sealed. Opening it would add closures, not cheaper books: waiting for more weekends is no longer a reason to keep the idea on hold.
 
 ## 14. Weekend gaps in currencies
 
@@ -1628,7 +1662,7 @@ in prices and 0.05 / 12 in dates. `Smallest` is the effect found 80 % of the tim
 | Reversal after the end of the month in currencies | About 4 bp, twelve times a year: far below the smallest effect visible |
 | Front-running the roll of commodity indices | The funds grew after 1997, where the map of daily data ends |
 | Days of the Federal Reserve | About 32 announcements in 2011-2014 |
-| Weekends of stock perpetuals | 27 weekends (§13) |
+| Weekends of stock perpetuals | 27 weekends (§13); closed later by their costs |
 | Unlocks of tokens; quarter-hour patterns in crypto | No free history of the calendar was found; far below the cost of a trade |
 | Volatility of bitcoin, and options elsewhere | Five years at most, or no free history |
 | Value: currencies, countries, metals | Always held, so the same limit as carry; for countries, only 27 usable years (§16). Metals have no accepted measure |
