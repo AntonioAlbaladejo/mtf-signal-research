@@ -154,6 +154,10 @@ hour is older than the hour's end, so comparing its price with Binance's at the 
 `src/venues.py` therefore requires the last minute of the hour and takes its decisions at 08:00 UTC. The hourly
 rates agree with those the public API reports as settled (correlation of 0.998 or more in the months checked).
 
+**It happened again in 2026,** seen on 29 December by counting hours, without reading a price, in the files downloaded on 20
+October: 30 May, four days of August and 12 of the 16 from 15 to 30 September end early. In those 16 days 52 % of the hours are
+missing. From June 2025 to April 2026 Bitcoin has them all. `src/compare.py` refuses to run on days cut short.
+
 ## 5. Venue gap: Hyperliquid versus Binance
 
 The Hyperliquid mid is compared with the Binance 1-minute close at every close. The mid comes from
@@ -519,7 +523,7 @@ the market moves on. The longest spells:
 |---|---|
 | 16 April to 19 May 2025 | Every coin downloaded for those days, both sides, the whole spell |
 | 10 to 15 October 2025 | Ten of twelve coins, usually one side. In Bitcoin and XRP the bid freezes and the book shows 99 % of the volume within 1 % on the ask |
-| 31 October to 30 November 2025 | Ether alone, the bid |
+| 31 October to 1 December 2025, 12:08 | Ether alone, the bid |
 
 The second falls on the largest liquidation cascade of the sample, so an unfiltered study would find an imbalance
 signal there that never existed.
@@ -3018,10 +3022,14 @@ Share of the capital a year, with the book at 10 % of volatility:
 | Interest that a perpetual does not pay | 3.43 % | 3.58 % | 4.38 % | 3.65 % | 2.97 % |
 | **The three** | **3.24 %** | **0.53 %** | **3.22 %** | **3.50 %** | **2.70 %** |
 | With three times the slippage | 3.38 % | 0.77 % | 6.94 % | 3.60 % | 2.85 % |
-| Assumed gain, two thirds of the published | 4.10 % | 4.64 % | 4.84 % | 3.94 % | 3.94 % |
-| Assumed gain, half of the published | 3.18 % | 3.57 % | 3.73 % | 3.07 % | 3.05 % |
-| Condition 4 | **Fails with half, by 0.06 points** | Met | Met; not with three times the slippage | Fails with half | Met |
+| Assumed gain, two thirds of the published | 4.02 % | 4.58 % | 4.84 % | 3.86 % | 3.69 % |
+| Assumed gain, half of the published | 3.11 % | 3.52 % | 3.73 % | 3.00 % | 2.83 % |
+| Condition 4 | **Fails with half, by 0.13 points** | Met | Met; not with three times the slippage | Fails with half | Met |
 | Everything long | 8.95 % | 12.21 % | 15.04 % | 9.17 % | 7.33 % |
+
+**Corrected on 29 December 2026:** the two rows of assumed gain, and the 0.13 points. The breadth of trend took the correlation of every
+contract of a class, also of those dropped, when §25 asks for that of the markets held. The gains were up to 0.25 points higher. No
+answer changes. Costs are those published on 28 December. With all the samples of that night they move by 0.02 points at most, and by 0.25 with heating oil, or 0.75 with three times the slippage.
 
 The last two columns also leave out the four contracts dropped. The second and third are described and decide nothing; the second was added after seeing the volumes.
 
@@ -3029,7 +3037,7 @@ The last two columns also leave out the four contracts dropped. The second and t
 - **But the real cost is another one.** The largest item is the interest that these contracts do not pay, and half of it is in carry. A currency with a high rate, or a future below the next one, gives its holder that income. A contract that only follows the price does not, unless its funding happens to pay for it. The costs of trading hardly count.
 - **The yen changes the answer.** In those years the book was mostly short of yen, and holders of `JPY` were paid 7.6 % a year from December to March. That is 2.7 points of capital in the book of ten. With zero funding in the yen, its costs would be 3.2 %, close to the gain with half of the effect.
 - **Two periods are mixed.** Positions and interest are those of 2013-2023, when short rates were near zero for years, and funding is that of early 2026. Reading the interest of 2026 would open sealed dates.
-- **The gain is low because the book is small.** Two thirds of the published effects would give 0.4 a year of Sharpe ratio before costs with seven markets, and about 0.1 after them. With ten, 0.46 and 0.41.
+- **The gain is low because the book is small.** Two thirds of the published effects would give 0.4 a year of Sharpe ratio before costs with seven markets, and about 0.1 after them. With ten, 0.46 and 0.40.
 - **The collateral earns nothing.** Against leaving the money in a bank, that costs the short rate on the whole account. It is not in the table.
 
 ### Risks
