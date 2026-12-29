@@ -26,7 +26,7 @@ uv run python -m src.binance fundingRate --universe30 # every top-30 member, for
 uv run python -m src.quality                          # gaps, stalls, bad bars, funding steps
 uv run python -m src.binance backfill                 # fill reported gaps from daily archives
 uv run python -m src.hyperliquid gap                  # venue price gap (needs the AWS CLI)
-uv run python -m src.hyperliquid ctx                  # Hyperliquid costs by hour and minute
+uv run python -m src.hyperliquid ctx                  # Hyperliquid costs by hour and minute; --again repeats days cut short
 uv run python -m src.bars                             # 15m/1h/4h/1d bars, checked vs native 1d
 uv run python -m src.costs                            # Binance -> Hyperliquid symbol mapping
 uv run python -m src.indices download                 # equity indices, a dated copy never overwritten

@@ -165,13 +165,15 @@ def panel(
     times: pl.Series,
     mapping: pl.DataFrame | None = None,
     forward: bool = False,
+    hl: pl.DataFrame | None = None,
 ) -> pl.DataFrame:
     """The book's daily bars with their costs (PROTOCOL §6): the rate a long pays each day, from
     Hyperliquid while the coin is listed there for the whole week, and slippage at each
     rebalance's open and at the last close of a symbol that stops trading. The research period and
-    its mapping by default; `forward` reads the costs after the hold-out."""
+    its mapping by default; `forward` reads the costs after the hold-out, and `hl` replaces
+    Hyperliquid's hours on disk."""
     d = days(daily, cands, times)
-    hl = costs.hourly(forward)
+    hl = costs.hourly(forward) if hl is None else hl
     mapping = pl.read_parquet(costs.MAPPING) if mapping is None else mapping
     binance = (
         scan("fundingRate", forward=forward).select("symbol", "time", "funding_rate").collect()

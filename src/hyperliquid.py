@@ -17,6 +17,7 @@ import json
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
+from functools import partial
 from pathlib import Path
 
 import lz4.frame
@@ -35,9 +36,10 @@ CTX_SCHEMA = {
 }  # fmt: skip
 
 
-def cached(key: str, path: Path) -> bytes | None:
-    """An archive object, downloaded once (requester pays); None if the archive lacks it."""
-    if not path.exists():
+def cached(key: str, path: Path, again: bool = False) -> bytes | None:
+    """An archive object, downloaded once unless `again` (requester pays); None if the archive
+    lacks it."""
+    if again or not path.exists():
         r = subprocess.run(
             ["aws", "s3", "cp", f"s3://hyperliquid-archive/{key}", "-",
              "--request-payer", "requester", "--only-show-errors"],
@@ -102,11 +104,15 @@ def hourly(minutes: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def ctx_day(day: date) -> None:
+def ctx_day(day: date, again: bool = False) -> None:
+    """`again` repeats the download of a day that ended early, in case the archive completed it."""
     hour_out, minute_out = (HL / d / f"{day:%Y%m%d}.parquet" for d in ("ctx_hourly", "ctx_minute"))
-    if hour_out.exists() and minute_out.exists():
+    done = hour_out.exists() and minute_out.exists()
+    again = again and done and pl.read_parquet(hour_out)["time"].n_unique() < 24
+    if done and not again:
         return
-    raw = cached(f"asset_ctxs/{day:%Y%m%d}.csv.lz4", HL / "ctx" / f"{day:%Y%m%d}.csv.lz4")
+    key, path = f"asset_ctxs/{day:%Y%m%d}.csv.lz4", HL / "ctx" / f"{day:%Y%m%d}.csv.lz4"
+    raw = cached(key, path, again)
     if raw is not None:
         minutes = pl.read_csv(lz4.frame.decompress(raw), schema=CTX_SCHEMA, has_header=True)
         write(hour_out, hourly(minutes))
@@ -165,11 +171,12 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--first", type=date.fromisoformat, default=CTX_FIRST, help="ctx: first day")
     ap.add_argument("--last", type=date.fromisoformat, default=CTX_LAST, help="ctx: last day")
+    ap.add_argument("--again", action="store_true", help="ctx: repeat the days that ended early")
     a = ap.parse_args()
     if a.command == "ctx":
         days = [a.first + timedelta(d) for d in range((a.last - a.first).days + 1)]
         with ThreadPoolExecutor(a.workers) as ex:
-            for i, _ in enumerate(ex.map(ctx_day, days), 1):
+            for i, _ in enumerate(ex.map(partial(ctx_day, again=a.again), days), 1):
                 if i % 100 == 0 or i == len(days):
                     print(f"  {i}/{len(days)} days", flush=True)
         return

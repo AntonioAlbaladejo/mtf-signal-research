@@ -1,8 +1,11 @@
 import json
+import subprocess
+from datetime import date
 
 import lz4.frame
 import polars as pl
 
+from src import hyperliquid
 from src.hyperliquid import CTX_SCHEMA, clean, hourly, top_of_book
 
 
@@ -47,3 +50,30 @@ def test_hourly_contexts_take_median_impact_and_last_funding():
     assert h["funding"].to_list() == [0.3, 0.4]
     assert h["mid"].to_list() == [100.0, 200.0]
     assert round(h["impact_bps"][0], 6) == 20.0
+
+
+def test_a_day_that_ended_early_is_downloaded_again_only_when_asked(tmp_path, monkeypatch):
+    def day(hours):
+        stamps = [f"2026-12-29T{h:02d}:00:00Z" for h in range(hours)]
+        rows = {k: 1.0 for k in CTX_SCHEMA} | {"coin": "BTC"}
+        text = pl.DataFrame([rows | {"time": t} for t in stamps], schema=CTX_SCHEMA).write_csv()
+        return lz4.frame.compress(text.encode())
+
+    archive, asked = {"now": day(9)}, []
+
+    def run(command, **_):
+        asked.append(command)
+        return subprocess.CompletedProcess(command, 0, archive["now"], b"")
+
+    monkeypatch.setattr(hyperliquid, "HL", tmp_path)
+    monkeypatch.setattr(hyperliquid.subprocess, "run", run)
+    seen = lambda: pl.read_parquet(tmp_path / "ctx_hourly" / "20261229.parquet").height  # noqa: E731
+    when = date(2026, 12, 29)
+    hyperliquid.ctx_day(when)
+    archive["now"] = day(24)
+    hyperliquid.ctx_day(when)
+    assert (seen(), len(asked)) == (9, 1)
+    hyperliquid.ctx_day(when, again=True)
+    assert (seen(), len(asked)) == (24, 2)
+    hyperliquid.ctx_day(when, again=True)  # whole now: not paid for a third time
+    assert len(asked) == 2

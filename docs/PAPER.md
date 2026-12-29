@@ -158,6 +158,24 @@ The replay adds up the hours it finds, so with steady rates the funding check wo
 them were missing, and the only evaluation would be spent on a fault of the files. Nothing in the checks
 changes. If the days needed are cut short too, how to fill them is written here before computing anything.
 
+**How they are filled, written the same day,** with one week of the count still open and nothing compared:
+
+1. The days that ended early are downloaded again (`src.hyperliquid ctx --again`), in case the archive
+   completed them.
+2. The hours still missing take the funding that the venue's public API says it settled at the end of
+   each. They get no price and no slippage: a rebalance in a lost minute pays the median of its coin, as
+   in the backtest. On 1,050 hours of five coins in February 2026, removed on purpose, the API returned
+   all of them, with a correlation of 0.99996 with the archive and totals within 2 % in each coin.
+3. The result says what share of the hours was filled, and the rates used are kept in `data/paper/`. In
+   those hours both books read the same API, so the funding check still tests how they add it up, but not
+   where it comes from.
+4. A day that the archive has not published 30 days after the eighth week counts as a day without hours.
+5. A week in which a coin held is withdrawn from the venue is not clean. The paper account closes it that
+   day and the replay on Thursday, which says nothing about the simulator. It counts against the share of
+   clean weeks, like any other week lost.
+
+If something is still missing after this, nothing is computed. No tolerance changes.
+
 ## 7. Drawdown limits of the control
 
 Computed on 23 December 2026 with commit `a3d8752` and logged as `PAPER.control_reference`, by the

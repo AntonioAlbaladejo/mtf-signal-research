@@ -100,16 +100,22 @@ def quotes() -> dict[str, dict]:
     return out
 
 
-def settled(coin: str, after: datetime, until: datetime) -> tuple[float, int]:
-    """Sum and count of the funding rates settled in (after, until]."""
-    total, count, start = 0.0, 0, stamp(after) + 1
+def rates(coin: str, after: datetime, until: datetime) -> list[tuple[int, float]]:
+    """Time in ms and rate of each funding settled in (after, until]."""
+    out, start = [], stamp(after) + 1
     while True:
         page = info("fundingHistory", coin=coin, startTime=start, endTime=stamp(until))
         time.sleep((20 + len(page) / 20) / 20)  # the API allows a weight of 1,200 a minute
-        total, count = total + sum(float(r["fundingRate"]) for r in page), count + len(page)
+        out += [(r["time"], float(r["fundingRate"])) for r in page]
         if len(page) < 500:  # the page limit
-            return total, count
+            return out
         start = page[-1]["time"] + 1
+
+
+def settled(coin: str, after: datetime, until: datetime) -> tuple[float, int]:
+    """Sum and count of the funding rates settled in (after, until]."""
+    seen = rates(coin, after, until)
+    return sum(r for _, r in seen), len(seen)
 
 
 def klines(symbol: str, start: datetime, end: datetime) -> pl.DataFrame:

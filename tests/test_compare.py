@@ -50,7 +50,16 @@ def prices(archives, monkeypatch, tmp_path):
     monkeypatch.setattr(data, "DATA", root)
     monkeypatch.setattr(costs, "HL", root / "hyperliquid")
     monkeypatch.setattr(registry, "TRIALS", tmp_path / "trials.jsonl")
+    monkeypatch.setattr(compare, "LOG", tmp_path / "paper" / "control.jsonl")
+    monkeypatch.setattr(compare, "rates", lambda *a: pytest.fail("no hour is missing"))
     return p
+
+
+def served(coin, after, until, lost=()):
+    """The rates that the API would give for (after, until], each stamped 40 ms after its hour."""
+    hours = [after + i * H for i in range((until - after) // H + 1)]
+    paid = [(t, t + 40 * compare.MS) for t in hours if t not in lost]
+    return [((s - compare.EPOCH) // compare.MS, RATES[coin]) for _, s in paid if after < s <= until]
 
 
 def paper_log(prices, weeks=8, off=(), late=(), noise=1e-4, drift=0.0, slip=0.001, funding=1.0):
@@ -164,7 +173,40 @@ def test_nothing_is_computed_before_8_clean_weeks_or_without_the_archives(
     assert registry.records() == []
 
 
+def test_lost_hours_are_filled_and_change_nothing(prices, monkeypatch, tmp_path):
+    whole = compare.compare(paper_log(prices))
+    copy = shutil.copytree(data.DATA, tmp_path / "copy")
+    monkeypatch.setattr(costs, "HL", copy / "hyperliquid")
+    monkeypatch.setattr(registry, "TRIALS", tmp_path / "again.jsonl")
+    monkeypatch.setattr(compare, "rates", served)
+    for d in range(12, 20):
+        hours = costs.HL / "ctx_hourly" / f"202701{d}.parquet"
+        write(hours, pl.read_parquet(hours).filter(pl.col("time").dt.hour() < 9))
+    # a day that the archive never published, long after the last week
+    for kind in ("ctx_hourly", "ctx_minute"):
+        (costs.HL / kind / "20270125.parquet").unlink()
+    with pytest.raises(SystemExit, match="ctx_hourly/20270125"):
+        compare.compare(paper_log(prices))
+    monkeypatch.setattr(compare, "WAIT", -timedelta(days=3650))
+    got = compare.compare(paper_log(prices))
+    assert got["hours_filled"] == pytest.approx((8 * 15 + 24) / (56 * 24))
+    assert whole["hours_filled"] == 0
+    for k, check in whole["checks"].items():
+        assert got["checks"][k]["value"] == pytest.approx(check["value"], abs=1e-9)
+    (kept,) = (tmp_path / "paper").glob("filled-funding-*.parquet")
+    assert pl.read_parquet(kept).height == 4 * (8 * 15 + 24)
+
+
+def test_a_week_with_a_coin_withdrawn_is_not_clean(prices):
+    log = paper_log(prices)
+    log[10]["quotes"]["C"]["delisted"] = True
+    clean, ended = compare.clean_weeks(log)
+    assert ended == 8 and T + 7 * D not in clean and len(clean) == 7
+
+
 def test_a_file_cut_short_stops_the_only_evaluation(prices, monkeypatch, tmp_path):
+    lost = [T.replace(year=2027, month=1, day=12) + i * H for i in range(12, 14)]
+    monkeypatch.setattr(compare, "rates", lambda *a: served(*a, lost=lost))
     copy = shutil.copytree(data.DATA, tmp_path / "copy")
     monkeypatch.setattr(data, "DATA", copy)
     monkeypatch.setattr(costs, "HL", copy / "hyperliquid")
