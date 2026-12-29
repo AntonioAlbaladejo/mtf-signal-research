@@ -123,3 +123,33 @@ def test_fill_walks_the_book():
     assert weekend.fill(book, 100.0, 1010) == pytest.approx(100)
     assert weekend.fill(book, 100.0, 2030) == pytest.approx((1010 * 100 + 1020 * 200) / 2030)
     assert weekend.fill(book, 100.0, 5000) is None
+
+
+def test_books_give_a_middle_price_and_the_highest_cost_to_what_does_not_fit():
+    c = weekend.closures(date(2026, 1, 16), date(2026, 1, 16))[0]
+    assert c["exit"] == utc(2026, 1, 20, 2)  # Monday is a holiday
+    books = [
+        (name, c[k] + timedelta(minutes=m), [{"px": "99", "sz": size}], [{"px": "101", "sz": size}])
+        for name, size in (("A", "1000"), ("B", "1"))
+        for k in ("signal", "entry", "exit")
+        for m in (0, 4, 5)
+    ]
+    schema = {"symbol": pl.String, "time": pl.Datetime("ms", "UTC")}
+    df = pl.DataFrame(books, schema=[*schema, "bids", "asks"], orient="row").cast(schema)
+    p = weekend.pictures(df)
+    assert p.filter(symbol="A")["cost"].to_list() == pytest.approx([100.0] * 9)
+    assert p.filter(symbol="B")["cost"].null_count() == 9
+    assert weekend.slippage(p, [c])["cost"].to_list() == pytest.approx([100.0, 100.0])
+    # 21:00 to 21:05 is one bar, that of 21:05; the picture of 21:05 belongs to the next
+    bars = weekend.middles(p).collect().filter(symbol="A")
+    assert c["signal"] + timedelta(minutes=5) in bars["time"].to_list()
+    assert bars["quote_volume"].to_list() == pytest.approx([100.0] * 6)
+
+
+def test_the_books_asked_for_end_before_each_signal_and_before_the_seal():
+    for c in weekend.closures(date(2025, 12, 19), date(2026, 9, 25)):
+        w = weekend.windows(c)
+        assert w["signal"] + timedelta(minutes=5) == c["signal"]
+        assert w["ref"] + timedelta(minutes=5) == c["ref"]
+        assert w["closed"].astimezone(weekend.NY).strftime("%H:%M") == "19:55"
+        assert max(w.values()) + timedelta(minutes=5) < weekend.HOLDOUT_START

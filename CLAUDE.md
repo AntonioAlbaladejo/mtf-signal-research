@@ -47,6 +47,8 @@ uv run python -m src.premia quality                   # structure of those files
 uv run python -m src.weekend download                 # stock perpetuals on both venues, a dated copy, 25 min
 uv run python -m src.weekend quality                  # counts and agreement of both venues, no gains
 uv run python -m src.weekend book                     # one sample of Hyperliquid's stock books, appended
+uv run python -m src.weekend reservoir                # those books at 41 closures from a public archive, a dated copy, 5 min
+uv run python -m src.weekend costs                    # what an order paid on them at each closure, no gains, 5 s
 uv run python -m src.gaps spreads                     # weekend spreads of currencies in sampled months, 20 min
 uv run python -m src.gaps quality                     # weekend gaps: counts, false gaps and costs, no gains
 uv run python -m src.gaps power                       # chance of meeting every criterion, 1 min

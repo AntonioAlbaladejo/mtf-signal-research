@@ -3,9 +3,12 @@
     uv run python -m src.weekend download    # a dated snapshot of Binance and Hyperliquid, 25 min
     uv run python -m src.weekend quality     # counts, prices of both venues; no gain is read
     uv run python -m src.weekend book        # one sample of Hyperliquid's order books, appended
+    uv run python -m src.weekend reservoir   # its order books at 41 closures, a dated copy, 5 min
+    uv run python -m src.weekend costs       # what an order paid on them at each closure, 5 s
 
 Output: data/weekend/<YYYY-MM-DD>/ with 5-minute bars of traded and mark prices and funding from
-Binance, Hyperliquid's listings and hourly candles, and manifest.json with a hash of each file.
+Binance, Hyperliquid's listings and hourly candles, and manifest.json with a hash of each file. The
+order books are a second copy: Hydromancer Reservoir (hydromancer.xyz), CC BY 4.0.
 """
 
 import hashlib
@@ -29,6 +32,10 @@ from src.registry import unseal
 
 ROOT = DATA / "weekend"
 FROZEN = ("2026-12-25", "95ddb5038d1a0dcb3dc98080ad68ecaa1524699f9cdf8f7b9b2df87893b68d8f")
+BOOKS = ("2026-12-29", "a51a80dc7776f5257c0f33c337f9e50db9b433fc508b668e55fd1d00116f30df")
+RESERVOIR = (
+    "https://huggingface.co/{}datasets/Hydromancer/hyperliquid-reservoir/{}/main/orderbooks_perps"
+)
 NY = ZoneInfo("America/New_York")
 INFO = "https://fapi.binance.com/fapi/v1/exchangeInfo"
 HYPERLIQUID = "https://api.hyperliquid.xyz/info"
@@ -40,10 +47,15 @@ SNAPSHOT_END = date(2026, 11, 30)  # the last monthly archive
 
 # Weekdays on which US stocks do not trade, from the exchange's calendar
 HOLIDAYS = {
+    date(2025, 12, 25), date(2026, 1, 1), date(2026, 1, 19),
     date(2026, 2, 16), date(2026, 4, 3), date(2026, 5, 25), date(2026, 6, 19), date(2026, 7, 3),
     date(2026, 9, 7), date(2026, 11, 26), date(2026, 12, 25), date(2027, 1, 1),
 }  # fmt: skip
-EARLY = {date(2026, 11, 27), date(2026, 12, 24)}  # after-hours trading ends at 17:00
+EARLY = {
+    date(2025, 12, 24),
+    date(2026, 11, 27),
+    date(2026, 12, 24),
+}  # after-hours trading ends at 17:00
 
 # First session of stocks whose contract is older than the stock: before it there is no real price
 IPO = {
@@ -134,10 +146,21 @@ def download() -> None:
     binance.write(out / "hyperliquid.parquet", pl.concat(hourly))
     listing = {"meta": meta, "first": first}
     (out / "hyperliquid.json").write_text(json.dumps(listing, default=str))
+    freeze(out)
+
+
+def freeze(out: Path) -> None:
     files = sorted(p for p in out.rglob("*") if p.is_file())
     hashes = {str(p.relative_to(out)): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
     (out / "manifest.json").write_text(json.dumps(hashes, indent=1))
     print(out, "manifest", hashlib.sha256((out / "manifest.json").read_bytes()).hexdigest())
+
+
+def frozen(day: str, digest: str) -> Path:
+    out = ROOT / day
+    if hashlib.sha256((out / "manifest.json").read_bytes()).hexdigest() != digest:
+        raise ValueError(f"{out} is not the frozen snapshot")
+    return out
 
 
 SIZES = (1_000, 5_000, 20_000)  # USD
@@ -201,12 +224,70 @@ def closures(first: date, last: date) -> list[dict[str, datetime]]:
     return out
 
 
+def windows(c: dict[str, datetime]) -> dict[str, datetime]:
+    """Where each five minutes of order books begin: the four prices of a closure, and the spread
+    just before and after the hour at which the real price returns."""
+    five = timedelta(minutes=5)
+    back = c["entry"] + timedelta(hours=3)
+    return {
+        "ref": c["ref"] - five,
+        "signal": c["signal"] - five,
+        "entry": c["entry"],
+        "exit": c["exit"],
+        "closed": back - five,
+        "open": back + 2 * five,
+    }
+
+
+def reservoir() -> None:
+    """Keep the five-minute windows of each closure from the daily files, 55 MB each.
+
+    Interrupted, it resumes on the same day. Nothing of the sealed period is asked for.
+    """
+    out = ROOT / datetime.now(UTC).date().isoformat()
+    if (out / "manifest.json").exists():
+        raise FileExistsError(f"{out} is complete, and snapshots are never overwritten")
+    out.mkdir(parents=True, exist_ok=True)
+    names = json.loads((ROOT / FROZEN[0] / "hyperliquid.json").read_text())["first"]
+    starts: dict[date, list[datetime]] = {}
+    for c in closures(date(2025, 12, 19), date(2026, 9, 25)):
+        for t in windows(c).values():
+            starts.setdefault(t.date(), []).append(t)
+    assert max(starts) < HOLDOUT_START.date()
+    listing = json.loads(binance.get(RESERVOIR.format("api/", "tree")))
+    digests = {f["path"].split("_")[-1]: f["lfs"]["oid"] for f in listing}
+    (out / "source.json").write_text(json.dumps({f"{d}": digests[f"{d}.parquet"] for d in starts}))
+
+    def day(d: date) -> None:
+        path = out / f"{d}.parquet"
+        if path.exists():
+            return
+        raw = binance.get(f"{RESERVOIR.format('', 'resolve')}/orderbooks_perps_{d}.parquet")
+        if hashlib.sha256(raw).hexdigest() != digests[path.name]:
+            raise ValueError(f"{d}: not the published file")
+        inside = pl.any_horizontal(
+            pl.col("time").is_between(t, t + timedelta(minutes=5), "left") for t in starts[d]
+        )
+        coins = [f"xyz:{n}" for n in names]
+        b = (
+            pl.scan_parquet(raw)
+            .filter(pl.col("coin").is_in(coins))
+            .select("time", "bids", "asks", symbol=pl.col("coin").str.strip_prefix("xyz:"))
+            .with_columns(pl.col("time").dt.replace_time_zone("UTC").dt.cast_time_unit("ms"))
+            .filter(inside)
+            .collect(engine="streaming")
+        )
+        binance.write(path, b.sort("symbol", "time"))
+        print(d, b.height, flush=True)
+
+    with ThreadPoolExecutor(3) as ex:
+        list(ex.map(day, sorted(starts)))
+    freeze(out)
+
+
 def _load(served: pl.Expr) -> dict[str, pl.LazyFrame]:
     """Unguarded: only load() and quality() call it."""
-    out = ROOT / FROZEN[0]
-    raw = (out / "manifest.json").read_bytes()
-    if hashlib.sha256(raw).hexdigest() != FROZEN[1]:
-        raise ValueError(f"{out} is not the frozen snapshot")
+    out = frozen(*FROZEN)
     paths = {"bars": BARS, "mark": MARK, "funding": FUNDING}
     lf = {k: pl.scan_parquet(sorted((out / p).glob("*/*.parquet"))) for k, p in paths.items()}
     lf["hyperliquid"] = pl.scan_parquet(out / "hyperliquid.parquet")
@@ -233,6 +314,49 @@ def load(unseal_for: str | None = None) -> dict[str, pl.LazyFrame]:
         return _load(pl.col("time") < HOLDOUT_START)
     unseal(unseal_for, "stock perpetuals at weekends", sample="weekend")
     return _load(pl.lit(True))
+
+
+def pictures(books: pl.DataFrame, size: float = SIZES[1]) -> pl.DataFrame:
+    """The middle price of each order book, and what a market order of `size` USD pays on it in
+    basis points, the mean of both sides; null if it does not fit."""
+    rows = []
+    for name, at, bids, asks in books.select("symbol", "time", "bids", "asks").iter_rows():
+        if not bids or not asks:
+            continue
+        mid = (float(bids[0]["px"]) + float(asks[0]["px"])) / 2
+        sides = [fill(side, mid, size) for side in (bids, asks)]
+        spread = 1e4 * (float(asks[0]["px"]) - float(bids[0]["px"])) / mid
+        rows.append((name, at, mid, spread, None if None in sides else sum(sides) / 2))
+    schema = {"symbol": pl.String, "time": pl.Datetime("ms", "UTC"), "mid": pl.Float64}
+    return pl.DataFrame(rows, schema | {"spread": pl.Float64, "cost": pl.Float64}, orient="row")
+
+
+def books() -> pl.DataFrame:
+    """The pictures of the order books kept at the 41 closures of the research period."""
+    lf = pl.scan_parquet(sorted(frozen(*BOOKS).glob("*.parquet")))
+    return pictures(lf.filter(pl.col("time") < HOLDOUT_START).collect())
+
+
+def middles(p: pl.DataFrame) -> pl.LazyFrame:
+    """The mean of the pictures of five minutes in the shape of a bar, for panel()."""
+    five = timedelta(minutes=5)
+    g = p.group_by("symbol", time=pl.col("time").dt.truncate("5m") + five)
+    return g.agg(quote_volume=pl.col("mid").mean(), volume=pl.lit(1.0)).lazy()
+
+
+def slippage(p: pl.DataFrame, weekends: list[dict]) -> pl.DataFrame:
+    """One-way cost of an order in each stock and closure: the mean of its entry and its exit. An
+    order that does not fit pays the highest cost measured in that closure, in any stock."""
+    out = []
+    for c in weekends:
+        at = [pl.col("time").is_between(c[k], c[k] + timedelta(minutes=5), "left")
+              for k in ("entry", "exit")]  # fmt: skip
+        own = p.with_columns(at=pl.when(at[0]).then(0).when(at[1]).then(1)).drop_nulls("at")
+        own = own.with_columns(pl.col("cost").fill_null(pl.col("cost").max()))
+        by = own.group_by("symbol", "at").agg(pl.col("cost").mean())
+        by = by.group_by("symbol").agg(pl.col("cost").mean())
+        out.append(by.with_columns(ref=pl.lit(c["ref"]).cast(pl.Datetime("ms", "UTC"))))
+    return pl.concat(out).sort("ref", "symbol")
 
 
 def eligible() -> pl.DataFrame:
@@ -385,6 +509,27 @@ def quality() -> dict:
     return out
 
 
+def costs() -> pl.DataFrame:
+    """What an order paid in the books of each closure, at its entry and its exit."""
+    raw = pl.scan_parquet(sorted(frozen(*BOOKS).glob("*.parquet"))).collect()
+    names = eligible()
+    sizes = {size: pictures(raw, size) for size in SIZES[:2]}
+    rows = []
+    for c in closures(date(2025, 12, 19), date(2026, 9, 25)):
+        listed = names.filter(pl.col("since") <= c["ref"])["symbol"].to_list()
+        row = {"closure": str(c["ref"].date()), "stocks": len(listed)}
+        for size, p in sizes.items():
+            at = pl.any_horizontal(
+                pl.col("time").is_between(c[k], c[k] + timedelta(minutes=5), "left")
+                for k in ("entry", "exit")
+            )
+            cost = p.filter(at, pl.col("symbol").is_in(listed))["cost"]
+            row[f"median_bp_{size}"] = cost.median()
+            row[f"does_not_fit_{size}"] = cost.is_null().mean()
+        rows.append(row)
+    return pl.DataFrame(rows)
+
+
 def main() -> None:
     if sys.argv[1:] == ["download"]:
         download()
@@ -392,6 +537,11 @@ def main() -> None:
         print(json.dumps(quality(), indent=1, default=str))
     elif sys.argv[1:] == ["book"]:
         book()
+    elif sys.argv[1:] == ["reservoir"]:
+        reservoir()
+    elif sys.argv[1:] == ["costs"]:
+        with pl.Config(tbl_rows=-1, tbl_cols=-1, float_precision=2):
+            print(costs())
     else:
         sys.exit(__doc__)
 
