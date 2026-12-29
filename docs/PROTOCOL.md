@@ -1766,6 +1766,15 @@ question is about ordinary days. **This choice leans towards more contracts pass
 **Added on 29 December 2026, before any other sample: two points of the calculation.** The correlation in the breadth of trend is now that of the markets held, as §25 says; the code took that of every contract of the class. It lowers the assumed gain, so it makes condition 4 harder: with the first samples it fails by 0.13 points and not by 0.06. A class with one market held has none of its own and keeps that of the
 class. And with the euro as the only currency, the dollar still counts as the second market, as in §25: "only trend" above is for a class with one market and no dollar. The other reading was also calculated: with the first samples, condition 4 fails with both.
 
+**Added on 29 December 2026, before opening it: a check with a public archive, which decides nothing.** The public copy of §11 (Hydromancer Reservoir) also holds candles by the minute and order books of these contracts until 20 December 2026. In §11, three samples of one holiday understated the slippage by a factor of three, and the samples
+here are also from a holiday.
+
+- **Days:** the 25 from Monday to Friday between 16 November and 18 December 2026. The one on which the US market is closed stays in.
+- **Volume:** price times volume of the 24 hours that end at 21:00 UTC, the hour of the samples of January; the median of the days. **Slippage:** an order of 1,000 dollars at that minute; the mean of the days. The mean of the 24 hours of each day is given next to it.
+- **What the archive does not have** comes from the samples of 28 December: open interest, size step, fee and price.
+- **The verdict stays where it was:** the samples of 4 to 15 January, whatever this says. No limit, date or condition changes. If the two disagree, both are published. Knowing this in advance cannot move the verdict, because the samples are taken by a timer and the calculation is already written.
+- Only dollars traded and costs in basis points are kept out of each file. No price, return or funding is shown.
+
 ## 38. The rules a market commentator teaches
 
 **Written on 28 December 2026,** before the power of any cell and before any return. §18 scored what a public commentator forecasts. This section measures what is taught: 121 rules were written down from 156 lessons, and 96 of them can be tested. It is one map (§10), over
