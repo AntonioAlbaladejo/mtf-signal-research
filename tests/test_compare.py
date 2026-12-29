@@ -164,6 +164,23 @@ def test_nothing_is_computed_before_8_clean_weeks_or_without_the_archives(
     assert registry.records() == []
 
 
+def test_a_file_cut_short_stops_the_only_evaluation(prices, monkeypatch, tmp_path):
+    copy = shutil.copytree(data.DATA, tmp_path / "copy")
+    monkeypatch.setattr(data, "DATA", copy)
+    monkeypatch.setattr(costs, "HL", copy / "hyperliquid")
+    bars = copy / "binance/um/klines/1d/CUSDT/2027-01.parquet"
+    write(bars, pl.read_parquet(bars).filter(pl.col("open_time").dt.day() != 31))
+    hours = costs.HL / "ctx_hourly" / "20270112.parquet"
+    write(hours, pl.read_parquet(hours).filter(pl.col("time").dt.hour() < 9))
+    log = paper_log(prices)
+    with pytest.raises(SystemExit) as e:
+        compare.compare(log)
+    assert str(e.value).splitlines()[1:] == [
+        "klines/1d/CUSDT: no bar of 2027-01-31", "ctx_hourly/20270112: hours missing in 4 coins",
+    ]  # fmt: skip
+    assert registry.records() == []
+
+
 def test_forward_readers_serve_nothing_from_the_hold_out(monkeypatch, tmp_path):
     monkeypatch.setattr(data, "DATA", tmp_path)
     days = [data.HOLDOUT_START - D, data.HOLDOUT_START, data.FORWARD, data.FORWARD + D]

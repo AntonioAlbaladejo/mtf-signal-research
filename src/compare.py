@@ -70,6 +70,33 @@ def missing(log: list[dict], names: dict[str, str], end: datetime) -> list[str]:
     return out
 
 
+def incomplete(log: list[dict], names: dict[str, str], end: datetime) -> list[str]:
+    """Days whose files are on disk but cut short: a coin held without its daily bar or without its
+    24 hours of costs. The replay would give no error, only a wrong result, and it runs once."""
+    span = pl.datetime_range(day(log[0]), end, DAY, closed="left", eager=True)
+    held = pl.DataFrame(
+        [(c, names[c], d) for o, later in zip(log, log[1:], strict=False)
+         for c in o["quotes"] if not later["quotes"].get(c, {}).get("delisted")
+         for d in span if day(o) <= d < day(later)],
+        schema={"coin": pl.String, "symbol": pl.String, "open_time": UTC_MS}, orient="row",
+    )  # fmt: skip
+    bars = scan("klines/1d", sorted(set(names.values())), forward=True)
+    bars = bars.select("symbol", "open_time").collect()
+    no_bar = held.join(bars, on=["symbol", "open_time"], how="anti").sort("symbol", "open_time")
+    hours = costs.hourly(forward=True).filter(pl.col("time") >= span[0], pl.col("time") < end)
+    hours = hours.group_by("coin", open_time=pl.col("time").dt.truncate("1d")).len()
+    short = (
+        held.join(hours, on=["coin", "open_time"], how="left")
+        .filter(pl.col("len").fill_null(0) < 24)
+        .group_by("open_time")
+        .agg(pl.len())
+        .sort("open_time")
+    )
+    return [f"klines/1d/{s}: no bar of {d:%Y-%m-%d}" for _, s, d in no_bar.iter_rows()] + [
+        f"ctx_hourly/{d:%Y%m%d}: hours missing in {n} coins" for d, n in short.iter_rows()
+    ]
+
+
 def replay(log: list[dict], names: dict[str, str], end: datetime) -> pl.DataFrame:
     """The recorded weights through backtest.book, on Binance daily bars and the archives' costs,
     from the first observation to `end`. A late rebalance trades at the open of its day; it only
@@ -155,8 +182,8 @@ def compare(log: list[dict]) -> dict:
     ended = (end - COUNT_FROM) // WEEK
     log = [o for o in log if day(o) <= end]
     names = {c: s for o in log if o["rebalance"] for c, s in symbols(o["rebalance"]).items()}
-    if absent := missing(log, names, end):
-        raise SystemExit("archives missing, nothing computed:\n" + "\n".join(absent))
+    if absent := missing(log, names, end) or incomplete(log, names, end):
+        raise SystemExit("archives missing or cut short, nothing computed:\n" + "\n".join(absent))
     paper = returns(account(log)).with_columns(pl.col("open_time").dt.truncate("1d"))
     results = checks(paper, returns(replay(log, names, end)), clean, ended)
     results = {"weeks": [f"{w:%Y-%m-%d}" for w in clean], "weeks_ended": ended} | results

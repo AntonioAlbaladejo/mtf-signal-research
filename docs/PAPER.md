@@ -147,9 +147,16 @@ Where §3 leaves room, it reads it as follows:
 - The replay starts at the first observation, so that each clean week inherits the positions recorded
   before it. A late rebalance trades there at the open of its day, outside the clean weeks.
 
-It refuses to run while an archive is missing, and lists the files. They come from
+It refuses to run while an archive is missing or cut short (a coin held without its daily bar, or
+without its 24 hours of costs), and lists the files. They come from
 `src.binance klines/1d --symbols ...`, `src.binance fundingRate --symbols ...` and
 `src.hyperliquid ctx --first 2026-12-23 --last ...`, which needs the AWS CLI.
+
+**Added on 29 December 2026, before any clean week was compared.** The archive of Hyperliquid lost the
+last hours of 12 of the 16 days from 15 to 30 September 2026, 52 % of the hours ([DATA.md](DATA.md) §4).
+The replay adds up the hours it finds, so with steady rates the funding check would fail as soon as 9 % of
+them were missing, and the only evaluation would be spent on a fault of the files. Nothing in the checks
+changes. If the days needed are cut short too, how to fill them is written here before computing anything.
 
 ## 7. Drawdown limits of the control
 
