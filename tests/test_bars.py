@@ -86,7 +86,11 @@ def test_r0_is_causal_and_needs_its_warm_up():
     assert cells.filter(pl.col("time") > T0 + timedelta(days=200))["cell"].null_count() == 0
 
 
-def test_the_causality_check_catches_a_leak():
+@pytest.mark.parametrize("leak, peek", [
+    ("values", pl.col("close").shift(-1)),
+    ("existence", pl.col("close").shift(-1).is_null()),
+])  # fmt: skip
+def test_the_causality_check_catches_a_leak(leak, peek):
     bars = resample(walk(3000, timedelta(minutes=1)), "15m")
-    with pytest.raises(AssertionError, match="depend on data after"):
-        assert_causal(lambda b: b.with_columns(peek=pl.col("close").shift(-1)), bars, ["peek"])
+    with pytest.raises(AssertionError, match=f"depend on the {leak} of data after"):
+        assert_causal(lambda b: b.with_columns(peek=peek), bars, ["peek"])

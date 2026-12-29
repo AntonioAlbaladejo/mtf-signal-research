@@ -78,7 +78,8 @@ def test_the_gap_and_the_weight_never_use_what_follows_the_signal():
     prices = {t + timedelta(weeks=w): 1 + rng.normal(0, 0.004) for w in range(12) for t in summer}
 
     def fn(b: pl.DataFrame) -> pl.DataFrame:
-        rows = gaps.positions(gaps.panel(b.lazy()))
+        # an order without a price is cancelled after the signal, so every one is taken as filled
+        rows = gaps.positions(gaps.panel(b.lazy()).with_columns(entry=1.0))
         known = pl.col("sunday").cast(pl.Datetime("us", "UTC")) + pl.duration(hours=22, minutes=30)
         return rows.with_columns(time=known)
 

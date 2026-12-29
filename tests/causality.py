@@ -14,7 +14,10 @@ def assert_causal(
     columns: list[str],
     cuts: int = 5,
 ) -> None:
-    """Scramble every bar after a cut, recompute, and require identical outputs up to the cut."""
+    """Scramble every bar after a cut, then drop them, and require identical outputs up to the cut.
+
+    Scrambling misses what depends on a later bar existing, whatever its values.
+    """
     rng = random.Random(0)
     times = bars["time"].unique().sort()
     expected = fn(bars).sort("symbol", "time")
@@ -26,7 +29,8 @@ def assert_causal(
             for c in PERTURBED
         )
         past = pl.col("time") <= cut
-        got = fn(scrambled).sort("symbol", "time").filter(past).select(columns)
-        assert got.equals(expected.filter(past).select(columns)), (
-            f"{columns} depend on data after {cut}"
-        )
+        for change, changed in (("values", scrambled), ("existence", bars.filter(past))):
+            got = fn(changed).sort("symbol", "time").filter(past).select(columns)
+            assert got.equals(expected.filter(past).select(columns)), (
+                f"{columns} depend on the {change} of data after {cut}"
+            )
