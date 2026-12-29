@@ -16,7 +16,7 @@ deliberately not versioned.
 
 ```bash
 uv sync                                               # install (creates .venv)
-uv run pytest                                         # tests; `-n 4` runs them in parallel, 90 s
+uv run pytest                                         # tests; `-n 4` runs them in parallel, 45 s
 uv run ruff check . && uv run ruff format --check .   # lint
 uv run python -m src.binance klines/1d                # daily bars, every USDT perpetual
 uv run python -m src.universe                         # point-in-time universes, top 10 and 30
