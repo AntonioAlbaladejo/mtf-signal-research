@@ -132,15 +132,16 @@ def block_t(groups: list[tuple], signs: tuple[int, ...] = (1,)) -> float:
 
 
 def bootstrap_t(
-    values, blocks, alternative: str = "two-sided", reps: int = 2000, seed: int = 0
-) -> dict:
+    values, blocks, alternative: str = "two-sided", reps: int = 2000, seed: int = 0,
+    interval: bool = True,
+) -> dict:  # fmt: skip
     """Mean effect, its p-value and 95% interval, by a wild cluster bootstrap-t (Cameron, Gelbach
     and Miller, 2008): each block keeps or changes the sign of its distance to the null at random,
     and the mean over its error by blocks is compared with those of the changed samples.
 
     Unlike bootstrap_test, it keeps its level when few blocks hold most of the events (ENGINE §6).
     The interval holds the means that the two-sided test does not reject. It has no end with fewer
-    than 6 blocks, which cannot give a p-value under 0.05.
+    than 6 blocks, which cannot give a p-value under 0.05. Without `interval` its ends are None.
     """
     g = pl.DataFrame({"v": np.asarray(values, dtype=float), "b": blocks}).group_by("b")
     g = g.agg(s=pl.col("v").sum(), n=pl.len()).sort("b")
@@ -161,8 +162,8 @@ def bootstrap_t(
 
     est = float(s.sum() / n.sum())
     step = max(float(np.sqrt(((s - est * n) ** 2).sum()) / n.sum()), 1e-12)
-    ends = []
-    for way in (-1, 1):
+    ends = [] if interval else [None, None]
+    for way in (-1, 1) if interval else ():
         far = step
         while p(est + way * far) >= 0.05 and far < 1e3 * step:
             far *= 2
