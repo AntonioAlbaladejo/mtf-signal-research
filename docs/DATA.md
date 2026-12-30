@@ -3426,7 +3426,7 @@ Rules in [PROTOCOL.md](PROTOCOL.md) §43, published before its costs were looked
 - **The official cost figures leave the index out.** Another document of the fund, of 7 July 2026, says that its charges generally exclude payments related to the derivatives and "Index Replication costs". So 0.34 % is not the whole cost.
 - **The rules of the index name its family and stop there.** The [technical document of December 2025](https://www.ubs.com/global/en/investment-bank/cmci.html), page 89, gives it one paragraph: the relative performance of the constant-maturity index and the Bloomberg one, rebalanced monthly, also "in a net of cost format". It gives no rate and no leverage.
 - **The nearest rate is that of another index.** The same document, and [that of July 2022](https://merqube.com/documents/methodologies/UBS%20CMCI%20Technical%20Document.pdf), take 0.29 % a year from the constant-maturity index alone, without a short side or leverage.
-- **Not found:** the supplement of the prospectus for this fund. Those of six sister funds were opened, and the exchange page that lists them does not show this one.
+- **Not found:** the supplement of the prospectus for this fund. Those of five sister funds were opened, and they do not give it.
 
 ### What it would leave
 
@@ -3464,7 +3464,7 @@ Assumed gain of 2 % a year times 2.5, in points a year at the fund's own volatil
 
 ### Risks
 
-- **Leverage.** 2.5 times on each side. A sudden shortage lifts the near contract more than the far one, and the fund loses on both at once.
+- **Leverage.** 2.5 times on each side. A sudden shortage lifts the near contract more than the far one, and the fund loses 2.5 times the difference.
 - **The bank.** One bank owns the index, is the other side of the swap and belongs to the group that manages the fund. There is collateral, in government bonds, supranational bonds and cash.
 - **The dollar.** This class is not hedged. A hedged one in euros exists and was not studied.
 - **The method** can be changed by the owner of the index.
