@@ -1982,6 +1982,15 @@ gives none, the last one given earlier in the same thread holds. **A level from 
 
 **Memory.** The reader may remember what a market did on some dates. So what is drawn or written decides, never what would make sense afterwards, and what cannot be read stays empty.
 
+**Added on 30 December 2026, after reading 86 of the messages and with no price opened: a repeated entry.** The table asks whether a position was already open, and often the message does not say. When the list holds an earlier entry in the same market and direction, the last one before the message decides:
+
+- **It is `new`** if the message, its thread or the thread of that earlier entry says that the earlier one was closed, stopped or reached its last objective.
+- **Otherwise it is `add`:** the trader is taken to be enlarging the position. A stop moved to the entry price does not close it, and neither does the time gone by.
+- **A field, `prior`, says which case it is:** `closed`, `stated` (it is said to be still open) or `unknown` (nobody says). Only what was published before the message is read for this.
+- Every `add` keeps its own entry, stop and objectives. **How it is scored,** as a trade of its own or as part of the earlier one, is registered with the test, and the result is also given without the `unknown` ones, because some of those earlier positions may have been stopped at the entry price without a word.
+
+It changes six of the 86 lines, from `new` to `add`, and nothing else in them: 15 `new` and 8 `add`.
+
 **Agreement.** The second reading is done without seeing the first. Two entries agree if kind, market and side are the same; and in levels if stop and first objective differ by less than a tenth of the distance between them. If the first figure is under two thirds, the rules are rewritten and all is read again.
 
 **What this source cannot tell.** Of 9,731 numbers of messages, 432 are absent (4.4 %), and what they said is unknown. Only two of the absent ones had answers, against about 79 if they were like the rest, so few seem to be trades that were followed up later. A losing trade deleted at once would leave no trace.
