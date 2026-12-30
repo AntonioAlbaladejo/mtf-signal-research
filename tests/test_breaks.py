@@ -16,7 +16,14 @@ def history(days: int = 60) -> pl.DataFrame:
     return walk("BTCUSDT", days).with_columns(pl.col("open_time", "time") + move)
 
 
-def test_signals_give_no_result_and_ignore_the_future():
+@pytest.fixture
+def member(monkeypatch):
+    """A coin that is always in the universe, without the files that say so."""
+    monkeypatch.setattr(Market, "allowed", lambda self, x, limit: np.ones(x.n, bool))
+    monkeypatch.setattr(Market, "cost", 1e-3)
+
+
+def test_signals_give_no_result_and_ignore_the_future(member):
     m1 = history()
     s = breaks.signals(Market("BTCUSDT", m1))
     assert set(s.columns) == {"id", "k", "time", "direction", "stop", "target", "symbol", "hold"}
@@ -31,7 +38,7 @@ def test_signals_give_no_result_and_ignore_the_future():
     assert real.filter(known).drop("id").equals(again.filter(known).drop("id"))
 
 
-def test_random_moments_share_coin_month_and_side():
+def test_random_moments_share_coin_month_and_side(member):
     s = breaks.signals(Market("BTCUSDT", history()))
     month = pl.col("time").dt.truncate("1mo")
     g = s.group_by("id", "direction").agg(n=pl.len(), months=month.n_unique())
