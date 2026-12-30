@@ -2440,6 +2440,9 @@ On random entries the same exits add between −0.01 and +0.01 R, as they should
 
 **What follows.** The registration asks for a strategy proposal on years left unread: crypto from 2023 to March 2026, with the same definition and costs. It is proposed and not registered. With two thirds of the effect it would earn nothing, so the expected result is a rejection. No other rule goes on.
 
+**Closed on 30 December 2026, without a test.** Its costs in 2023-2026, read in the minute of each order, are 0.061 R a trade: 0.042 of fees, 0.018 of slippage and 0.002 of funding. Two thirds of the effect are 0.047 R. The chance of meeting every criterion is 0 % with that, and 0.4 % with the whole effect, where 50 % was required
+([PROTOCOL.md](PROTOCOL.md) §44, [DATA.md](DATA.md) §44). An order just after a break pays almost the same as at any other moment, so the fee is what closes it. The gain of the rule in those years was not looked at. **The effect of 2020-2022 stands as measured; what is closed is trading it.**
+
 ### What it can and cannot rule out
 
 - Among the cells that enter, every interval leaves out 0.2 R. An advantage of a few hundredths of R is not ruled out, but costs are from 0.05 to 0.3 R.

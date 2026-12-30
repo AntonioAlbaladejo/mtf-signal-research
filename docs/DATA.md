@@ -3474,3 +3474,64 @@ Assumed gain of 2 % a year times 2.5, in points a year at the fund's own volatil
 ### Seen by accident
 
 The annual report shows the gain of the fund in one year next to its costs, its key information document shows scenarios, and its monthly sheet shows past gains. They were seen after the rules were published. None is written here or used. The spreadsheets of index values were not opened.
+
+## 44. The confirmed break in crypto: real costs and power
+
+Rules in [PROTOCOL.md](PROTOCOL.md) §44, published before anything here was computed. `src.breaks`, 30 December 2026. **The gain of the rule in 2023-2026 was not computed or shown.**
+
+**The line is closed without a test.** With two thirds of the effect of H39, none of 2,000 made-up histories meets every criterion. **A trade costs 0.061 R and the assumed effect is 0.047 R:** it would lose 0.015 R in each.
+
+### Costs
+
+19,780 signals from January 2023 to March 2026 in 73 coins, 9,967 of them longs. In 16,097 both orders fall in a minute that the archive has. Means a trade, on these:
+
+| | After a break | Random moment, same coin and month |
+|---|---|---|
+| Hours open, mean and median | 16.5 and 10.9 | 17.1 and 11.7 |
+| Distance to the stop, median | 2.55 % | 2.52 % |
+| Fees | 9.0 bp | 9.0 bp |
+| Slippage at the entry | 2.0 bp | 1.7 bp |
+| Slippage at the exit | 2.5 bp | 2.4 bp |
+| Funding | 0.4 bp | 0.2 bp |
+| **Total** | **13.8 bp** | **13.3 bp** |
+| Fees, in R | 0.042 | 0.043 |
+| Slippage, in R | 0.018 | 0.017 |
+| Funding, in R | 0.002 | 0.001 |
+| **Total, in R** | **0.061** | **0.060** |
+
+- **A break is hardly dearer.** Slippage is 0.29 bp more (0.16 to 0.43), most of it at the entry. In R the whole difference is 0.0003 (-0.0006 to 0.0012). The worry of H39 about the order just after a break was right in its sign and tiny in its size.
+- **The median was the wrong figure anyway.** What is read in the minutes averages 1.8 times the median of each coin, after a break and at random moments alike, because some minutes are very dear: one round trip in ten pays more than 9 bp of slippage.
+- **The fee alone is 0.042 R,** nine tenths of the assumed effect.
+
+| Total cost in R, after a break | |
+|---|---|
+| Bitcoin, ether, the rest | 0.100, 0.077, 0.053 |
+| 2023 (from 20 May), 2024, 2025, 2026 (to March) | 0.104, 0.049, 0.049, 0.056 |
+| Longs, shorts | 0.068, 0.053 |
+
+Bitcoin has the least slippage and the dearest trades: its stops are the closest, so the same fee is a larger part of the risk. Shorts are cheaper because longs paid them funding.
+
+**The trades not measured,** 3,683, most from before 20 May 2023, take the rule of PROTOCOL §44 and cost 0.065 R. All together, the mean is 0.062 R.
+
+### Chance of meeting every criterion
+
+2,000 made-up histories in each row, with the noise of the same calendar of signals moved to other dates (0.2 % of the moved signals found no price):
+
+| Effect over random entries | Net, R | Sharpe ratio | 1. Deflated Sharpe | 2. Net | 3. Advantage | 4. Drawdown | 5. Years | 5. Coins | **All** |
+|---|---|---|---|---|---|---|---|---|---|
+| None, without costs (check) | 0 | 0.0 | 0 % | 5.2 % | 5.3 % | 51 % | 51 % | 1 % | 0 % |
+| Half, 0.035 | -0.027 | -1.2 | 0 % | 0 % | 92 % | 4 % | 5 % | 53 % | 0 % |
+| **Two thirds, 0.047, which decides** | **-0.015** | **-0.7** | **0 %** | **0.3 %** | **99 %** | **16 %** | **18 %** | **79 %** | **0 %** |
+| Whole, 0.070 | +0.008 | 0.4 | 0.4 % | 16 % | 100 % | 67 % | 70 % | 98 % | 0.4 % |
+| 0.10 | +0.038 | 1.7 | 43 % | 89 % | 100 % | 98 % | 99 % | 100 % | 43 % |
+| 0.11, the first above 50 % | +0.048 | 2.1 | 71 % | 98 % | 100 % | 99 % | 100 % | 100 % | 71 % |
+
+- **The method holds:** without effect, the two tests reject 5.2 and 5.3 % of the histories, under the limit of 5.8 %.
+- **The data are enough to see the effect, and the effect is too small to pay.** Criterion 3 would be met 99 % of the time. A test would most likely repeat what H39 said: the price goes on a little, and trading it does not pay.
+- **It would take 0.11 R,** 1.6 times what H39 measured before any discount for having been chosen among 160 cells.
+- The cap on open positions lets through 75 % of the wanted risk, because breaks come together in many coins.
+
+**Three cases added after seeing the figure,** which decide nothing. With the fee as the only cost, two thirds of the effect pass 0.3 % of the time, and the whole effect 18 %. With no cost at all, two thirds pass 61 %. So neither smaller orders nor a better book would change the answer.
+
+**Limits.** These chances are ceilings: the effect is the same in every year and coin, random entries are assumed to earn nothing before costs, and the reserved months are not counted. The noise comes from random moments; that of real breaks was not looked at, because it would give away the winners. The impact prices are for orders of 6,000 to 20,000 dollars, and at the exit they are those of
+an ordinary minute's record, not of the exact second at which a stop fires.

@@ -227,6 +227,9 @@ uv run python -m src.rolls download                   # change of contract in cr
 uv run python -m src.rolls quality                    # counts, dates and curves, no price near a step
 uv run python -m src.rolls costs                      # size of each expected step against its cost
 uv run python -m src.rolls power                      # chance that its test sees part of the step: too low, closed, 1 min
+uv run python -m src.breaks build                     # confirmed break in crypto (PROTOCOL §44): signals since 2023 and their costs, no gains, 1 min
+uv run python -m src.breaks costs                     # those costs next to random moments of the same coins
+uv run python -m src.breaks power                     # chance of meeting every criterion: none, closed, 1 min
 uv run python -m src.compare                          # paper against backtest, once, at 8 clean weeks
 ```
 
@@ -298,6 +301,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/cover.py` | Selling a perpetual that pays funding with the same thing bought elsewhere (PROTOCOL §39): covers, money, costs, break-even and liquidation; no gains |
 | `src/funds.py` | Listed funds that follow trends against the book of `src/perps.py` (PROTOCOL §40): costs, assumed gain and answer; no past gains |
 | `src/rolls.py` | The change of contract in Hyperliquid's crude and gas, not registered: calendar, futures curves read from public reports, sealed `load()`, costs and power |
+| `src/breaks.py` | The confirmed break of H39 in crypto since 2023, not registered: signals without their gain, costs by minute, random moments, moved calendars and power |
 | `src/sec.py` | Downloads from the SEC, with the contact it asks for read from outside the repository |
 | `src/spacs.py` | Shares of blank-check companies below their cash, not registered: prices from fails to deliver, cash per share, sealed `load()`, costs and power |
 | `src/stocks.py` | Daily prices of US stocks, dead ones included, by company: splits, size, and the sealed `load()` |

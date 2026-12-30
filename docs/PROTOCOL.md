@@ -2087,3 +2087,5 @@ history passes if it meets every criterion.
 **What decides.** The chance of meeting all the criteria with two thirds of the effect and the costs above. **Below 50 %, the line is closed without a test,** and the years 2023 to 2026 stay unread for this rule. With 50 % or more, nothing is registered either: the owner decides. Nothing in the rule, the size, the costs or the universe is changed after seeing the figure.
 
 **What was known when this was written.** With the cost assumed in H39, two thirds of the effect earn nothing, so a low figure is expected. H14 to H16 read this same period with other rules. No signal of this rule after 2022 had been counted.
+
+**Outcome, 30 December 2026: closed without a test.** Each trade costs 0.061 R, more than the assumed effect, and none of the 2,000 histories meets every criterion ([DATA.md](DATA.md) §44). A break costs almost the same as a random moment. H40 and strategy number 10 stay free.
