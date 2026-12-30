@@ -3405,3 +3405,72 @@ Slippage was measured in the early hours of one day, never at 20:00 or 24:00 UTC
 - October to December 2026 would make eleven, but they are the closed part. Using them to test would leave nothing to confirm with.
 
 **What it leaves.** Nothing is said about whether the step is already in the price. What is known is its size: whoever is long of crude or gas there faces, in a change of contract, a fall or a rise of the reference of up to several per cent in five days without the market moving.
+
+## 43. A listed fund that buys far commodity futures and sells near ones
+
+Rules in [PROTOCOL.md](PROTOCOL.md) §43, published before its costs were looked for. 30 December 2026, documents only. **No past gain was computed or used.**
+
+**It cannot be said that the fund covers its costs with half of the published effect, because what its index takes off is not in any public document found; it fails condition 4 of PROTOCOL §35 and the written rule, and the line is closed.** The other conditions are in the table below; the evidence was not checked, since the search stops at the first failure.
+
+### Costs, by the year
+
+| | Rate | Source |
+|---|---|---|
+| Yearly charge | 0.34 % | Key information document of this fund, 20 April 2026 |
+| Trading inside the fund | 0 | The same |
+| **What the index takes off** | **Not found** | See below |
+| Fee of the swap | None apart | Annual report to June 2024: the bank kept nothing on top of the yearly charge |
+| Buying and selling once in three years | 0.14 % | 30 bp assumed, 3 euros an order on 5,000 euros |
+| **Known total** | **0.48 %** | |
+
+- **The official cost figures leave the index out.** Another document of the fund, of 7 July 2026, says that its charges generally exclude payments related to the derivatives and "Index Replication costs". So 0.34 % is not the whole cost.
+- **The rules of the index name its family and stop there.** The [technical document of December 2025](https://www.ubs.com/global/en/investment-bank/cmci.html), page 89, gives it one paragraph: the relative performance of the constant-maturity index and the Bloomberg one, rebalanced monthly, also "in a net of cost format". It gives no rate and no leverage.
+- **The nearest rate is that of another index.** The same document, and [that of July 2022](https://merqube.com/documents/methodologies/UBS%20CMCI%20Technical%20Document.pdf), take 0.29 % a year from the constant-maturity index alone, without a short side or leverage.
+- **Not found:** the supplement of the prospectus for this fund. Those of six sister funds were opened, and the exchange page that lists them does not show this one.
+
+### What it would leave
+
+Assumed gain of 2 % a year times 2.5, in points a year at the fund's own volatility. **Only the first row uses known costs, and it is a ceiling. The others are examples with the rate of the other index and decide nothing.**
+
+| Taken off by the index | Total cost | Net, two thirds (3.33 %) | Net, half (2.5 %) | Net with double costs |
+|---|---|---|---|---|
+| Nothing, the ceiling | 0.48 % | 2.85 % | 2.02 % | 2.37 and 1.54 % |
+| 0.29 % on the long side, 2.5 times | 1.21 % | 2.13 % | 1.29 % | 0.92 and 0.09 % |
+| 0.29 % on both sides, 2.5 times | 1.93 % | 1.40 % | 0.57 % | -0.53 and -1.36 % |
+
+**It would cover them if the index took off 2.02 points or less,** and that is likely, but likely is not what the rule asks for. With the low end of the study, 1 % a year, half of the effect leaves room for 0.77 points only.
+
+### Next to the trend fund of §41, at 10 % of volatility
+
+| | Net, two thirds | Net, half |
+|---|---|---|
+| Trend fund, iMGP DBi | 5.0 % | 3.6 % |
+| **This fund, at most** (volatility 23.5 %) | **1.2 %** | **0.9 %** |
+| The same with 21 % and 26 % | 1.4 and 1.1 % | 1.0 and 0.8 % |
+
+**The missing rate does not matter here: even if it were zero, this fund leaves about a quarter of what the trend fund does for the same risk.** Its document puts it in class 3 of 7, calmer than those volatilities. At 12 %, about the top of that class, it would leave 2.4 and 1.7 %, still behind. The two assumed gains come from different studies, one in units of risk and the other in points, so the comparison is rough.
+
+### Conditions of PROTOCOL §35
+
+| Condition | Met? |
+|---|---|
+| 1. Two independent studies, thirty years or more | **Not checked.** One study known by its abstract, 1986-2010, and another without its dates. Against: Irwin and others (2023) find that the cost of rolling of the funds has fallen (abstract) |
+| 2. Not rejected here | **Yes.** Far against near in the same commodity was never tested |
+| 3. It cannot be tested | **Yes.** With 6.95 years of life and the ceiling above, a test would see it 9 % of the time |
+| 4. It pays | **No: it cannot be said** |
+| 5. A small account can trade it | **Yes, by size.** One share is about 130 euros; the limit of rounding is met from about 325. No broker was checked |
+| 6. The owner approves | Not asked |
+| **The whole rule in writing** | **No.** The long side is fully described. How the leverage is applied, the weights without precious metals and the cost are not |
+
+### Risks
+
+- **Leverage.** 2.5 times on each side. A sudden shortage lifts the near contract more than the far one, and the fund loses on both at once.
+- **The bank.** One bank owns the index, is the other side of the swap and belongs to the group that manages the fund. There is collateral, in government bonds, supranational bonds and cash.
+- **The dollar.** This class is not hedged. A hedged one in euros exists and was not studied.
+- **The method** can be changed by the owner of the index.
+
+**What would reopen it:** a public document with the rate and the leverage of this index. Even then the evidence would have to be checked, and it would be a complement to trend and not a substitute.
+
+### Seen by accident
+
+The annual report shows the gain of the fund in one year next to its costs, its key information document shows scenarios, and its monthly sheet shows past gains. They were seen after the rules were published. None is written here or used. The spreadsheets of index values were not opened.

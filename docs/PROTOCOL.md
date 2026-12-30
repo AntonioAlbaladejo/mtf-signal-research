@@ -2028,3 +2028,5 @@ What goes against it is given as well, Irwin and others (2023) first.
 **Power.** One-sided test at 5 % on the assumed gain, two thirds of it, net of costs, with the volatility above and the years of life of the fund. That is more than a full set of criteria could reach, so below 50 % condition 3 is met.
 
 **Order and stop.** Costs, evidence, the other conditions of §35, and the table with its risks in DATA. **The search stops at the first step that fails.** The conditions left are answered with what is already known, or marked "not checked". Nothing is registered, and nothing goes to paper trading without the owner's approval.
+
+**Outcome, 30 December 2026: closed at the first step.** The rate that the index takes off is not in any public document found, so condition 4 of §35 is not met, and the rules of the index are not complete either. Even with that rate at zero, the fund leaves about a quarter of what the trend fund does at equal risk ([DATA.md](DATA.md) §43). The studies were not read, and nothing is registered.
