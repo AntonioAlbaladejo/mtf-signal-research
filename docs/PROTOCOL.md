@@ -1988,3 +1988,43 @@ gives none, the last one given earlier in the same thread holds. **A level from 
 The entries are those that were published, not every trade made.
 
 **Freezing.** When the list is complete, its counts and its SHA-256 hash are committed here. Only then is the test registered: the measure, the random entries, what is done with trades without a stop, the management announced later and the markets whose dates are sealed.
+
+## 43. A listed fund that buys far commodity futures and sells near ones, before looking for its missing cost
+
+**Written on 30 December 2026.** The fund is UBS CMCI Commodity Carry SF UCITS ETF (IE00BKFB6L02, Xetra, since 16 January 2020). It follows the *UBS CM-BCOM Outperformance Strategy ex-Precious Metals 2.5x Leveraged Net of Cost*: long commodities spread along their curves, short the same ones in the near contract, 2.5 times. **Two questions:**
+does it cover its costs with half of what was published, and does it meet the conditions of §35? **No past gain of the fund, its index or its pieces is computed, copied or used.** Only documents, costs and assumptions. The spreadsheets of index values are not opened.
+
+**What was known when this was written.**
+
+- A calculation by hand with the assumed gain below: 3.3 % a year with two thirds and 2.5 % with half, against known costs of 0.44 %: a yearly charge of 0.34 % and 0.1 % of assumed spread. **So the fund covers its costs unless the index takes off about 2 points a year.** That rate had been looked for in a supplement of the prospectus and on
+  the bank's page, and not found.
+- Its volatility in the last year: 21 % on one page and 26 % on another. At equal risk it was already likely to leave less than the trend fund of [DATA.md](DATA.md) §41.
+- Only abstracts of the studies. They may overlap and fall short of thirty years.
+- Three past gains seen without looking for them: one year of a catastrophe-bond fund, about 2.4 points a year of another bank's index with far contracts (a figure of its seller), and a made-up projection in the document of a sister fund. None is used.
+
+**The assumed gain, before all costs.** Szymanowska and others (*Journal of Finance*, 2014) put the premium for the term of a commodity future at 1 to 3 % a year. The middle, 2 %, times 2.5 is **5.0 % a year. Two thirds are 3.33 % and half is 2.5 %.** The low end, 1 %, is shown and does not decide. If the text of the study shows that its figure measures something else than far
+against near in the same commodity, that is said, and the figure is not replaced by a higher one.
+
+**Costs, by the year, all added:**
+
+1. The yearly charge and the trading cost inside the fund, from the key information document of **this** fund, not of its sister without farm products.
+2. **What the index takes off,** from its rules or from the prospectus and its supplement: fees and the cost of trading its contracts. If it is given per trade or per change of contract, it is turned into a yearly figure with the turnover that the written rules imply, and 2.5 times if it applies to each unit of exposure. If it is given as a
+   range, the highest value. If a document says that cost 1 already includes it, it is counted once.
+3. Any fee of the swap that the fund pays, if it is apart.
+4. Buying and selling once in three years, as in §40: the published spread, or 30 bp, and 3 euros an order on 5,000 euros.
+
+**If the rate of cost 2 is not found, the answer is "it cannot be said that it covers its costs",** condition 4 of §35 is not met and the line is closed. No figure is assumed in its place.
+
+**Volatility.** The assumed gain is in points a year and not in units of risk, so **whether it covers its costs does not depend on the volatility.** It only counts for the comparison with the trend fund and for the power. **23.5 % is used,** the middle of the two figures already seen, because they are of this fund and were known before this rule. One year is
+little, so 21 and 26 % are given too. If the document of the fund gives another through its class of market risk, it is shown and does not decide. Gain and costs are multiplied by 10 % over that volatility, to stand next to DATA §41.
+
+**What decides "it pays",** as in §35: two thirds of the gain above the costs, and half at least equal to them. Costs are also shown doubled.
+
+**Evidence.** Condition 1 is met only with two studies by different authors that measure **far against near contracts of the same commodity** and whose samples, joined without counting any year twice, cover thirty years or more. The dates are read in the text of each. Carry between different commodities does not count.
+What goes against it is given as well, Irwin and others (2023) first.
+
+**The whole rule in writing** is met as in §40: public documents must give the contracts, the weights, the calendar and the leverage well enough to calculate the positions from prices.
+
+**Power.** One-sided test at 5 % on the assumed gain, two thirds of it, net of costs, with the volatility above and the years of life of the fund. That is more than a full set of criteria could reach, so below 50 % condition 3 is met.
+
+**Order and stop.** Costs, evidence, the other conditions of §35, and the table with its risks in DATA. **The search stops at the first step that fails.** The conditions left are answered with what is already known, or marked "not checked". Nothing is registered, and nothing goes to paper trading without the owner's approval.
