@@ -2042,3 +2042,48 @@ What goes against it is given as well, Irwin and others (2023) first.
 **Order and stop.** Costs, evidence, the other conditions of §35, and the table with its risks in DATA. **The search stops at the first step that fails.** The conditions left are answered with what is already known, or marked "not checked". Nothing is registered, and nothing goes to paper trading without the owner's approval.
 
 **Outcome, 30 December 2026: closed at the first step.** The rate that the index takes off is not in any public document found, so condition 4 of §35 is not met, and the rules of the index are not complete either. Even with that rate at zero, the fund leaves about a quarter of what the trend fund does at equal risk ([DATA.md](DATA.md) §43). The studies were not read, and nothing is registered.
+
+## 44. The confirmed break in crypto: costs and power, before measuring them
+
+**Written on 30 December 2026,** before any cost or power of this calculation. H39 left one entry with the three answers of §10: `confirmed_break` in crypto, +0.070 R over chance in 2020-2022 with an assumed cost of 0.047 R ([RESULTS.md](RESULTS.md)). A strategy could only be tested on the years that map did not read. **Question: with its real costs, would that
+test have a fair chance of an answer?** This is preparation. It registers nothing, runs no test, and uses neither the name H40 nor strategy number 10.
+
+**The rule does not change in any number.** `confirmed_break` of `src.taught_rules`, both sides: on 1h bars, a close beyond a zone of two swings and the next bar closing further; entry at the next open; stop at 2 ATR(14); objective at 1.5 times the risk; limit of 60 bars; one position at a time per coin and direction; stop at least two round trips away;
+the ten most traded coins of each month. §38 also dropped coins with fewer than 20 random entries. That belonged to its comparison and not to the rule, so it is not applied.
+
+**Dates.** Signals from 1 January 2023 to 31 March 2026. A trade whose limit falls after that is dropped. The reserved months are not read. Costs are measured from 20 May 2023, when the data of Hyperliquid begin.
+
+**What is never computed or shown:** the gain of these signals in 2023-2026, in any form: mean, sign, share of winners, year, coin or side. The simulator needs their exits to know how long they last and at which minute they close. It gives back times only; its prices, gains and reasons of exit are dropped inside the function. As exits at the stop and at
+the objective would tell the winners, **nothing is split by type of exit, and the spread of the results of the real signals is not computed either:** with two outcomes, it gives away the share of winners.
+
+**Costs of each trade,** as fractions of the price and in R (divided by the distance to its stop):
+
+1. **Fee:** taker at the base rate, twice.
+2. **Slippage:** half of the spread between impact prices **in the minute of the entry and in the minute of the exit** (§6). A trade is *measured* if both minutes are in the archive. The table of costs only uses these. Those prices are for orders of 20,000 dollars in bitcoin and ether and 6,000 in the rest, so a smaller order pays the same or less.
+3. **Funding:** the hourly rates of Hyperliquid between entry and exit, paid by longs if positive and by shorts if negative.
+
+**Next to them, random moments.** For each measured trade, five hours drawn at random in the same coin and month, with the same side and the same rule of stop, objective and limit, and their costs measured in the same way. The difference is given with its interval by months (`bootstrap_t`). It answers whether a break is dearer than an ordinary moment.
+
+**Trades that are not measured** (before May 2023, coins that Hyperliquid did not list, missing minutes) count in the power. Their funding follows §6. Their slippage is that of §6 times the ratio, in the measured trades, between what was read in the minute and the median of the coin, because the median is not what an order pays after a break.
+
+**The criteria that the strategy would have to meet, all of them.** Those of H14, with the number of this strategy and the test in force since H40:
+
+1. Deflated Sharpe ratio of the net daily returns above 0.95 with N = 10: z above 1.645 + 1.57, its standard error widened by the 28-day variance ratio.
+2. `stats.bootstrap_t` of the mean net daily return, by months, one-sided: p below 0.05.
+3. The same test on the mean advantage per trade over random entries: p below 0.05.
+4. At least 100 trades, and a maximum drawdown no larger than twice the yearly volatility.
+5. A positive net mean in at least two of the three complete years (2023, 2024 and 2025), and a positive advantage in at least two thirds of the coins with 20 signals or more.
+
+Size as in H14: 0.5 % of a constant capital at risk in each trade, at most 3 times the capital open at once, and each trade booked on the day of its exit. The reserved months would ask for a positive mean afterwards. That is not counted, so the figure is a ceiling.
+
+**Assumed effect.** Two thirds of what H39 measured, **+0.047 R a trade over random entries,** the same in every trade, year and coin. Random entries are assumed to earn nothing before costs. Whole (0.070) and half (0.035) are given as a description. Zero is given as well, as a check, and so is the smallest effect that would reach the bar, by steps of 0.01 R.
+
+**Noise, without looking at the signals.** The calendar of all the signals is moved together by 50 offsets of whole days, evenly spaced over the period and wrapping around it. Each moved signal keeps its hour, its side and its cost in R, and goes to the coin with the same rank by volume in the new month, with the stop at 2 ATR of the new moment. Those that find no
+price or no ATR are dropped, and their share is given. **2,000 histories:** each takes, for every month of the period, a month and an offset at random, as in the validation of H14. The mean of the pool is taken out, by size of the position in the daily returns and by coin and side in the advantage; then the assumed effect is added and the cost taken away. A
+history passes if it meets every criterion.
+
+**Check of the method.** Without effect and without costs, criteria 2 and 3 may each reject in at most 5.8 % of the histories (§16). If one rejects more, the power is an overestimate, and it is said next to it.
+
+**What decides.** The chance of meeting all the criteria with two thirds of the effect and the costs above. **Below 50 %, the line is closed without a test,** and the years 2023 to 2026 stay unread for this rule. With 50 % or more, nothing is registered either: the owner decides. Nothing in the rule, the size, the costs or the universe is changed after seeing the figure.
+
+**What was known when this was written.** With the cost assumed in H39, two thirds of the effect earn nothing, so a low figure is expected. H14 to H16 read this same period with other rules. No signal of this rule after 2022 had been counted.
