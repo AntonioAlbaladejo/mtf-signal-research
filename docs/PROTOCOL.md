@@ -1991,6 +1991,9 @@ gives none, the last one given earlier in the same thread holds. **A level from 
 
 It changes six of the 86 lines, from `new` to `add`, and nothing else in them: 15 `new` and 8 `add`.
 
+**Added on 30 December 2026, after 281 messages and with no price opened: a general notice also closes.** An earlier message that says that every position of a side or a group is closed ("closed all my longs") closes the ones it covers, although it is in none of the threads above. `unknown` means that nobody says it, and here it is said. The 14 lines
+of the list that depend on this were already written so, and none changes.
+
 **Agreement.** The second reading is done without seeing the first. Two entries agree if kind, market and side are the same; and in levels if stop and first objective differ by less than a tenth of the distance between them. If the first figure is under two thirds, the rules are rewritten and all is read again.
 
 **What this source cannot tell.** Of 9,731 numbers of messages, 432 are absent (4.4 %), and what they said is unknown. Only two of the absent ones had answers, against about 79 if they were like the rest, so few seem to be trades that were followed up later. A losing trade deleted at once would leave no trace.
