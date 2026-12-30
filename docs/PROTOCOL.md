@@ -177,6 +177,18 @@ No result is read in isolation. Every signal is compared with:
   **Positions in the same coin on two venues** carry almost no market direction. Their samples are too
   short for a rule on complete years, so at least 2/3 of the complete calendar quarters must be
   positive instead. For assets they follow the rule of portfolio strategies.
+- **From H40 onwards every result also shows whether the effect is fading** (added on 30 December
+  2026). The rule on years counts signs, so it accepts an effect that shrinks every year as long as it
+  stays above zero. A published intraday strategy gains in each of its ten test years while its yearly
+  Sharpe ratio falls from about 10-15 until 2019 to under 5 from 2021
+  ([Merchant, Levy and Balestriero, 2026](https://arxiv.org/abs/2612.41421), read from Figure 4).
+  - **What is shown,** for each cell of a map and for each strategy: the mean effect in the first and in
+    the last third of the complete years, each with its 95 % interval, and the mean cost of the same
+    trades in the same years. Then, whether the last third covers its own cost. Each third has the whole
+    part of a third of the years. With fewer than six complete years, complete quarters are used.
+  - **It decides nothing.** No criterion changes, and no hold-out is opened for it. A third of the data
+    gives an interval about 1.7 times wider, so a smaller last third is not by itself proof of fading.
+  - No entry registered before is touched, H38 included, and no past result is computed again.
 - **Validation:** walk-forward for anything with fitted parameters; purged, embargoed
   cross-validation for ML (phase 4).
 
