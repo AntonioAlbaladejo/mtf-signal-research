@@ -2228,3 +2228,21 @@ history passes if it meets every criterion.
 - **The months added are those after the hold-out,** from October 2026. The hold-out stays sealed, and its candles are not given to the model either. Each forecast needs 41 daily bars, so the first new day is 11 November 2026.
 - **When.** From 1 March 2027, once a month, the power is computed again with the noise of all the months, each ranking without its mean. The first time that the worst of the four rankings reaches 80 %, H41 is registered, validated and run, once. With the same noise that would be with the data until February or March.
 - **If it has not been reached with the data until June 2027,** the line is closed.
+
+## 47. The announced trades again, with a p-value from other dates
+
+**Written on 1 January 2027,** after H40 stopped at its validation (7.6 % of false alarms) and before any trade was scored on its own dates. **It is an exception:** a failed validation usually closes a line, as in H23 and H26. The owner of the project allows one variant, H40.b, because no result has been seen, not even its sign. If this one fails too, the line is closed.
+
+**What changes: only how chance is measured.** H40 estimated it from the differences between quarters. H40.b compares the result with what the same trades give on other dates, which is one of the three methods of H37.
+
+**What does not:** the list, the trades left out, the entry, the exits, the two controls, the measure in R, every trade weighing the same, the four answers, what makes it useful, the costs, and what is described (§45).
+
+**The p-value.** 10,000 maps in which the trades of each half-year move together by a random number of weeks, each inside the history of its coin, as in the validation of H40. It is twice the smaller share of maps that do as well or better, or as badly or worse. The 95 % interval holds the advantages that this test does not reject.
+
+**Two ways to compare,** and the made-up markets below choose one before the registration: the plain mean, or the mean divided by its error between quarters, which allows for the trader choosing wilder or calmer days than the others. **Of those with 6 % of false alarms or less, the one that sees 0.4 R more often.** If neither has them, the line is closed.
+
+**The markets where it is checked.** Moved dates cannot check a test that is built on them. And the made-up prices of §45 had no calm and wild spells, which real coins have. So the real prices are used without their direction: **each day, a coin toss decides whether the moves of all the coins are turned upside down.** The size of the moves, their calendar and what the coins share stay as they were; whoever chose the side well loses the merit. Bars are of four hours instead of five minutes, for time. The trades keep their dates, sides and distances.
+
+**Validation, after the registration:** other tosses, until `stats.sequential` decides between 5 % and 7.5 % of false alarms. If it does not pass, the score is not run. Nothing is printed about the trades in the real market.
+
+**What the answer is for.** The question is whether there is any advantage at all, so the estimate and its interval are given first, and also the interval of 80 %, which is a hint and not an answer. Whether it would be useful comes after.
