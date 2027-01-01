@@ -2762,3 +2762,31 @@ The worst cell that enters rejects 8.0% of the time, with a limit of 12 %. False
 **Described as well,** deciding nothing: hits, gains and holding time of each rule next to what the source reports, each market and year, and for rules that only buy their Sharpe ratio against holding the market.
 
 **Corrected before the run,** with prices made up: `fib_time` counts swings and is not a trade, so its four cells leave the family of exits, which has 134. Nothing real had been read.
+
+---
+
+## H40: The trades that a trader announces earn more than the same ones on other days
+
+**Status:** registered on 2 January 2027, before any price was opened for it. Not run.
+
+**One question** (PROTOCOL §45), about a person and not a strategy: it adds nothing to the count of strategy trials.
+
+**Question:** do the trades of the closed list (PROTOCOL §42), entered when they are published and held with their first plan, earn more than the same ones opened at the same time of other days in the same coin?
+
+**Why it could:** these are real decisions with a stop and an objective, by someone who chooses the coin, the side and the moment by eye, and may weigh things that fixed rules miss. **Against it:** H37 and H39 found nothing in the forecasts and the rules of another commentator, and H1 to H4, H14 to H17, H24, H25 and H32 nothing that pays in the usual pieces of technical analysis. The prior expectation is `cannot be known` or no sign of it.
+
+**The rules are those of §45, unchanged.** What it left to the power on made-up prices (DATA §45) is now fixed: **every trade weighs the same and the blocks are calendar quarters.** Code: `src/announced.py` at commit `d267452`. If the text and that code disagree, the code is the rule.
+
+**Trades:** 371 at most of the 544, in 154 positions. The market's price and the history of each coin may leave out more, and they are counted.
+
+**Null hypothesis:** the mean result of the trades less that of their controls is zero. **Test:** two-sided at 0.05, `stats.bootstrap_t` by quarters, 10,000 resamples, seed 400.
+
+**Answers:** `better than chance`, `worse than chance`, `no sign of it` or `cannot be known`, as §45 defines them. If better, it is useful only with the four conditions of §45: it beats the second control, it holds in two thirds of the quarters and without the coin with most trades, and it pays.
+
+**Validation, before the score** (`H40.random`): the trades of each half-year moved together, until `stats.sequential` decides between 5 % and 7.5 % of false alarms. If it does not pass, the score is not run.
+
+**What it can see.** An advantage of 0.46 R for each trade 80 % of the time, and one of 0.2 R 21 % of the time. So a moderate ability would most likely end in `cannot be known`. This is accepted beforehand.
+
+**What had been seen:** the messages and charts, which show the price until each publication, and the traders' own later remarks in the threads that were read. No price after a publication has been opened. The reader may remember what some of those markets did.
+
+**What follows.** If the answer is `better than chance` and it is useful, a confirmation is proposed with the messages from April 2026 on, which have not been read. If not, the line is closed: no other exits, limits, coins or subsets. Each cut described in §45 decides nothing.
