@@ -3538,7 +3538,7 @@ an ordinary minute's record, not of the exact second at which a stop fires.
 
 ## 45. The announced trades: markets and power
 
-Rules in [PROTOCOL.md](PROTOCOL.md) §42 and §45. 1 January 2027. **No price was opened for this section:** the counts come from the list and the power from made-up prices.
+Rules in [PROTOCOL.md](PROTOCOL.md) §42 and §45. 1 January 2027. `src.announced` at commit `d267452`. **No price was opened for this section:** the counts come from the list and the power from made-up prices.
 
 **The test can only see a large advantage: 0.46 R for each trade, 80 % of the time. One of 0.2 R would be seen 21 % of the time.**
 
@@ -3617,3 +3617,19 @@ In the 30 largest coins, the best third against the worst one, changed every day
 ### More months, computed after seeing that it falls short
 
 It decides nothing. Power of the worst ranking with the same noise and more months: 75 % with one more, 77 % with two, 80 % with three, 82 % with four, 83 % with five and 86 % with six. The six months of the hold-out are not among them: they stay sealed.
+
+## 47. The announced trades again: false alarms on real prices without direction
+
+Rules in [PROTOCOL.md](PROTOCOL.md) §47, published before anything here was computed. `src.announced power`, 2 January 2027. **Nothing about the trades in the real market was printed.**
+
+1,000 markets made with the real prices of the 48 coins of those trades, each with the moves of every day turned upside down or not by a coin toss, the same one for all the coins. The 349 trades keep their dates, sides and distances, in 16 quarters. In each market they are compared with 2,000 maps on other dates.
+
+| Comparison | False alarms | 0.2 R | 0.3 R | 0.4 R | 0.5 R | 0.7 R |
+|---|---|---|---|---|---|---|
+| Plain mean | **8.9 %**, out | 39 % | 66 % | 86 % | 97 % | 100 % |
+| **Mean over its error between quarters, chosen** | **5.1 %** | **33 %** | **61 %** | **84 %** | **96 %** | **100 %** |
+
+- **By the rule of §47 the second one is used:** it is the only one with 6 % of false alarms or less.
+- **It sees 0.38 R, 80 % of the time.** §45 promised 0.46 with made-up prices.
+- The plain mean would fail if the trader chose wilder days than the others, or if moved trades shared less than real ones. Dividing by the error of each map allows for both. Which one it is was not tested.
+- Bars are of four hours here and of five minutes in the score. The entry is up to four hours later.

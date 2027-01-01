@@ -1,13 +1,14 @@
-"""H40: do the trades that a trader announces earn more than the same ones on other days?
+"""H40.b: do the trades that a trader announces earn more than the same ones on other days?
 
     uv run python -m src.announced download   # 5-minute prices, 2022 to March 2026, 4 min
     uv run python -m src.announced count      # which trades have a market, no prices
-    uv run python -m src.announced power      # noise and power on made-up prices, 1 min
-    uv run python -m src.announced random     # validation on moved dates, logged, first
-    uv run python -m src.announced H40        # the score, logged, once
+    uv run python -m src.announced power      # false alarms and power, prices without direction
+    uv run python -m src.announced random     # validation on other such prices, logged, first
+    uv run python -m src.announced H40.b      # the score, logged, once
 
-Rules in PROTOCOL §42 and §45. The list is private: `data/announced/list.jsonl` holds it without
-messages. Levels are fractions of the entry price, and results are in R, what is risked.
+Rules in PROTOCOL §42, §45 and §47. The list is private: `data/announced/list.jsonl` holds it
+without messages. Levels are fractions of the entry price, and results are in R, what is risked.
+H40, which measured chance in another way and stopped at its validation, is at commit d267452.
 """
 
 import hashlib
@@ -26,7 +27,7 @@ from src import binance, registry
 from src.costs import MAPPING, TAKER
 from src.data import DATA, HOLDOUT_START
 from src.forecasts import DAY, PAST, Prices, alike
-from src.stats import bootstrap_t, sequential
+from src.stats import sequential
 
 LIST = DATA / "announced" / "list.jsonl"
 SHA = "86ef7008e1f684ba66e75b43e4ffc331edacfefe7d980a10bca401e4c66edfe7"
@@ -51,7 +52,6 @@ LIMIT, AHEAD = 60, 28  # days of a trade; days of the move described apart
 LEAST_DAYS, LEAST_RISK, SAME = 100, 0.008, 0.05
 NO_SIGN = 0.2  # R
 REPS, SEED, WEEKS = 10_000, 400, 200
-DESIGNS = [(v, b) for v in ("trades", "positions") for b in ("months", "quarters")]
 
 
 def load() -> list[dict]:
@@ -177,11 +177,20 @@ def round_trip(asset: str) -> float:
     return 2 * (TAKER + slip / 1e4)
 
 
+def calendar(p, own: int, size: int, day: int = DAY) -> tuple[np.ndarray, ...]:
+    """Bars at the same time of every day, with the volatility and the trend known at each one."""
+    at = np.arange(own % day, min(p.real, p.n - size + 1), day)
+    daily = np.log(p.open[at])
+    vol = pl.Series(np.r_[np.nan, np.diff(daily)]).fill_nan(None).rolling_std(PAST).to_numpy()
+    trend = np.r_[np.full(PAST, np.nan), daily[PAST:] - daily[:-PAST]] > 0
+    return at[PAST:], vol[PAST:], trend[PAST:]
+
+
 def place(t: dict, get=prices) -> tuple[str, dict | None]:
     """The trade on every day of the sample, with its control, or why it cannot be scored.
 
-    `gap` and `gap_trend` have one value per day at the same time; `own` is the day of the trade.
-    `move` is given for trades without levels too."""
+    The gaps and `move` have one value per day at the same time; `own` is the day of the trade.
+    `move` is given for trades without levels too. `plan` has the stop and the goals."""
     p = get(t["asset"])
     if p is None:
         return "no price", None
@@ -190,17 +199,12 @@ def place(t: dict, get=prices) -> tuple[str, dict | None]:
         return "no history", None
     if own >= p.real or own + size > p.n:
         return "ends in the sealed period", None
-    at = np.arange(own % DAY, min(p.real, p.n - size + 1), DAY)
-    daily = np.log(p.open[at])
-    vol = pl.Series(np.r_[np.nan, np.diff(daily)]).fill_nan(None).rolling_std(PAST).to_numpy()
-    trend = np.r_[np.full(PAST, np.nan), daily[PAST:] - daily[:-PAST]] > 0
-    known = np.arange(at.size) >= PAST
-    at, vol, trend = at[known], vol[known], trend[known]
+    at, vol, trend = calendar(p, own, size)
     if at.size < LEAST_DAYS:
         return "no history", None
     d, j = t["side"], own // DAY - PAST
     move = d * np.log(p.close[at + AHEAD * DAY - 1] / p.open[at]) / (vol * AHEAD**0.5)
-    out = {"own": j, "move": move[j] - alike(move, vol)[j]}
+    out = {"own": j, "move": move - alike(move, vol)}
     why, stop, goals = levels(t, p.open[own])
     if why != "scored":
         return why, out
@@ -216,9 +220,9 @@ def place(t: dict, get=prices) -> tuple[str, dict | None]:
         ("daily close", goals, t["on_close"]),
     ):
         x = results(p, at, d, stop, g, size, c)
-        variants[name] = x[j] - alike(x, vol)[j]
+        variants[name] = x - alike(x, vol)
     return why, out | variants | {
-        "r": r[j], "gap": r - alike(r, vol), "gap_trend": r - same,
+        "plan": (stop, goals), "r": r[j], "gap": r - alike(r, vol), "gap_trend": r - same,
         "hit": r[j] > 0, "hit_control": alike(r > 0, vol)[j],
         "cost": round_trip(t["asset"]) / abs(1 - stop),
     }  # fmt: skip
@@ -232,97 +236,160 @@ def quarter(t: dict) -> str:
     return f"{when(t).year}Q{(when(t).month + 2) // 3}"
 
 
-def block(t: dict, kind: str) -> str:
-    return quarter(t) if kind == "quarters" else f"{when(t):%Y-%m}"
+# --- how chance is measured (PROTOCOL §47) ---------------------------------------------------
 
 
-def voices(values, trades: list[dict], design: str, kind: str) -> tuple[np.ndarray, list[str]]:
-    """What is averaged and its blocks: every trade, or the mean of each position in the block of
-    its first trade."""
-    values = np.asarray(values, dtype=float)
-    if design == "trades":
-        return values, [block(t, kind) for t in trades]
-    names = list(dict.fromkeys(t["position"] for t in trades))
-    which = np.array([names.index(t["position"]) for t in trades])
-    mean = np.bincount(which, values) / np.bincount(which)
-    return mean, [block(trades[int((which == k).argmax())], kind) for k in range(len(names))]
+def elsewhere(trades: list[dict], name: str, reps: int, seed) -> np.ndarray:
+    """Maps (rows) of the trades (columns) with those of each half-year moved by the same random
+    weeks, around the history of their coin."""
+    _, half = np.unique([quarter(t)[:5] + str(quarter(t)[5] > "2") for t in trades],
+                        return_inverse=True)  # fmt: skip
+    weeks = np.random.default_rng(seed).integers(1, WEEKS, (reps, half.max() + 1))
+    return np.stack([t[name][(t["own"] + 7 * weeks[:, h]) % len(t[name])]
+                     for t, h in zip(trades, half, strict=True)], axis=1)  # fmt: skip
 
 
-# --- power on made-up prices -----------------------------------------------------------------
+def chance(own, maps: np.ndarray, blocks: list[str], way: str, add=(0.0,)) -> list[dict]:
+    """The mean of `own` against those of the maps, one answer for each advantage of `add`.
 
-CALM = {"BTC": 0.03, "ETH": 0.035, "BNB": 0.035, "ETHBTC": 0.02}  # daily volatility
-WILD, SHARED = 0.05, 0.6  # that of the rest, and the correlation between coins
-EFFECTS = (0.0, 0.2, 0.3, 0.4, 0.5, 0.7)
-MAPS = 1000  # made-up maps
+    `mean` compares the plain means, and `ratio` the means over their error between blocks."""
+    names, which = np.unique(blocks, return_inverse=True)
+    into = np.eye(len(names))[which]
+    n = into.sum(0)
 
+    def parts(v: np.ndarray):
+        sums = v @ into
+        mean = sums.sum(-1) / n.sum()
+        if way == "mean":
+            return mean, np.ones_like(mean)
+        return mean, np.sqrt(((sums - mean[..., None] * n) ** 2).sum(-1)) / n.sum()
 
-@cache
-def scorable() -> list[dict]:
-    """Trades that could be scored by what the list says, without any price. The levels are
-    fractions of the price on the chart."""
-    last = HOLDOUT_START.timestamp() - LIMIT * 86400
+    (mean, error), (m, e) = parts(np.asarray(own, dtype=float)), parts(maps)
+    other = np.sort(m / e)
+    low, near_low, near_high, high = np.quantile(other, [0.025, 0.1, 0.9, 0.975])
     out = []
-    for t in load():
-        if t["crypto"] and t["asset"] in MARKETS and t["at"] <= last and t["shown"]:
-            why, stop, goals = levels(t | {"value": True}, t["shown"])
-            if why == "scored":
-                out.append(t | {"stop": stop, "goals": goals})
+    for x in add:
+        t = (mean + x) / error
+        below = np.searchsorted(other, t, "right")
+        above = other.size - np.searchsorted(other, t, "left")
+        found = {
+            "effect": mean + x, "p": min(1.0, 2 * (1 + min(below, above)) / (1 + other.size)),
+            "ci_low": mean + x - high * error, "ci_high": mean + x - low * error,
+            "ci80_low": mean + x - near_high * error, "ci80_high": mean + x - near_low * error,
+        }  # fmt: skip
+        out.append({k: float(v) for k, v in found.items()} | {"n": which.size, "blocks": n.size})
     return out
 
 
-def made_up(job: tuple[int, int]) -> np.ndarray:
-    """Results of the trades on hourly random walks that share a factor: one row per map."""
-    trades = scorable()
+# --- real prices without their direction -----------------------------------------------------
+
+SPAN, PER_DAY = 48, DAY // 48  # four hours
+EFFECTS = (0.0, 0.2, 0.3, 0.4, 0.5, 0.7)
+MARKETS_MADE, MAPS, LEVEL = 1000, 2000, 0.06
+POWER, VALIDATION = 1, 2  # different tosses for each
+WAYS = ("mean", "ratio")
+WAY = "ratio"  # chosen by `power`
+READY = {}  # what each worker needs
+
+
+def coarse(asset: str) -> SimpleNamespace:
+    """Bars of four hours: the logarithm of the open, and the others from it."""
+    p = prices(asset)
+    n = p.n // SPAN
+    o, h, low, c = (np.log(getattr(p, k)[: n * SPAN]).reshape(n, SPAN)
+                    for k in ("open", "high", "low", "close"))  # fmt: skip
+    o = o[:, 0]
+    return SimpleNamespace(first=p.first // SPAN, n=n, real=p.real // SPAN, open=o,
+                           high=h.max(1) - o, low=low.min(1) - o, close=c[:, -1] - o)  # fmt: skip
+
+
+def turned(x: SimpleNamespace, tosses: np.ndarray) -> SimpleNamespace:
+    """The same market with the days whose toss is -1 upside down. Day 0 is that of FIRST."""
+    day = (x.first + np.arange(x.n)) // PER_DAY - int(FIRST.timestamp()) // 86400
+    s = tosses[day]
+    o = np.cumsum(np.r_[0.0, s[:-1] * np.diff(x.open)])
+    up = s > 0
+    return SimpleNamespace(
+        first=x.first, n=x.n, real=x.real, open=np.exp(o), close=np.exp(o + s * x.close),
+        high=np.exp(o + np.where(up, x.high, -x.low)), low=np.exp(o + np.where(up, x.low, -x.high)),
+    )  # fmt: skip
+
+
+def windows(p, at: np.ndarray, size: int) -> tuple[np.ndarray, ...]:
+    """Open, high, low and close of the `size` bars from each of `at`, over the entry price."""
+    price = p.open[at][:, None]
+    return tuple(np.lib.stride_tricks.sliding_window_view(getattr(p, k), size)[at] / price
+                 for k in ("open", "high", "low", "close"))  # fmt: skip
+
+
+def outcomes(bars: tuple[np.ndarray, ...], side: int, stop: float, goals: list[float]):
+    """`results` for every row of `windows` at once."""
+    open_, high, low, close = bars
+    near, far = (low, high) if side > 0 else (high, low)
+    rows, size = np.arange(len(open_)), open_.shape[1]
+
+    def first_of(hit: np.ndarray) -> np.ndarray:
+        k = hit.argmax(1)
+        return np.where(hit[rows, k], k, size)
+
+    def at(k: np.ndarray) -> np.ndarray:
+        return side * open_[rows, np.minimum(k, size - 1)]
+
+    lost = first_of(side * (near - stop) <= 0)
+    left = np.where(lost < size, side * np.minimum(at(lost), side * stop), close[:, -1])
+    total = np.zeros(len(rows))
+    for g in goals:
+        won = first_of(side * (far - g) >= 0)
+        total += np.where(won < lost, side * np.maximum(at(won), side * g), left)
+    return side * (total / len(goals) - 1) / abs(1 - stop)
+
+
+def ready(trades: list[dict], series: dict) -> None:
+    READY.update(trades=trades, series=series)
+
+
+def without_direction(job: tuple[int, int]) -> dict[str, list[float]]:
+    """p-value of the trades in one market without direction, for each way and each of EFFECTS."""
+    tosses = np.random.default_rng([SEED, *job]).choice([-1.0, 1.0], 3000)
+    size, made, last, p = LIMIT * PER_DAY, [], None, None
+    for t in READY["trades"]:  # sorted: those that share coin and hour share the windows
+        x = READY["series"][t["asset"]]
+        own = -(-t["at"] // (SPAN * 300)) - x.first
+        if last is None or last[0] != t["asset"]:
+            p = turned(x, tosses)
+        if last != (t["asset"], own % PER_DAY):
+            last = (t["asset"], own % PER_DAY)
+            at, vol, _ = calendar(p, own, size, PER_DAY)
+            bars = windows(p, at, size)
+        r = outcomes(bars, t["side"], *t["plan"])
+        j = min(own // PER_DAY - PAST, at.size - 1)
+        made.append({"at": t["at"], "own": j, "gap": r - alike(r, vol)})
+    own = [t["gap"][t["own"]] for t in made]
+    maps, blocks = elsewhere(made, "gap", MAPS, [SEED, *job]), [quarter(t) for t in made]
+    return {w: [x["p"] for x in chance(own, maps, blocks, w, EFFECTS)] for w in WAYS}
+
+
+def workers(trades: list[dict]) -> ProcessPoolExecutor:
+    keep = [{k: t[k] for k in ("at", "asset", "side", "plan")} for t in trades]
+    keep.sort(key=lambda t: (t["asset"], -(-t["at"] // (SPAN * 300)) % PER_DAY, t["at"]))
     names = sorted({t["asset"] for t in trades})
-    begin = int(FIRST.timestamp()) // 3600
-    hours = int(HOLDOUT_START.timestamp()) // 3600 - begin
-    daily = np.array([CALM.get(a, WILD) for a in names])
-    rows = []
-    for seed in range(*job):
-        rng = np.random.default_rng([SEED, seed])
-        e = rng.standard_t(4, (len(names) + 1, hours)) / 2**0.5
-        e = SHARED**0.5 * e[0] + (1 - SHARED) ** 0.5 * e[1:]
-        x = np.exp(np.cumsum(e * daily[:, None] / 24**0.5, axis=1))
-        row = []
-        for t in trades:
-            c = x[names.index(t["asset"])]
-            p = SimpleNamespace(open=c[:-1], close=c[1:], low=np.minimum(c[:-1], c[1:]),
-                                high=np.maximum(c[:-1], c[1:]))  # fmt: skip
-            at = [t["at"] // 3600 - begin]
-            row.append(results(p, at, t["side"], t["stop"], t["goals"], LIMIT * 24)[0])
-        rows.append(row)
-    return np.array(rows)
-
-
-def seen(job: tuple[int, np.ndarray]) -> tuple[list, list]:
-    """Whether one map is found with each effect added, and its mean, for every way to add up."""
-    m, row = job
-    trades, found, means = scorable(), [], []
-    for design in DESIGNS:
-        v, b = voices(row, trades, *design)
-        means.append(v.mean())
-        found.append([bootstrap_t(v + x, b, reps=500, seed=m, interval=False)["p"] < 0.05
-                      for x in EFFECTS])  # fmt: skip
-    return found, means
+    with ProcessPoolExecutor(4) as pool:
+        series = dict(zip(names, pool.map(coarse, names), strict=True))
+    return ProcessPoolExecutor(4, initializer=ready, initargs=(keep, series))
 
 
 def power() -> None:
-    trades = scorable()
-    with ProcessPoolExecutor(4) as pool:
-        jobs = [(i, i + 25) for i in range(0, MAPS, 25)]
-        maps = np.concatenate(list(pool.map(made_up, jobs)))
-        maps = maps - maps.mean()  # fills at the level in hourly steps leave a small gain
-        found, means = zip(*pool.map(seen, enumerate(maps), chunksize=25), strict=True)
-    print(len(trades), "trades,", len({t["position"] for t in trades}), "positions")
-    for k, design in enumerate(DESIGNS):
-        share = np.mean([f[k] for f in found], axis=0).round(3).tolist()
-        blocks = len(set(voices(maps[0], trades, *design)[1]))
-        noise = np.std([m[k] for m in means])
-        print(
-            *design,
-            f"blocks {blocks}, noise {noise:.3f} R,",
-            dict(zip(EFFECTS, share, strict=True)),
-        )
+    """Chooses how chance is measured. Nothing about the trades in the real market is printed."""
+    trades, _, _ = every()
+    with workers(trades) as pool:
+        jobs = [(POWER, k) for k in range(MARKETS_MADE)]
+        found = list(pool.map(without_direction, jobs, chunksize=5))
+    print(len(trades), "trades in", len({quarter(t) for t in trades}), "quarters,",
+          MARKETS_MADE, "markets")  # fmt: skip
+    for way in WAYS:
+        seen = (np.array([f[way] for f in found]) < 0.05).mean(0)
+        print(way, "allowed" if seen[0] <= LEVEL else "too many false alarms",
+              dict(zip(EFFECTS, seen.round(3).tolist(), strict=True)))  # fmt: skip
 
 
 def count() -> None:
@@ -360,43 +427,21 @@ def every() -> tuple[list[dict], list[dict], Counter]:
     return [x for x in placed if x["why"] == "scored"], placed, why
 
 
-def quarters(values, trades: list[dict], reps: int = REPS, seed: int = SEED) -> dict:
-    return bootstrap_t(values, [quarter(t) for t in trades], reps=reps, seed=seed)
-
-
-def moved(trades: list[dict], name: str, rng) -> np.ndarray:
-    """The gaps with the trades of each half-year moved by the same weeks, around their coin."""
-    half = [(when(t).year, when(t).month > 6) for t in trades]
-    weeks = {h: int(rng.integers(1, WEEKS)) for h in sorted(set(half))}
-    return np.array([t[name][(t["own"] + 7 * weeks[h]) % len(t[name])]
-                     for t, h in zip(trades, half, strict=True)])  # fmt: skip
-
-
 def random() -> None:
-    """Prints nothing about the trades on their own dates."""
-    if any(r["hypothesis"] == "H40.random" for r in registry.records()):
+    """Prints nothing about the trades in the real market."""
+    if any(r["hypothesis"] == "H40.b.random" for r in registry.records()):
         sys.exit("the validation has already run")
     trades, _, why = every()
-    blocks = [quarter(t) for t in trades]
-    rng, means, trend = np.random.default_rng(SEED), [], []
-
-    def alarms():
-        for m in range(6000):
-            state = rng.bit_generator.state
-            row = moved(trades, "gap", rng)
-            rng.bit_generator.state = state  # the second control is read on the same dates
-            second = moved(trades, "gap_trend", rng)
-            means.append(row.mean())
-            trend.append(bootstrap_t(second, blocks, seed=m, interval=False)["p"] < 0.05)
-            yield bootstrap_t(row, blocks, seed=m, interval=False)["p"] < 0.05
-
-    out = sequential(alarms()) | {
-        "counts": dict(why), "trades": len(trades), "quarters": len(set(blocks)),
-        "positions": len({t["position"] for t in trades}), "alarms of the trend": np.mean(trend),
-        "mean": np.mean(means), "noise": np.std(means), "detectable": 2.8 * np.std(means),
-    }  # fmt: skip
+    pool = workers(trades)
+    jobs = ((VALIDATION, k) for k in range(6000))
+    out = sequential(f[WAY][0] < 0.05 for f in pool.map(without_direction, jobs))
+    pool.shutdown(cancel_futures=True)
+    out |= {"counts": dict(why), "trades": len(trades),
+            "positions": len({t["position"] for t in trades}),
+            "quarters": len({quarter(t) for t in trades})}  # fmt: skip
     print(json.dumps(out, indent=1, default=float))
-    registry.log("validation", "H40.random", {"seed": SEED, "weeks": WEEKS, "list": SHA}, out)
+    config = {"seed": SEED, "way": WAY, "maps": MAPS, "weeks": WEEKS, "list": SHA}
+    registry.log("validation", "H40.b.random", config, out)
 
 
 def verdict(t: dict) -> str:
@@ -406,69 +451,81 @@ def verdict(t: dict) -> str:
 
 
 def summary(trades: list[dict], name: str = "gap") -> dict:
-    v = [t[name][t["own"]] if name.startswith("gap") else t[name] for t in trades]
-    out = {k: round(x, 4) for k, x in quarters(v, trades).items()}
+    """With less than six quarters their differences say little, and the plain means decide."""
+    blocks = [quarter(t) for t in trades]
+    way = WAY if len(set(blocks)) >= 6 else "mean"
+    own = [t[name][t["own"]] for t in trades]
+    out = chance(own, elsewhere(trades, name, REPS, SEED), blocks, way)[0]
     if name == "gap":
-        for k in ("hit", "hit_control", "r", "cost"):
-            out[k] = round(float(np.mean([t[k] for t in trades])), 4)
+        out |= {k: float(np.mean([t[k] for t in trades]))
+                for k in ("hit", "hit_control", "r", "cost")}  # fmt: skip
     return out
+
+
+def one_voice(trades: list[dict]) -> dict:
+    """Every position counts the same, with the mean of its trades, in the quarter of the first."""
+    names, where, which = np.unique([t["position"] for t in trades], return_index=True,
+                                    return_inverse=True)  # fmt: skip
+    share = np.eye(len(names))[which] / np.bincount(which)
+    own = np.array([t["gap"][t["own"]] for t in trades])
+    return chance(own @ share, elsewhere(trades, "gap", REPS, SEED) @ share,
+                  [quarter(trades[i]) for i in where], WAY)[0]  # fmt: skip
 
 
 def score() -> None:
     records = registry.records()
-    last = [r["results"] for r in records if r["hypothesis"] == "H40.random"]
+    last = [r["results"] for r in records if r["hypothesis"] == "H40.b.random"]
     if not last or not last[-1]["passed"]:
         sys.exit("the validation did not pass")
-    if any(r["hypothesis"] == "H40" for r in records):
-        sys.exit("H40 has already run")
+    if any(r["hypothesis"] == "H40.b" for r in records):
+        sys.exit("H40.b has already run")
     trades, placed, why = every()
-    gap = np.array([t["gap"][t["own"]] for t in trades])
-    main = quarters(gap, trades)
-    by = pl.DataFrame({"q": [quarter(t) for t in trades], "m": [block(t, "months") for t in trades],
-                       "gap": gap, "cost": [t["cost"] for t in trades]})  # fmt: skip
+    main = summary(trades)
+    by = pl.DataFrame({
+        "q": [quarter(t) for t in trades], "m": [f"{when(t):%Y-%m}" for t in trades],
+        "gap": [t["gap"][t["own"]] for t in trades],
+    })  # fmt: skip
     whole = by.filter(pl.col("q") < "2026").group_by("q").agg(pl.col("gap").mean()).sort("q")
     top = Counter(t["asset"] for t in trades).most_common(1)[0][0]
-    trend = summary(trades, "gap_trend")
-    net = float(np.mean([t["r"] - t["cost"] for t in trades]))
-    out = {"answer": verdict(main), "counts": dict(why), "all": summary(trades), "p": main["p"],
-           "net": net, "useful": {
-        "beats the trend": trend["p"] < 0.05 and trend["effect"] > 0,
-        "two thirds of the quarters": float((whole["gap"] > 0).mean()) >= 2 / 3,
-        "without the first coin": summary([t for t in trades if t["asset"] != top])["effect"] > 0,
-        "pays": net > 0 and main["effect"] > by["cost"].mean(),
-    }, "trend": trend, "quarters": whole.to_dicts(), "first coin": top}  # fmt: skip
-
     best = set(by.group_by("m").agg(pl.col("gap").sum()).sort("gap", "m")["m"][-3:])
+    third = len(whole) // 3
     groups = {
         "only new": [t for t in trades if t["kind"] == "new"],
         "without unknown": [t for t in trades if t["prior"] != "unknown"],
         "without levels by eye": [t for t in trades if not t["approx"]],
-        "without the three best months": [t for t in trades if block(t, "months") not in best],
+        "without the three best months": [t for t in trades if f"{when(t):%Y-%m}" not in best],
         "without the first coin": [t for t in trades if t["asset"] != top],
         "buy": [t for t in trades if t["side"] > 0], "sell": [t for t in trades if t["side"] < 0],
+        "first third": [t for t in trades if quarter(t) in set(whole["q"][:third])],
+        "last third": [t for t in trades if quarter(t) in set(whole["q"][-third:])],
     } | {f"{y}": [t for t in trades if when(t).year == y] for y in range(2022, 2027)}  # fmt: skip
-    out["cuts"] = {k: summary(v) for k, v in groups.items() if v}
+    cuts = {k: summary(v) for k, v in groups.items() if v}
+    trend = summary(trades, "gap_trend")
+    net = main["r"] - main["cost"]
     coins = Counter(t["asset"] for t in trades)
-    out["coins"] = {a: summary([t for t in trades if t["asset"] == a])["effect"]
-                    for a, n in coins.items() if n >= 10}  # fmt: skip
-    out["variants"] = {k: summary(trades, k)
-                       for k in ("first objective", "last objective", "daily close")}  # fmt: skip
-    v, b = voices(gap, trades, "positions", "quarters")
-    out["one voice per position"] = bootstrap_t(v, b, reps=REPS, seed=SEED)
-    third = len(whole) // 3
-    for name, q in (("first third", whole["q"][:third]), ("last third", whole["q"][-third:])):
-        # blocks of months: five quarters give no interval
-        x = by.filter(pl.col("q").is_in(q.to_list()))
-        out[name] = bootstrap_t(x["gap"], x["m"], reps=REPS, seed=SEED) | {"cost": x["cost"].mean()}
-    out["move of 28 days"] = summary(placed, "move")
-    out["move of 28 days, trades without levels"] = summary(
-        [t for t in placed if t["why"] == "no stop or no objective"], "move")  # fmt: skip
+    out = {"answer": verdict(main), "counts": dict(why), "all": main, "p": main["p"], "net": net,
+           "useful": {
+        "beats the trend": trend["p"] < 0.05 and trend["effect"] > 0,
+        "two thirds of the quarters": float((whole["gap"] > 0).mean()) >= 2 / 3,
+        "without the first coin": cuts["without the first coin"]["effect"] > 0,
+        "pays": net > 0 and main["effect"] > main["cost"],
+    }, "trend": trend, "quarters": whole.to_dicts(), "first coin": top, "cuts": cuts,
+           "coins": {a: summary([t for t in trades if t["asset"] == a])["effect"]
+                     for a, n in coins.items() if n >= 10},
+           "variants": {k: summary(trades, k)
+                        for k in ("first objective", "last objective", "daily close")},
+           "one voice per position": one_voice(trades),
+           "move of 28 days": summary(placed, "move"),
+           "move of 28 days, trades without levels": summary(
+               [t for t in placed if t["why"] == "no stop or no objective"], "move"),
+    }  # fmt: skip
     print(json.dumps(out, indent=1, default=float))
-    registry.log("test", "H40", {"reps": REPS, "seed": SEED, "list": SHA}, out)
+    config = {"reps": REPS, "seed": SEED, "way": WAY, "weeks": WEEKS, "list": SHA}
+    registry.log("test", "H40.b", config, out)
 
 
 COMMANDS = {
-    "download": download, "count": count, "power": power, "random": random, "H40": score,
+    "download": download, "count": count, "power": power, "random": random, "H40.b": score,
 }  # fmt: skip
 
 if __name__ == "__main__":

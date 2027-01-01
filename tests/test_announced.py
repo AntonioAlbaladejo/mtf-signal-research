@@ -1,3 +1,4 @@
+import json
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
@@ -144,7 +145,7 @@ def test_trades_without_sample_are_left_out(cheap):
     assert A.place(trade(20), lambda _: P)[0] == "no history"
     assert A.place(trade(250), lambda _: P)[0] == "ends in the sealed period"
     why, x = A.place(trade(stop=None), lambda _: P)
-    assert why == "no stop or no objective" and np.isfinite(x["move"])
+    assert why == "no stop or no objective" and np.isfinite(x["move"]).all()
 
 
 def test_a_market_that_closed_keeps_its_last_price():
@@ -158,18 +159,83 @@ def test_a_market_that_closed_keeps_its_last_price():
 
 
 def test_each_position_has_one_voice():
-    trades = [trade(d, position=k) for d, k in ((10, 0), (100, 0), (101, 2))]
-    v, b = A.voices([1.0, 3.0, 5.0], trades, "positions", "quarters")
-    assert v.tolist() == [2, 5] and b == ["2022Q1", "2022Q2"]
-    assert A.voices([1.0, 3.0, 5.0], trades, "trades", "months")[1] == [
-        "2022-01", "2022-04", "2022-04"]  # fmt: skip
+    gaps = (1.0, 3.0, 5.0)
+    trades = [trade(d, position=k) | {"own": 0, "gap": np.full(700, g)}
+              for d, k, g in ((10, 0, gaps[0]), (100, 0, gaps[1]), (101, 2, gaps[2]))]  # fmt: skip
+    out = A.one_voice(trades)
+    assert out["effect"] == pytest.approx(3.5) and (out["n"], out["blocks"]) == (2, 2)
 
 
 def test_maps_move_a_half_year_together():
     trades = [trade(d) | {"own": o, "gap": np.arange(700.0)} for d, o in ((10, 5), (20, 15))]
-    for seed in range(5):
-        a, b = A.moved(trades, "gap", np.random.default_rng(seed))
-        assert (b - a) % 700 == 10 and (a - 5) % 7 == 0
+    later = trade(200) | {"own": 5, "gap": np.arange(700.0)}
+    a, b, c = A.elsewhere([*trades, later], "gap", 50, 0).T
+    assert ((b - a) % 700 == 10).all() and ((a - 5) % 7 == 0).all()
+    assert (a != c).any()
+
+
+@pytest.mark.parametrize("way", A.WAYS)
+def test_chance_compares_with_the_maps(way):
+    rng = np.random.default_rng(6)
+    maps, blocks = rng.normal(0, 1, (4000, 160)), [str(k // 10) for k in range(160)]
+    own = rng.normal(0, 1, 160)
+    own -= own.mean()
+    none, some, much = A.chance(own, maps, blocks, way, (0.0, 0.16, 0.5))
+    assert none["p"] > 0.9 and 0.02 < some["p"] < 0.1 and much["p"] < 0.001
+    assert some["ci_low"] < some["ci80_low"] < 0.16 < some["ci80_high"] < some["ci_high"]
+    # the interval leaves out zero when the test rejects it
+    assert all((x["ci_low"] > 0) == (x["p"] < 0.05) for x in (none, some, much))
+    assert A.chance(-own - 0.5, maps, blocks, way)[0]["ci_high"] < 0
+
+
+@pytest.fixture
+def market(monkeypatch):
+    monkeypatch.setattr(A, "prices", lambda _: P)
+    return A.coarse("X")
+
+
+def test_a_market_upside_down(market):
+    days = np.ones(3000)
+    same = A.turned(market, days)
+    bars = P.n // A.SPAN
+    assert same.open == pytest.approx(P.open[:: A.SPAN] / P.open[0])
+    assert same.high.max() == pytest.approx(P.high.max() / P.open[0])
+    mirror = A.turned(market, -days)
+    assert mirror.open == pytest.approx(1 / same.open) and len(mirror.low) == bars
+    assert mirror.low == pytest.approx(1 / same.high)
+    days[10] = -1
+    one = A.turned(market, days)
+    k = 11 * A.PER_DAY  # only that day changes, and the later ones keep their moves
+    assert one.open[: k - A.PER_DAY + 1] == pytest.approx(same.open[: k - A.PER_DAY + 1])
+    assert np.diff(np.log(one.open[k:])) == pytest.approx(np.diff(np.log(same.open[k:])))
+
+
+@pytest.mark.parametrize("side", [1, -1])
+def test_outcomes_are_the_results_of_every_row(market, side):
+    p = A.turned(market, np.random.default_rng(7).choice([-1.0, 1.0], 3000))
+    at = np.arange(3, p.n - 360, 6)
+    for risk, goals in ((0.02, [0.03, 0.08]), (0.1, [0.05, 0.1, 0.4])):
+        plan = (1 - side * risk, [1 + side * g for g in goals])
+        got = A.outcomes(A.windows(p, at, 360), side, *plan)
+        assert got == pytest.approx(A.results(p, at, side, *plan, 360), rel=1e-9)
+
+
+def test_a_market_without_direction_is_read_as_the_real_one(market, cheap, monkeypatch):
+    """Without tosses, each trade gets the gaps of `place` with bars of four hours."""
+    seen = {}
+    monkeypatch.setattr(A, "elsewhere", lambda made, *_: seen.update(made=made) or np.zeros((9, 2)))
+    monkeypatch.setattr(A, "chance", lambda *_: [{"p": 1.0}])
+    monkeypatch.setattr(A.np.random, "default_rng", lambda _: SimpleNamespace(
+        choice=lambda _, n: np.ones(n)))  # fmt: skip
+    trades = [trade(d) | {"plan": (0.95, [1.05])} for d in (100.3, 150.6)]
+    A.ready(trades, {"X": market})
+    A.without_direction((0, 0))
+    for t, made in zip(trades, seen["made"], strict=True):
+        four = -(-t["at"] // 14400) - market.first
+        day = A.calendar(A.turned(market, np.ones(3000)), four, 360, 6)
+        assert day[0][made["own"]] == four and len(made["gap"]) == len(day[0])
+        # entries a few hours apart: close, not equal
+        assert np.corrcoef(made["gap"], A.place(t, lambda _: P)[1]["gap"])[0, 1] > 0.5
 
 
 def test_answers():
@@ -190,7 +256,7 @@ def made_up(better: float) -> tuple[list[dict], list[dict], A.Counter]:
         gap = rng.normal(0, 1.5, 900)
         own = int(rng.integers(0, 900))
         gap[own] += better
-        x = dict.fromkeys(("first objective", "last objective", "daily close", "move"), 0.1 * k)
+        x = dict.fromkeys(("first objective", "last objective", "daily close", "move"), gap)
         at = int((T0 + timedelta(days=float(rng.uniform(100, 1400)))).timestamp())
         out.append(trade() | x | {"at": at,
             "asset": "AB"[k % 2], "why": "scored", "own": own, "gap": gap, "gap_trend": gap,
@@ -205,14 +271,20 @@ def test_validation_and_score_from_end_to_end(monkeypatch, better, answer):
     log = []
     monkeypatch.setattr(A, "every", lambda: made_up(better))
     monkeypatch.setattr(A, "REPS", 500)
+    monkeypatch.setattr(A, "workers", lambda _: SimpleNamespace(
+        map=lambda _, jobs: ({w: [(k + 0.5) % 20 / 20] for w in A.WAYS} for _, k in jobs),
+        shutdown=lambda **_: None))  # fmt: skip
     monkeypatch.setattr(A.registry, "records", lambda: log)
     monkeypatch.setattr(A.registry, "log", lambda kind, h, config, results: log.append(
-        {"kind": kind, "hypothesis": h, "results": results}))  # fmt: skip
+        {"kind": kind, "hypothesis": h, "results": json.loads(json.dumps(results))}))  # fmt: skip
     with pytest.raises(SystemExit):
         A.score()  # not before the validation
     A.random()
-    assert log[0]["results"]["alarms"] < 0.1
-    log[0]["results"]["passed"] = True
+    assert log[0]["results"]["passed"] and log[0]["results"]["alarms"] == pytest.approx(
+        0.05, abs=0.01
+    )
+    with pytest.raises(SystemExit):
+        A.random()  # only once
     A.score()
     out = log[1]["results"]
     assert out["answer"].startswith(answer) and out["useful"]["pays"] == (better > 0)
