@@ -3535,3 +3535,39 @@ Bitcoin has the least slippage and the dearest trades: its stops are the closest
 
 **Limits.** These chances are ceilings: the effect is the same in every year and coin, random entries are assumed to earn nothing before costs, and the reserved months are not counted. The noise comes from random moments; that of real breaks was not looked at, because it would give away the winners. The impact prices are for orders of 6,000 to 20,000 dollars, and at the exit they are those of
 an ordinary minute's record, not of the exact second at which a stop fires.
+
+## 45. The announced trades: markets and power
+
+Rules in [PROTOCOL.md](PROTOCOL.md) §42 and §45. 2 January 2027. **No price was opened for this section:** the counts come from the list and the power from made-up prices.
+
+**The test can only see a large advantage: 0.46 R for each trade, 80 % of the time. One of 0.2 R would be seen 21 % of the time.**
+
+Prices are bars of five minutes of 50 pairs of Binance's spot market and 7 of its perpetuals, January 2022 to March 2026, checked against their published SHA-256. Two names were a trap: the coin that the exchange calls NEIRO is not the one that the list calls so, and the perpetual PUMP belonged to another coin until July 2025.
+
+| The 544 trades | |
+|---|---|
+| **Can be scored by what the list says** | **371, in 154 positions** |
+| No price: coins of decentralised or small exchanges | 81 |
+| No stop or no objective | 42 |
+| Currencies, indices and commodities | 31 |
+| No price on the chart | 8 |
+| Stop nearer than 0.8 % | 5 |
+| They end after 31 March 2026 | 4 |
+| Order waiting at a price | 2 |
+
+The market's price and the history of each coin may leave out a few more.
+
+### Power
+
+1,000 made-up histories of hourly prices without direction, with heavy tails and a correlation of 0.6 between coins, and the real dates, sides, stops and objectives. An advantage is added to every trade.
+
+| What weighs the same, blocks | False alarms | 0.2 R | 0.3 R | 0.4 R | 0.5 R | 0.7 R |
+|---|---|---|---|---|---|---|
+| Trades, months | 9.6 % | 27 % | 50 % | 76 % | 93 % | 100 % |
+| **Trades, quarters** | **5.0 %** | **21 %** | **42 %** | **66 %** | **86 %** | **100 %** |
+| Positions, months | 9.8 % | 31 % | 54 % | 80 % | 94 % | 100 % |
+| Positions, quarters | 7.5 % | 26 % | 48 % | 72 % | 90 % | 100 % |
+
+- **By the rule of §45 every trade counts the same and the blocks are quarters,** the only way with 6 % of false alarms or less. Trades last up to 60 days and coins move together, so months share too much.
+- The noise of the mean is 0.17 R. With independent trades it would be about half: many of them are the same bet.
+- Real prices have quieter and wilder spells than these, so the validation gives the noise that counts.

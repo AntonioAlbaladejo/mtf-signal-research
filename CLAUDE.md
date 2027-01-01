@@ -206,6 +206,11 @@ uv run python -m src.forecasts download               # spot prices of the forec
 uv run python -m src.forecasts count                  # which of them can be scored, no prices
 uv run python -m src.forecasts random                 # H37 validation on moved dates, logged, first
 uv run python -m src.forecasts H37                    # H37, forecasts against the same bets on ordinary days, logged, once
+uv run python -m src.announced download               # 5-minute prices of the coins of the announced trades (PROTOCOL §42), until March 2026, 4 min
+uv run python -m src.announced count                  # which of those trades have a market, no prices
+uv run python -m src.announced power                  # noise and power of their test on made-up prices, 30 s
+uv run python -m src.announced random                 # H40 validation on moved dates, logged, first
+uv run python -m src.announced H40                    # H40, announced trades against the same ones on other days, logged, once
 uv run python -m src.taught_map power                 # rules of a commentator (PROTOCOL §38): signals, noise and power, no gains, 5 min
 uv run python -m src.taught_map random                # H39 validation on random maps, logged, first, 5 min
 uv run python -m src.taught_map H39                   # H39, the map of those rules and of their exits, logged, once
@@ -292,6 +297,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/price_map.py` | H25: levels, opening gaps and figures against comparable moments, its validation and the map |
 | `src/exam.py` | A blind exam of a reader of charts (PROTOCOL §36): its moments, files without anything later, validation on random readers and the score |
 | `src/forecasts.py` | H37: the forecasts of a commentator (PROTOCOL §18) as bets, their chance on days alike, validation on moved dates and the score |
+| `src/announced.py` | H40: the trades that a trader announces (PROTOCOL §42 and §45) against the same ones on days alike: power on made-up prices, validation on moved dates and the score |
 | `src/taught.py` | Bars, indicators, zones and the exits of the rules a commentator teaches (PROTOCOL §38), seen from either side |
 | `src/taught_rules.py` | Those rules, one function each, and the exits measured by themselves |
 | `src/taught_map.py` | H39: each rule against random entries, and each exit against holding; power, validation and the map |
@@ -326,7 +332,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `tests/` | pytest; `tests/causality.py` holds the future-invariance check every feature needs |
 
 `data/` is generated and never committed. `data/paper/`, `data/indices/`, `data/flows/`, `data/bonds/`,
-`data/premia/`, `data/weekend/`, `data/countries/`, `data/paydays/`, `data/factors/`, `data/seasons/`, `data/insurance/`, `data/centuries/`, `data/sectors/`, `data/nations/`, `data/curves/`, `data/auctions/`, `data/forecasts/`, `data/perps/`, `data/rolls/`, `data/taught/` and `data/official/` are the exception to the first half: they record what each run or download saw and cannot be regenerated, so
+`data/premia/`, `data/weekend/`, `data/countries/`, `data/paydays/`, `data/factors/`, `data/seasons/`, `data/insurance/`, `data/centuries/`, `data/sectors/`, `data/nations/`, `data/curves/`, `data/auctions/`, `data/forecasts/`, `data/announced/`, `data/perps/`, `data/rolls/`, `data/taught/` and `data/official/` are the exception to the first half: they record what each run or download saw and cannot be regenerated, so
 never delete or edit them.
 
 ## Non-negotiable research rules
