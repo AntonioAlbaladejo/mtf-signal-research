@@ -2451,7 +2451,7 @@ On random entries the same exits add between −0.01 and +0.01 R, as they should
 
 ## H40: the trades that a trader announces, registered and not scored
 
-**2 January 2027.** Registered in `986da60`; validation on the same commit, clean tree, `H40.random` in the registry.
+**1 January 2027.** Registered in `986da60`; validation on the same commit, clean tree, `H40.random` in the registry.
 
 **Status: stopped after the validation, as its entry says.** On moved dates the test gives more false alarms than allowed. **The result of the trades on their own dates has not been computed, nor its sign.** Nothing is known yet about whether that trader does better than chance.
 

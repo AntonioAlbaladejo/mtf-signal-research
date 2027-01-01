@@ -2013,7 +2013,7 @@ The entries are those that were published, not every trade made.
 
 **Freezing.** When the list is complete, its counts and its SHA-256 hash are committed here. Only then is the test registered: the measure, the random entries, what is done with trades without a stop, the management announced later and the markets whose dates are sealed.
 
-**List closed on 2 January 2027,** with no price opened. All 1,257 messages were read: 1,117 of the main list, 100 of the control and 40 of the second reading.
+**List closed on 1 January 2027,** with no price opened. All 1,257 messages were read: 1,117 of the main list, 100 of the control and 40 of the second reading.
 
 | Main list | Trades | `new` | `add` | With a stop | With an objective | With both | Can be scored |
 |---|---|---|---|---|---|---|---|
@@ -2132,7 +2132,7 @@ history passes if it meets every criterion.
 
 ## 45. The trades that a trader announces, against the same ones at other times
 
-**Written on 2 January 2027,** with the list of §42 closed and before any price was opened for it. It fixes how that list is scored. The test is registered as H40 once its power is known. It is one question about a person and not a strategy, so it adds nothing to the count of strategy trials.
+**Written on 1 January 2027,** with the list of §42 closed and before any price was opened for it. It fixes how that list is scored. The test is registered as H40 once its power is known. It is one question about a person and not a strategy, so it adds nothing to the count of strategy trials.
 
 **Question:** do the announced trades earn more than the same ones opened on other days in the same coin?
 
@@ -2176,7 +2176,7 @@ history passes if it meets every criterion.
 
 ## 46. An audit of a public model trained on candles
 
-**Written on 2 January 2027,** before its noise, its power or any forecast for the months of the test. So far only its speed has been measured, on made-up candles.
+**Written on 1 January 2027,** before its noise, its power or any forecast for the months of the test. So far only its speed has been measured, on made-up candles.
 
 **What is audited:** [Kronos](https://github.com/shiyu-coder/Kronos) ([Shi and others, 2025](https://arxiv.org/abs/2508.02739), MIT licence), a model trained only on candles of 45 markets, which draws possible next candles. Its authors report a rank correlation of 0.033 in crypto between the return it forecasts and the one that follows (their Table 16, all frequencies and samples together, before costs). **No test was found that ranks many coins on the same day and takes costs off.**
 

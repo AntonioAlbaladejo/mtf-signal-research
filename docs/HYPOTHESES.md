@@ -2767,7 +2767,7 @@ The worst cell that enters rejects 8.0% of the time, with a limit of 12 %. False
 
 ## H40: The trades that a trader announces earn more than the same ones on other days
 
-**Status:** registered on 2 January 2027, before any price was opened for it. **Stopped the same day, not scored:** its validation gave more false alarms than allowed ([RESULTS.md](RESULTS.md)).
+**Status:** registered on 1 January 2027, before any price was opened for it. **Stopped the same day, not scored:** its validation gave more false alarms than allowed ([RESULTS.md](RESULTS.md)).
 
 **One question** (PROTOCOL §45), about a person and not a strategy: it adds nothing to the count of strategy trials.
 

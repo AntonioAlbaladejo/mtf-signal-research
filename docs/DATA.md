@@ -3538,7 +3538,7 @@ an ordinary minute's record, not of the exact second at which a stop fires.
 
 ## 45. The announced trades: markets and power
 
-Rules in [PROTOCOL.md](PROTOCOL.md) §42 and §45. 2 January 2027. **No price was opened for this section:** the counts come from the list and the power from made-up prices.
+Rules in [PROTOCOL.md](PROTOCOL.md) §42 and §45. 1 January 2027. **No price was opened for this section:** the counts come from the list and the power from made-up prices.
 
 **The test can only see a large advantage: 0.46 R for each trade, 80 % of the time. One of 0.2 R would be seen 21 % of the time.**
 
