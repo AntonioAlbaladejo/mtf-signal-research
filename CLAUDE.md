@@ -235,6 +235,9 @@ uv run python -m src.rolls power                      # chance that its test see
 uv run python -m src.breaks build                     # confirmed break in crypto (PROTOCOL §44): signals since 2023 and their costs, no gains, 1 min
 uv run python -m src.breaks costs                     # those costs next to random moments of the same coins
 uv run python -m src.breaks power                     # chance of meeting every criterion: none, closed, 1 min
+uv run python -m src.candles power                    # audit of a public model of candles (PROTOCOL §46): noise and power, too low, closed, 30 s
+data/kronos/.venv/bin/python -m src.candles forecast  # its forecasts for May and June 2024, graphics card, 3 min
+uv run python -m src.candles costs                    # rank correlation that it would need to pay, 20 s
 uv run python -m src.compare                          # paper against backtest, once, at 8 clean weeks
 ```
 
@@ -308,6 +311,7 @@ day, and use `collect(engine="streaming")` for full-archive aggregations.
 | `src/funds.py` | Listed funds that follow trends against the book of `src/perps.py` (PROTOCOL §40): costs, assumed gain and answer; no past gains |
 | `src/rolls.py` | The change of contract in Hyperliquid's crude and gas, not registered: calendar, futures curves read from public reports, sealed `load()`, costs and power |
 | `src/breaks.py` | The confirmed break of H39 in crypto since 2023, not registered: signals without their gain, costs by minute, random moments, moved calendars and power |
+| `src/candles.py` | Kronos, a public model of candles, as a daily ranking of coins, not registered: power with known rankings, its turnover in months it may have seen, and the correlation it needs to pay; never a forecast against what followed |
 | `src/sec.py` | Downloads from the SEC, with the contact it asks for read from outside the repository |
 | `src/spacs.py` | Shares of blank-check companies below their cash, not registered: prices from fails to deliver, cash per share, sealed `load()`, costs and power |
 | `src/stocks.py` | Daily prices of US stocks, dead ones included, by company: splits, size, and the sealed `load()` |
