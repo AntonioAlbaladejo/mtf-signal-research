@@ -209,8 +209,8 @@ uv run python -m src.forecasts H37                    # H37, forecasts against t
 uv run python -m src.announced download               # 5-minute prices of the coins of the announced trades (PROTOCOL §42), until March 2026, 4 min
 uv run python -m src.announced count                  # which of those trades have a market, no prices
 uv run python -m src.announced power                  # false alarms and power of H40.b on real prices without direction, 8 min
-uv run python -m src.announced random                 # H40.b validation on other such prices, logged, first
-uv run python -m src.announced H40.b                  # H40.b, announced trades against the same ones on other days, logged, once
+uv run python -m src.announced random                 # H40.b validation on other such prices, logged, first: done
+uv run python -m src.announced H40.b                  # H40.b, announced trades against the same ones on other days, logged, once: done
 uv run python -m src.taught_map power                 # rules of a commentator (PROTOCOL §38): signals, noise and power, no gains, 5 min
 uv run python -m src.taught_map random                # H39 validation on random maps, logged, first, 5 min
 uv run python -m src.taught_map H39                   # H39, the map of those rules and of their exits, logged, once

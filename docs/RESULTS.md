@@ -2469,6 +2469,56 @@ On random entries the same exits add between −0.01 and +0.01 R, as they should
 
 **The failure stands.** The same test is not run again. A variant with another way to get the p-value would be a new entry, decided as such, and would have the advantage that no result has been seen.
 
+## H40.b: the same trades, against the same ones on other dates
+
+**Run:** 2 January 2027, commit `598bfa6`, clean tree. Registered in `8b88f1c`, before any trade was scored on its own dates. Score run once, `H40.b` in the registry.
+
+**Status: `cannot be known`, and nothing points to an advantage.** The announced trades earned 0.24 R less than the same ones on other days, which chance can give (p = 0.29). What the test does rule out is an advantage above 0.24 R for each trade.
+
+| 349 trades, 144 positions, 16 quarters | Announced | Same trades, other days |
+|---|---|---|
+| Ended with a gain | 28.4 % | 35.1 % |
+| Mean result before costs | −0.22 R | +0.02 R |
+| Mean result after costs | −0.24 R | |
+| **Difference** | **−0.24 R** | |
+| Its 95 % interval | −0.59 to +0.24 R | |
+| Its 80 % interval, a hint | −0.45 to +0.05 R | |
+
+**Validation** (`H40.b.random`): 4.4 % of false alarms in 503 markets without direction, and `stats.sequential` decided that it passes.
+
+**None of the four conditions of a useful advantage holds:** against days with the same trend the difference is −0.26 R; 5 of the 15 complete quarters are positive; without the coin with most trades it is −0.29 R; and it does not pay.
+
+**Described, deciding nothing:**
+
+| Cut | Trades | Difference, R | 95 % interval |
+|---|---|---|---|
+| Only the first trade of each position | 128 | −0.16 | −0.45 to 0.23 |
+| Every position counts the same | 144 | −0.20 | −0.46 to 0.14 |
+| Without those that may enlarge another | 236 | −0.26 | −0.69 to 0.33 |
+| Without levels read by eye | 169 | −0.23 | −0.58 to 0.26 |
+| Buys | 166 | −0.14 | −0.56 to 0.53 |
+| Sells | 183 | −0.33 | −0.78 to 0.31 |
+| First objective only | 349 | −0.25 | −0.55 to 0.18 |
+| Last objective only | 349 | −0.25 | −0.63 to 0.30 |
+| Stops that ask for a close, at the daily close | 349 | −0.28 | −0.68 to 0.21 |
+| First third of the quarters | 129 | −0.02 | −0.55 to 0.44 |
+| Last third | 58 | −0.30 | −0.85 to 0.18 |
+| Move of the next 28 days, in volatilities, with or without levels | 408 | −0.17 | −0.51 to 0.18 |
+
+Every one is below zero and none is far enough from it. They are the same trades seen in other ways, so they do not add up as separate evidence. Without the three best months the difference is −0.45 R, which says only that the gains came together: taking away the best of anything makes it worse.
+
+**Checked apart:** the results of the 349 trades were computed again from the raw files by another program, bar by bar. They are the same.
+
+### What it can and cannot say
+
+- **It is not shown that the trader does worse than chance.** The interval still admits an advantage of up to 0.24 R, which would be worth having.
+- **It measures the entries with their first plan,** and not what the trader earned. Stops moved and parts sold later are not used.
+- **81 trades have no free price,** most of them purchases of coins of small exchanges, many of which died. Nothing is known about them.
+- The list misses about 18 % of the trades, and those deleted at once leave no trace.
+- Funding is left out.
+
+**The line is closed,** as registered: no other ways to measure chance, exits, limits, coins or subsets. The messages from April 2026 on stay unread.
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The

@@ -2793,7 +2793,7 @@ The worst cell that enters rejects 8.0% of the time, with a limit of 12 %. False
 
 ## H40.b: The same trades, with chance measured on other dates
 
-**Status:** registered on 2 January 2027, after H40 stopped at its validation and before any trade was scored on its own dates.
+**Status:** registered on 2 January 2027, after H40 stopped at its validation and before any trade was scored on its own dates. **Run the same day: `cannot be known`,** −0.24 R (−0.59 to 0.24), p = 0.29. Closed ([RESULTS.md](RESULTS.md)).
 
 **A variant by exception** (PROTOCOL §47). H40 failed its validation, which usually closes a line. The owner of the project allows one variant because no result has been seen, not even its sign. It is still one question about a person: it adds nothing to the count of strategy trials.
 

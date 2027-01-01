@@ -2246,3 +2246,5 @@ history passes if it meets every criterion.
 **Validation, after the registration:** other tosses, until `stats.sequential` decides between 5 % and 7.5 % of false alarms. If it does not pass, the score is not run. Nothing is printed about the trades in the real market.
 
 **What the answer is for.** The question is whether there is any advantage at all, so the estimate and its interval are given first, and also the interval of 80 %, which is a hint and not an answer. Whether it would be useful comes after.
+
+**Outcome, 2 January 2027.** H40.b ([RESULTS.md](RESULTS.md)) passed its validation and was scored once: −0.24 R against the same trades on other dates (−0.59 to 0.24), p = 0.29. `Cannot be known`, with no sign of an advantage. Closed.
