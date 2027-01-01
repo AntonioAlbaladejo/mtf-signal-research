@@ -2013,6 +2013,34 @@ The entries are those that were published, not every trade made.
 
 **Freezing.** When the list is complete, its counts and its SHA-256 hash are committed here. Only then is the test registered: the measure, the random entries, what is done with trades without a stop, the management announced later and the markets whose dates are sealed.
 
+**List closed on 2 January 2027,** with no price opened. All 1,257 messages were read: 1,117 of the main list, 100 of the control and 40 of the second reading.
+
+| Main list | Trades | `new` | `add` | With a stop | With an objective | With both | Can be scored |
+|---|---|---|---|---|---|---|---|
+| **Total** | 544 | 190 | 354 | 450 | 508 | 435 | 423 |
+| 2022 | 35 | 21 | 14 | 33 | 34 | 33 | 32 |
+| 2023 | 252 | 99 | 153 | 238 | 249 | 235 | 228 |
+| 2024 | 171 | 49 | 122 | 114 | 160 | 109 | 108 |
+| 2025 | 74 | 17 | 57 | 57 | 55 | 51 | 49 |
+| 2026, until March | 12 | 4 | 8 | 8 | 10 | 7 | 6 |
+
+"Can be scored" asks for a stop, an objective and a price on the chart that lies between both. It does not say that a free price of that market exists. Of the 423, 222 buy and 201 sell, 160 are `new` and 263 `add`, and 132 of the `add` are `unknown`. They are not 423 independent trades: one coin has 65 of them, and many enlarge one position.
+SHA-256 of the list: `09b0e4470c61648ded508d59e96e1c0b911747423b105b6ea22f1edc1f3508ce`.
+
+- **Agreement:** 16 of 17 entries and 15 of 16 pairs of stop and first objective, above the minimum of two thirds. Both readings use the same rules and the same kind of reader, so this shows that the rules are clear, not that they say what the trader meant.
+- **What the main list misses:** 3 of the 100 control charts are entries, so some 118 would be missing (24 to 334), about 18 % of all (4 % to 38 %).
+
+**Doubtful cases,** settled the same way all along and accepted as they stand before any price was opened:
+
+1. An entry that enlarges a position without a stop of its own takes the last one given, even if that one had been moved to the earlier entry price.
+2. A message with several trades counts as one, the first it names. Seven messages leave 11 trades out.
+3. If price had passed the stop of the earlier trade and nobody says that it was closed, the new one is `add` and `unknown`.
+4. Three stops are so near zero that they cannot be reached. Those trades count as having none.
+5. A trade first heard of when it is already winning, reduced or with its stop moved is `other`. Counting it would bring in trades that are known because they win.
+6. A drawn position, or a stop and an objective, at the current price is an entry even without the words. A trade only described, or drawn with a question mark, is `unclear`. This is the reading that depends most on the reader.
+7. Some level of 232 of the 544 was read by eye. The result is also given without them.
+8. Where the two readings differ, the first one stays.
+
 ## 43. A listed fund that buys far commodity futures and sells near ones, before looking for its missing cost
 
 **Written on 30 December 2026.** The fund is UBS CMCI Commodity Carry SF UCITS ETF (IE00BKFB6L02, Xetra, since 16 January 2020). It follows the *UBS CM-BCOM Outperformance Strategy ex-Precious Metals 2.5x Leveraged Net of Cost*: long commodities spread along their curves, short the same ones in the near contract, 2.5 times. **Two questions:**
