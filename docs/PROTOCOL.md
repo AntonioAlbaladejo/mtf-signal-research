@@ -2173,3 +2173,50 @@ history passes if it meets every criterion.
 **Described as well,** deciding nothing: only `new` trades; without the `unknown` ones; without levels read by eye; by side, by year and by coin; with the first objective alone and with the last one; without the three best months; the first and the last third of the complete quarters with their costs (§7); and, for every trade with a price, with a stop or without one, the move of the next 28 days in its direction against the same control.
 
 **What it cannot say.** The list misses about 18 % of the trades (§42). A trade deleted at once would leave no trace. The reader may remember some of those markets. And it says nothing of sizes, of the trades made in silence, or of what the trader earned.
+
+## 46. An audit of a public model trained on candles
+
+**Written on 2 January 2027,** before its noise, its power or any forecast for the months of the test. So far only its speed has been measured, on made-up candles.
+
+**What is audited:** [Kronos](https://github.com/shiyu-coder/Kronos) ([Shi and others, 2025](https://arxiv.org/abs/2508.02739), MIT licence), a model trained only on candles of 45 markets, which draws possible next candles. Its authors report a rank correlation of 0.033 in crypto between the return it forecasts and the one that follows (their Table 16, all frequencies and samples together, before costs). **No test was found that ranks many coins on the same day and takes costs off.**
+
+**Question:** as it is published, without any training here, does it rank the coins of each day better than chance, does it add anything to simple rules, and would that pay?
+
+**Nothing seen in training.**
+
+- Its authors say that the data they trained on end in June 2024 and that they include Binance's perpetuals. So the test starts in July 2024.
+- That date is their word. The weights were uploaded on 30 June 2025 and have not changed since, so **what came later cannot have been seen.** The effect has to hold in that part too.
+- It ends on 31 March 2026. The hold-out stays sealed.
+
+**One setting, that of its authors** for daily candles, and no other is tried: the 40 last candles, open, high, low and close without volume, temperature 0.6, top-p 0.9 and the mean of 10 draws. **One model,** `Kronos-small`: in crypto its published figure is that of the base model (0.033 and 0.034), at a quarter of the time. One change: the forecast is for the next day only, and not for the twelfth, because the days are then independent and twelve times as many.
+
+**Coins:** every month, the 150 crypto perpetuals with most volume in the 30 days before (`src.universe`), with 41 daily bars. The 30 largest are also taken apart, because costs are only reasonable there.
+
+**Each day:** the forecast uses the candles closed at 00:00 UTC. The return goes from that open to the next one.
+
+**Measure:** the rank correlation between forecast and return among the coins of each day, averaged over the days.
+
+**Test:** two-sided at 0.05, `stats.bootstrap_t` by calendar months (21).
+
+| Answer | When |
+|---|---|
+| `ranks better than chance` | p below 0.05 and a positive mean |
+| `ranks worse than chance` | p below 0.05 and a negative mean |
+| `no sign of it` | Otherwise, if the upper end of the 95 % interval is under 0.011, a third of the published figure |
+| `cannot be known` | Otherwise |
+
+**It is useful only if, besides:**
+
+1. **It adds to simple rules:** the same test on what is left of its ranking after a regression, each day, on the ranks of the returns of 1, 7 and 28 days and of the volatility of 28 days.
+2. **It holds after June 2025,** with a positive mean, and in two thirds of the quarters.
+3. **It pays:** in the 30 largest coins, the third with the best forecast against the third with the worst one, at equal weights and changed every day, earns more than what it pays for its changes at Hyperliquid's fee and slippage (§6).
+
+**Assumed effect:** two thirds of the published figure, 0.022, as in §16. **It is registered only if the test would see it 80 % of the time.** Its noise depends on what the ranking resembles, so it is measured with four known rankings (the return of 1, 7 and 28 days, and the volatility) after taking away the mean of each, which is not printed. **The worst of the four decides.**
+
+**What it changes of place every day** is measured with its forecasts for May and June 2024, which it may have seen: only how much the book turns over, and never a gain. That gives the correlation that it would need to pay.
+
+**Validation, if it is registered:** its forecasts moved to other days, all the coins together, until `stats.sequential` decides (§16).
+
+**Described as well,** deciding nothing: whether its probabilities are honest, that is, how often price rises when 9 of its 10 draws rise, against the share of days that rise; and the four simple rankings next to it.
+
+**What it cannot say:** nothing about other frequencies, longer forecasts, the larger models or the model after training it on crypto. A negative answer is published like a positive one.
