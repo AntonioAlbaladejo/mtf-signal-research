@@ -2222,3 +2222,9 @@ history passes if it meets every criterion.
 **What it cannot say:** nothing about other frequencies, longer forecasts, the larger models or the model after training it on crypto. A negative answer is published like a positive one.
 
 **Outcome, 1 January 2027: not registered.** With the noise of the worst of the four rankings, the test would see the assumed effect 74 % of the time, under the 80 % required ([DATA.md](DATA.md) §46). Its costs do not close it: it would pay from a correlation of 0.017. No forecast was compared with what followed, so nothing is known about whether the model ranks coins better than chance.
+
+**Exception, 1 January 2027: more months.** §16 forbids changing the cut after knowing the power. The owner of the project allows it here once, because nothing that the model forecasts has been compared with what followed. The effect assumed, the 80 %, the model, its setting, the coins and the questions stay as they are.
+
+- **The months added are those after the hold-out,** from October 2026. The hold-out stays sealed, and its candles are not given to the model either. Each forecast needs 41 daily bars, so the first new day is 11 November 2026.
+- **When.** From 1 March 2027, once a month, the power is computed again with the noise of all the months, each ranking without its mean. The first time that the worst of the four rankings reaches 80 %, H41 is registered, validated and run, once. With the same noise that would be with the data until February or March.
+- **If it has not been reached with the data until June 2027,** the line is closed.
