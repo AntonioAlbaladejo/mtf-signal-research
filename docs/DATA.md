@@ -3571,3 +3571,49 @@ The market's price and the history of each coin may leave out a few more.
 - **By the rule of §45 every trade counts the same and the blocks are quarters,** the only way with 6 % of false alarms or less. Trades last up to 60 days and coins move together, so months share too much.
 - The noise of the mean is 0.17 R. With independent trades it would be about half: many of them are the same bet.
 - Real prices have quieter and wilder spells than these, so the validation gives the noise that counts.
+
+## 46. A public model of candles: power and costs
+
+Rules in [PROTOCOL.md](PROTOCOL.md) §46, published before anything here was computed. `src.candles`, 1 January 2027. **No forecast was compared with what followed, and none was made for the months of the test.**
+
+**The test falls short: it would see the assumed effect 74 % of the time, and 80 % was required.** By its rule it is not registered.
+
+### Noise and power
+
+637 days from July 2024 to March 2026, with 141 coins a day on average. 5,000 made-up samples in each row, with the months of the real series after taking away their mean, which was not printed. The columns are the true rank correlation.
+
+| Coins | Ranking that gives the noise | Error of the mean | None | 0.011 | **0.022, which decides** | 0.033, the published one |
+|---|---|---|---|---|---|---|
+| 150 | **Return of 1 day, the worst** | 0.0080 | 4.8 % | 24 % | **74 %** | 98 % |
+| 150 | Return of 7 days | 0.0069 | 5.0 % | 29 % | 86 % | 100 % |
+| 150 | Return of 28 days | 0.0071 | 4.8 % | 30 % | 83 % | 99 % |
+| 150 | Volatility of 28 days | 0.0078 | 5.2 % | 30 % | 76 % | 97 % |
+| 30 | Return of 1 day | 0.0093 | 4.6 % | 21 % | 62 % | 92 % |
+| 30 | Return of 7 days | 0.0122 | 4.8 % | 16 % | 45 % | 74 % |
+| 30 | Return of 28 days | 0.0077 | 5.3 % | 30 % | 77 % | 97 % |
+| 30 | Volatility of 28 days | 0.0117 | 4.7 % | 17 % | 46 % | 77 % |
+
+- **The method holds:** without effect it sees something 4.6 to 5.3 % of the time.
+- **It is close.** Two of the four rankings pass and two do not, and the rule was that the worst one decides. Another seed gave 75 % for it.
+- If the model kept the whole of its published figure, the test would see it. It is assumed that it keeps two thirds, as everywhere else (§16).
+
+### What it would need to pay
+
+In the 30 largest coins, the best third against the worst one, changed every day:
+
+| | |
+|---|---|
+| Traded a day, when 4 would change the whole book | 2.38 (a random ranking, 2.73) |
+| Fee and slippage of each order | 6.9 bp |
+| **Cost a day** | **16.5 bp** |
+| Gain a day before costs with a correlation of 0.022, on made-up rankings | 20.6 bp |
+| **Correlation from which it pays** | **0.017** |
+
+- **Costs do not close it.** With the assumed effect 4 bp a day would be left, before funding.
+- What it trades comes from its forecasts for May and June 2024, which it may have seen in training. Only the changes of the book were read.
+- 11 % of those coins are not on Hyperliquid and take the cost of the dearer ones. Their place would have to go to others.
+- The published figure mixes frequencies and is for twelve candles ahead. Here it is asked of the next day only, so the same figure is an assumption.
+
+### More months, computed after seeing that it falls short
+
+It decides nothing. Power of the worst ranking with the same noise and more months: 75 % with one more, 77 % with two, 80 % with three, 82 % with four, 83 % with five and 86 % with six. The six months of the hold-out are not among them: they stay sealed.

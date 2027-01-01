@@ -2220,3 +2220,5 @@ history passes if it meets every criterion.
 **Described as well,** deciding nothing: whether its probabilities are honest, that is, how often price rises when 9 of its 10 draws rise, against the share of days that rise; and the four simple rankings next to it.
 
 **What it cannot say:** nothing about other frequencies, longer forecasts, the larger models or the model after training it on crypto. A negative answer is published like a positive one.
+
+**Outcome, 1 January 2027: not registered.** With the noise of the worst of the four rankings, the test would see the assumed effect 74 % of the time, under the 80 % required ([DATA.md](DATA.md) §46). Its costs do not close it: it would pay from a correlation of 0.017. No forecast was compared with what followed, so nothing is known about whether the model ranks coins better than chance.
