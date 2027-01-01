@@ -2449,6 +2449,26 @@ On random entries the same exits add between −0.01 and +0.01 R, as they should
 - Each rule is one reading of what was taught. The blind exam (PROTOCOL §36) asks the other question, whether an eye sees what rules do not.
 - Rules with few signals cannot be known here: the three falls, the start and the end of the month in US stocks, the turtles, weekly boxes, deep falls of a coin, and the oversold RSI above an average of 185, which almost never happens.
 
+## H40: the trades that a trader announces, registered and not scored
+
+**2 January 2027.** Registered in `986da60`; validation on the same commit, clean tree, `H40.random` in the registry.
+
+**Status: stopped after the validation, as its entry says.** On moved dates the test gives more false alarms than allowed. **The result of the trades on their own dates has not been computed, nor its sign.** Nothing is known yet about whether that trader does better than chance.
+
+| On moved dates | Result | Limit |
+|---|---|---|
+| False alarms at 5 % | **7.6 %** of 646 maps | `stats.sequential` between 5 % and 7.5 %: **fails** |
+| The same with the second control, described | 7.4 % | |
+| Mean of the maps | −0.02 R | |
+| Noise of the mean from map to map | 0.147 R | |
+| Advantage that this noise lets see 80 % of the time | 0.41 R | |
+
+**What was scored in those maps:** 349 trades in 144 positions and 16 quarters. Of the 371 that the list allowed (DATA §45), 17 lack history in their coin and five show on the chart a price more than 5 % away from the market's.
+
+**What may explain it, not tested.** On made-up prices the same test gave 5.0 %. Real coins have long calm and wild spells that those prices lacked, and a trade may last 60 days, so neighbouring quarters are not independent. A sound test would fail this validation about 2 % of the time.
+
+**The failure stands.** The same test is not run again. A variant with another way to get the p-value would be a new entry, decided as such, and would have the advantage that no result has been seen.
+
 ## What each test could detect
 
 A rejection says that no effect was found, not how large an effect could have gone unnoticed. The
