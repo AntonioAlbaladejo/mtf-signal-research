@@ -2129,3 +2129,47 @@ history passes if it meets every criterion.
 **What was known when this was written.** With the cost assumed in H39, two thirds of the effect earn nothing, so a low figure is expected. H14 to H16 read this same period with other rules. No signal of this rule after 2022 had been counted.
 
 **Outcome, 30 December 2026: closed without a test.** Each trade costs 0.061 R, more than the assumed effect, and none of the 2,000 histories meets every criterion ([DATA.md](DATA.md) §44). A break costs almost the same as a random moment. H40 and strategy number 10 stay free.
+
+## 45. The trades that a trader announces, against the same ones at other times
+
+**Written on 2 January 2027,** with the list of §42 closed and before any price was opened for it. It fixes how that list is scored. The test is registered as H40 once its power is known. It is one question about a person and not a strategy, so it adds nothing to the count of strategy trials.
+
+**Question:** do the announced trades earn more than the same ones opened on other days in the same coin?
+
+**Which trades.** Those of the main list in crypto that have a stop, an objective and a price on the chart between both. **Currencies, indices and commodities are out:** their free data end on 17 February 2023 (§8 of DATA), and only two of those trades end before. Left out and counted, with the reason:
+
+- No free price: coins that only traded on decentralised or small exchanges. **Many of them died, so the result says nothing about them**, and most of those trades were purchases.
+- The 60 days after publication are not over by 31 March 2026, or the coin has under 28 days of history before or under 100 days to compare with.
+- It is an order waiting at a price (two trades).
+- At publication, price is already beyond the stop or the first objective, or the stop is nearer than 0.8 %, the least distance of H14.
+- The market's price differs by more than 5 % from the one on the chart. It would be another coin, or a chart published late. Charts drawn in market value instead of price keep their proportions.
+
+**Prices:** bars of five minutes of Binance's spot market, or of its perpetual if the coin was not in spot, until March 2026. If a market closed before (a coin that changed its name), the trade keeps its last price.
+
+**The trade.** It enters at the first bar after publication, which is what a follower could do. One equal part leaves at each objective, and everything at the stop or after 60 days, as in §36. If a bar reaches both the stop and an objective, the stop comes first. A gap fills at the open. The result is in R: what is risked between the entry and the stop.
+
+- **A stop that asks for a close** counts when price touches it, because the message seldom says of which bar. It is also given with the daily close.
+- **What the trader announces later** (a stop moved, a part sold) is not used. Those messages were not written down, and they come more often from trades that go well. H39 found that none of 134 exits added anything. So this measures the entries with their first plan, not everything that the trader did.
+
+**The control.** The same trade, with its side and its distances in per cent, at the same time of every day of that coin from February 2022 to March 2026. Its expected result is the mean over the 20 % of those days, 50 at least, whose volatility over the previous 28 days was most alike, as in H37. Those days hold the rises and the falls of the whole period, so choosing the right side at the right time counts as a merit, and always buying in a market that rose does not. A second control only uses the days with the same trend over the previous 28 days: it asks whether the trader does more than follow it.
+
+**The measure:** mean result of the trades less that of their controls, in R, before costs.
+
+**What weighs the same.** Many trades enlarge one position, so there are two ways to add them up: every trade counts the same, or every position does, with the mean of its trades. **The one with more power on made-up prices decides, and the other is described.** Blocks of time are chosen in the same way between calendar months and quarters, among those whose false alarms stay at 6 % or less.
+
+**Test:** two-sided at 0.05, `stats.bootstrap_t` (§7).
+
+| Answer | When |
+|---|---|
+| `better than chance` | p below 0.05 and a positive mean. It is useful only if it also beats the second control (p below 0.05), is positive in two thirds of the complete quarters and without the coin with most trades, and pays: the mean after costs is above zero and the difference is larger than the cost |
+| `worse than chance` | p below 0.05 and a negative mean |
+| `no sign of it` | Otherwise, if the upper end of the 95 % interval is under 0.2 R, as in §36 |
+| `cannot be known` | Otherwise |
+
+**Costs:** the round trip on Hyperliquid of §6, taking its base fee and the median slippage of each coin. Funding is left out, and that is said next to the result.
+
+**Validation before the score:** maps in which the trades of each half-year move together by the same random number of weeks, each inside the history of its coin, until `stats.sequential` decides (§16). It prints the noise and the false alarms, and nothing about the trades on their own dates. If it does not pass, the score is not run.
+
+**Described as well,** deciding nothing: only `new` trades; without the `unknown` ones; without levels read by eye; by side, by year and by coin; with the first objective alone and with the last one; without the three best months; the first and the last third of the complete quarters with their costs (§7); and, for every trade with a price, with a stop or without one, the move of the next 28 days in its direction against the same control.
+
+**What it cannot say.** The list misses about 18 % of the trades (§42). A trade deleted at once would leave no trace. The reader may remember some of those markets. And it says nothing of sizes, of the trades made in silence, or of what the trader earned.
