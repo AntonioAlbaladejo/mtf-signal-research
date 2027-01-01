@@ -2790,3 +2790,27 @@ The worst cell that enters rejects 8.0% of the time, with a limit of 12 %. False
 **What had been seen:** the messages and charts, which show the price until each publication, and the traders' own later remarks in the threads that were read. No price after a publication has been opened. The reader may remember what some of those markets did.
 
 **What follows.** If the answer is `better than chance` and it is useful, a confirmation is proposed with the messages from April 2026 on, which have not been read. If not, the line is closed: no other exits, limits, coins or subsets. Each cut described in §45 decides nothing.
+
+## H40.b: The same trades, with chance measured on other dates
+
+**Status:** registered on 2 January 2027, after H40 stopped at its validation and before any trade was scored on its own dates.
+
+**A variant by exception** (PROTOCOL §47). H40 failed its validation, which usually closes a line. The owner of the project allows one variant because no result has been seen, not even its sign. It is still one question about a person: it adds nothing to the count of strategy trials.
+
+**Question:** the one of H40. Do the trades of the closed list, entered when they are published and held with their first plan, earn more than the same ones opened at the same time of other days in the same coin?
+
+**What changes:** the p-value and the interval come from 10,000 maps in which the trades of each half-year move together to other weeks. **The comparison is the mean of the trades divided by its error between quarters, against the same figure in each map,** chosen by the rule of §47 on 1,000 markets made with real prices without their direction (DATA §47). Everything else is as in H40. Code: `src/announced.py` at commit `7f63c93`. If the text and that code disagree, the code is the rule.
+
+**Trades:** 349, in 144 positions and 16 quarters.
+
+**Null hypothesis:** the trades do not earn more or less than on other dates. **Test:** two-sided at 0.05, seed 400.
+
+**Answers:** `better than chance`, `worse than chance`, `no sign of it` or `cannot be known`, as in §45. The estimate and its intervals of 95 % and 80 % are given first. If better, it is useful only with the four conditions of §45.
+
+**Validation, before the score** (`H40.b.random`): other markets without direction, until `stats.sequential` decides between 5 % and 7.5 % of false alarms. If it does not pass, the score is not run and the line is closed.
+
+**What it can see:** an advantage of 0.38 R for each trade 80 % of the time, one of 0.3 R 61 % and one of 0.2 R 33 %. A moderate ability would most likely end in `cannot be known`. This is accepted beforehand.
+
+**What had been seen:** what H40 says, and its validation: false alarms, mean and noise of maps on other dates. Nothing about the trades on their own ones.
+
+**What follows.** If the answer is `better than chance` and it is useful, a confirmation is proposed with the messages from April 2026 on, which have not been read. If not, the line is closed: no other ways to measure chance, exits, limits, coins or subsets.
